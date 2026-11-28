@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Diamondback 6 on the website** (#320): the website's code, link and Studio for this past event started the game
+  with 1 life of its 200 (Elite: 100), listed "Max towers 0" and rated it one star harder. Like the mod since 2.13, the
+  website now reads the 0 max lives and 0 max towers in its rules from Ninja Kiwi as the game's default. A shared test
+  case now holds the event, so the mod and the website are checked against each other on it.
+- **What's New after a test build** (#321): a recorded version like `2.15.0-beta` wasn't read, so What's New would
+  show again at every start. Prerelease and build versions now count as their release. What's New opened twice at once
+  also no longer leaves the second popup without its list.
+
 ## [2.15.0] - 2026-11-28
 
 ### Added

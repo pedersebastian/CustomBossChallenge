@@ -1,9 +1,9 @@
 {
-  "modVersion": "2.15.0",
+  "modVersion": "2.15.1",
   "gameVersion": "57.4",
-  "commit": "b562af959a3b35b6ba4ee6eb173f02bccba9382f",
+  "commit": "c1e746d4d37a34591096e44f83283c9293ba2c5a",
   "dirty": true,
-  "sourceHash": "3c7830a7c6a488c5c253c14a2b1fefa3e189742c503b46ce5ff6f121a1a96175",
+  "sourceHash": "5cde8f5d346b5d98013ed9bef284c69d920941d47271472468c4e8259c81f062",
   "suite": "full",
   "language": "English",
   "passed": 90,
@@ -12,5 +12,5 @@
   "onRequest": {
     "ContinueAfterCrashTest": "needs CBC_CRASH_PHASE and CBC_CRASH_FOLDER, see CONTRIBUTING.md"
   },
-  "finished": "2026-11-28T14:01:39Z"
+  "finished": "2026-11-28T20:26:52Z"
 }
