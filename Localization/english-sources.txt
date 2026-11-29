@@ -44,6 +44,7 @@ UnfinishedGame	d6dfa6c1	d6dfa6c1	d6dfa6c1	d6dfa6c1	d6dfa6c1	d6dfa6c1	d6dfa6c1	d6
 UnfinishedGameQuestion	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc	bedc0ffc
 UnfinishedGameLost	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54	42ecfc54
 UnfinishedGameBroken	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3	c3a37ac3
+UnfinishedGameUnreadable	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d	5eea8b7d
 LoadGameSetup	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514	1267b514
 ContinueGame	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16	31fbef16
 NewGame	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4	788a90c4

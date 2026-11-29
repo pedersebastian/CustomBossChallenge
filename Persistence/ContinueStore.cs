@@ -36,7 +36,13 @@ public enum ContinueProblem
     Unusable,
 
     /// <summary>The file comes from a newer version of the mod and is left alone</summary>
-    TooNew
+    TooNew,
+
+    /// <summary>
+    /// The file can't be read just now, e.g. because another program has it open for writing. It is left in place, and
+    /// no new game may be played over it until it can be read again (#327).
+    /// </summary>
+    Unreadable
 }
 
 /// <summary>
@@ -170,10 +176,22 @@ public sealed class ContinueStore
         ownFile = false;
         if (!File.Exists(FilePath)) return new ContinueLoad(ContinueProblem.Missing);
 
+        string text;
+        try
+        {
+            text = File.ReadAllText(FilePath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Not broken: another program has it open, so it stays where it is instead of being moved aside
+            ModHelper.Warning<CustomBossChallenge>($"Can't read the unfinished custom game {FilePath} right now: {e.Message}");
+            return new ContinueLoad(ContinueProblem.Unreadable);
+        }
+
         LostGame? lost = null;
         try
         {
-            var read = ContinueFormat.Read(File.ReadAllText(FilePath));
+            var read = ContinueFormat.Read(text);
             if (read.Problem == FormatProblem.TooNew)
             {
                 TellTooNew();

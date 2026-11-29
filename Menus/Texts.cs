@@ -150,6 +150,8 @@ public static class Texts
         "Load its setup to play it again from the start, or make a new boss.");
     public static readonly string UnfinishedGameBroken = Key(nameof(UnfinishedGameBroken),
         "Your unfinished custom game couldn't be read and can't be continued. The file was kept as {0}.");
+    public static readonly string UnfinishedGameUnreadable = Key(nameof(UnfinishedGameUnreadable),
+        "Your unfinished custom game can't be read right now, maybe because another program has it open. Wait a moment and try again.");
     public static readonly string LoadGameSetup = Key(nameof(LoadGameSetup), "Load Setup");
     public static readonly string ContinueGame = Key(nameof(ContinueGame), "Continue");
     public static readonly string NewGame = Key(nameof(NewGame), "New Boss");

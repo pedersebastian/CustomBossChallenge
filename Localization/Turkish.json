@@ -42,6 +42,7 @@
   "CustomBossChallenge-UnfinishedGameQuestion": "Özel oyunun {0} ({2} seviye) {1}. turda bırakıldı. Devam etmek mi, yoksa yeni bir boss yapmak mı istersin? Yeni bir oyun oynadığında yarım kalan oyunun yerini alır.",
   "CustomBossChallenge-UnfinishedGameLost": "Özel oyunun {0} ({2} seviye) {1}. turda bırakıldı, ancak BTD6'nın bu sürümüyle devam ettirilemez. Baştan oynamak için ayarlarını yükle ya da yeni bir boss yap.",
   "CustomBossChallenge-UnfinishedGameBroken": "Yarım kalan özel oyunun okunamadı ve devam ettirilemez. Dosya {0} olarak saklandı.",
+  "CustomBossChallenge-UnfinishedGameUnreadable": "Yarım kalan özel oyunun şu anda okunamıyor, belki de başka bir program dosyayı açık tutuyor. Biraz bekleyip yeniden dene.",
   "CustomBossChallenge-LoadGameSetup": "Ayarları Yükle",
   "CustomBossChallenge-ContinueGame": "Devam Et",
   "CustomBossChallenge-NewGame": "Yeni Boss",
