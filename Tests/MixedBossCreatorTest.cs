@@ -544,6 +544,10 @@ public class LastGameBossesCreatorTest : CustomBossTest
         var picker = TierBossPicker.Open(section, 2);
         var marker = picker.Choices[TierBossMath.Random].transform.Find(BossEditorSection.SelectedMarker);
         Assert(marker != null && marker.gameObject.activeSelf, "The picker of a tier Random picked ticks Random");
+        // The keys start on Random too, not on the boss it keeps a secret (#325)
+        picker.Handle(ShortcutKey.Down);
+        AssertEquals(picker.Stops[picker.Focused], picker.Choices[TierBossMath.Random].gameObject,
+            "The first arrow key frames Random");
         picker.Pick(nameof(BossType.Phayze));
         Assert(!BossMode.Options.WasRandom(2) && BossMode.Options.WasRandom(4), $"Tier 2 is a normal tier now: {BossMode.Options.RandomTiers}");
         AssertEquals(BossMode.Options.BossId(2), "PhayzeElite2", "The picked boss keeps the tier's Elite");
