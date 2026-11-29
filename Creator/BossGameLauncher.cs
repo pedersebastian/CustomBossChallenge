@@ -65,7 +65,9 @@ public static class BossGameLauncher
     /// </summary>
     public static void Continue(ContinueGame game)
     {
-        LastGame.Remember(null, game.Options, game.Dcm);
+        // Continue.json has the challenge as the game plays it; the code copied after the game is made from the setup's
+        // own, like after Play (#326)
+        LastGame.Remember(null, game.Options, ConfigApplier.Unprepare(game.Dcm));
         BossMode.Exit();
         BuildInGameData(game.Dcm, game.Options);
 

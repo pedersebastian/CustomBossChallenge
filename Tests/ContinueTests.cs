@@ -8,6 +8,7 @@ using CustomBossChallenge.Creator;
 using CustomBossChallenge.Menus;
 using CustomBossChallenge.Persistence;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Models.ServerEvents;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.Menu;
 using Il2CppAssets.Scripts.Unity.UI_New.ChallengeEditor;
@@ -396,6 +397,11 @@ public class ContinueTest : ContinueTestBase
         AssertEquals(after, before, "The continued game");
         AssertCustomGame(options);
         AssertEquals(CustomBossState.HighestDefeatedTier, 1, "Defeated tiers of the continued game");
+        // The bosses copied after a continued game come from the setup, not from the challenge as the game plays it (#326)
+        var lastDcm = AssertNotNull(LastGame.Dcm, "The continued game is the last game")!;
+        Assert(!ConfigApplier.IsMarked(lastDcm), $"The last game's name has no marker: {lastDcm.name}");
+        AssertEquals(lastDcm.startRules.endRound, DailyChallengeModel.CreateDefaultEditorModel().startRules.endRound,
+            "The last game's end round is the setup's, not the one the game plays to");
         var countdown = TierCountdownTest.CountdownProblem(2, options.Tiers);
         Assert(countdown == null, $"The continued game counts down to tier 2: {countdown}");
         Assert(CustomBossRetries.HasLastRound(latest), "Retry Last Round must survive closing the game");
