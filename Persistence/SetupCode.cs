@@ -166,7 +166,7 @@ public static class SetupCode
     /// </summary>
     internal static JObject ChallengeJson(DailyChallengeModel dcm)
     {
-        var json = JObject.Parse(DcmJson.Serialize(dcm));
+        var json = FormatJson.ParseObject(DcmJson.Serialize(dcm));
         json.Remove("ChallengeCreationType");
         return json;
     }

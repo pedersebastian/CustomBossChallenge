@@ -229,7 +229,7 @@ public static class CodeFormat
         {
             var json = Inflate(FromBase64Url(code[PrefixLength..]));
             CheckStrictJson(json);
-            payload = JObject.Parse(json);
+            payload = FormatJson.ParseObject(json);
             problem = CodeProblem.None;
             return true;
         }

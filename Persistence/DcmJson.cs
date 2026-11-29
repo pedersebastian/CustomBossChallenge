@@ -37,7 +37,7 @@ public static class DcmJson
     /// </summary>
     public static DailyChallengeModel? Deserialize(string json)
     {
-        var token = JToken.Parse(json);
+        var token = FormatJson.Parse(json);
         RemoveMetadata(token);
         var dcm = JsonConvert.DeserializeObject<DailyChallengeModel>(token.ToString(Newtonsoft.Json.Formatting.None),
             ReadSettings);
