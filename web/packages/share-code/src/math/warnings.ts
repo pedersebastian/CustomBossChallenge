@@ -186,8 +186,9 @@ export function setupWarnings(facts: SetupFacts): Warning[] {
   if (close.length > 0) warnings.push({ kind: "TiersClose", args: [close.map((pair) => `${pair.before}-${pair.after}`).join(", ")] });
 
   const cap = maxModelHealth(facts.bossHealth);
+  // The game multiplies the capped model by Boss Health, as the Tier Preview shows it (#330)
   if (Array.from({ length: tiers }, (_, i) => modelHealth(facts, i + 1)).some((health) => health !== null && health > cap))
-    warnings.push({ kind: "HealthCapped", args: [cap * Math.max(facts.bossHealth, 1)] });
+    warnings.push({ kind: "HealthCapped", args: [cap * facts.bossHealth] });
 
   const same = sameTiers(facts);
   if (same.length > 0) warnings.push({ kind: "SameTiers", args: [same.map((run) => `${run.first}-${run.last}`).join(", ")] });

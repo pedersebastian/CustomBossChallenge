@@ -149,8 +149,9 @@ public static class SetupWarnings
             warnings.Add(new Warning(SetupWarning.TiersClose, string.Join(", ", close.Select(pair => $"{pair.Before}-{pair.After}"))));
 
         var cap = TierMath.MaxModelHealth(facts.BossHealth);
+        // The game multiplies the capped model by Boss Health, as the Tier Preview shows it (#330)
         if (Enumerable.Range(1, tiers).Any(tier => ModelHealth(facts, tier) > cap))
-            warnings.Add(new Warning(SetupWarning.HealthCapped, (double) cap * Math.Max(facts.BossHealth, 1)));
+            warnings.Add(new Warning(SetupWarning.HealthCapped, (double) cap * facts.BossHealth));
 
         var same = SameTiers(facts);
         if (same.Count > 0)
