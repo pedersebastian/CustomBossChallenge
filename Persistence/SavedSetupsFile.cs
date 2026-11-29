@@ -36,17 +36,36 @@ public sealed class SavedSetupsFile
     }
 
     /// <summary>
-    /// The setups that could be read; none while the file comes from a newer version of the mod
+    /// A file that couldn't be read just now is logged once until it can be read again
     /// </summary>
-    public (List<SavedSetup> Setups, bool TooNew) Read()
+    private bool toldUnreadable;
+
+    /// <summary>
+    /// The setups that could be read; none while the file comes from a newer version of the mod, or while it can't be
+    /// read at all just now (<paramref name="Unreadable"/>), e.g. because another program has it locked. Neither may be
+    /// written over: the setups in it would be lost (#327).
+    /// </summary>
+    public (List<SavedSetup> Setups, bool TooNew, bool Unreadable) Read()
     {
-        if (!File.Exists(FilePath)) return ([], false);
+        if (!File.Exists(FilePath)) return ([], false, false);
+
+        byte[] bytes;
+        try
+        {
+            bytes = File.ReadAllBytes(FilePath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (!toldUnreadable) warn($"Can't read the saved setups {FilePath} right now: {e.Message}");
+            toldUnreadable = true;
+            return ([], false, true);
+        }
+        toldUnreadable = false;
 
         FormatRead<List<SavedSetup>> read;
         var badText = false;
         try
         {
-            var bytes = File.ReadAllBytes(FilePath);
             var start = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
             string text;
             try
@@ -71,10 +90,10 @@ public sealed class SavedSetupsFile
             case FormatProblem.TooNew:
                 if (!toldTooNew) warn($"Keeping {FilePath} from a newer version of the mod");
                 toldTooNew = true;
-                return ([], true);
+                return ([], true, false);
             case FormatProblem.Invalid:
                 KeepBroken($"Ignoring unreadable saved setups {FilePath}: {read.Error}");
-                return ([], false);
+                return ([], false, false);
         }
 
         if (badText || read.Changes.Count > 0)
@@ -82,7 +101,7 @@ public sealed class SavedSetupsFile
             KeepBroken($"Ignoring {read.Changes.Count} damaged saved setup(s) in {FilePath}" +
                        (badText ? ", which has text that isn't UTF-8" : ""));
         }
-        return (read.Value!, false);
+        return (read.Value!, false, false);
     }
 
     public void Write(List<SavedSetup> setups) => SafeFile.WriteAllText(FilePath, SavedSetupsFormat.Write(setups));

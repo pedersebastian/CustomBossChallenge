@@ -64,11 +64,12 @@ public sealed class SavedSetupsStore
     public bool Contains(string name) => Read().Setups.Any(setup => SavedSetupsFormat.Same(setup.Name, name));
 
     /// <summary>
-    /// Saves the setup under its challenge name, replacing a setup with the same name
+    /// Saves the setup under its challenge name, replacing a setup with the same name; throws an IOException when the
+    /// file can't be read or written
     /// </summary>
     public SaveResult Save(BossOptions options, DailyChallengeModel dcm)
     {
-        var (setups, tooNew) = Read();
+        var (setups, tooNew) = ReadToChange();
         if (tooNew) return SaveResult.TooNew;
 
         var name = NameOf(options, dcm);
@@ -96,18 +97,34 @@ public sealed class SavedSetupsStore
     }
 
     /// <summary>
-    /// Deletes the setup; false when there is none by that name, or the file comes from a newer version of the mod
+    /// Deletes the setup; false when there is none by that name, or the file comes from a newer version of the mod;
+    /// throws an IOException when the file can't be read or written
     /// </summary>
     public bool Delete(string name)
     {
-        var (setups, tooNew) = Read();
+        var (setups, tooNew) = ReadToChange();
         if (tooNew || setups.RemoveAll(setup => SavedSetupsFormat.Same(setup.Name, name)) == 0) return false;
 
         Write(setups);
         return true;
     }
 
-    private (List<SavedSetup> Setups, bool TooNew) Read() => file.Read();
+    private (List<SavedSetup> Setups, bool TooNew) Read()
+    {
+        var (setups, tooNew, _) = file.Read();
+        return (setups, tooNew);
+    }
+
+    /// <summary>
+    /// The setups to change and write back; a file that can't be read just now throws instead of reading as empty, so
+    /// the write doesn't replace the setups in it (#327)
+    /// </summary>
+    private (List<SavedSetup> Setups, bool TooNew) ReadToChange()
+    {
+        var (setups, tooNew, unreadable) = file.Read();
+        if (unreadable) throw new IOException($"{FilePath} can't be read right now, so it isn't written over");
+        return (setups, tooNew);
+    }
 
     private void Write(List<SavedSetup> setups) => file.Write(setups);
 }
