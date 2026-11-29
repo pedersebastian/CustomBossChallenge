@@ -490,6 +490,40 @@ public class PastEventsTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("99999999999999999999")]
+    [InlineData("-99999999999999999999")]
+    [InlineData("253402300800000")]
+    public void An_event_with_dates_out_of_range_is_skipped_instead_of_throwing(string date)
+    {
+        foreach (var field in new[] {"start", "end"})
+        {
+            var bundle = JObject.Parse(Bundle(only: e => (string?) e["id"] == "Lych47_m5zq59de"));
+            var broken = (JObject) bundle["events"]![0]!.DeepClone();
+            broken[field] = JToken.Parse(date);
+            broken["id"] = "Broken";
+            ((JArray) bundle["events"]!).Add(broken);
+
+            var read = PastEventsFormat.Read(bundle.ToString());
+            var pastEvent = Assert.Single(read.Value!.Events);
+            Assert.Equal("Lych47_m5zq59de", pastEvent.Id);
+            Assert.Contains(read.Changes, change => change.Contains("Broken"));
+        }
+    }
+
+    [Fact]
+    public void A_cache_with_a_date_out_of_range_still_loads_its_other_events()
+    {
+        var bundle = JObject.Parse(Bundle());
+        bundle["events"]![0]!["start"] = JToken.Parse("99999999999999999999");
+        var store = Store(Bundle("2026-11-01T00:00:00Z"));
+        Directory.CreateDirectory(Path.GetDirectoryName(store.CachePath)!);
+        File.WriteAllText(store.CachePath, bundle.ToString());
+        store.Load();
+        Assert.NotNull(store.Current);
+        Assert.NotEmpty(store.Current!.Events);
+    }
+
     [Fact]
     public void A_cache_that_cant_be_read_sends_no_ETag_so_it_is_replaced()
     {
