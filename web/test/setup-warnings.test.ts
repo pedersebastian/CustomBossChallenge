@@ -97,9 +97,10 @@ describe("the warnings, like the C# tests", () => {
     expect(warning?.args[0]).toBe(2e9);
   });
 
-  it("doesn't lower the limit for a Boss Health below 100 %", () => {
+  // Below 100 % the model keeps its own limit, and Boss Health lowers the health the tier gets (#330)
+  it("says the lower health a tier gets with a Boss Health below 100 %", () => {
     const warning = setupWarnings(setupFacts({ bossHealth: 0.5, tierBases: bases(5, 1e10) })).find((w) => w.kind === "HealthCapped");
-    expect(warning?.args[0]).toBe(2e9);
+    expect(warning?.args[0]).toBe(1e9);
   });
 
   it("finds nothing capped or the same without the boss models", () =>

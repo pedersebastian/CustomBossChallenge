@@ -43,7 +43,7 @@ public sealed class SavedSetupsFileTests : IDisposable
         System.IO.File.WriteAllText(FilePath, text);
         var file = File();
 
-        var (setups, _) = file.Read();
+        var (setups, _, _) = file.Read();
         Assert.Equal(["Good one", "Good two"], setups.Select(setup => setup.Name));
         setups.Add(New("New one"));
         file.Write(setups);
@@ -61,7 +61,7 @@ public sealed class SavedSetupsFileTests : IDisposable
         System.IO.File.WriteAllText(FilePath, text);
         var file = File();
 
-        var (setups, _) = file.Read();
+        var (setups, _, _) = file.Read();
         Assert.Empty(setups);
         file.Write([New("New one")]);
 
@@ -78,7 +78,7 @@ public sealed class SavedSetupsFileTests : IDisposable
         System.IO.File.WriteAllBytes(FilePath, bytes);
         var file = File();
 
-        var (setups, _) = file.Read();
+        var (setups, _, _) = file.Read();
         file.Write(setups);
 
         Assert.Equal(bytes, System.IO.File.ReadAllBytes(Assert.Single(Copies())));
@@ -103,7 +103,7 @@ public sealed class SavedSetupsFileTests : IDisposable
         System.IO.File.WriteAllText(FilePath, FileWith(Entry("Good one"), Entry("Good two")));
         var file = File();
 
-        var (setups, _) = file.Read();
+        var (setups, _, _) = file.Read();
         file.Write(setups);
 
         Assert.Empty(Copies());
@@ -127,5 +127,27 @@ public sealed class SavedSetupsFileTests : IDisposable
 
         Assert.Empty(file.Read().Setups);
         Assert.Single(Copies());
+    }
+
+    [Fact]
+    public void A_locked_file_reads_as_unreadable_and_is_not_copied()
+    {
+        var text = FileWith(Entry("Old one"));
+        System.IO.File.WriteAllText(FilePath, text);
+        var file = File();
+
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var (setups, tooNew, unreadable) = file.Read();
+            Assert.Empty(setups);
+            Assert.False(tooNew);
+            Assert.True(unreadable);
+            file.Read();
+        }
+
+        Assert.Empty(Copies());
+        Assert.Single(warnings);
+        Assert.Equal(["Old one"], file.Read().Setups.Select(setup => setup.Name));
+        Assert.Equal(text, System.IO.File.ReadAllText(FilePath));
     }
 }

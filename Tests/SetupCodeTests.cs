@@ -76,6 +76,17 @@ public class SetupCodeTest : CustomBossTest
         Assert(again == code, "Encoding a decoded setup must give the same code:\n" +
                               $"{SetupCode.Contents(code)}\n{SetupCode.Contents(again)}");
 
+        // A name that looks like a date stays text, in a code and in the files' challenge JSON, as on the website (#328)
+        foreach (var dateName in new[] {"2026-11-29T18:00:00", "2026-11-29T18:00:00+05:00", "/Date(0)/"})
+        {
+            var dated = CustomEditorDcm();
+            dated.name = dateName;
+            Assert(SetupCode.TryDecode(SetupCode.Encode(new BossOptions(), dated), out _, out var datedDcm, out _),
+                $"The code with the name {dateName} decodes");
+            AssertEquals(datedDcm!.name, dateName, "A date-shaped name in a code");
+            AssertEquals(DcmJson.Deserialize(DcmJson.Serialize(dated))?.name, dateName, "A date-shaped name in the challenge JSON");
+        }
+
         // Values out of range are brought back into range, like a hand edited setup file
         Assert(SetupCode.TryDecode(SetupCode.Encode(new BossOptions {Tiers = 50, SkullCount = -4}, dcm),
             out var odd, out _, out _), "A code with odd values must still load");

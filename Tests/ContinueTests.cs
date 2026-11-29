@@ -8,6 +8,7 @@ using CustomBossChallenge.Creator;
 using CustomBossChallenge.Menus;
 using CustomBossChallenge.Persistence;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Models.ServerEvents;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.Menu;
 using Il2CppAssets.Scripts.Unity.UI_New.ChallengeEditor;
@@ -328,6 +329,24 @@ public class UnusableContinueTest : ContinueTestBase
             yield return WaitForBossCreator();
             yield return ToMainMenu();
 
+            // A file another program has open for writing isn't broken: it stays in place, the player is told to try
+            // again, and the Boss Creator stays closed so no new game is played over it (#327)
+            if (File.Exists(store.BrokenPath)) File.Delete(store.BrokenPath);
+            store.Save(options, dcm, new[] {new RoundSnapshot(42, 1, "not json")});
+            using (new FileStream(store.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+            {
+                AssertEquals(store.Load().Problem, ContinueProblem.Unreadable, "A file open for writing can't be read just now");
+                Assert(store.Exists && !File.Exists(store.BrokenPath), "A file that can't be read just now stays in place");
+                ClickBossCreator();
+                yield return WaitForPopup(found => popup = found);
+                Assert(popup!.body.Shows(ScreenText.Plain(Texts.UnfinishedGameUnreadable.T())), $"Popup for a locked file: {popup.body.Shown()}");
+                yield return ClosePopup(popup, true);
+                yield return new WaitForSecondsRealtime(1);
+                Assert(Object.FindObjectOfType<ChallengeEditor>() == null, "The Boss Creator stays closed while the game can't be read");
+            }
+            AssertEquals(store.Load().Problem, ContinueProblem.Unusable, "Once free, the file is read as before");
+            if (File.Exists(store.BrokenPath)) File.Delete(store.BrokenPath);
+
             // A file that can't be read at all says where it was kept, and OK opens the Boss Creator
             File.WriteAllText(store.FilePath, "{ not json");
             ClickBossCreator();
@@ -396,6 +415,13 @@ public class ContinueTest : ContinueTestBase
         AssertEquals(after, before, "The continued game");
         AssertCustomGame(options);
         AssertEquals(CustomBossState.HighestDefeatedTier, 1, "Defeated tiers of the continued game");
+        // The bosses copied after a continued game come from the setup, not from the challenge as the game plays it (#326)
+        var lastDcm = AssertNotNull(LastGame.Dcm, "The continued game is the last game")!;
+        Assert(!ConfigApplier.IsMarked(lastDcm), $"The last game's name has no marker: {lastDcm.name}");
+        AssertEquals(lastDcm.startRules.endRound, DailyChallengeModel.CreateDefaultEditorModel().startRules.endRound,
+            "The last game's end round is the setup's, not the one the game plays to");
+        var countdown = TierCountdownTest.CountdownProblem(2, options.Tiers);
+        Assert(countdown == null, $"The continued game counts down to tier 2: {countdown}");
         Assert(CustomBossRetries.HasLastRound(latest), "Retry Last Round must survive closing the game");
         AssertNotNull(CustomBossRetries.SaveFor(40), "Tier 1's checkpoint must survive closing the game");
 

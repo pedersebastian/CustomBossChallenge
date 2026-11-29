@@ -9,7 +9,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.15.2] - 2026-11-29
+
+### Fixed
+
+- **Undo after Reset Boss** (#324): Ctrl+Z after Reset Boss brought the boss back, but not what the other tab
+  remembered: Standard's Boss Speed, Boss Health and skulls, or the bosses per tier in Advanced Mode. Undo now brings
+  those back too.
+- **A Random tier's boss stays a secret with the keys** (#325): in a tier's picker that showed Random ticked, the first
+  arrow or Tab press framed the boss Random had picked. The keys now start on Random.
+- **Copy These Bosses after Continue** (#326): after a continued game the copied code named the setup with
+  "(Custom)" and carried the round the game was played to, unlike the code the same game gave when started with Play.
+  Both codes are now the same.
+- **Saved setups are kept when the file is busy** (#327): when another program had SavedSetups.json open for a
+  moment, the list read as empty and the next Save kept only the new setup. Saving and deleting now show the file
+  error instead and leave the file alone.
+- **An unfinished game is kept when the file is busy**: when another program had Continue.json open, the game was put
+  aside as broken and couldn't be continued. The Boss Creator button now says to wait a moment and try again, and
+  keeps the game.
+- **Names that look like a date** (#328): a challenge named like a date and time, e.g. "2026-11-29T18:00:00", lost
+  its name when the mod read its code, while the website kept it. Such names now stay as they are.
+- **Past Events with a damaged download** (#329): a saved copy of the past events with a date far out of range left
+  the Past Events list empty until the file was deleted. That event is now skipped and the rest are shown.
+- **The health limit warning with Boss Health below 100 %** (#330): the warning said health stops at 2.0B per tier,
+  while the Tier Preview and the game stop at the lower health Boss Health gives, e.g. 1.0B at 50 %. The warning, in
+  the mod and on the website, now says the same as the Tier Preview.
+- **Random tiers in the very hard warning** (#331): with Elite on, Random tiers that aren't Elite counted as Elite,
+  which could show the very hard warning for a setup without an Elite boss. They now count as the game plays them, in
+  the mod and on the website.
+
+## [2.15.1] - 2026-11-28
+
+### Fixed
+
+- **Diamondback 6 on the website** (#320): the website's code, link and Studio for this past event started the game
+  with 1 life of its 200 (Elite: 100), listed "Max towers 0" and rated it one star harder. Like the mod since 2.13, the
+  website now reads the 0 max lives and 0 max towers in its rules from Ninja Kiwi as the game's default. A shared test
+  case now holds the event, so the mod and the website are checked against each other on it.
+- **What's New after a test build** (#321): a recorded version like `2.15.0-beta` wasn't read, so What's New would
+  show again at every start. Prerelease and build versions now count as their release. What's New opened twice at once
+  also no longer leaves the second popup without its list.
+
+## [2.15.0] - 2026-11-28
+
 ### Added
+
+- **Boss Speed and Boss Health are easier to tell apart** (#306): every speed row in the Boss Creator (Boss Speed,
+  Speed per Tier and a tier's own speed in Advanced Mode) now has the fast-forward arrows, and every health row the
+  heart, also in the Rules panel. Moving one of these sliders briefly lifts the matching line on the Tier Preview's
+  cards, on every card or, from a tier's picker, on that tier's card, so a slider moved by mistake shows at once. The
+  website's Studio lifts the line too.
+
+- **The countdown names the next tier** (#307): between bosses the boss panel says which tier comes next and how
+  many there are, e.g. "Tier 3/6 Appears In: 5 Rounds", in place of the game's "Boss Appears In". It names no boss,
+  so a Random boss stays a secret, and a normal Boss Challenge keeps the game's own text.
 
 - **Mystery map effects for a secret boss** (#285): while a boss Random picked is still a secret, the map shows the
   mod's own effects in place of the boss's: a soft haze coming in from the screen's edges with a few pips twinkling in
@@ -781,7 +834,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.14.0...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.2...HEAD
+[2.15.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.1...2.15.2
+[2.15.1]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.0...2.15.1
+[2.15.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.14.0...2.15.0
 [2.14.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.13.0...2.14.0
 [2.13.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.12.0...2.13.0
 [2.12.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.11.0...2.12.0

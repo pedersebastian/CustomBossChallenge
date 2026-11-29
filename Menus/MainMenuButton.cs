@@ -147,6 +147,12 @@ public static class MainMenuButton
             ShowUnusableGame(load.Lost);
             return;
         }
+        if (load.Problem == ContinueProblem.Unreadable)
+        {
+            // The Boss Creator stays closed: a new game played now would write over the unfinished one
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(Texts.UnfinishedGameUnreadable.T(), null));
+            return;
+        }
         if (game == null)
         {
             BossMode.Enter();

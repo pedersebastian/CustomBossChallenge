@@ -163,13 +163,37 @@ public static class PastEventsFormat
             return null;
         }
 
+        // A broken cache's date too big for a long, or for a DateTime, would throw out of the read or the list (#329)
+        if (Milliseconds(start) is not { } startMs || Milliseconds(end) is not { } endMs)
+        {
+            why = $"skipped {id}: dates out of range";
+            return null;
+        }
+
         return new PastEvent(
-            id, name, Text(e, "displayName") ?? name, boss.ToLowerInvariant(), (long) start, (long) end,
+            id, name, Text(e, "displayName") ?? name, boss.ToLowerInvariant(), startMs, endMs,
             Scoring(e, "normalScoringType"), Scoring(e, "eliteScoringType"),
             e["lossy"] is JArray lossy && lossy.Any(token => (string?) token == "dates"),
             e["standard"] as JObject, e["elite"] as JObject,
             Ids(e["replaces"]), Ids(e["replacedBy"]));
     }
+
+    /// <summary>A Unix time in milliseconds that a DateTimeOffset can hold, or null</summary>
+    private static long? Milliseconds(JToken token)
+    {
+        try
+        {
+            var ms = (long) token;
+            return ms >= MinMilliseconds && ms <= MaxMilliseconds ? ms : null;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+    }
+
+    private static readonly long MinMilliseconds = DateTimeOffset.MinValue.ToUnixTimeMilliseconds();
+    private static readonly long MaxMilliseconds = DateTimeOffset.MaxValue.ToUnixTimeMilliseconds();
 
     private static string? Text(JObject e, string field) =>
         e[field] is {Type: JTokenType.String} token && (string?) token is {Length: > 0} text ? text : null;

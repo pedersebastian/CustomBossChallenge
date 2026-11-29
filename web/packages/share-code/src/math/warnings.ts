@@ -186,8 +186,9 @@ export function setupWarnings(facts: SetupFacts): Warning[] {
   if (close.length > 0) warnings.push({ kind: "TiersClose", args: [close.map((pair) => `${pair.before}-${pair.after}`).join(", ")] });
 
   const cap = maxModelHealth(facts.bossHealth);
+  // The game multiplies the capped model by Boss Health, as the Tier Preview shows it (#330)
   if (Array.from({ length: tiers }, (_, i) => modelHealth(facts, i + 1)).some((health) => health !== null && health > cap))
-    warnings.push({ kind: "HealthCapped", args: [cap * Math.max(facts.bossHealth, 1)] });
+    warnings.push({ kind: "HealthCapped", args: [cap * facts.bossHealth] });
 
   const same = sameTiers(facts);
   if (same.length > 0) warnings.push({ kind: "SameTiers", args: [same.map((run) => `${run.first}-${run.last}`).join(", ")] });
@@ -301,8 +302,9 @@ export function difficulty(facts: SetupFacts): number {
     (lastEntry.speed / 100) *
     Math.max(facts.bossSpeed, 0.01);
   const elite = Array.from({ length: last }, (_, i) => i + 1).some((tier) => {
+    // A Random tier keeps its own Elite in the game; bossOf gives it the setup's (#331)
     const entry = entryOf(options, tier);
-    return bossOf(options, tier).elite || (entry.boss === "Random" && entry.elite);
+    return entry.boss === "Random" ? entry.elite : bossOf(options, tier).elite;
   });
 
   let score =

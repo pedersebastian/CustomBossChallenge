@@ -166,12 +166,21 @@ public sealed class TierBossPicker
 
         // The editor's own rows, shrunk to fit the window; a run of changes is one step for Undo
         var template = section.SliderTemplate;
-        Speed = Fit(SliderRow.Clone(template, Panel.transform, "Speed", Texts.BossSpeed.T(), VanillaSprites.FasterBossIcon,
+        // The same icons as the editor's speed and health rows, and the same lift of the tier's card line (#306)
+        Speed = Fit(SliderRow.Clone(template, Panel.transform, "Speed", Texts.BossSpeed.T(), EditorRows.SpeedIcon,
             TierBossMath.MinSpeed, TierBossMath.MaxSpeed, TierBossMath.ValueStep, TierBossMath.Normal, value => ShownNumber.Whole(value) + " %",
-            value => SetValues(Shown() with {Speed = (int) value}, "Speed")));
-        Health = Fit(SliderRow.Clone(template, Panel.transform, "Health", Texts.BossHealth.T(), VanillaSprites.BossBoostIcon,
+            value =>
+            {
+                SetValues(Shown() with {Speed = (int) value}, "Speed");
+                section.Strip.Flash(TierStrip.Line.Speed, Tier);
+            }));
+        Health = Fit(SliderRow.Clone(template, Panel.transform, "Health", Texts.BossHealth.T(), EditorRows.HealthIcon,
             HealthSteps.LastPosition, BossEditorSection.HealthSliderSteps, TierBossMath.Normal, value => ShownNumber.Whole(value) + " %",
-            value => SetValues(Shown() with {Health = (int) value}, "Health")));
+            value =>
+            {
+                SetValues(Shown() with {Health = (int) value}, "Health");
+                section.Strip.Flash(TierStrip.Line.Health, Tier);
+            }));
 
         skullModeRow = Fit(EditorRows.LabelRow(template, Panel.transform, "SkullModeRow", Texts.Skulls.T(), VanillaSprites.CrossboneSkull));
         var modes = new Il2CppSystem.Collections.Generic.List<string>();
@@ -318,8 +327,7 @@ public sealed class TierBossPicker
     public void Show()
     {
         var shown = Shown();
-        // A boss a game picked at random, from a code, shows as Random until the game reaches it (#270)
-        var ticked = Creator.BossMode.Options.WasRandom(Tier) ? TierBossMath.Random : shown.Boss;
+        var ticked = Ticked();
         foreach (var (choice, button) in Choices)
         {
             button.Image.SetSprite(choice == TierBossMath.Random
@@ -425,16 +433,21 @@ public sealed class TierBossPicker
         }
     }
 
+    /// <summary>
+    /// The choice the picker ticks: the tier's boss, or Random for a boss a game picked at random, from a code, until
+    /// the game reaches it (#270)
+    /// </summary>
+    private string Ticked() => Creator.BossMode.Options.WasRandom(Tier) ? TierBossMath.Random : Shown().Boss;
+
     private SliderRow? FocusedSlider() =>
         Focused < 0 ? null : new[] {Speed, Health, SkullCount}.FirstOrDefault(slider => slider.Row == Stops[Focused]);
 
     private void Move(int step)
     {
-        // The first press starts on the tier's own boss
+        // The first press starts on the ticked choice, so Random keeps a randomly picked boss a secret (#325)
         if (Focused < 0)
         {
-            var shown = Array.IndexOf(TierBossMath.Choices, Shown().Boss);
-            Focused = Math.Max(shown, 0);
+            Focused = Math.Max(Array.IndexOf(TierBossMath.Choices, Ticked()), 0);
         }
         else
         {

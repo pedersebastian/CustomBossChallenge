@@ -204,6 +204,24 @@ public class CodeFormatTests
     }
 
     [Theory]
+    [InlineData("2026-11-29T18:00:00")]
+    [InlineData("2026-11-29T18:00:00+05:00")]
+    [InlineData("/Date(0)/")]
+    public void A_name_that_looks_like_a_date_stays_the_name(string name)
+    {
+        // Newtonsoft reads such text as a date by default, and a date isn't a name, so it was dropped (#328)
+        var json = new JObject {["o"] = new JObject(), ["c"] = new JObject {["name"] = name}}.ToString(Formatting.None);
+        Assert.True(CodeFormat.TryUnpack(CodeFormat.Pack(json, CodeFormat.Version2Prefix), out var payload, out _, out _));
+
+        var defaults = (JObject) JObject.Parse(WebFile("src", "data", "game.json"))["defaultChallenge"]!;
+        var dropped = new List<string>();
+        var kept = CodeFormat.FilterChallenge((JObject) payload["c"]!, defaults, dropped);
+        Assert.Empty(dropped);
+        Assert.Equal(JTokenType.String, kept["name"]!.Type);
+        Assert.Equal(name, (string?) kept["name"]);
+    }
+
+    [Theory]
     [InlineData("{\"o\":{},\"c\":{\"bloonModifiers\":{\"speedMultiplier\":NaN}}}")]
     [InlineData("{\"o\":{},\"c\":{\"cash\":Infinity}}")]
     [InlineData("{\"o\":{},\"c\":{\"cash\":-Infinity}}")]
