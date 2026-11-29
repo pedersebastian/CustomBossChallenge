@@ -1446,16 +1446,17 @@ public sealed class BossEditorSection
     {
         var defaults = new BossOptions();
         var standard = standardValues ?? TierBoss.Follows;
-        lastTierBosses = null;
-        standardValues = null;
+
+        // The tabs are forgotten only after the step for Undo is saved, so Undo brings them back too (#324)
         if (!BossMode.Options.Mixed)
         {
-            ResetOptions(o => o with {Boss = defaults.Boss, Elite = defaults.Elite});
+            if (ResetOptions(o => o with {Boss = defaults.Boss, Elite = defaults.Elite})) ForgetAdvanced();
             return;
         }
 
         // Standard's speed, health and skulls come back with it, in the same step for Undo
         BossHistory.RecordChange(Editor, null);
+        ForgetAdvanced();
         SetBossValues(standard);
         BossMode.Options = BossMode.Options with {Boss = defaults.Boss, Elite = defaults.Elite, TierBosses = null};
         Load(Editor.dcm, BossMode.Options);
@@ -1595,15 +1596,16 @@ public sealed class BossEditorSection
     public void ResetCustomSkulls() => ResetOptions(o => o with {CustomSkulls = new BossOptions().CustomSkulls});
 
     /// <summary>
-    /// A reset of some options: one step for Undo, shown right away
+    /// A reset of some options: one step for Undo, shown right away; false if nothing changed
     /// </summary>
-    private void ResetOptions(Func<BossOptions, BossOptions> change)
+    private bool ResetOptions(Func<BossOptions, BossOptions> change)
     {
         var changed = change(BossMode.Options);
-        if (changed == BossMode.Options) return;
+        if (changed == BossMode.Options) return false;
         BossHistory.RecordChange(Editor, null);
         BossMode.Options = changed;
         Load(Editor.dcm, changed);
+        return true;
     }
 
     /// <summary>
