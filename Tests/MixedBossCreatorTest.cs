@@ -382,6 +382,33 @@ public class MixedBossCreatorTest : CustomBossTest
         section.SetAdvanced(false);
         Assert(Approximately(Speed(), 2), $"C: Standard after Undo still brings back its 200 %: {Speed()}");
 
+        // D: Undo of Reset Boss brings back what the tabs remembered before it (#324), first Standard's 200 % and skulls
+        section.ResetAll();
+        section.BossSpeed.Slider.value = 200;
+        BossMode.Options = BossMode.Options with {SkullMode = SkullMode.EvenlySpaced, SkullCount = 5};
+        section.SetAdvanced(true);
+        section.ResetBoss();
+        Assert(!BossMode.Options.Mixed, "D: Reset Boss goes back to Standard");
+        BossHistory.Undo(editor);
+        Assert(BossMode.Options.Mixed, "D: Undo of Reset Boss goes back to Advanced");
+        section.SetAdvanced(false);
+        Assert(Approximately(Speed(), 2), $"D: Standard after Undo of Reset Boss brings back its 200 %: {Speed()}");
+        AssertEquals((BossMode.Options.SkullMode, BossMode.Options.SkullCount), (SkullMode.EvenlySpaced, 5),
+            "D: Standard after Undo of Reset Boss brings back its skulls");
+
+        // D: then the lineup Advanced remembered while Standard has Lych
+        section.ResetAll();
+        section.SetAdvanced(true);
+        section.SetTierBoss(2, new TierBoss(nameof(BossType.Vortex), false));
+        var vortex = BossMode.Options.TierBosses;
+        section.SetAdvanced(false);
+        section.BossButtons[BossType.Lych].Button.onClick.Invoke();
+        section.ResetBoss();
+        BossHistory.Undo(editor);
+        AssertEquals(BossMode.Options.Boss, BossType.Lych, "D: Undo of Reset Boss brings back Lych");
+        section.SetAdvanced(true);
+        AssertEquals(BossMode.Options.TierBosses, vortex, "D: Advanced after Undo of Reset Boss brings back the lineup");
+
         // One setup still keeps its lineup while the tabs switch back and forth
         section.SetAdvanced(true);
         var lineup = BossMode.Options.TierBosses;
