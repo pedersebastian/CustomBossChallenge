@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 
 namespace CustomBossChallenge.Persistence;
 
@@ -41,8 +43,31 @@ internal static class FormatJson
     public static readonly JsonSerializerSettings WithEnumNames = new()
     {
         Formatting = Formatting.Indented,
+        DateParseHandling = DateParseHandling.None,
         Converters = {new StringEnumConverter()}
     };
 
-    public static readonly JsonSerializerSettings Plain = new() {Formatting = Formatting.Indented};
+    public static readonly JsonSerializerSettings Plain = new()
+    {
+        Formatting = Formatting.Indented, DateParseHandling = DateParseHandling.None
+    };
+
+    /// <summary>
+    /// Like <see cref="JToken.Parse(string)"/>, but text that looks like a date stays text. Newtonsoft turns a string such
+    /// as "2026-11-29T18:00:00" into a date by default, which drops or changes a challenge name the website keeps (#328).
+    /// </summary>
+    public static JToken Parse(string json)
+    {
+        using var reader = new JsonTextReader(new StringReader(json)) {DateParseHandling = DateParseHandling.None};
+        var token = JToken.ReadFrom(reader);
+        while (reader.Read())
+        {
+            if (reader.TokenType != JsonToken.Comment) throw new JsonReaderException("Additional text found in the JSON");
+        }
+        return token;
+    }
+
+    /// <summary>Like <see cref="JObject.Parse(string)"/>, with text that looks like a date kept as text</summary>
+    public static JObject ParseObject(string json) =>
+        Parse(json) as JObject ?? throw new JsonReaderException("The JSON isn't an object");
 }
