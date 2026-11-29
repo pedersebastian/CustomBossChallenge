@@ -137,6 +137,15 @@ public class SetupWarningsTests
     }
 
     [Fact]
+    public void HealthCapped_says_the_lower_health_a_tier_gets_with_boss_health_below_100()
+    {
+        // Below 100 % the model keeps its own limit, and Boss Health lowers the health the tier gets (#330)
+        var facts = new SetupFacts {BossHealth = 0.5, TierBases = Bases(5, 1e10)};
+        var warning = SetupWarnings.Check(facts).First(w => w.Kind == SetupWarning.HealthCapped);
+        Assert.Equal(1e9, (double) warning.Args[0], 0);
+    }
+
+    [Fact]
     public void Nothing_is_capped_or_the_same_without_the_boss_models() =>
         Assert.Equal("", Kinds(new SetupFacts {Options = new BossOptions {Tiers = 10, SpeedPerTier = 50, HealthPerTier = 200}})
             .Replace("HardSetup", "").Trim(','));
