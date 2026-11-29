@@ -42,6 +42,7 @@
   "CustomBossChallenge-UnfinishedGameQuestion": "La tua partita personalizzata {0} ({2} livelli) è stata lasciata al round {1}. Continuarla o creare un nuovo boss? La partita incompiuta viene sostituita quando ne giochi una nuova.",
   "CustomBossChallenge-UnfinishedGameLost": "La tua partita personalizzata {0} ({2} livelli) è stata lasciata al round {1}, ma non può essere continuata con questa versione di BTD6. Carica la sua configurazione per rigiocarla dall'inizio, o crea un nuovo boss.",
   "CustomBossChallenge-UnfinishedGameBroken": "La tua partita personalizzata incompiuta non è stata letta e non può essere continuata. Il file è stato conservato come {0}.",
+  "CustomBossChallenge-UnfinishedGameUnreadable": "La tua partita personalizzata incompiuta non può essere letta in questo momento, forse perché un altro programma ha il file aperto. Aspetta un attimo e riprova.",
   "CustomBossChallenge-LoadGameSetup": "Carica configurazione",
   "CustomBossChallenge-ContinueGame": "Continua",
   "CustomBossChallenge-NewGame": "Nuovo boss",

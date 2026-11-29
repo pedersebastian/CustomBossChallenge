@@ -329,6 +329,24 @@ public class UnusableContinueTest : ContinueTestBase
             yield return WaitForBossCreator();
             yield return ToMainMenu();
 
+            // A file another program has open for writing isn't broken: it stays in place, the player is told to try
+            // again, and the Boss Creator stays closed so no new game is played over it (#327)
+            if (File.Exists(store.BrokenPath)) File.Delete(store.BrokenPath);
+            store.Save(options, dcm, new[] {new RoundSnapshot(42, 1, "not json")});
+            using (new FileStream(store.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+            {
+                AssertEquals(store.Load().Problem, ContinueProblem.Unreadable, "A file open for writing can't be read just now");
+                Assert(store.Exists && !File.Exists(store.BrokenPath), "A file that can't be read just now stays in place");
+                ClickBossCreator();
+                yield return WaitForPopup(found => popup = found);
+                Assert(popup!.body.Shows(ScreenText.Plain(Texts.UnfinishedGameUnreadable.T())), $"Popup for a locked file: {popup.body.Shown()}");
+                yield return ClosePopup(popup, true);
+                yield return new WaitForSecondsRealtime(1);
+                Assert(Object.FindObjectOfType<ChallengeEditor>() == null, "The Boss Creator stays closed while the game can't be read");
+            }
+            AssertEquals(store.Load().Problem, ContinueProblem.Unusable, "Once free, the file is read as before");
+            if (File.Exists(store.BrokenPath)) File.Delete(store.BrokenPath);
+
             // A file that can't be read at all says where it was kept, and OK opens the Boss Creator
             File.WriteAllText(store.FilePath, "{ not json");
             ClickBossCreator();

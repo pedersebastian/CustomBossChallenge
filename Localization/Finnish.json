@@ -42,6 +42,7 @@
   "CustomBossChallenge-UnfinishedGameQuestion": "Mukautettu pelisi {0} ({2} tasoa) jäi kierrokselle {1}. Jatketaanko sitä vai tehdäänkö uusi pomo? Keskeneräinen peli korvataan, kun pelaat uuden.",
   "CustomBossChallenge-UnfinishedGameLost": "Mukautettu pelisi {0} ({2} tasoa) jäi kierrokselle {1}, mutta sitä ei voi jatkaa tällä BTD6:n versiolla. Lataa sen asetukset pelataksesi sen alusta uudelleen, tai tee uusi pomo.",
   "CustomBossChallenge-UnfinishedGameBroken": "Keskeneräistä mukautettua peliäsi ei voitu lukea eikä sitä voi jatkaa. Tiedosto säilytettiin nimellä {0}.",
+  "CustomBossChallenge-UnfinishedGameUnreadable": "Keskeneräistä mukautettua peliäsi ei voi lukea juuri nyt, ehkä koska toinen ohjelma pitää tiedostoa auki. Odota hetki ja yritä uudelleen.",
   "CustomBossChallenge-LoadGameSetup": "Lataa asetukset",
   "CustomBossChallenge-ContinueGame": "Jatka",
   "CustomBossChallenge-NewGame": "Uusi pomo",

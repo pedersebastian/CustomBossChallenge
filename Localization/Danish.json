@@ -42,6 +42,7 @@
   "CustomBossChallenge-UnfinishedGameQuestion": "Dit brugerdefinerede spil {0} ({2} niveauer) blev forladt på runde {1}. Vil du fortsætte det eller lave en ny boss? Det ufærdige spil erstattes, når du spiller et nyt.",
   "CustomBossChallenge-UnfinishedGameLost": "Dit brugerdefinerede spil {0} ({2} niveauer) blev forladt på runde {1}, men det kan ikke fortsættes med denne version af BTD6. Indlæs dets opsætning for at spille det igen fra starten, eller lav en ny boss.",
   "CustomBossChallenge-UnfinishedGameBroken": "Dit ufærdige brugerdefinerede spil kunne ikke læses og kan ikke fortsættes. Filen blev gemt som {0}.",
+  "CustomBossChallenge-UnfinishedGameUnreadable": "Dit ufærdige brugerdefinerede spil kan ikke læses lige nu, måske fordi et andet program har filen åben. Vent et øjeblik, og prøv igen.",
   "CustomBossChallenge-LoadGameSetup": "Indlæs opsætning",
   "CustomBossChallenge-ContinueGame": "Fortsæt",
   "CustomBossChallenge-NewGame": "Ny boss",

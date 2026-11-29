@@ -42,6 +42,7 @@
   "CustomBossChallenge-UnfinishedGameQuestion": "Je aangepaste spel {0} ({2} tiers) is achtergelaten in ronde {1}. Doorgaan, of een nieuwe baas maken? Het onvoltooide spel wordt vervangen zodra je een nieuw spel speelt.",
   "CustomBossChallenge-UnfinishedGameLost": "Je aangepaste spel {0} ({2} tiers) is achtergelaten in ronde {1}, maar kan niet worden voortgezet met deze versie van BTD6. Laad de instellingen om het opnieuw vanaf het begin te spelen, of maak een nieuwe baas.",
   "CustomBossChallenge-UnfinishedGameBroken": "Je onvoltooide aangepaste spel kon niet worden gelezen en kan niet worden voortgezet. Het bestand is bewaard als {0}.",
+  "CustomBossChallenge-UnfinishedGameUnreadable": "Je onvoltooide aangepaste spel kan nu niet worden gelezen, misschien omdat een ander programma het bestand open heeft. Wacht even en probeer het opnieuw.",
   "CustomBossChallenge-LoadGameSetup": "Instellingen laden",
   "CustomBossChallenge-ContinueGame": "Doorgaan",
   "CustomBossChallenge-NewGame": "Nieuwe baas",
