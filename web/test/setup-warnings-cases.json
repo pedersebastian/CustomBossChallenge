@@ -263,6 +263,18 @@
       "difficulty": 0
     },
     {
+      "name": "Random tiers that aren't Elite, with the setup's Elite on (#331)",
+      "facts": {"Options": {"Elite": true, "TierBosses": "Random,Random,Random,Random,Random"}},
+      "warnings": [],
+      "difficulty": 0
+    },
+    {
+      "name": "A Random Elite tier among tiers that follow a setup without Elite",
+      "facts": {"Options": {"Elite": false, "TierBosses": "Random,RandomElite,Random"}},
+      "warnings": [],
+      "difficulty": 1.5
+    },
+    {
       "name": "The last tier with twice the health",
       "facts": {"Options": {"TierBosses": ",,,,@100/200"}},
       "warnings": [],

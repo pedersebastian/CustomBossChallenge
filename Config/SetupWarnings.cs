@@ -256,7 +256,9 @@ public static class SetupWarnings
                    Math.Max(facts.BossHealth, 0.01) *
                    TierMath.SpeedFactor(last, options.SpeedPerTier) * options.TierSpeedFactor(last) *
                    Math.Max(facts.BossSpeed, 0.01);
-        var elite = Enumerable.Range(1, last).Any(tier => options.BossOf(tier).Elite || options.EntryOf(tier).IsRandom && options.EntryOf(tier).Elite);
+        // A Random tier keeps its own Elite in the game; BossOf gives it the setup's (#331)
+        var elite = Enumerable.Range(1, last).Any(tier =>
+            options.EntryOf(tier) is {IsRandom: true} entry ? entry.Elite : options.BossOf(tier).Elite);
 
         var score = Log(boss) + (elite ? 1.5 : 0) +
                     Log(facts.BloonHealth) + Log(facts.MoabHealth) + Log(facts.BloonSpeed) + Log(facts.MoabSpeed);

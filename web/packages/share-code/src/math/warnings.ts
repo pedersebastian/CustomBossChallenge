@@ -302,8 +302,9 @@ export function difficulty(facts: SetupFacts): number {
     (lastEntry.speed / 100) *
     Math.max(facts.bossSpeed, 0.01);
   const elite = Array.from({ length: last }, (_, i) => i + 1).some((tier) => {
+    // A Random tier keeps its own Elite in the game; bossOf gives it the setup's (#331)
     const entry = entryOf(options, tier);
-    return bossOf(options, tier).elite || (entry.boss === "Random" && entry.elite);
+    return entry.boss === "Random" ? entry.elite : bossOf(options, tier).elite;
   });
 
   let score =
