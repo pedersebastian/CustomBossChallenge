@@ -137,6 +137,21 @@ public class SavedSetupsStoreTest : CustomBossTest
             File.SetLastWriteTimeUtc(store.FilePath, new DateTime(2026, 2, 1, 12, 0, 0, DateTimeKind.Utc));
             AssertEquals(store.All.Count, 0, "A second unreadable file");
             AssertEquals(Backups().Length, 2, "The first copy must survive a second breakage");
+
+            // A file another program has locked for a moment isn't broken: Save and Delete throw instead of writing
+            // over its setups, and once it's free again it reads as before (#327)
+            foreach (var backup in Backups()) File.Delete(backup);
+            store.Save(lych, Setup("Kept", "Tutorial"));
+            var before = File.ReadAllText(store.FilePath);
+            using (new FileStream(store.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                AssertEquals(store.All.Count, 0, "A locked file shows no setups");
+                Assert(Throws<IOException>(() => store.Save(lych, Setup("New one", "Tutorial"))), "Saving over a locked file throws");
+                Assert(Throws<IOException>(() => store.Delete("Kept")), "Deleting from a locked file throws");
+            }
+            AssertEquals(File.ReadAllText(store.FilePath), before, "A locked file must not be changed");
+            AssertEquals(Backups().Length, 0, "A locked file isn't broken");
+            Assert(store.Contains("Kept") && !store.Contains("New one"), "Once free again the file has its setups");
         }
         finally
         {
@@ -144,6 +159,19 @@ public class SavedSetupsStoreTest : CustomBossTest
         }
 
         yield break;
+    }
+
+    private static bool Throws<T>(Action action) where T : Exception
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (T)
+        {
+            return true;
+        }
     }
 
     private static Il2CppAssets.Scripts.Models.ServerEvents.DailyChallengeModel Setup(string name, string map)
