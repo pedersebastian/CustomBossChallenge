@@ -40,8 +40,8 @@ env:
   MOD_HELPER_NAME: Btd6ModHelper
   MOD_HELPER_REPO: gurrenm3/BTD-Mod-Helper
 
-  # The game's assemblies to build against: a commit of doombubbles/btd6-ci-dependencies ("Update for v57.2")
-  CI_DEPENDENCIES_REF: 44ebfc0bb0c779557b4db25442dcba90ddc96de8
+  # The game's assemblies to build against: a commit of doombubbles/btd6-ci-dependencies ("Update for v58.0")
+  CI_DEPENDENCIES_REF: 6c17af48730e61eba47db86aaf65cd860638f6b3
 
   RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
   IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '') }}

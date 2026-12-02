@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **BTD6 58.0** (#342): the mod works on the game's update 58.0. A boss's map effects, swapped in when a custom game
+  shows another boss than the map's own, use the game's new way to add them.
+
 ## [2.15.2] - 2026-11-29
 
 ### Fixed

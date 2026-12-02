@@ -70,7 +70,8 @@ public static class BossPresentation
             {
                 foreach (var old in ambient) Object.Destroy(old);
                 loader.ClearBossAmbientFx();
-                loader.AddBossAmbientFx(fx);
+                // BTD6 58.0 added `active`: whether the effect shows once it has loaded.
+                loader.AddBossAmbientFx(fx, true);
             }
 
             var tracks = effects.Where(effect => effect.name.EndsWith(TrackSuffix)).ToList();
