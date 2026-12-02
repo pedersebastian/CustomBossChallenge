@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decode } from "@cbc/share-code";
 import { h } from "../src/dom";
-import { EXAMPLES } from "../src/data/types";
+import { EXAMPLES, GAME, type Json } from "../src/data/types";
 import { setUpStudio, type Studio } from "../src/studio/render";
 import { newSetup } from "../src/studio/state";
 import { encode } from "./encode";
@@ -387,7 +387,7 @@ describe("the Studio page", () => {
       details.open = true;
       details.dispatchEvent(new Event("toggle"));
     }
-    expect(form.querySelectorAll(".studio-tower")).toHaveLength(45);
+    expect(form.querySelectorAll(".studio-tower")).toHaveLength((GAME.defaultChallenge.towers as Json[]).length);
     for (const input of form.querySelectorAll(".studio-tower input, .studio-tower select")) {
       const named = input.id !== "" && form.querySelector(`label[for="${input.id}"]`) !== null;
       expect(named || input.hasAttribute("aria-label"), input.outerHTML).toBe(true);

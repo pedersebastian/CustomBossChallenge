@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BTD_Mod_Helper;
 using BTD_Mod_Helper.Api.Testing;
+using BTD_Mod_Helper.Extensions;
 using Il2CppAssets.Scripts.Unity.Menu;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using Il2CppAssets.Scripts.Unity.UI_New.Main;
@@ -330,6 +331,20 @@ public abstract class CustomBossTest : ModTest
             yield return new WaitForSecondsRealtime(1.5f);
         }
         if (OnMainMenu) yield break;
+
+        // Out of a game, the game's own way. Since BTD6 58.0, Mod Helper's helper calling GoToMainMenu while the
+        // victory or defeat screen is still the current menu stops the main menu from loading (#342).
+        if (InGame.instance != null)
+        {
+            InGame.instance.ReturnToMainMenu().StartCoroutine();
+            var start = Time.realtimeSinceStartup;
+            while (!OnMainMenu && Time.realtimeSinceStartup - start < MenuTimeout) yield return null;
+            if (OnMainMenu)
+            {
+                Log("on main menu");
+                yield break;
+            }
+        }
 
         yield return Timeout(EnsureOnMainMenuWithNoPopUps(), MenuTimeout);
         Log("on main menu");

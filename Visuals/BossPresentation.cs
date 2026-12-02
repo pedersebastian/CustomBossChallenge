@@ -3,6 +3,7 @@ using System.Linq;
 using BTD_Mod_Helper;
 using Il2CppAssets.Scripts.Data;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.Audio;
 using Il2CppAssets.Scripts.Unity.Map;
 using Il2CppAssets.Scripts.Unity.UI_New;
@@ -70,7 +71,7 @@ public static class BossPresentation
             {
                 foreach (var old in ambient) Object.Destroy(old);
                 loader.ClearBossAmbientFx();
-                loader.AddBossAmbientFx(fx);
+                loader.AddBossAmbientFx(fx, AmbientEffectsEnabled);
             }
 
             var tracks = effects.Where(effect => effect.name.EndsWith(TrackSuffix)).ToList();
@@ -81,7 +82,10 @@ public static class BossPresentation
                 loader.AddAsset(track, position);
             }
 
-            foreach (var effect in Effects(map)) effect.SetActive(true);
+            foreach (var effect in Effects(map))
+            {
+                effect.SetActive(!effect.name.EndsWith(AmbientSuffix) || AmbientEffectsEnabled);
+            }
         }
         catch (Exception e)
         {
@@ -133,6 +137,13 @@ public static class BossPresentation
                                                   Effects(map).FirstOrDefault(effect => effect.name.EndsWith(TrackSuffix)) is { } track
         ? track.transform.position
         : null;
+
+    /// <summary>
+    /// The player's Ambient Map Effects setting (accessibility, BTD6 58.0): with it off, the game puts the boss's
+    /// ambient effect on the map switched off, and so does the mod
+    /// </summary>
+    private static bool AmbientEffectsEnabled =>
+        Game.Player?.Data?.accessibilitySettings?.AmbientMapEffectsEnabled ?? true;
 
     private static Transform? MapRoot() =>
         UI.instance?.mapLoader?.bossAmbientFx?.transform.parent ?? GameObject.Find("Map")?.transform;
