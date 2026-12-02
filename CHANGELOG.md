@@ -11,8 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **BTD6 58.0** (#342): the mod works on the game's update 58.0. A boss's map effects, swapped in when a custom game
-  shows another boss than the map's own, use the game's new way to add them.
+- **BTD6 58.0** (#342): the mod works on the game's update 58.0. When Advanced Mode swaps in another boss's map
+  effects, the ambient effect now follows the game's new Ambient Map Effects setting, like the game's own: with the
+  setting off it stays off instead of showing. The website knows 58.0's new tower, the Bloonscrapper, and map,
+  Scrapyard Derby.
 
 ## [2.15.2] - 2026-11-29
 
