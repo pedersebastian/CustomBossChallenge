@@ -836,13 +836,16 @@ public class GildebloonShieldTimeTest : GildebloonTest
         boss.SetHealth((int) (boss.bloonModel.maxHealth * 0.79f));
         yield return WaitFor(() => GildebloonBrain.Armour(boss) > 0, "The skull's shield", 10);
         var shieldAt = bridge.Simulation.time.elapsed;
-        Log($"shield {GildebloonBrain.Armour(boss)}, {GildebloonBrain.ShieldSecondsLeft:0.0} s");
+        // On fast forward the test sees the shield some frames after it came, so it times what was left then
+        var left = GildebloonBrain.ShieldSecondsLeft;
+        Log($"shield {GildebloonBrain.Armour(boss)}, {left:0.0} s");
+        const float full = GildebloonBrain.ShieldSeconds + Gildebloon.SkullSeconds;
+        Assert(left > full - 2 && left <= full + 0.05f, $"The skull and its shield last {full} s: {left:0.0} s left when seen");
 
         yield return WaitFor(() => GildebloonBrain.Armour(boss) <= 0, "The shield running out", 30);
         var lasted = (bridge.Simulation.time.elapsed - shieldAt) / (float) GildebloonBrain.FramesPerSecond;
         Log($"the shield lasted {lasted:0.0} s; last animation {Visuals.GildebloonLook.LastAnimation}");
-        Assert(lasted >= GildebloonBrain.ShieldSeconds + Gildebloon.SkullSeconds - 0.5f &&
-               lasted <= GildebloonBrain.ShieldSeconds + Gildebloon.SkullSeconds + 0.5f, $"It lasted its seconds: {lasted:0.0}");
+        Assert(Math.Abs(lasted - left) <= 0.5f, $"It lasted the {left:0.0} s it had left: {lasted:0.0}");
         yield return WaitFor(() => Visuals.GildebloonLook.LastAnimation == "VaultBreak", "VaultBreak as it goes", 3);
 
         // its own speed again
