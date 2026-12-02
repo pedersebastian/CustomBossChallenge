@@ -655,7 +655,7 @@
     },
     {
       "name": "random 2",
-      "code": "CBC4:NY_LasMwEEV_xdy1CElos9CyraEb05D4B5R4HIuMJKNHWmP070VKuxvOMPfcWeEgV7y5ECDx4UkNF3bOQuB8T8ydGwgS7ylEZyD-hroqB4dX0ey3EOg1-QB5EPgkxXE6ki8I8mUranr7IBtPLtkhQEafKAtci9qoGRLnWTN_qwUCgx5HfU0cF0i0KhRmnjU6zToqv3xZLrQ27dygx6d9xVTlXeKoZ_6Hl_rcbrPLWcAqU5J6l24T-aZ9kF-aXhsqFvVzVF7dnA2Q-5x_AQ",
+      "code": "CBC4:NY_LasMwEEV_xdy1KElostCyrWk3JqH1DyjROBaVNEGPUGP070VKuxvOMPfcWcGQK144Rki8BVL6bJk9BL6-s7UDa4LEa46JHcTf0Fb14LAX3W4DgdFQiJAHgQ9SNs0nChVBPm9ES-_v5NMnZ68jZAqZisClqp26QeKdVCANAW2myVyyTQskehUXCLhHicFYk1RYjt5W2noOrM30cK-Ym3rINpmb_Yfn9tr2aVuKgFeuJo2crzOFrr9TWLrROKoW9XNSQV3ZR8hdKb8",
       "options": {
         "Boss": "Dreadbloon",
         "Elite": false,
@@ -669,7 +669,7 @@
         "BossEventRounds": true
       },
       "challenge": {
-        "map": "Spillway",
+        "map": "Geared",
         "difficulty": "Easy",
         "mode": "MilitaryOnly",
         "bloonModifiers": {
@@ -729,7 +729,7 @@
     },
     {
       "name": "random advanced 5",
-      "code": "CBC4:TZDBTsMwDIbfxVVulubAukF6mcYmcZwGL-A12YjWJChpEGPqu6O0CPVqf_5-23cIoO6wDSmBgsMH334MIOw72xtQfcwG4d2aWABTkG0Xgudoc6rWtWjWJJoViaauBe4su-D1idtrJXEGPv1BSxKz8pgxSh5rgUf2Ori5Y-xvJNFCLmmuW82pjZS0kETVA4lG_osqibtoWJ_K2JT0XDaY0gDHi_dfxvfHkL1O060DQlve4fgTFLxlfzX-JXTZ-QQI2p7Pts1dfwMFrxw1IDj-PnDkS_AJFA3DLw",
+      "code": "CBC4:TZDBasMwDIbfRcE3QeWtaTfnUkoLuxRK2QuosduaJfawnbGu5N2HkzF8lT59v6QHeFAP2PoYQcHxxvcfAwj7ziYDKoXBILxbEzJgMrLtvHcc7BCrdS2aNYlmRaKpa4E7y713-sztRyWxAF_-oCWJojxlTJLnWuCJnfZ96Zj6G0m0kEsqdauS2khJC0lUPZFo5L-okrgLhvU5j81Jr3mDOQ1wunj_ZVw6-cHpON86IrT5HT1_goKD1c5eb-nALlrvAEHby8W2Q5fuoOCNgwaEnr-PHPjqXQRF4_gL",
       "options": {
         "Boss": "Phayze",
         "Elite": true,
@@ -744,7 +744,7 @@
         "BossEventRounds": true
       },
       "challenge": {
-        "map": "SunkenColumns",
+        "map": "MidnightMansion",
         "difficulty": "Hard",
         "maxParagons": 0
       }
@@ -912,7 +912,7 @@
     },
     {
       "name": "towers: military only, no heroes",
-      "code": "CBC4:XY89DsIwDEbvYjF2aGuXn4xIXIAbVCUDQxMpSQGp6t1RmPrwYPnJ3_C9VaK4Va4x59vLh3KPS3hkcSUtfmtkqs8S3z7leh2exc-_61TXPH7EtVsj3QXYt8SO2BOVaMQBqAwrw_oXPhLZWc9EKhgVjApGBWMr27eq8wU",
+      "code": "CBC4:XY89DsIwDEbvYjF2aGuXn4xIXIAbVCUDQxMpSQGp6t1RmPrwYPnJ3_C9VaK4Va4x59vLh3KPS3hkcSUtfmtkqs8S3z7leh2exc-_61TXPH7EtVsj3QXYt8SO2BOVaMQBqAwrw_oXPhLZWc9EKhgVjApGBWMrYyvbt6rzBQ",
       "options": {
         "Boss": "Bloonarius",
         "Elite": false,
@@ -986,6 +986,9 @@
               "max": 0
             },
             "44": {
+              "max": 0
+            },
+            "45": {
               "max": 0
             }
           }

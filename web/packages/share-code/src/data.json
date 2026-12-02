@@ -1,5 +1,5 @@
 {
-  "gameVersion": "57.4",
+  "gameVersion": "58.0",
   "bosses": [
     "Bloonarius",
     "Lych",
@@ -427,6 +427,15 @@
         "path3NumBlockedTiers": 0,
         "isHero": false,
         "restrictParagon": false
+      },
+      {
+        "tower": "Bloonscrapper",
+        "max": -1,
+        "path1NumBlockedTiers": 0,
+        "path2NumBlockedTiers": 0,
+        "path3NumBlockedTiers": 0,
+        "isHero": false,
+        "restrictParagon": false
       }
     ],
     "powers": [
@@ -599,7 +608,10 @@
       "towerCashMultiplier": 1,
       "roundCashMultiplier": 1,
       "sellValueMultiplier": 1
-    }
+    },
+    "references": [],
+    "roundSetModId": null,
+    "roundSetRootId": null
   },
   "challengeFields": {
     "name": "text",
@@ -681,6 +693,7 @@
     "Hedge": "Hedge",
     "Logs": "Logs",
     "EndOfTheRoad": "End Of The Road",
+    "ScrapyardDerby": "Scrapyard Derby",
     "LostCrevasse": "Lost Crevasse",
     "LuminousCove": "Luminous Cove",
     "AncientPortal": "Ancient Portal",

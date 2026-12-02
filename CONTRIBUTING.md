@@ -510,10 +510,15 @@ The issue lists the steps below as tasks; the script reads them from this list, 
 2. If the Boss Creator button says a part is missing, find the renamed or moved method and fix the patch.
 3. Run the unit tests and the in-game tests (see [In-game tests](#in-game-tests)).
 4. Set `WorksOnVersion` in `ModHelperData.cs` to the new version (`VersionTest` checks that it matches the game).
-5. Check that an unfinished `Continue.json` from the old version still continues, or is put aside with a message (#13).
-6. When `doombubbles/btd6-ci-dependencies` has the new version, set `CI_DEPENDENCIES_REF` in `build.yml` (see
+5. Write the website's game data again (see [Website](#website)), since `WebDataTest` fails on the old version and new
+   towers or maps change the codes' data: run the in-game tests with `CBC_WEB_DATA` set to `web\src\data` (game in
+   English), then `npm run sync-data` in `web/`, then the fixtures that follow from it:
+   `CBC_PAST_EVENT_CASES=1 dotnet test --project UnitTests`, `CBC_GENERATED_CODES=1 dotnet test --project PropertyTests`
+   and `CBC_WEBSITE_CODES=1 npm test` in `web/`. Rebuild the mod (Debug carries the data) and run `npm test`.
+6. Check that an unfinished `Continue.json` from the old version still continues, or is put aside with a message (#13).
+7. When `doombubbles/btd6-ci-dependencies` has the new version, set `CI_DEPENDENCIES_REF` in `build.yml` (see
    [Releases](#releases)).
-7. Add a changelog entry under **Fixed**, then make a patch release (x.y.**z**).
+8. Add a changelog entry under **Fixed**, then make a patch release (x.y.**z**).
 
 ## Website
 
