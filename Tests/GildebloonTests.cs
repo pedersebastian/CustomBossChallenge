@@ -493,8 +493,15 @@ public class GildebloonNoBloonariusTest : GildebloonTest
         dcm.bloonModifiers.healthMultipliers.boss = 1;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
         yield return WaitFor(() => Visuals.GildebloonMapLook.Pile != null, "The pile of money on the map", 10);
-        Assert(Visuals.GildebloonMapOoze.Shown != null, "The gold round the map is there");
-        Log($"gold round the map over {Visuals.GildebloonMapOoze.Area.size}");
+        // The gold takes the place of the game's effect round the map, so it follows the Ambient Map Effects setting (BTD6 58.0)
+        var ambient = Visuals.BossPresentation.AmbientEffectsEnabled;
+        Log($"ambient map effects {(ambient ? "on" : "off")}");
+        if (ambient)
+        {
+            Assert(Visuals.GildebloonMapOoze.Shown != null, "The gold round the map is there");
+            Log($"gold round the map over {Visuals.GildebloonMapOoze.Area.size}");
+        }
+        else Assert(Visuals.GildebloonMapOoze.Shown == null, "No gold round the map with ambient map effects off");
         Assert(Visuals.GildebloonMapLook.Modelled, "The pile is the one modelled in Blender (gildebloon-pile.mesh.gz)");
         Assert(Visuals.BossPresentation.MapEffects.All(name => !name.Contains("Bloonarius") ||
                 UnityEngine.GameObject.Find(name) == null), $"Bloonarius's map effects are hidden: {string.Join(", ", Visuals.BossPresentation.MapEffects)}");
@@ -590,7 +597,8 @@ public class GildebloonNoBloonariusTest : GildebloonTest
             if (tier == 2)
             {
                 AssertNotNull(Visuals.GildebloonMapLook.Pile, "Gildebloon's pile");
-                AssertNotNull(Visuals.GildebloonMapOoze.Shown, "Gildebloon's glow round the map");
+                Assert((Visuals.GildebloonMapOoze.Shown != null) == Visuals.BossPresentation.AmbientEffectsEnabled,
+                    "Gildebloon's glow round the map, with ambient map effects on");
                 AssertNoBloonarius("at Gildebloon's tier");
             }
             else

@@ -59,7 +59,7 @@ public static class BossPresentation
             // Switched off while a boss was a secret (#283): Gildebloon's look takes the place of the ones shown
             if (shown is {Boss: null} hidden && hidden.Map == root.GetInstanceID())
             {
-                foreach (var effect in effects) effect.SetActive(true);
+                foreach (var effect in effects) effect.SetActive(!effect.name.EndsWith(AmbientSuffix) || AmbientEffectsEnabled);
                 shown = null;
             }
             GildebloonMapLook.Show(root, effects, TrackSuffix);
@@ -160,11 +160,10 @@ public static class BossPresentation
     /// The player's Ambient Map Effects setting (accessibility, BTD6 58.0): with it off, the game puts the boss's
     /// ambient effect on the map switched off, and so does the mod
     /// </summary>
-    private static bool AmbientEffectsEnabled =>
+    internal static bool AmbientEffectsEnabled =>
         Game.Player?.Data?.accessibilitySettings?.AmbientMapEffectsEnabled ?? true;
 
     internal static Transform? MapRoot() =>
-
         UI.instance?.mapLoader?.bossAmbientFx?.transform.parent ?? GameObject.Find("Map")?.transform;
 
     /// <summary>The boss effects the map has: its children named like the game's ambient and track effects</summary>

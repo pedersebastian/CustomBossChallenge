@@ -49,8 +49,10 @@ public class MysteryMapFxTest : CustomBossTest
                 // The boss arrives: its own effects come back, ours go
                 InGame.instance.bridge.Simulation.map.spawner.bossBloonManager.SpawnBoss(1, false);
                 yield return WaitFor(() => MysteryMapFx.Track == null && MysteryMapFx.Ambient == null, "The mystery effects going when tier 1 arrives", 5);
-                Assert(!Patches.MixedBosses.PresentedHidden && BossPresentation.MapEffects.Length > 0,
-                    $"The game's effects are back once tier 1 arrives: {BossPresentationTest.Names()}");
+                // Random may pick Gildebloon, whose pile of money takes the place of the game's effects (#25)
+                Assert(!Patches.MixedBosses.PresentedHidden &&
+                       (BossPresentation.MapEffects.Length > 0 || GildebloonMapLook.Pile != null),
+                    $"The game's effects, or Gildebloon's pile, are back once tier 1 arrives: {BossPresentationTest.Names()}");
             }
 
             yield return ToMainMenu();
