@@ -42,13 +42,17 @@ const QUIET_MS = 300;
 /**
  * Opens a page and waits until it has loaded what it fetches (boss-events.json) and drawn it. Not networkidle: in
  * WebKit it sometimes never comes on stats.html, although every request has finished. Instead: the fonts are in,
- * the pages that fetch the events no longer say they are loading, and then nothing on the page has changed for a
- * moment. That covers a code read from the address and the Past events list, which is made in batches.
+ * the pages that fetch the events no longer say they are loading, nothing is aria-busy, and then nothing on the page
+ * has changed for a moment. That covers a code read from the address and the Past events list, which is made in
+ * batches.
  */
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page.getByText("Loading the events…")).toHaveCount(0);
+  // A part still being made says so with aria-busy, like Stats' difficulty while the events are rated: the page
+  // doesn't change while it waits, so the quiet moment below could come before it is done
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.evaluate(
     (quiet) =>
       new Promise<void>((resolve) => {

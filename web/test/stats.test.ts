@@ -17,10 +17,12 @@ import {
   eventsPerYear,
   mapsAndModes,
   mapsOf,
+  ratedEvents,
+  ratedEventsInBatches,
   scoringPerYear,
   statsPerBoss,
 } from "../src/stats/compute";
-import { levelName, setUpStats, sinceText, topList } from "../src/stats/page";
+import { levelName, renderStats, setUpStats, sinceText, topList } from "../src/stats/page";
 
 const DAY = 24 * 60 * 60 * 1000;
 const at = (date: string): number => Date.parse(`${date}T00:00:00Z`);
@@ -275,6 +277,26 @@ describe("the Stats page", () => {
     expect(hardest).toHaveLength(5);
     expect(hardest[0].getAttribute("href")).toMatch(/^\.\/past-events\.html#q=/);
     expect(hardest[0].textContent).toMatch(/ Elite$/);
+  });
+
+  it("rates the events in batches, with the same result as all at once", async () => {
+    // Many events, so it takes more than one batch even on a fast machine
+    const many = Array.from({ length: 40 }, () => EVENTS).flat();
+    expect(await ratedEventsInBatches(many)).toEqual(ratedEvents(many));
+  });
+
+  it("shows a stand-in for the difficulty until the events are rated, then the section", async () => {
+    const read = readPastEvents(file(EVENTS));
+    if (read.problem !== "None") throw new Error(read.error);
+    const first = renderStats(read.file.events, read.file.generated, NOW);
+    const pending = first.find((section) => section.classList.contains("stats-difficulty-pending"))!;
+    expect(pending.getAttribute("aria-busy")).toBe("true");
+    expect(pending.querySelector("h2")!.id).toBe("stats-difficulty");
+
+    const root = await page(async () => file(EVENTS));
+    expect(root.querySelector(".stats-difficulty-pending")).toBeNull();
+    expect(root.querySelectorAll("#stats-difficulty")).toHaveLength(1);
+    expect(root.querySelector('[aria-labelledby="stats-difficulty"] .stats-hardest')).not.toBeNull();
   });
 
   it("says when the events can't be loaded", async () => {
