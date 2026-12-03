@@ -80,6 +80,40 @@ jobs:
       - name: Build the website
         run: npm run build
 
+  # The built website in Chromium: accessibility (axe), layout on small screens, keyboard use, and the code reader and
+  # Studio with odd input. Playwright builds the site and starts vite preview itself (web/playwright.config.ts).
+  website-e2e:
+    name: Website in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Test the website in a browser
+        run: npm run e2e
+
+      # The report has a trace of each failed test, to open with npx playwright show-trace
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 14
+
   boss-events:
     name: Boss events
     runs-on: ubuntu-latest
