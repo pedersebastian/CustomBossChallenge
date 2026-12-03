@@ -34,9 +34,6 @@ test.describe("phone, in-page links", () => {
 
   for (const target of ["codes", "examples", "features", "install"]) {
     test(`#${target} lands with its heading below the sticky header`, async ({ page }) => {
-      // Known failure from the 2026-12-03 audit: on a phone the header is taller than scroll-padding-top, so the jump
-      // puts the section heading under it. Branch fix/web-a11y-mobile fixes it: remove this line when it is merged.
-      test.fail(true, "mobile anchor jumps land under header.top");
       await open(page, "index.html");
       await page.locator(`header.top a[href="#${target}"]`).click();
       const heading = page.locator(`#${target} h2`).first();

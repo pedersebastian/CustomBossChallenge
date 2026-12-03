@@ -39,44 +39,24 @@ const STATES: State[] = [
 ];
 
 /**
- * Problems the audit of 2026-12-03 found that are not fixed yet: left out of the scans above, so those still guard
- * every other rule, and checked on their own below with test.fail. When one is fixed, its test.fail test fails: then
- * remove the entry. Branch fix/web-a11y-mobile fixes all of them: empty this list when it is merged.
+ * past-events.html draws each event only once it is near the screen (content-visibility: auto on .past-event). axe then
+ * takes the buttons of events off the screen for covered by each other and reports them under target-size, so the
+ * scan draws them all first.
  */
-const KNOWN: { page: string; rule: string; project: string; why: string }[] = [
-  { page: "stats.html", rule: "scrollable-region-focusable", project: "mobile", why: "the .table-scroll boxes scroll but can't be reached with the keyboard" },
-  { page: "past-events.html", rule: "target-size", project: "mobile", why: "the .past-event-source links are 22 px high" },
-];
-
-const known = (path: string, project: string) =>
-  KNOWN.filter((k) => path.startsWith(k.page) && k.project === project).map((k) => k.rule);
+const DRAW_EVERYTHING = ".past-event { content-visibility: visible !important; }";
 
 function summary(violations: Awaited<ReturnType<AxeBuilder["analyze"]>>["violations"]): string[] {
   return violations.map((v) => `${v.id} (${v.impact}): ${v.help} at ${v.nodes.slice(0, 5).map((n) => n.target.join(" ")).join(", ")}`);
 }
 
 for (const state of STATES) {
-  test(`axe: ${state.name}`, async ({ page }, testInfo) => {
+  test(`axe: ${state.name}`, async ({ page }) => {
     // past-events.html lists every boss event, which takes axe a while
     test.setTimeout(120_000);
     await open(page, state.path);
     await state.setup?.(page);
-    const builder = new AxeBuilder({ page }).withTags(TAGS);
-    const skip = known(state.path, testInfo.project.name);
-    if (skip.length) builder.disableRules(skip);
-    const { violations } = await builder.analyze();
-    expect(summary(violations)).toEqual([]);
-  });
-}
-
-for (const k of KNOWN) {
-  // On the other project the same rule must pass
-  test(`axe, known ${k.project} problem: ${k.page} ${k.rule}`, async ({ page }, testInfo) => {
-    // Known failure from the 2026-12-03 audit, see KNOWN; fixed on branch fix/web-a11y-mobile
-    test.fail(testInfo.project.name === k.project, k.why);
-    test.setTimeout(120_000);
-    await open(page, k.page);
-    const { violations } = await new AxeBuilder({ page }).withRules([k.rule]).analyze();
+    if (state.path.startsWith("past-events.html")) await page.addStyleTag({ content: DRAW_EVERYTHING });
+    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(summary(violations)).toEqual([]);
   });
 }
@@ -84,9 +64,6 @@ for (const k of KNOWN) {
 // Headings that skip a level (h2 then h4): axe only has this as a best practice, not a WCAG rule, so it's checked here
 for (const path of PAGES) {
   test(`headings don't skip a level: ${path}`, async ({ page }) => {
-    // Known failure from the 2026-12-03 audit: the Studio's Tier Preview heading is an h4 right under an h2. Branch
-    // fix/web-a11y-mobile makes it an h3: remove this line when it is merged.
-    test.fail(path === "studio.html", "studio.html: h4 Tier Preview heading under an h2");
     await open(page, path);
     const skips = await page.evaluate(() => {
       const shown = [...document.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")].filter(

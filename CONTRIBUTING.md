@@ -525,9 +525,9 @@ chromium`). They build the site, `boss-events.json` included, serve it with `vit
 tests can't: axe-core accessibility scans (WCAG 2.2 AA) of every page on desktop and phone, no sideways scrolling at
 320 px, a visible focus style on every tab stop, the What's new dialog with the keyboard, in-page links under the
 sticky header, the code reader with broken codes, huge input and HTML, and Studio codes that read back on the main
-page. Outside hosts such as GoatCounter are blocked. Problems that are known but not fixed yet are marked `test.fail`
-with a comment: when one is fixed, that test fails until the mark is removed. `npx playwright test --ui` shows them
-step by step.
+page. Outside hosts such as GoatCounter are blocked. A problem that is known but not fixed yet can be marked
+`test.fail` with a comment: when it is fixed, that test fails until the mark is removed. `npx playwright test --ui`
+shows the tests step by step.
 
 The Past Events page (`past-events.html`, #213) and the Stats page (`stats.html`, #265, numbers from `web/src/stats/compute.ts`) load `boss-events.json`, which isn't committed: run
 `npm run boss-events` once in `web/` to build it into `web/public/` from `data/boss-events/`, as `pages.yml` does
