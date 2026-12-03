@@ -166,6 +166,7 @@
   "CustomBossChallenge-DifferentBosses": "Advanced Mode",
   "CustomBossChallenge-DifferentBossesInfo": "Pick the Advanced tab to give every tier a boss of its own, for example Bloonarius on tier 1 and Lych on tier 2. Click a tier in the Tier Preview to choose its boss, Elite or not, or Random for a surprise that is picked when the game starts. Each tier also gets its own Boss Speed, Boss Health and Skulls there, and starts as the Boss Type, which is hidden in Advanced.",
   "CustomBossChallenge-TierBossTitle": "Boss for Tier {0}",
+  "CustomBossChallenge-ResetTier": "Reset Tier",
   "CustomBossChallenge-RandomBoss": "Random",
   "CustomBossChallenge-BossLineup": "Bosses",
   "CustomBossChallenge-TierArrives": "Tier {0}: {1}",

@@ -166,6 +166,7 @@
   "CustomBossChallenge-DifferentBosses": "Modo avanzado",
   "CustomBossChallenge-DifferentBossesInfo": "Elige la pestaña Avanzado para elegir tú mismo el jefe de cada nivel, por ejemplo Bloonarius en el nivel 1 y Lych en el nivel 2. Cada nivel empieza con el tipo de jefe, que mientras tanto queda oculto. Haz clic en un nivel de la vista previa de niveles de abajo para elegir su jefe, Élite o no, o Aleatorio para una sorpresa que se elige al empezar la partida.",
   "CustomBossChallenge-TierBossTitle": "Jefe del nivel {0}",
+  "CustomBossChallenge-ResetTier": "Restablecer nivel",
   "CustomBossChallenge-RandomBoss": "Aleatorio",
   "CustomBossChallenge-BossLineup": "Jefes",
   "CustomBossChallenge-TierArrives": "Nivel {0}: {1}",

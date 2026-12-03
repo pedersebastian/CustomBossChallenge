@@ -40,6 +40,7 @@ public static class Texts
     public static readonly string ModeStandard = Key(nameof(ModeStandard), "Standard");
     public static readonly string ModeAdvanced = Key(nameof(ModeAdvanced), "Advanced");
     public static readonly string TierBossTitle = Key(nameof(TierBossTitle), "Boss for Tier {0}");
+    public static readonly string ResetTier = Key(nameof(ResetTier), "Reset Tier");
     public static readonly string RandomBoss = Key(nameof(RandomBoss), "Random");
     public static readonly string BossLineup = Key(nameof(BossLineup), "Bosses");
     public static readonly string TierArrives = Key(nameof(TierArrives), "Tier {0}: {1}");

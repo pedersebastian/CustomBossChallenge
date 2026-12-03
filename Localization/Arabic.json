@@ -166,6 +166,7 @@
   "CustomBossChallenge-DifferentBosses": "الوضع المتقدم",
   "CustomBossChallenge-DifferentBossesInfo": "اختر تبويب «متقدم» لتختار زعيم كل مستوى بنفسك، مثل Bloonarius في المستوى 1 وLych في المستوى 2. يبدأ كل مستوى بنوع الزعيم، الذي يُخفى في هذه الأثناء. انقر على مستوى في معاينة المستويات أدناه لتختار زعيمه، Elite أو لا، أو عشوائي لمفاجأة تُختار عند بدء اللعبة.",
   "CustomBossChallenge-TierBossTitle": "زعيم المستوى {0}",
+  "CustomBossChallenge-ResetTier": "إعادة ضبط المستوى",
   "CustomBossChallenge-RandomBoss": "عشوائي",
   "CustomBossChallenge-BossLineup": "الزعماء",
   "CustomBossChallenge-TierArrives": "المستوى {0}: {1}",
