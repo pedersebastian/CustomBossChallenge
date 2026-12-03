@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// End-to-end tests of the built website in a real browser (Chromium): what the Vitest unit tests in test/ can't see,
+// End-to-end tests of the built website in real browsers (Chromium and WebKit): what the Vitest unit tests in test/ can't see,
 // such as layout, CSS, focus and accessibility. They run against `vite preview` of a fresh build, with
 // boss-events.json built from data/boss-events/ as the Pages workflow does, and never reach an outside host
 // (see e2e/fixtures.ts).
@@ -24,6 +24,14 @@ export default defineConfig({
       name: "mobile",
       testMatch: "a11y.spec.ts",
       use: { browserName: "chromium", viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+    },
+    // WebKit, the engine of Safari and of every browser on an iPhone: every test on a desktop window, and the axe
+    // scans again at an iPhone's size
+    { name: "webkit-desktop", use: { browserName: "webkit", viewport: { width: 1280, height: 800 } } },
+    {
+      name: "webkit-mobile",
+      testMatch: "a11y.spec.ts",
+      use: { browserName: "webkit", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 },
     },
   ],
   webServer: {

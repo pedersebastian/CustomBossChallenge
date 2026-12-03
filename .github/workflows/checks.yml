@@ -80,7 +80,7 @@ jobs:
       - name: Build the website
         run: npm run build
 
-  # The built website in Chromium: accessibility (axe), layout on small screens, keyboard use, and the code reader and
+  # The built website in Chromium and WebKit (Safari's engine): accessibility (axe), layout on small screens, keyboard use, and the code reader and
   # Studio with odd input. Playwright builds the site and starts vite preview itself (web/playwright.config.ts).
   website-e2e:
     name: Website in a browser
@@ -100,8 +100,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium and WebKit for Playwright
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Test the website in a browser
         run: npm run e2e
