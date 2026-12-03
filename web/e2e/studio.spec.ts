@@ -6,7 +6,10 @@ import { expect, open, readCode, seeded, test } from "./fixtures";
 const SEEDS = [1, 2, 3];
 
 for (const seed of SEEDS) {
-  test(`random Studio changes give codes the main page reads (seed ${seed})`, async ({ page, context }) => {
+  test(`random Studio changes give codes the main page reads (seed ${seed})`, async ({ page, context, browserName }) => {
+    // The codes come from the site's own JavaScript, the same in every engine: WebKit runs one seed, for its clicks
+    // and controls, and Chromium all three. A seed takes up to a minute in WebKit when other tests run beside it.
+    test.skip(browserName === "webkit" && seed !== SEEDS[0], "one seed is enough in WebKit; Chromium runs them all");
     test.setTimeout(90_000);
     const random = seeded(seed);
     await open(page, "studio.html");
