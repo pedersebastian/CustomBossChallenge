@@ -376,8 +376,9 @@ guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
 - **Property tests**: `dotnet test --project PropertyTests`, see above.
 - **Website**: `npm test` and `npm run build` in `web/`, see below.
 - **Website in a browser**: `npm run e2e` in `web/`, the Playwright tests, see below. Only when the push or pull
-  request changes `web/`, `data/boss-events/`, `tools/boss-events/`, `CHANGELOG.md` or `checks.yml` (the job
-  **Website changed?** decides), or when the workflow is run by hand; never for a release.
+  request changes `web/`, `data/boss-events/`, `tools/boss-events/` or `checks.yml` (the job **Website changed?**
+  decides), or when the workflow is run by hand; never for a release. Not for `CHANGELOG.md`, which nearly every pull
+  request changes: the **Website** job's unit tests read What's new from it.
 - **Mutation tests** are not here: `mutation.yml` runs them weekly and by hand, see above.
 - **Boss events**: `node --test "tools/boss-events/*.test.mjs"`, the tests of the boss events backfill and archiver,
   see below.
