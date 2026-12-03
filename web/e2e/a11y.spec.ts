@@ -41,7 +41,7 @@ const STATES: State[] = [
 /**
  * Problems the audit of 2026-12-03 found that are not fixed yet: left out of the scans above, so those still guard
  * every other rule, and checked on their own below with test.fail. When one is fixed, its test.fail test fails: then
- * remove the entry.
+ * remove the entry. Branch fix/web-a11y-mobile fixes all of them: empty this list when it is merged.
  */
 const KNOWN: { page: string; rule: string; project: string; why: string }[] = [
   { page: "stats.html", rule: "scrollable-region-focusable", project: "mobile", why: "the .table-scroll boxes scroll but can't be reached with the keyboard" },
@@ -72,7 +72,7 @@ for (const state of STATES) {
 for (const k of KNOWN) {
   // On the other project the same rule must pass
   test(`axe, known ${k.project} problem: ${k.page} ${k.rule}`, async ({ page }, testInfo) => {
-    // Known failure from the 2026-12-03 audit, see KNOWN
+    // Known failure from the 2026-12-03 audit, see KNOWN; fixed on branch fix/web-a11y-mobile
     test.fail(testInfo.project.name === k.project, k.why);
     test.setTimeout(120_000);
     await open(page, k.page);
@@ -84,7 +84,8 @@ for (const k of KNOWN) {
 // Headings that skip a level (h2 then h4): axe only has this as a best practice, not a WCAG rule, so it's checked here
 for (const path of PAGES) {
   test(`headings don't skip a level: ${path}`, async ({ page }) => {
-    // Known failure from the 2026-12-03 audit: the Studio's Tier Preview heading is an h4 right under an h2
+    // Known failure from the 2026-12-03 audit: the Studio's Tier Preview heading is an h4 right under an h2. Branch
+    // fix/web-a11y-mobile makes it an h3: remove this line when it is merged.
     test.fail(path === "studio.html", "studio.html: h4 Tier Preview heading under an h2");
     await open(page, path);
     const skips = await page.evaluate(() => {
