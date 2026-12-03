@@ -80,10 +80,56 @@ jobs:
       - name: Build the website
         run: npm run build
 
-  # The built website in Chromium and WebKit (Safari's engine): accessibility (axe), layout on small screens, keyboard use, and the code reader and
-  # Studio with odd input. Playwright builds the site and starts vite preview itself (web/playwright.config.ts).
+  # Whether the push or pull request changes what the website is built from, so the slow browser tests below only run
+  # when they can find something. Not for a release: the website isn't part of it (pages.yml publishes it from master).
+  website-changed:
+    name: Website changed?
+    if: inputs.tag == '' && !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compare with the base
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$BEFORE" ;;
+            # Run by hand: always test
+            *) echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          # A new branch has no before: compare with where it left master
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git merge-base origin/master HEAD 2>/dev/null || true)
+          fi
+          if [ -z "$base" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # web/ (the site, its tests and packages), the archive and tool behind boss-events.json, CHANGELOG.md (What's
+          # new) and this file
+          if git diff --name-only "$base" HEAD | grep -qE '^(web/|data/boss-events/|tools/boss-events/|CHANGELOG\.md$|\.github/workflows/checks\.yml$)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the website is built from changed since $base: the browser tests are skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # The built website in Chromium and WebKit (Safari's engine): accessibility (axe), layout on small screens, keyboard
+  # use, and the code reader and Studio with odd input. Playwright builds the site and starts vite preview itself
+  # (web/playwright.config.ts). Only when the website changed.
   website-e2e:
     name: Website in a browser
+    needs: website-changed
+    if: needs.website-changed.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:

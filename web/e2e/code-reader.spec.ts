@@ -56,7 +56,9 @@ test("every example code reads as a setup", async ({ page }) => {
   }
 });
 
-test("200 broken example codes and odd text", async ({ page }) => {
+test("200 broken example codes and odd text", async ({ page, browserName }) => {
+  // What it tests is the site's own JavaScript, the same in every engine; in Chromium only, as it takes over a minute
+  test.skip(browserName === "webkit", "the same code in every engine; Chromium covers it");
   // About 0.2 s a code: the page waits 150 ms after the last key press
   test.setTimeout(120_000);
   await open(page, "index.html");

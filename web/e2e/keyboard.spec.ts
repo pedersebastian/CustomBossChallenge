@@ -5,7 +5,10 @@ import { EXAMPLE_CODES, expect, open, PAGES, test } from "./fixtures";
 const paths = [...PAGES, `index.html#code=${EXAMPLE_CODES[0]}`];
 
 for (const path of paths) {
-  test(`every tab stop has a visible focus style: ${path.split("#")[0]}${path.includes("#") ? " with a code" : ""}`, async ({ page }) => {
+  test(`every tab stop has a visible focus style: ${path.split("#")[0]}${path.includes("#") ? " with a code" : ""}`, async ({ page, browserName }) => {
+    // Past events' stops are the same few buttons and links over and over, with the focus styles the other pages
+    // already show in WebKit; walking 200 of them takes over a minute, so in Chromium only
+    test.skip(browserName === "webkit" && path === "past-events.html", "the same styles as the other pages; Chromium covers it");
     // past-events.html has hundreds of tab stops, all made the same way: the first 200 are enough there
     test.setTimeout(120_000);
     await open(page, path);
