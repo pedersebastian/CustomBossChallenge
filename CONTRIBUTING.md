@@ -520,8 +520,8 @@ Then open http://localhost:5173. To try the site on a phone, `npm run dev:lan` s
 and prints the address to open on the phone (on the same network). `npm test` runs its tests and `npm run build`
 puts the finished site in `web/dist`.
 
-`npm run e2e` runs the end-to-end tests in `web/e2e/` with Playwright in Chromium (once: `npx playwright install
-chromium`). They build the site, `boss-events.json` included, serve it with `vite preview` and check what the unit
+`npm run e2e` runs the end-to-end tests in `web/e2e/` with Playwright in Chromium and in WebKit, Safari's engine (once:
+`npx playwright install chromium webkit`; `--project=desktop` runs Chromium only). They build the site, `boss-events.json` included, serve it with `vite preview` and check what the unit
 tests can't: axe-core accessibility scans (WCAG 2.2 AA) of every page on desktop and phone, no sideways scrolling at
 320 px, a visible focus style on every tab stop, the What's new dialog with the keyboard, in-page links under the
 sticky header, the code reader with broken codes, huge input and HTML, and Studio codes that read back on the main

@@ -36,10 +36,35 @@ export const test = base.extend<{ pageErrors: string[] }>({
 
 export { expect };
 
-/** Opens a page and waits until it has loaded what it fetches (boss-events.json) and drawn it */
+/** How long the page must stay unchanged to count as done */
+const QUIET_MS = 300;
+
+/**
+ * Opens a page and waits until it has loaded what it fetches (boss-events.json) and drawn it. Not networkidle: in
+ * WebKit it sometimes never comes on stats.html, although every request has finished. Instead: the fonts are in,
+ * the pages that fetch the events no longer say they are loading, and then nothing on the page has changed for a
+ * moment. That covers a code read from the address and the Past events list, which is made in batches.
+ */
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
-  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(page.getByText("Loading the events…")).toHaveCount(0);
+  await page.evaluate(
+    (quiet) =>
+      new Promise<void>((resolve) => {
+        const done = () => {
+          observer.disconnect();
+          resolve();
+        };
+        let timer = setTimeout(done, quiet);
+        const observer = new MutationObserver(() => {
+          clearTimeout(timer);
+          timer = setTimeout(done, quiet);
+        });
+        observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+      }),
+    QUIET_MS,
+  );
 }
 
 /**
