@@ -166,6 +166,7 @@
   "CustomBossChallenge-DifferentBosses": "Edistynyt tila",
   "CustomBossChallenge-DifferentBossesInfo": "Valitse Edistynyt-välilehti valitaksesi itse jokaisen tason pomon, esimerkiksi Bloonarius tasolle 1 ja Lych tasolle 2. Jokainen taso alkaa pomotyypillä, joka on sillä aikaa piilossa. Napsauta tasoa alla olevassa Tasojen esikatselussa valitaksesi sen pomon, Elite tai ei, tai Satunnainen yllätykseksi, joka arvotaan pelin alkaessa.",
   "CustomBossChallenge-TierBossTitle": "Tason {0} pomo",
+  "CustomBossChallenge-ResetTier": "Palauta taso",
   "CustomBossChallenge-RandomBoss": "Satunnainen",
   "CustomBossChallenge-BossLineup": "Pomot",
   "CustomBossChallenge-TierArrives": "Taso {0}: {1}",

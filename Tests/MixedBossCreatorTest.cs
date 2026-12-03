@@ -217,6 +217,28 @@ public class MixedBossCreatorTest : CustomBossTest
         AssertEquals(BossMode.Options.EntryOf(3), new TierBoss(nameof(BossType.Phayze), BossMode.Options.EntryOf(3).Elite, 120),
             "Picking another boss keeps the tier's speed and health");
 
+        // Reset Tier makes one tier follow the setup again, as one step for Undo; the other tiers stay (#87)
+        var lineup = BossMode.Options.TierBosses;
+        var tier2 = BossMode.Options.EntryOf(2);
+        picker3 = section.OpenPicker(3)!;
+        yield return null;
+        Assert(picker3.ResetTier.gameObject.activeInHierarchy, "A tier of its own can be reset");
+        Assert(picker3.Stops.Contains(picker3.ResetTier.gameObject), "The keyboard reaches Reset Tier");
+        picker3.Speed.Step(1);
+        picker3.ResetTier.Button.onClick.Invoke();
+        AssertEquals(BossMode.Options.EntryOf(3), TierBoss.Follows, "Reset Tier makes the tier follow the setup");
+        AssertEquals(BossMode.Options.EntryOf(2), tier2, "Reset Tier leaves the other tiers as they were");
+        Assert(picker3.FollowsSetup && !picker3.ResetTier.gameObject.activeInHierarchy,
+            "Reset Tier hides while the tier follows the setup");
+        AssertEquals(picker3.Speed.Value, 100f, "The picker shows 100 % speed again");
+        BossHistory.Undo(section.Editor);
+        yield return null;
+        AssertEquals(BossMode.Options.EntryOf(3).Speed, 130, "Undo takes back only the reset");
+        BossHistory.Undo(section.Editor);
+        yield return null;
+        AssertEquals(BossMode.Options.TierBosses, lineup, "Undo before it takes back the speed step");
+        TierBossPicker.Current?.Hide();
+
         // Going to Advanced moves Boss Speed and Boss Health into every tier, and Standard brings them back
         var standardBefore = BossMode.Options;
         section.SetAdvanced(false);
