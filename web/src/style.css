@@ -53,8 +53,9 @@
   opacity: 0;
 }
 
+/* Fixed, so it shows wherever the page is scrolled to */
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: 16px;
   top: -60px;
   z-index: 20;
@@ -84,7 +85,8 @@ summary:focus-visible {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  /* Below the sticky menu; site.ts keeps --header-height up to date as the menu wraps */
+  scroll-padding-top: calc(var(--header-height, 64px) + 12px);
 }
 
 body {
@@ -150,6 +152,23 @@ code {
   background: rgba(11, 29, 56, 0.85);
   backdrop-filter: blur(8px);
   border-bottom: 3px solid var(--panel-edge);
+}
+
+/* On a phone, or a screen held sideways, the menu wraps to several rows. There it stays at the top of the page instead
+   of following the scroll, so it doesn't cover a fifth of the screen, or the heading a link in the menu jumps to. */
+@media (max-width: 640px), (max-height: 500px) {
+  html {
+    scroll-padding-top: 12px;
+  }
+
+  .top {
+    position: static;
+  }
+
+  /* No menu to stay below (more specific than the Studio's rule further down) */
+  .studio .studio-output {
+    top: 12px;
+  }
 }
 
 .nav {
@@ -667,8 +686,10 @@ input:focus-visible {
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  /* Half a pulse up and half down, starting halfway up like the game's sine */
-  animation: calc(var(--pulse-period) / 2) ease-in-out calc(var(--pulse-period) / -4) infinite alternate;
+  /* Half a pulse up and half down, starting halfway up like the game's sine. Two pulses, then it rests halfway, where
+     the opacity above already is: under 5 s even at the slowest pulse (2.3 s), so it needs no pause button
+     (WCAG 2.2.2) */
+  animation: calc(var(--pulse-period) / 2) ease-in-out calc(var(--pulse-period) / -4) 4.5 alternate;
 }
 
 /* The aura around it */
@@ -994,6 +1015,12 @@ input:focus-visible {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+/* Only focusable while it scrolls (scrollBox in dom.ts) */
+.table-scroll:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .compare-table {
@@ -1386,7 +1413,8 @@ input:focus-visible {
 
   .studio-output {
     position: sticky;
-    top: 12px;
+    /* Below the sticky menu */
+    top: calc(var(--header-height, 64px) + 12px);
   }
 }
 
@@ -2272,7 +2300,9 @@ input:focus-visible {
 
 .past-event-source {
   display: inline-block;
-  margin-top: 8px;
+  /* At least 24 px tall to tap, with room around it (WCAG 2.5.8) */
+  padding: 4px 0;
+  margin-top: 6px;
   font-size: 0.9rem;
   font-weight: 700;
 }

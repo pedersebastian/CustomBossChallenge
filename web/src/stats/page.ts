@@ -5,7 +5,7 @@
 import { ANY_EVENT, englishDate, readPastEvents, type PastEvent } from "@cbc/share-code";
 import { MAX_STARS } from "@cbc/share-code/difficulty";
 import { s } from "../compare/chart";
-import { h } from "../dom";
+import { h, scrollBox } from "../dom";
 import { MOD_TEXTS } from "../modTexts";
 import { PAST_EVENTS_FILE, hashForQuery, shownName } from "../pastEvents/list";
 import {
@@ -51,9 +51,9 @@ export function topList(counts: Count[], top = TOP): string {
 }
 
 function table(head: string[], rows: (string | number)[][], caption?: string): HTMLElement {
-  return h(
-    "div",
-    { class: "table-scroll" },
+  // "(table)": the section around it often has the caption as its heading, and two regions with one name can't be told apart
+  return scrollBox(
+    `${caption ?? head.join(", ")} (table)`,
     h(
       "table",
       { class: "compare-table stats-table" },
@@ -341,7 +341,10 @@ export function renderStats(events: readonly PastEvent[], generated: string, now
     "section",
     { class: "block", "aria-labelledby": "stats-timeline" },
     h("h2", { id: "stats-timeline" }, "Timeline"),
-    h("div", { class: "table-scroll" }, figure(`Every event since ${englishDate(counted[0].start)}`, "the table below counts them per year", timelineChart(bosses, counted, now))),
+    scrollBox(
+      `Every event since ${englishDate(counted[0].start)}`,
+      figure(`Every event since ${englishDate(counted[0].start)}`, "the table below counts them per year", timelineChart(bosses, counted, now)),
+    ),
     h(
       "details",
       { class: "towers" },
