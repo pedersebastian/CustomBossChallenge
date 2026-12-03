@@ -14,7 +14,6 @@ import {
   newestFirst,
   pastEventBoss,
   pastEventModes,
-  pastEventSetup,
   pastEventYears,
   readPastEvents,
   rulesOf,
@@ -31,10 +30,19 @@ import { MAX_STARS } from "@cbc/share-code/difficulty";
 import { MOD_TEXTS, fillText } from "../modTexts";
 import { starsText } from "../preview/difficulty";
 import { portrait } from "../preview/portrait";
-import { rate, type Rated } from "./rating";
+import { rate, setupOf, type Rated } from "./rating";
 
 /** How long after the last change screen readers hear the count */
 export const COUNT_DELAY = 600;
+
+/**
+ * How many events are made at once when the list is shown: a few screens' worth. The rest follow in small batches
+ * between frames, so a slow phone doesn't freeze for a second while it makes all of them.
+ */
+export const FIRST_EVENTS = 24;
+
+/** How long one later batch may take, in ms, before the browser gets to draw and to answer a tap */
+const BATCH_TIME = 12;
 
 /** Where the website publishes the events; pages.yml builds it next to the pages */
 export const PAST_EVENTS_FILE = "boss-events.json";
@@ -230,7 +238,8 @@ function level(
   const rules = rulesOf(event, elite);
   if (!rules) return null;
   const label = elite ? "Elite" : MOD_TEXTS.PastEventNormal;
-  const { setup, json } = pastEventSetup(event, elite);
+  // Made once: the stars (rate) used the same setup
+  const { setup, json } = setupOf(event, elite);
   const row = h(
     "div",
     { class: "past-event-level" + (elite ? " elite" : "") },
@@ -478,10 +487,28 @@ export async function setUpPastEvents(
 
   // Screen readers hear the count once the typing stops, not after every letter
   let countTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Counts each time the list is shown, so batches still on their way for an older list stop */
+  let showing = 0;
+  let batchTimer: ReturnType<typeof setTimeout> | undefined;
   function show(): void {
     const matching = events.filter((event) => matchesPastEvent(event, query, () => searchTexts.get(event.id) ?? ""));
     const shown = sortPastEvents(matching, sort, ratingOf);
-    list.replaceChildren(...shown.map(rowOf));
+    // The first events at once, and every one down to the linked event, which reveal brings into view
+    const linkedAt = linked === null ? -1 : shown.findIndex((event) => event.id === linked);
+    let next = Math.min(shown.length, Math.max(FIRST_EVENTS, linkedAt + 1));
+    list.replaceChildren(...shown.slice(0, next).map(rowOf));
+    const now = ++showing;
+    clearTimeout(batchTimer);
+    const more = (): void => {
+      if (now !== showing) return;
+      const start = performance.now();
+      const batch: HTMLElement[] = [];
+      do batch.push(rowOf(shown[next++]));
+      while (next < shown.length && performance.now() - start < BATCH_TIME);
+      list.append(...batch);
+      if (next < shown.length) batchTimer = setTimeout(more, 0);
+    };
+    if (next < shown.length) batchTimer = setTimeout(more, 0);
     count.textContent = fillText(MOD_TEXTS.PastEventsCount, shown.length, events.length);
     empty.hidden = shown.length > 0;
     unknownNote.hidden = unknown === null;
@@ -558,5 +585,7 @@ export async function setUpPastEvents(
   return () => {
     window.removeEventListener("hashchange", follow);
     clearTimeout(countTimer);
+    clearTimeout(batchTimer);
+    showing++;
   };
 }

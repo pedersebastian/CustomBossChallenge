@@ -9,6 +9,7 @@ import { h } from "../src/dom";
 import {
   eventFromHash,
   eventLink,
+  FIRST_EVENTS,
   hashForQuery,
   isQueryHash,
   queryFromHash,
@@ -449,5 +450,49 @@ describe("a link to one past event (#271)", () => {
     await vi.waitFor(() => expect(copied).toHaveLength(1));
     expect(copied[0]).toBe(eventLink(LYCH));
     expect(new URL(copied[0]).hash).toBe(`#event=${LYCH}`);
+  });
+});
+
+describe("a long list", () => {
+  // More events than are made at once: copies of the test events with their own ids, a day apart, newest first
+  const MANY = 3 * FIRST_EVENTS + 5;
+  const base = cases.events as ({ id: string; start: number; end: number } & Record<string, unknown>)[];
+  const many = Array.from({ length: MANY }, (_, i) => {
+    const event = base[i % base.length];
+    const day = 86_400_000;
+    return { ...event, id: `Many${i}`, displayName: `Copy${i}x`, start: Date.UTC(2026, 0, 1) - i * day, end: Date.UTC(2026, 0, 1) - i * day + day / 2, replacedBy: [] };
+  });
+  const MANY_FILE = JSON.stringify({ formatVersion: 1, generated: "2026-11-16T00:00:00.000Z", license: "test", events: many });
+  const order = many.map((event) => event.id);
+
+  it("makes the first events at once and the rest in batches after, in the same order", async () => {
+    const root = await page(MANY_FILE);
+    expect(ids(root)).toEqual(order.slice(0, FIRST_EVENTS));
+    expect(root.querySelector(".past-events-count")!.textContent).toBe(`${MANY} of ${MANY}`);
+    await vi.waitFor(() => expect(ids(root)).toEqual(order));
+  });
+
+  it("stops the batches of a list the visitor has already changed", async () => {
+    const root = await page(MANY_FILE);
+    const search = root.querySelector<HTMLInputElement>(".past-events-search")!;
+    search.value = "Copy7x";
+    search.dispatchEvent(new Event("input"));
+    // Only the event the search finds, also once the old list's batches would have come
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(ids(root)).toEqual(["Many7"]);
+    search.value = "";
+    search.dispatchEvent(new Event("input"));
+    await vi.waitFor(() => expect(ids(root)).toEqual(order));
+  });
+
+  it("makes every event down to a linked one at once, so it can be shown", async () => {
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+    const far = order[2 * FIRST_EVENTS + 3];
+    history.replaceState(null, "", `/past-events.html#event=${far}`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const root = await page(MANY_FILE);
+    expect(ids(root)).toEqual(order.slice(0, 2 * FIRST_EVENTS + 4));
+    expect(root.querySelector(`[data-id="${far}"]`)!.classList.contains("linked")).toBe(true);
+    await vi.waitFor(() => expect(ids(root)).toEqual(order));
   });
 });

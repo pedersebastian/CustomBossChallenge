@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tablet either. The Create page's code no longer slides under the menu when you scroll. Wide tables on Stats and
   Compare can be scrolled with the arrow keys, the Source links on Past events are easier to tap, Skip to content
   shows wherever the page is scrolled to, and the tier glow stops after two pulses.
+- **Past events on a slow phone**: the page no longer freezes for about a second while it loads. The first events
+  show at once and the rest follow without holding up scrolling or tapping.
 
 ## [2.15.3] - 2026-12-02
 
