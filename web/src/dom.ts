@@ -67,6 +67,58 @@ export async function copyText(text: string | Promise<string>): Promise<boolean>
   }
 }
 
+/**
+ * A box that scrolls sideways when what it holds (a table, a chart) is wider than the screen. While it scrolls, the
+ * keyboard can reach it to scroll it with the arrow keys, and screen readers hear its name (WCAG 2.1.1); when it all
+ * fits, it is a plain box and no extra stop for Tab.
+ */
+export function scrollBox(label: string, ...children: Child[]): HTMLDivElement {
+  const box = h("div", { class: "table-scroll" }, ...children);
+  scrollBoxLabels.set(box, label);
+  if (!scrollBoxes) {
+    markScrolling(box, true);
+    return box;
+  }
+  // The box's own size changes with the screen, the table's when rows are shown or hidden
+  for (const target of [box, ...box.children]) {
+    boxOf.set(target, box);
+    scrollBoxes.observe(target);
+  }
+  return box;
+}
+
+const scrollBoxLabels = new WeakMap<Element, string>();
+const boxOf = new WeakMap<Element, HTMLElement>();
+
+function markScrolling(box: HTMLElement, scrolls: boolean): void {
+  if (scrolls === box.hasAttribute("tabindex")) return;
+  if (scrolls) {
+    box.setAttribute("tabindex", "0");
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", scrollBoxLabels.get(box) ?? "");
+  } else {
+    box.removeAttribute("tabindex");
+    box.removeAttribute("role");
+    box.removeAttribute("aria-label");
+  }
+}
+
+/**
+ * One observer for every scroll box, made when this file loads, like the skull bars' in render.ts. A box taken off
+ * the page reports a size of nothing, and is then let go.
+ */
+const scrollBoxes =
+  typeof ResizeObserver === "undefined"
+    ? null
+    : new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+          const box = boxOf.get(target);
+          if (!box) continue;
+          if (!box.isConnected) scrollBoxes?.unobserve(target);
+          else markScrolling(box, box.scrollWidth > box.clientWidth + 1);
+        }
+      });
+
 /** Whether the visitor asked for less motion: then scrolling jumps, as style.css does for links (#173) */
 export const prefersReducedMotion = (): boolean => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -112,8 +164,11 @@ export const NO_AUTOFILL = {
 /** How long a button says whether copying worked */
 export const FEEDBACK_TIME = 1500;
 
-/** Each button's own label and the timer that puts it back, so clicks close together can't leave it on "Copied!" */
-const feedback = new WeakMap<HTMLButtonElement, { label: string; timer?: ReturnType<typeof setTimeout> }>();
+/**
+ * Each button's own label, its aria-label if it has one, and the timer that puts them back, so clicks close together
+ * can't leave it on "Copied!"
+ */
+const feedback = new WeakMap<HTMLButtonElement, { label: string; ariaLabel: string | null; timer?: ReturnType<typeof setTimeout> }>();
 
 /**
  * Copies text, briefly says on the button whether it worked, and tells screen readers too. Text that is still being
@@ -122,13 +177,19 @@ const feedback = new WeakMap<HTMLButtonElement, { label: string; timer?: ReturnT
 export async function copyWithFeedback(button: HTMLButtonElement, text: string | Promise<string>, done = "Copied!"): Promise<void> {
   let state = feedback.get(button);
   if (!state) {
-    state = { label: button.textContent ?? "" };
+    state = { label: button.textContent ?? "", ariaLabel: button.getAttribute("aria-label") };
     feedback.set(button, state);
   }
   const message = (await copyText(text)) ? done : "Copy failed";
   button.textContent = message;
+  // The name a screen reader gives the button must hold what it shows (WCAG 2.5.3), so a longer aria-label like "Copy
+  // event link: Lych 31" steps aside while it says "Link copied!"
+  button.removeAttribute("aria-label");
   announce(message);
   clearTimeout(state.timer);
-  const label = state.label;
-  state.timer = setTimeout(() => (button.textContent = label), FEEDBACK_TIME);
+  const { label, ariaLabel } = state;
+  state.timer = setTimeout(() => {
+    button.textContent = label;
+    if (ariaLabel !== null) button.setAttribute("aria-label", ariaLabel);
+  }, FEEDBACK_TIME);
 }

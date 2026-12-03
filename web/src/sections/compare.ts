@@ -4,7 +4,7 @@ import { decode, extractCode, type DecodeResult } from "@cbc/share-code";
 import { compareCodesFromHash, compareHashFor, compareLinkTo, replaceAddress } from "../code/link";
 import { compareRows, GROUPS, tierPairs, verdict, type Setup } from "../compare/diff";
 import { renderCurves } from "../compare/chart";
-import { copyWithFeedback, h } from "../dom";
+import { copyWithFeedback, h, scrollBox } from "../dom";
 import { bossTitle, releaseSetup, renderSetup } from "../preview/render";
 
 /** How long to wait after the last key press before reading the codes */
@@ -52,7 +52,7 @@ function renderDifferences(a: Setup, b: Setup): HTMLElement {
     { class: "block" },
     h("h2", {}, changed === 0 ? "No differences" : `${changed} ${changed === 1 ? "difference" : "differences"}`),
     h("label", { class: "toggle" }, toggle, ` Show the ${rows.length - changed} options that are the same`),
-    h("div", { class: "table-scroll" }, table),
+    scrollBox("Differences between A and B", table),
   );
 }
 

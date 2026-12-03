@@ -145,7 +145,7 @@ export function tierPortrait(options: BossOptions, tier: number, name: string): 
  * The Tier Preview, with the Boss Creator's warnings under it. Without `notes`, as for the Studio's own preview row,
  * which only knows Boss Speed and Boss Health, it says only when tiers are held to the game's health limit.
  */
-export function renderTiers(options: BossOptions, challenge: Challenge, notes?: string[]): HTMLElement {
+export function renderTiers(options: BossOptions, challenge: Challenge, notes?: string[], heading: Heading = "h4"): HTMLElement {
   // Bosses a game picked at random stay a secret until they arrive (#270)
   options = hideRandomPicks(options);
   const cards = tierCards(options, challenge);
@@ -184,7 +184,7 @@ export function renderTiers(options: BossOptions, challenge: Challenge, notes?: 
     );
   }
 
-  const wrapper = h("div", { class: "block" }, h("h4", {}, "Tier Preview"), strip);
+  const wrapper = h("div", { class: "block" }, h(heading, {}, "Tier Preview"), strip);
   let shown = notes;
   if (shown === undefined && cards.some((card) => card.capped)) {
     // The mod's own warning: Boss Health below 100 % doesn't lower the limit (SetupWarnings.Check)
@@ -195,8 +195,14 @@ export function renderTiers(options: BossOptions, challenge: Challenge, notes?: 
   return wrapper;
 }
 
+/**
+ * A preview's heading: h4 under a setup's name (h3), h3 among the Studio's controls, which are under their own h2, so
+ * the headings never skip a level
+ */
+export type Heading = "h3" | "h4";
+
 /** The Skull Preview: the health bar with the skulls on it, like Menus/SkullStrip.cs (the Studio shows it too) */
-export function renderSkulls(options: BossOptions, shownTier = 1): HTMLElement {
+export function renderSkulls(options: BossOptions, shownTier = 1, heading: Heading = "h4"): HTMLElement {
   // Bosses a game picked at random stay a secret until they arrive (#270)
   options = hideRandomPicks(options);
   const { percents: shown, tier } = skulls(options, shownTier);
@@ -220,7 +226,7 @@ export function renderSkulls(options: BossOptions, shownTier = 1): HTMLElement {
   return h(
     "div",
     { class: "block" },
-    h("h4", {}, `Skulls (${mode}${tier ? `, tier ${tier}` : ""})`),
+    h(heading, {}, `Skulls (${mode}${tier ? `, tier ${tier}` : ""})`),
     shown === null
       ? h("p", { class: "muted" }, "A Random tier gets the skulls of the boss it gets when the game starts.")
       : percents.length === 0

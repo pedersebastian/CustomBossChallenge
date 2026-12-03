@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The website on phones and with the keyboard**: on a phone, or a screen held sideways, the menu stays at the top of
+  the page instead of covering a fifth of the screen, and a menu link no longer hides its heading under the menu, on a
+  tablet either. The Create page's code no longer slides under the menu when you scroll. Wide tables on Stats and
+  Compare can be scrolled with the arrow keys, the Source links on Past events are easier to tap, Skip to content
+  shows wherever the page is scrolled to, and the tier glow stops after two pulses.
+
 ## [2.15.3] - 2026-12-02
 
 ### Fixed
