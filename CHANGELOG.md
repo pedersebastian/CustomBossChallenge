@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Reset Tier in Advanced Mode**: the window for a tier in the Tier Preview has a Reset Tier button. It makes just
+  that tier follow the Boss Type again, with its Elite, 100 % speed and health and the game's skulls, and leaves the
+  other tiers as they were. One Undo brings the tier back.
+
+### Fixed
+
+- **A game that stopped after a boss was beaten**: when a beaten boss was hit again by damage that ignores
+  invulnerability while it lay dying, its round could never end, and the next tier never came. Now the round ends and
+  the game goes on, however often the dying boss is hit.
+- **The website on phones and with the keyboard**: on a phone, or a screen held sideways, the menu stays at the top of
+  the page instead of covering a fifth of the screen, and a menu link no longer hides its heading under the menu, on a
+  tablet either. The Create page's code no longer slides under the menu when you scroll. Wide tables on Stats and
+  Compare can be scrolled with the arrow keys, the Source links on Past events are easier to tap, Skip to content
+  shows wherever the page is scrolled to, and the tier glow stops after two pulses.
+- **Past events and Stats on a slow phone**: the pages no longer freeze for most of a second while they load. Past
+  events shows the first events at once and the rest follow; Stats shows its numbers at once and the difficulty
+  section follows when the events are rated, without holding up scrolling or tapping.
+
 ## [2.15.3] - 2026-12-02
 
 ### Fixed

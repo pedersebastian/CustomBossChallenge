@@ -2,3 +2,6 @@
 # Mutation testing (#268)
 .stryker-tmp/
 reports/
+# Playwright end-to-end tests (npm run e2e)
+test-results/
+playwright-report/

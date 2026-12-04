@@ -173,6 +173,7 @@
   "CustomBossChallenge-DifferentBosses": "Avanceret tilstand",
   "CustomBossChallenge-DifferentBossesInfo": "Vælg fanen Avanceret for at give hvert niveau sin egen boss, for eksempel Bloonarius på niveau 1 og Lych på niveau 2. Klik på et niveau i Niveauoversigten nedenfor for at vælge dets boss, Elite eller ej, eller Tilfældig for en overraskelse, der vælges, når spillet starter. Der får hvert niveau også sin egen Bosshastighed, sit eget Bosshelbred og sine egne kranier, og det starter med bosstypen, som er skjult i Avanceret.",
   "CustomBossChallenge-TierBossTitle": "Boss for niveau {0}",
+  "CustomBossChallenge-ResetTier": "Nulstil niveau",
   "CustomBossChallenge-RandomBoss": "Tilfældig",
   "CustomBossChallenge-BossLineup": "Bosser",
   "CustomBossChallenge-TierArrives": "Niveau {0}: {1}",

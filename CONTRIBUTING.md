@@ -396,6 +396,10 @@ guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
   to be run locally; the release check only sees their report.
 - **Property tests**: `dotnet test --project PropertyTests`, see above.
 - **Website**: `npm test` and `npm run build` in `web/`, see below.
+- **Website in a browser**: `npm run e2e` in `web/`, the Playwright tests, see below. Only when the push or pull
+  request changes `web/`, `data/boss-events/`, `tools/boss-events/` or `checks.yml` (the job **Website changed?**
+  decides), or when the workflow is run by hand; never for a release. Not for `CHANGELOG.md`, which nearly every pull
+  request changes: the **Website** job's unit tests read What's new from it.
 - **Mutation tests** are not here: `mutation.yml` runs them weekly and by hand, see above.
 - **Boss events**: `node --test "tools/boss-events/*.test.mjs"`, the tests of the boss events backfill and archiver,
   see below.
@@ -539,6 +543,15 @@ npm run dev
 Then open http://localhost:5173. To try the site on a phone, `npm run dev:lan` serves it on your local network too,
 and prints the address to open on the phone (on the same network). `npm test` runs its tests and `npm run build`
 puts the finished site in `web/dist`.
+
+`npm run e2e` runs the end-to-end tests in `web/e2e/` with Playwright in Chromium and in WebKit, Safari's engine (once:
+`npx playwright install chromium webkit`; `--project=desktop` runs Chromium only). They build the site, `boss-events.json` included, serve it with `vite preview` and check what the unit
+tests can't: axe-core accessibility scans (WCAG 2.2 AA) of every page on desktop and phone, no sideways scrolling at
+320 px, a visible focus style on every tab stop, the What's new dialog with the keyboard, in-page links under the
+sticky header, the code reader with broken codes, huge input and HTML, and Studio codes that read back on the main
+page. Outside hosts such as GoatCounter are blocked. A problem that is known but not fixed yet can be marked
+`test.fail` with a comment: when it is fixed, that test fails until the mark is removed. `npx playwright test --ui`
+shows the tests step by step.
 
 The Past Events page (`past-events.html`, #213) and the Stats page (`stats.html`, #265, numbers from `web/src/stats/compute.ts`) load `boss-events.json`, which isn't committed: run
 `npm run boss-events` once in `web/` to build it into `web/public/` from `data/boss-events/`, as `pages.yml` does

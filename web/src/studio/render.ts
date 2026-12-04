@@ -314,9 +314,9 @@ export function setUpStudio(form: HTMLFormElement, codeBox: HTMLTextAreaElement,
     const lift = liftedLine(setup);
     if (!mixed) {
       const summary = { bossSpeed: edit.bossSpeed(setup) / 100, bossHealth: edit.bossHealth(setup) / 100 } as Challenge;
-      tierPreview.replaceChildren(renderTiers(setup.options, summary));
+      tierPreview.replaceChildren(renderTiers(setup.options, summary, undefined, "h3"));
       if (lift) tierPreview.querySelector(".tiers")?.classList.add(`lift-${lift}`);
-      skullPreview.replaceChildren(renderSkulls(setup.options));
+      skullPreview.replaceChildren(renderSkulls(setup.options, 1, "h3"));
     }
   }
 

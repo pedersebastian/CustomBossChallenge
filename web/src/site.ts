@@ -27,6 +27,13 @@ document.addEventListener("click", (event) => {
   focusWithoutScroll(target);
 });
 
+// The menu follows the scroll, and on a tablet it wraps to two rows: a link within the page must land below it, so
+// the space style.css keeps free at the top follows the menu's height
+const header = document.querySelector<HTMLElement>("header.top");
+if (header && typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(() => document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`)).observe(header);
+}
+
 const version = document.getElementById("game-version");
 if (version) version.textContent = `Boss data from BTD6 ${GAME.gameVersion}`;
 

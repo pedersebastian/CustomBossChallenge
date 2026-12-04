@@ -37,6 +37,7 @@ public sealed class TierBossPicker
     private const float BottomGap = 120;
     private const float ChoiceSize = 200;
     private const float ChoiceGap = 30;
+    private const float ResetTierWidth = 620;
 
     /// <summary>
     /// The picker on the screen, or null
@@ -57,6 +58,12 @@ public sealed class TierBossPicker
 
     public ModHelperCheckbox Elite { get; }
     public ModHelperButton Close { get; }
+
+    /// <summary>
+    /// Makes the tier follow the setup again: its boss and Elite, 100 % speed and health, the game's skulls (#87); hidden
+    /// while the tier already does
+    /// </summary>
+    public ModHelperButton ResetTier { get; }
 
     /// <summary>
     /// The tier's own speed and health in percent, like Boss Speed and Boss Health in Standard
@@ -81,8 +88,8 @@ public sealed class TierBossPicker
     public float Height => Panel.RectTransform.sizeDelta.y;
 
     /// <summary>
-    /// What the keyboard moves through, in order: the bosses, Random, speed, health, the skull rows, Elite, Close;
-    /// hidden ones are skipped
+    /// What the keyboard moves through, in order: the bosses, Random, speed, health, the skull rows, Elite, Reset Tier,
+    /// Close; hidden ones are skipped
     /// </summary>
     public IReadOnlyList<GameObject> Stops { get; }
 
@@ -228,11 +235,17 @@ public sealed class TierBossPicker
         BossEditorSection.ShrinkToFit(elite.Text, 70, 36);
         eliteLabel = elite.gameObject;
 
+        // On Elite's line, at the right
+        ResetTier = Panel.AddButton(new Info("ResetTier", Width / 2 - 100 - ResetTierWidth / 2, 0, ResetTierWidth, 140),
+            VanillaSprites.BlueBtnLong, Listeners.Wrap(Reset));
+        var resetLabel = ResetTier.AddText(new Info("Label", 0, 0, ResetTierWidth - 60, 140), Texts.ResetTier.T(), 60);
+        BossEditorSection.ShrinkToFit(resetLabel.Text, 60, 32);
+
         Stops = Choices.Values.Select(button => button.gameObject)
             .Concat(new[]
             {
                 Speed.Row, Health.Row, SkullMode.gameObject, ResetSkulls.gameObject, SkullCount.Row, CustomSkulls.gameObject,
-                ResetCustomSkulls.gameObject, Elite.gameObject, Close.gameObject
+                ResetCustomSkulls.gameObject, Elite.gameObject, ResetTier.gameObject, Close.gameObject
             }).ToList();
         Show();
     }
@@ -284,7 +297,7 @@ public sealed class TierBossPicker
         }
 
         var elite = middle + previousRoom / 2 + EliteGap;
-        foreach (var control in new[] {Elite.gameObject, eliteLabel})
+        foreach (var control in new[] {Elite.gameObject, eliteLabel, ResetTier.gameObject})
         {
             var rect = control.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
@@ -347,6 +360,7 @@ public sealed class TierBossPicker
         refreshing = false;
 
         Skulls.Show(Creator.BossMode.Options.WithRandomPicksHidden(), Tier);
+        ResetTier.gameObject.SetActive(!FollowsSetup);
         Layout(shown);
     }
 
@@ -357,6 +371,30 @@ public sealed class TierBossPicker
     {
         section.SetTierBoss(Tier, Shown() with {Boss = choice, Elite = Elite.Toggle.isOn}, picked: true);
         Hide();
+    }
+
+    /// <summary>
+    /// Whether the tier follows the setup as it is: no boss of its own, nor its own speed, health or skulls
+    /// </summary>
+    public bool FollowsSetup
+    {
+        get
+        {
+            var options = Creator.BossMode.Options;
+            return options.EntryOf(Tier) == TierBoss.Follows && !options.WasRandom(Tier);
+        }
+    }
+
+    /// <summary>
+    /// Makes the tier follow the setup again, as one step for Undo; the other tiers stay as they are (#87)
+    /// </summary>
+    public void Reset()
+    {
+        var focused = Focused >= 0 && Stops[Focused] == ResetTier.gameObject;
+        section.SetTierBoss(Tier, TierBoss.Follows, picked: true);
+        Show();
+        // The button hides, so the keyboard frame goes on to Close
+        if (focused && !ResetTier.gameObject.activeInHierarchy) Move(1);
     }
 
     private void SetElite(bool elite)

@@ -154,9 +154,36 @@ export function eventsPerYear(events: readonly PastEvent[], now: number): { year
   };
 }
 
+/** The rated levels of one event: normal before Elite, without those that can't be rated */
+const ratedLevels = (event: PastEvent): Rated[] => [rate(event, false), rate(event, true)].filter((r): r is Rated => r !== null);
+
 /** Every level of the counted events that can be rated, oldest first, normal before Elite */
 export function ratedEvents(events: readonly PastEvent[]): Rated[] {
-  return countedEvents(events).flatMap((event) => [rate(event, false), rate(event, true)].filter((r): r is Rated => r !== null));
+  return countedEvents(events).flatMap(ratedLevels);
+}
+
+/**
+ * How long one batch of ratedEventsInBatches may take, in ms, before the browser gets to draw and to answer a tap:
+ * under the 50 ms a task may take before it counts as long. Shorter batches made the section come over a second later
+ * on a slow phone, as the browser drew the whole page between them.
+ */
+const BATCH_TIME = 40;
+
+/**
+ * ratedEvents, a few events at a time between frames: rating every event takes most of a second on a slow phone, and
+ * the page shouldn't freeze for it. The same result, in the same order.
+ */
+export async function ratedEventsInBatches(events: readonly PastEvent[]): Promise<Rated[]> {
+  const counted = countedEvents(events);
+  const rated: Rated[] = [];
+  let next = 0;
+  while (next < counted.length) {
+    const start = performance.now();
+    do rated.push(...ratedLevels(counted[next++]));
+    while (next < counted.length && performance.now() - start < BATCH_TIME);
+    if (next < counted.length) await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  return rated;
 }
 
 /** The average stars, to one decimal, or null with none */
@@ -188,8 +215,11 @@ function difficultyGroup(group: string, rated: Rated[]): DifficultyGroup {
 }
 
 /** The average stars of the normal and the Elite events, per boss (in statsPerBoss's order) and per year (oldest first) */
-export function difficultyStats(events: readonly PastEvent[], now: number): { perBoss: DifficultyGroup[]; perYear: DifficultyGroup[]; rated: Rated[] } {
-  const rated = ratedEvents(events);
+export function difficultyStats(
+  events: readonly PastEvent[],
+  now: number,
+  rated: Rated[] = ratedEvents(events),
+): { perBoss: DifficultyGroup[]; perYear: DifficultyGroup[]; rated: Rated[] } {
   return {
     perBoss: statsPerBoss(events, now).map((boss) => difficultyGroup(boss.key, rated.filter((r) => r.event.bossKey === boss.key))),
     perYear: years(countedEvents(events))

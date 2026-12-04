@@ -1,7 +1,7 @@
 // The boss's health and speed per tier of two setups in one chart. A and B differ in more than colour (issue #18): A is
 // a solid line with round points, B a dashed line with square ones, and the values are also there as a table.
 
-import { h } from "../dom";
+import { h, scrollBox } from "../dom";
 import { formatDecimals } from "@cbc/share-code/dotnet";
 import { formatHealth } from "@cbc/share-code/tiers";
 import type { TierCard } from "../preview/compute";
@@ -189,6 +189,6 @@ export function renderCurves(pairs: Pairs, names: { a: string; b: string }, view
       chart(pairs, "Boss health per tier", (card) => card.healthValue, logAxis, health, sideName),
       chart(pairs, "Boss speed per tier, compared with the normal game", (card) => card.speed, linearAxis, speed, sideName),
     ),
-    h("details", { class: "towers" }, h("summary", {}, "The values as a table"), h("div", { class: "table-scroll" }, table)),
+    h("details", { class: "towers" }, h("summary", {}, "The values as a table"), scrollBox(`${title}: the values as a table`, table)),
   );
 }

@@ -173,6 +173,7 @@
   "CustomBossChallenge-DifferentBosses": "Расширенный режим",
   "CustomBossChallenge-DifferentBossesInfo": "Выберите вкладку «Расширенный», чтобы самому выбрать босса каждого уровня, например Bloonarius на уровне 1 и Lych на уровне 2. Каждый уровень начинается с типа босса, который в это время скрыт. Нажмите на уровень в обзоре уровней ниже, чтобы выбрать его босса, элитного или нет, или Случайный — сюрприз, который выбирается в начале игры.",
   "CustomBossChallenge-TierBossTitle": "Босс уровня {0}",
+  "CustomBossChallenge-ResetTier": "Сбросить уровень",
   "CustomBossChallenge-RandomBoss": "Случайный",
   "CustomBossChallenge-BossLineup": "Боссы",
   "CustomBossChallenge-TierArrives": "Уровень {0}: {1}",

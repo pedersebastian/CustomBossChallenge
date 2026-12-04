@@ -69,7 +69,9 @@
           <p id="start-problem" class="error" hidden></p>
         </details>
         <div class="studio">
-          <form id="studio-controls" class="studio-controls" aria-label="Boss options" autocomplete="off" data-form-type="other"></form>
+          <!-- For screen readers: the previews among the controls are h3s, under this -->
+          <h2 id="studio-controls-heading" class="sr-only">Boss options</h2>
+          <form id="studio-controls" class="studio-controls" aria-labelledby="studio-controls-heading" autocomplete="off" data-form-type="other"></form>
           <div class="studio-output">
             <h2 id="studio-code-heading">Share code</h2>
             <textarea id="studio-code" class="code-input" rows="3" readonly spellcheck="false" aria-labelledby="studio-code-heading"></textarea>

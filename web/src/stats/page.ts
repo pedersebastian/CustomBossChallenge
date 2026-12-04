@@ -5,7 +5,7 @@
 import { ANY_EVENT, englishDate, readPastEvents, type PastEvent } from "@cbc/share-code";
 import { MAX_STARS } from "@cbc/share-code/difficulty";
 import { s } from "../compare/chart";
-import { h } from "../dom";
+import { h, scrollBox } from "../dom";
 import { MOD_TEXTS } from "../modTexts";
 import { PAST_EVENTS_FILE, hashForQuery, shownName } from "../pastEvents/list";
 import {
@@ -16,6 +16,7 @@ import {
   starSpread,
   eventsPerYear,
   mapsAndModes,
+  ratedEventsInBatches,
   scoringPerYear,
   statsPerBoss,
   type BossStats,
@@ -51,9 +52,9 @@ export function topList(counts: Count[], top = TOP): string {
 }
 
 function table(head: string[], rows: (string | number)[][], caption?: string): HTMLElement {
-  return h(
-    "div",
-    { class: "table-scroll" },
+  // "(table)": the section around it often has the caption as its heading, and two regions with one name can't be told apart
+  return scrollBox(
+    `${caption ?? head.join(", ")} (table)`,
     h(
       "table",
       { class: "compare-table stats-table" },
@@ -227,9 +228,22 @@ function swatch(side: "a" | "b"): SVGElement {
   );
 }
 
+/**
+ * The difficulty section while the events are being rated: its heading, so the page doesn't jump much when the
+ * section comes, and a line saying it is on its way
+ */
+function difficultyPending(): HTMLElement {
+  return h(
+    "section",
+    { class: "block stats-difficulty-pending", "aria-labelledby": "stats-difficulty", "aria-busy": "true" },
+    h("h2", { id: "stats-difficulty" }, MOD_TEXTS.Difficulty),
+    h("p", { class: "muted" }, "Rating the events…"),
+  );
+}
+
 /** The difficulty section: the stars of #263, as the Studio and the Boss Creator rate the setup each event opens as */
-function difficultySection(events: readonly PastEvent[], now: number, nameOf: Map<string, string>): HTMLElement {
-  const { perBoss, perYear, rated } = difficultyStats(events, now);
+function difficultySection(events: readonly PastEvent[], now: number, nameOf: Map<string, string>, given: Rated[]): HTMLElement {
+  const { perBoss, perYear, rated } = difficultyStats(events, now, given);
   const spread = starSpread(rated);
   const hardest = hardestFirst(rated).slice(0, 5);
   return h(
@@ -299,6 +313,10 @@ function usageTable(rows: Usage[], name: (group: string) => string, first: strin
 }
 
 /** The page's sections from the events, as of now */
+/**
+ * The page's sections from the events, as of now. The difficulty section is a stand-in that says the events are being
+ * rated: setUpStats puts the section in its place once they are.
+ */
 export function renderStats(events: readonly PastEvent[], generated: string, now: number): HTMLElement[] {
   const counted = countedEvents(events);
   if (counted.length === 0) return [h("p", { class: "muted" }, MOD_TEXTS.PastEventsNone)];
@@ -341,7 +359,10 @@ export function renderStats(events: readonly PastEvent[], generated: string, now
     "section",
     { class: "block", "aria-labelledby": "stats-timeline" },
     h("h2", { id: "stats-timeline" }, "Timeline"),
-    h("div", { class: "table-scroll" }, figure(`Every event since ${englishDate(counted[0].start)}`, "the table below counts them per year", timelineChart(bosses, counted, now))),
+    scrollBox(
+      `Every event since ${englishDate(counted[0].start)}`,
+      figure(`Every event since ${englishDate(counted[0].start)}`, "the table below counts them per year", timelineChart(bosses, counted, now)),
+    ),
     h(
       "details",
       { class: "towers" },
@@ -392,7 +413,7 @@ export function renderStats(events: readonly PastEvent[], generated: string, now
     h("p", { class: "small muted" }, "An event counts once for each map and mode of its normal and Elite level."),
   );
 
-  return [summary, perBoss, timeline, difficultySection(events, now, nameOf), scoringSection, mapsSection];
+  return [summary, perBoss, timeline, difficultyPending(), scoringSection, mapsSection];
 }
 
 /** Fills the page: loads the events (load gives the file's text; tests give their own) and shows the stats */
@@ -423,5 +444,14 @@ export async function setUpStats(
     status.className = read.problem === "TooNew" ? "warning" : "error";
     return;
   }
-  root.replaceChildren(...renderStats(read.file.events, read.file.generated, now()));
+  // Everything but the difficulty at once; rating every event takes most of a second on a slow phone, so that is done
+  // a few events at a time, and its section then takes the stand-in's place
+  const { events, generated } = read.file;
+  const at = now();
+  root.replaceChildren(...renderStats(events, generated, at));
+  const pending = root.querySelector(".stats-difficulty-pending");
+  if (!pending) return;
+  const rated = await ratedEventsInBatches(events);
+  const nameOf = new Map(statsPerBoss(events, at).map((boss) => [boss.key, boss.name]));
+  pending.replaceWith(difficultySection(events, at, nameOf, rated));
 }
