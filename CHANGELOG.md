@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A game that stopped after a boss was beaten**: when a beaten boss was hit again by damage that ignores
+  invulnerability while it lay dying, its round could never end, and the next tier never came. Now the round ends and
+  the game goes on, however often the dying boss is hit.
 - **The website on phones and with the keyboard**: on a phone, or a screen held sideways, the menu stays at the top of
   the page instead of covering a fifth of the screen, and a menu link no longer hides its heading under the menu, on a
   tablet either. The Create page's code no longer slides under the menu when you scroll. Wide tables on Stats and

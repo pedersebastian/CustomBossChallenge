@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
+using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
 using Il2CppAssets.Scripts.Utils;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -37,6 +40,7 @@ internal static class BossBloonManager_Init
     internal static void Postfix(BossBloonManager __instance)
     {
         BossTierPatches.EnsureBossTimes(__instance);
+        BossDeathPatches.Clear();
 
         // A restart makes a new simulation but reuses the game model, so this is where every match starts
         if (CustomBossState.IsActive) CustomBossState.OnMatchStart();
@@ -109,6 +113,7 @@ internal static class BossBloonManager_BloonDestroyed
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance, Il2CppSystem.Object obj)
     {
+        BossDeathPatches.Destroyed(obj);
         BossVictoryPatches.TrackDefeat(__instance, obj);
         MixedBosses.Sync(__instance, loaded: false);
     }
@@ -126,4 +131,33 @@ internal static class BossBloonManager_OnRoundEnd
 {
     [HarmonyPrefix]
     internal static void Prefix(BossBloonManager __instance) => BossVictoryPatches.GuardVictory(__instance);
+}
+
+/// <summary>
+/// A beaten boss lies dying, invulnerable, for about a second, and the game holds its round open until it is gone.
+/// Damage that ignores invulnerability starts the dying over, and the game holds the round once more each time, but
+/// lets it go only once when the boss is gone. The round then never ends and the next tier never comes (#355). In
+/// custom games a boss holds its round only once, however often it starts dying.
+/// </summary>
+internal static class BossDeathPatches
+{
+    private static readonly HashSet<IntPtr> Dying = [];
+
+    /// <summary>Whether the game may hold the round for this boss: only the first time it starts dying</summary>
+    internal static bool StartedDying(Bloon? bloon) =>
+        bloon == null || !CustomBossState.IsActive || Dying.Add(bloon.Pointer);
+
+    internal static void Destroyed(Il2CppSystem.Object? obj)
+    {
+        if (obj != null) Dying.Remove(obj.Pointer);
+    }
+
+    internal static void Clear() => Dying.Clear();
+}
+
+[HarmonyPatch(typeof(BossBloonManager), nameof(BossBloonManager.BloonStartedDeathAnim))]
+internal static class BossBloonManager_BloonStartedDeathAnim
+{
+    [HarmonyPrefix]
+    internal static bool Prefix(Bloon bloon) => BossDeathPatches.StartedDying(bloon);
 }
