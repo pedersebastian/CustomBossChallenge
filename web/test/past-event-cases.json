@@ -8192,7 +8192,7 @@
       "challenge": {
         "name": "Lych47, 17 Jan 2025",
         "map": "Tinkerton",
-        "mode": "Standard",
+        "mode": "Deflation",
         "difficulty": "Medium",
         "maxTowers": -1,
         "maxParagons": 4,
@@ -8310,7 +8310,6 @@
       },
       "unsupported": [
         "tower FutureMonkey",
-        "mode Deflation",
         "disableInstas",
         "_powers",
         "someNewRule"
@@ -8331,7 +8330,7 @@
       "challenge": {
         "name": "Lych47 Elite, 17 Jan 2025",
         "map": "Tinkerton",
-        "mode": "Standard",
+        "mode": "Deflation",
         "difficulty": "Medium",
         "maxTowers": -1,
         "maxParagons": 4,
@@ -8449,7 +8448,6 @@
       },
       "unsupported": [
         "tower FutureMonkey",
-        "mode Deflation",
         "disableInstas",
         "_powers",
         "someNewRule"

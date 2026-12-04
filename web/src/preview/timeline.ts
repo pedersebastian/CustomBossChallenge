@@ -25,7 +25,7 @@ export interface Timeline {
 
 export function timeline(options: BossOptions, challenge: Challenge): Timeline {
   const rounds = effectiveSpawnRounds(options);
-  const events = usesBossEventRounds(options);
+  const events = usesBossEventRounds(options, challenge.mode);
   return {
     start: challenge.round >= 0 ? challenge.round : null,
     end: endRound(rounds),

@@ -270,7 +270,7 @@ CBC3:HY2xCsMwDER_pWjWUDK04DEESiFDh5BdSQQ2dSxjOdA05N9rd7u7B_cOEDAHDI6TgrnjP7WiyqV
 | First Boss Round | 1–200 | 40 | Fills in Spawn Rounds together with Rounds Between Tiers. |
 | Rounds Between Tiers | 1–50 | 20 | Fills in Spawn Rounds; 1 sends a new tier every round. |
 | Spawn Rounds | comma separated rounds | 40, 60, 80, … | Missing rounds continue every 20 rounds; rounds always ascend. |
-| Boss Event Rounds | on / off | on | The official boss events' rounds for the boss, moved with the tiers when Spawn Rounds differ from 40, 60, 80, 100, 120. In Advanced Mode each tier's round comes from its own boss. In CHIMPS a dropdown: off, the newest CHIMPS boss event's rounds (default; no regrow, dense) or the earlier ones' (regrow, DDTs), for every boss, or the boss's own event rounds. |
+| Boss Event Rounds | on / off | on | The official boss events' rounds for the boss, moved with the tiers when Spawn Rounds differ from 40, 60, 80, 100, 120. In Advanced Mode each tier's round comes from its own boss. In CHIMPS a dropdown: off, the newest CHIMPS boss event's rounds (default; no regrow, dense) or the earlier ones' (regrow, DDTs), for every boss, or the boss's own event rounds. Hidden in Apopalypse, which plays its own random rounds. |
 | Skulls | Vanilla / Evenly Spaced / Custom % | Vanilla | In Advanced, set per tier in its picker, with the count and the list below. |
 | Skull Count | 0–10 | 3 | Evenly Spaced only; 0 removes all skulls. |
 | Skulls at Boss HP % | comma separated % (1–99) | 75, 50, 25 | Custom only, e.g. `80, 60, 40, 20`. Use a point for decimals (`33.5`). The field shows the list as it is used: sorted, duplicates merged, invalid values dropped. |
@@ -288,7 +288,10 @@ The game always ends 20 rounds after the last tier arrives (round 140 for the de
 events), whatever end round the editor has, and a starting round after the last tier is reset. Otherwise the
 difficulty's normal last round (e.g. 60 on medium) would end the game before the later tiers arrive.
 
-Game modes without boss support (Deflation and Apopalypse) can't be played as a boss game.
+Every game mode of the Challenge Editor can be played as a boss game (Deflation and Apopalypse since #354).
+Deflation keeps the challenge's start round and cash and pays nothing at all, not even for bosses. Apopalypse plays its
+own random rounds without breaks, and each tier comes with its round's wave; Boss Event Rounds are left out there,
+since they would replace those rounds.
 
 ### Tiers above 5
 

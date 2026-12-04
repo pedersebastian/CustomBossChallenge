@@ -3,7 +3,18 @@
 
 import { describe, expect, it } from "vitest";
 import { apply } from "@cbc/share-code";
-import { chimpsEventRoundSet, defaultOptions, optionsJson, readOptions, sanitize, tierSkullMode, typedOptions } from "@cbc/share-code";
+import {
+  chimpsEventRoundSet,
+  defaultOptions,
+  hasRandomRounds,
+  optionsJson,
+  readOptions,
+  sanitize,
+  tierSkullMode,
+  typedOptions,
+  usesBossEventRounds,
+} from "@cbc/share-code";
+import { eventRoundsText } from "../src/preview/eventRounds";
 import type { Json, JsonObject } from "../src/data/types";
 import cases from "./option-cases.json";
 
@@ -45,5 +56,18 @@ describe("a tier's skulls and the CHIMPS rounds", () => {
     expect(chimpsEventRoundSet(defaultOptions(), "Clicks")).toBe("chimpsboss");
     expect(chimpsEventRoundSet({ ...defaultOptions(), ChimpsRounds: "Own" }, "Clicks")).toBeNull();
     expect(chimpsEventRoundSet(defaultOptions(), "Standard")).toBeNull();
+  });
+
+  it("never plays Boss Event Rounds in Apopalypse, which has random rounds of its own (#354)", () => {
+    const on = { ...defaultOptions(), BossEventRounds: true };
+    expect(hasRandomRounds("Apopalypse")).toBe(true);
+    expect(hasRandomRounds("Deflation")).toBe(false);
+    expect(usesBossEventRounds(on, "Apopalypse")).toBe(false);
+    expect(usesBossEventRounds(on, "Deflation")).toBe(true);
+    expect(usesBossEventRounds(on)).toBe(true);
+    expect(usesBossEventRounds({ ...on, BossEventRounds: false }, "Standard")).toBe(false);
+    expect(eventRoundsText(on, "Apopalypse")).toBe("No (random rounds)");
+    expect(eventRoundsText({ ...on, BossEventRounds: false }, "Apopalypse")).toBe("No");
+    expect(eventRoundsText(on, "Deflation")).toBe("Yes");
   });
 });

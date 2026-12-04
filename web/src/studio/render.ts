@@ -4,7 +4,7 @@
 import { decode, type DecodeResult } from "@cbc/share-code";
 import { encode, UnsupportedBrowserError } from "@cbc/share-code";
 import { compareLinkTo, hashFor, linkTo, replaceAddress } from "../code/link";
-import { CHIMPS_MODE, SKULL_MODES, SKULL_MODE_NAMES, effectiveSpawnRounds, isMixed, type SkullMode } from "@cbc/share-code";
+import { CHIMPS_MODE, SKULL_MODES, SKULL_MODE_NAMES, effectiveSpawnRounds, hasRandomRounds, isMixed, type SkullMode } from "@cbc/share-code";
 import { copyWithFeedback, h } from "../dom";
 import { GAME } from "../data/types";
 import { paragonsText, fromSlider } from "../math/paragons";
@@ -299,9 +299,11 @@ export function setUpStudio(form: HTMLFormElement, codeBox: HTMLTextAreaElement,
     bossSpeed.row.hidden = mixed && edit.bossSpeed(setup) === 100;
     bossHealth.row.hidden = mixed && edit.bossHealth(setup) === 100;
     skullMode.row.hidden = mixed;
+    // Apopalypse plays its own random rounds: no Boss Event Rounds there, like the Boss Creator (#354)
     const chimps = setup.challenge.mode === CHIMPS_MODE;
-    eventRounds.row.hidden = chimps;
-    chimpsEventRounds.row.hidden = !chimps;
+    const random = hasRandomRounds(setup.challenge.mode);
+    eventRounds.row.hidden = chimps || random;
+    chimpsEventRounds.row.hidden = !chimps || random;
     skullCount.row.hidden = mixed || setup.options.SkullMode !== "EvenlySpaced";
     customSkulls.row.hidden = mixed || setup.options.SkullMode !== "Custom";
 

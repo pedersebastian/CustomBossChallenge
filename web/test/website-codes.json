@@ -708,7 +708,7 @@
     },
     {
       "name": "random advanced 4",
-      "code": "CBC4:bU87b4MwEP4vh9hO4kxDB2dBKGwdqqhq5ys4worxIT-q0oj_XoV07PQN3_sGAvoGvbPJgE4hG4Q3a0InMZoIGt4lJPO989g5jokXWSQ7ifg68fpj_qBViiqlCF_WYWoVUaVqKhoqj3VTYudEPAeb40NHVDz9H7c3Fc_N7jvWVOLJ8ix-_OThimf2o8y7plUHqg5EgHAf238Zn86S_RgfPzaE4X5t5gU0fEi4xkkWQBjt5WKH7NIKGnqOK2zbLw",
+      "code": "CBC4:bU-7boMwFP2Xg9iuxDUNHZwlQmHrUEVVO7tghBXji7CpSiP-vQrp2OkM532DQN_QeJcsdJoXS3hzdq4lRhuh8S5zst87T7U3MZlJJlm8RHodzPpj_-CkFBdKMb2s7XBSzIUqOas4P5ZVTrUXCWZ2S3zomLOn_-P2puy52n3HknM6OzNK6D5Ne6WLCZ2Mu-akDlwcmEG4j22-bEgXWUIXHz82Qnu_NpoJGh8yX-MgEwid63vXLj6t0GhMXEEYpbPQONvem-QkYNt-AQ",
       "options": {
         "Boss": "Bloonarius",
         "Elite": true,
@@ -724,12 +724,13 @@
       },
       "challenge": {
         "map": "Workshop",
-        "difficulty": "Easy"
+        "difficulty": "Easy",
+        "mode": "Deflation"
       }
     },
     {
       "name": "random advanced 5",
-      "code": "CBC4:TZDBasMwDIbfRcE3QeWtaTfnUkoLuxRK2QuosduaJfawnbGu5N2HkzF8lT59v6QHeFAP2PoYQcHxxvcfAwj7ziYDKoXBILxbEzJgMrLtvHcc7BCrdS2aNYlmRaKpa4E7y713-sztRyWxAF_-oCWJojxlTJLnWuCJnfZ96Zj6G0m0kEsqdauS2khJC0lUPZFo5L-okrgLhvU5j81Jr3mDOQ1wunj_ZVw6-cHpON86IrT5HT1_goKD1c5eb-nALlrvAEHby8W2Q5fuoOCNgwaEnr-PHPjqXQRF4_gL",
+      "code": "CBC4:TZBBasMwEEXv8o12gkhtnLTyJgQHugmE0AtMLDkRtaUiyaVp8N2L7FK8nXnz_sw84KEe2PsYoXC60f3HgOPQ2WSgUhgMx7s1IQMmI_vOe0fBDrHYlqzaClZtBKvKkvHaUu-dvlDzUUi-AF_-oLVgi_KUMUmeS8bP5LTvl46pv5NCrORaLHWbJbWTUqykEMWTYJX8FxWS18GQvuSxOek1bzCngU8XH76MS2c_OB3nW0eOJr-jp08oHK129npLR3LRegcObdvWNkOX7lB4o6DB0XttoFCbtqM0Yz19nyjQ1bsIJcbxFw",
       "options": {
         "Boss": "Phayze",
         "Elite": true,
@@ -746,6 +747,7 @@
       "challenge": {
         "map": "MidnightMansion",
         "difficulty": "Hard",
+        "mode": "Deflation",
         "maxParagons": 0
       }
     },

@@ -34,6 +34,8 @@ describe("the rule table", () => {
     expect(choices("map").map((c) => c.value).sort()).toEqual(Object.keys(GAME.maps).sort());
     expect(choices("difficulty").map((c) => c.value)).toEqual(Object.keys(GAME.difficulties));
     expect(choices("mode").filter((c) => c.disabled).map((c) => c.value)).toEqual(GAME.unsupportedModes);
+    // Deflation and Apopalypse can be played since #354
+    expect(choices("mode").filter((c) => ["Deflation", "Apopalypse"].includes(c.value) && !c.disabled)).toHaveLength(2);
     expect(ruleInput(rule("map"), "NoSuchMap")).toBeNull();
     expect(set("map", "NoSuchMap").challenge.map).toBe(GAME.defaultChallenge.map);
   });
