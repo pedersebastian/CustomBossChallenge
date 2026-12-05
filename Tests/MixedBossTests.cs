@@ -118,7 +118,7 @@ public class MixedBossCodeTest : CustomBossTest
 /// A real game with a different boss per tier, an Elite one, one that follows the setup and extra tiers: each tier
 /// spawns its own boss, the game's boss type follows the tiers, and the game is won with the last one
 /// </summary>
-[FullSuiteOnly("plays a five-tier game to the end (about 3 min)")]
+[FullSuiteOnly("plays a five-tier game to the end")]
 public class MixedBossGameTest : CustomBossTest
 {
     public const float TimeoutSeconds = 420;
@@ -433,7 +433,7 @@ public class MixedBossRandomTest : CustomBossTest
 /// the boss before a Random tier is beaten, the map has no boss effects, also after a restart, and the defeat screen shows a die, with the Elite glow for a Random Elite tier,
 /// whether the game is lost before the first boss or between bosses
 /// </summary>
-[FullSuiteOnly("loses a game with Random tiers twice, with a restart (about 30 s)")]
+[FullSuiteOnly("loses a game with Random tiers twice, with a restart")]
 public class MixedBossSecretTest : CustomBossTest
 {
     protected override IEnumerator Run()

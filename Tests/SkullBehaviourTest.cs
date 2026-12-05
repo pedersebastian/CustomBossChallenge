@@ -18,7 +18,7 @@ namespace CustomBossChallenge.Tests;
 /// with what the boss did, and the boss must get through all of them: none skipped, none twice, never stuck.
 /// Dreadbloon's armour must go round its immunities at every skull, however many there are.
 /// </summary>
-[FullSuiteOnly("pushes every boss through 10 skull setups (about 3 min)")]
+[FullSuiteOnly("pushes every boss through 10 skull setups")]
 public class SkullBehaviourTest : CustomBossTest
 {
     /// <summary>

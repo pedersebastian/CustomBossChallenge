@@ -40,6 +40,11 @@ foreach ($name in $languages) {
     if ($name -notin $known) { throw "$name is not one of the languages: $($known -join ', ')" }
 }
 
+# How long each game will take, from the last full run's times; a quick run with so many slow tests on top that it goes
+# past 20 minutes is refused: that is the full suite's job
+$estimate = & (Join-Path $PSScriptRoot "Check-TestBudget.ps1") -Suite $Suite -Tests $Tests
+Write-Host "Each game: $estimate, plus about a minute to start"
+
 $exe = Join-Path $Game "BloonsTD6.exe"
 $log = Join-Path $Game "MelonLoader/Latest.log"
 $arguments = @("moddingDev", "-batchmode", "--modhelper.offline", "--modhelper.only=CustomBossChallenge;",
