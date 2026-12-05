@@ -29,7 +29,7 @@ namespace CustomBossChallenge.Tests;
 /// off in a longer translation, and English that never went through the mod's localization, which stays plain.
 /// </para>
 /// </summary>
-[FullSuiteOnly("every language the game has (about 2 min)")]
+[FullSuiteOnly("every language the game has")]
 public class LanguageLayoutTest : CustomBossTest
 {
     /// <summary>

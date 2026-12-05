@@ -31,6 +31,16 @@ jobs:
         shell: pwsh
         run: ./.github/scripts/Check-Localization.ps1
 
+  test-budget:
+    name: In-game test time
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Keep the quick suite under 15 minutes of tests and the full suite under 45
+        shell: pwsh
+        run: ./.github/scripts/Check-TestBudget.ps1
+
   unit-tests:
     name: Unit tests
     runs-on: ubuntu-latest
