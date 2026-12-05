@@ -187,13 +187,22 @@ test('a bundle path ending in .gz is gzipped, the copy built into the mod (#146)
 test('the bundle says which events replaced which (#180)', async () => {
     const bundle = buildBundle((await readArchive(archiveDir)).values(), 0);
     const pairs = bundle.events.flatMap(event => event.replaces.map(old => `${event.id} replaces ${old}`));
-    assert.deepEqual(pairs.sort(), [
+    // The archive grows every day and Ninja Kiwi may replace an event again, so a new pair doesn't fail the scheduled
+    // run: these known ones must be there, and every pair must be one event made again under its name
+    for (const pair of [
         // Made on 9 Oct 2026 in place of the one listed on 8 Oct, before the event started
         'Blastapopoulos20_mv08g41v replaces Blastapopoulos20_mux48qjr',
+        // Made on 5 Dec 2026 with other tower limits and a weaker boss, before the event started
+        'Diamondback9_mx9p70l0 replaces Diamondback9_mx7t7rus',
         // Pulled after a few hours (Fandom weeks 87a/b and 168a/b)
         'Vortex17EX_lfg12s34 replaces Vortex17_lfbrv7rb',
         'Vortex33New_m1w0dd1c replaces Vortex33_m1tpa2fs',
-    ]);
+    ]) assert.ok(pairs.includes(pair), pair);
+    const nameOf = id => id.replace(/_[a-z0-9]+$/, '');
+    for (const pair of pairs) {
+        const [newer, older] = pair.split(' replaces ');
+        assert.ok(nameOf(newer).startsWith(nameOf(older)), `${pair}: not the same event made again`);
+    }
     const byId = new Map(bundle.events.map(event => [event.id, event]));
     assert.deepEqual(byId.get('Vortex33_m1tpa2fs').replacedBy, ['Vortex33New_m1w0dd1c']);
     assert.deepEqual(byId.get('Vortex45_mqa0rl1r').replaces, []);
