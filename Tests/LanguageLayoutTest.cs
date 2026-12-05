@@ -154,7 +154,7 @@ public class LanguageLayoutTest : CustomBossTest
         gameWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in table)
         {
-            if (entry.Key.StartsWith(Texts.KeyPrefix)) english[entry.Key] = entry.Value;
+            if (entry.Key.StartsWith(Texts.KeyPrefix)) english[entry.Key] = entry.Value ?? "";
             else gameWords.UnionWith(PseudoLocalization.PlainWords(entry.Value ?? ""));
         }
 

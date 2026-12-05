@@ -475,7 +475,7 @@ public sealed class TierBossPicker
     /// The choice the picker ticks: the tier's boss, or Random for a boss a game picked at random, from a code, until
     /// the game reaches it (#270)
     /// </summary>
-    private string Ticked() => Creator.BossMode.Options.WasRandom(Tier) ? TierBossMath.Random : Shown().Boss;
+    private string Ticked() => Creator.BossMode.Options.WasRandom(Tier) ? TierBossMath.Random : Shown().Boss!;
 
     private SliderRow? FocusedSlider() =>
         Focused < 0 ? null : new[] {Speed, Health, SkullCount}.FirstOrDefault(slider => slider.Row == Stops[Focused]);

@@ -220,7 +220,7 @@ public class MissedTierTest : GameModeBossTest
         var skippedOn = spawner.spawnedRound;
 
         yield return WaitUntil(() => manager.CurrentBoss != null, "Tier 2 never came");
-        AssertEquals(TierMath.TierOf(manager.CurrentBoss.bloonModel.id), 2, "Tier of the boss that came");
+        AssertEquals(TierMath.TierOf(manager.CurrentBoss!.bloonModel.id), 2, "Tier of the boss that came");
         AssertEquals(spawner.spawnedRound, skippedOn + 1, "Round tier 2 came on: the next one after its own");
         yield return OneBoss();
     }

@@ -36,6 +36,16 @@ public static class PastEvents
     public static bool DefaultDownloadAllowed() =>
         PastEventsDownload.Allowed(Settings.DownloadPastEvents, Environment.GetCommandLineArgs());
 
+    private static readonly Lazy<HttpClient> SharedClient = new(() =>
+    {
+        var client = new HttpClient(new HttpClientHandler
+        {
+            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
+        });
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"{ModHelperData.Name}/{ModHelperData.Version}");
+        return client;
+    });
+
     /// <summary>What the website is asked with; tests give a fake website</summary>
     internal static Func<HttpMessageInvoker> Client { get; set; } = () => SharedClient.Value;
 
@@ -60,16 +70,6 @@ public static class PastEvents
     private static int shownVersion = -1;
     private static bool shownChecking;
     private static readonly ConcurrentQueue<string> Warnings = new();
-
-    private static readonly Lazy<HttpClient> SharedClient = new(() =>
-    {
-        var client = new HttpClient(new HttpClientHandler
-        {
-            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
-        });
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"{ModHelperData.Name}/{ModHelperData.Version}");
-        return client;
-    });
 
     /// <summary>
     /// Starts reading the events and, when allowed, the download, once per start of the game. Never blocks.
