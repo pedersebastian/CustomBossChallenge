@@ -178,6 +178,24 @@ public static class TierMath
     public static bool SkipsFirstTier(int startRound, int[] spawnRounds) =>
         startRound > (spawnRounds.Length > 0 ? spawnRounds[0] : FirstSpawnRound);
 
+    /// <summary>
+    /// The tier the game skipped, to be spawned now, or null. The game spawns a tier only as its own round starts;
+    /// in Apopalypse, which starts a round without waiting for the last one to end, that round can start while the
+    /// tier before is still on the map, and the tier never came (#354). Only a tier after a defeated one counts: a game
+    /// started after the first tier's round is left as it is.
+    /// </summary>
+    /// <param name="spawnRounds">The tiers' rounds, as the player counts rounds</param>
+    /// <param name="currentTier">The last tier spawned, 0 before the first</param>
+    /// <param name="defeatedTiers">The tiers defeated so far</param>
+    /// <param name="spawnedRound">The round being sent, as the player counts rounds</param>
+    /// <param name="bossOnMap">Whether a boss is on the map, alive or dying</param>
+    public static int? MissedTier(int[] spawnRounds, int currentTier, int defeatedTiers, int spawnedRound, bool bossOnMap)
+    {
+        var next = currentTier + 1;
+        if (bossOnMap || defeatedTiers < 1 || defeatedTiers != currentTier || next > spawnRounds.Length) return null;
+        return spawnedRound >= spawnRounds[next - 1] ? next : null;
+    }
+
     private static int[] WithEndRound(int[] rounds) => rounds.Append(EndRound(rounds)).ToArray();
 
     /// <summary>

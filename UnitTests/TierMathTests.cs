@@ -272,4 +272,26 @@ public class TierMathTests
         Assert.True(TierMath.SkipsFirstTier(31, [30, 50]));
         Assert.False(TierMath.SkipsFirstTier(30, [30, 50]));
     }
+
+    [Theory]
+    // Tier 1 beaten, tier 2's round 60 started without it: it comes on the next round that starts
+    [InlineData(1, 1, 60, false, 2)]
+    [InlineData(1, 1, 63, false, 2)]
+    // Before its round, or with a boss (alive or dying) still on the map: the game's own round start decides
+    [InlineData(1, 1, 59, false, null)]
+    [InlineData(1, 1, 61, true, null)]
+    // Tier 1 not beaten yet: the game ends it at tier 2's round, nothing to bring
+    [InlineData(1, 0, 61, false, null)]
+    // Before the first tier: a game started after its round is left as it is
+    [InlineData(0, 0, 45, false, null)]
+    // The last tier is beaten: no tier left
+    [InlineData(3, 3, 90, false, null)]
+    // Tier 2 already came (and is beaten): the next one is tier 3, on 80
+    [InlineData(2, 2, 70, false, null)]
+    [InlineData(2, 2, 80, false, 3)]
+    public void A_tier_skipped_on_its_round_comes_on_the_next_round(int currentTier, int defeated, int spawned, bool bossOnMap,
+        int? expected)
+    {
+        Assert.Equal(expected, TierMath.MissedTier([40, 60, 80], currentTier, defeated, spawned, bossOnMap));
+    }
 }
