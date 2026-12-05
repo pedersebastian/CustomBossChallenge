@@ -70,6 +70,23 @@ public class PersistenceTest : CustomBossTest
             AssertEquals(modelsDcm?.simulationBehaviorsMod, null, "Simulation behaviours from a file");
             AssertEquals(modelsDcm?.customMapModel, null, "Custom map from a file");
 
+            // The game's Round Set choice is hidden in the Boss Creator (#360): never from a file, never played
+            var withRoundSet = Newtonsoft.Json.Linq.JObject.Parse(DcmJson.Serialize(dcm));
+            withRoundSet["roundSetRootId"] = "AlternateRoundSet";
+            withRoundSet["roundSetModId"] = "mod";
+            withRoundSet["roundSets"] = new Newtonsoft.Json.Linq.JArray("AlternateRoundSet");
+            var roundSetDcm = AssertNotNull(DcmJson.Deserialize(withRoundSet.ToString()), "Setup with a round set")!;
+            AssertEquals(roundSetDcm.roundSetRootId, null, "Round set from a file");
+            AssertEquals(roundSetDcm.roundSetModId, null, "Round set mod from a file");
+            AssertEquals(roundSetDcm.roundSets?.Count ?? 0, 0, "Round set list from a file");
+            var chosen = dcm.Clone();
+            chosen.roundSetRootId = "AlternateRoundSet";
+            (chosen.roundSets ??= new Il2CppSystem.Collections.Generic.List<string>()).Add("AlternateRoundSet");
+            var prepared = ConfigApplier.Prepare(chosen, options);
+            AssertEquals(prepared.roundSetRootId, null, "A game plays the round set choice");
+            Assert(!prepared.roundSets.Contains("AlternateRoundSet"), "A game merges the chosen round set");
+            Assert(!DcmJson.Serialize(chosen).Contains("AlternateRoundSet"), "A saved setup keeps the round set choice");
+
             // Setups saved before Max Paragons existed have no limit
             var oldChallenge = System.Text.RegularExpressions.Regex.Replace(DcmJson.Serialize(dcm), "\"maxParagons\":-?[0-9]+,?", "");
             Assert(!oldChallenge.Contains("maxParagons"), "The old challenge still has max paragons");

@@ -1,3 +1,4 @@
+using System;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using CustomBossChallenge.Menus;
@@ -210,5 +211,42 @@ internal static class ChallengeEditorModifierSettings_ApplyUIToDCM
         FortifiedModifier.Save(__instance, dcm);
         // The warnings before Play look at the modifiers too
         BossEditorSection.Current?.RulesChanged();
+    }
+}
+
+/// <summary>
+/// The game's Round Set choice (December 2026) replaces the whole round set a game plays, which the boss event rounds
+/// are merged over and moved to the tiers, and a share code can't hold it. Until the Boss Creator picks round sets
+/// itself (#360) the row is hidden there; <see cref="ConfigApplier.ClearRoundSetChoice"/> makes sure a choice made
+/// elsewhere never plays. What the game asked for is kept, so the plain Challenge Editor gets the row back.
+/// </summary>
+[OptionalPatch]
+[HarmonyPatch(typeof(ChallengePayloadsPanel), nameof(ChallengePayloadsPanel.ShowRoundSetRow))]
+internal static class ChallengePayloadsPanel_ShowRoundSetRow
+{
+    /// <summary>Whether the game last asked to show the row, per panel</summary>
+    private static readonly System.Collections.Generic.Dictionary<IntPtr, bool> Asked = new();
+
+    [HarmonyPrefix]
+    internal static void Prefix(ChallengePayloadsPanel __instance, ref bool __0)
+    {
+        Asked[__instance.Pointer] = __0;
+        if (HiddenIn(__instance)) __0 = false;
+    }
+
+    /// <summary>Hides or brings back the row in every panel of <paramref name="editor"/></summary>
+    internal static void Refresh(ChallengeEditor editor)
+    {
+        foreach (var panel in editor.GetComponentsInChildren<ChallengePayloadsPanel>(true))
+        {
+            if (HiddenIn(panel)) panel.ShowRoundSetRow(false);
+            else if (Asked.TryGetValue(panel.Pointer, out var show)) panel.ShowRoundSetRow(show);
+        }
+    }
+
+    private static bool HiddenIn(ChallengePayloadsPanel panel)
+    {
+        var editor = panel.GetComponentInParent<ChallengeEditor>(true);
+        return editor != null ? BossEditorSection.IsShowing(editor) : BossMode.Active;
     }
 }
