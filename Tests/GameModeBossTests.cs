@@ -153,70 +153,109 @@ public class ApopalypseBossTest : GameModeBossTest
 /// <summary>
 /// Apopalypse starts a round without waiting for the last one, so tier 2's round could start with tier 1 still on the
 /// map; the game then skipped tier 2 for good (#354). The skip is made here by hiding tier 2's round from the game
-/// until it has passed: tier 2 must come on the next round that starts, alone.
+/// until that round has started. Tier 2 must then come, alone: at once when tier 1 is beaten after its round started,
+/// and on the next round that starts when tier 1 was beaten before it.
 /// </summary>
-[FullSuiteOnly("plays an Apopalypse boss game past a skipped tier (about 30 s)")]
+[FullSuiteOnly("plays two Apopalypse boss games past a skipped tier (about 1 min)")]
 public class MissedTierTest : GameModeBossTest
 {
     protected override string Mode => BossOptions.ApopalypseMode;
 
     private const float TimeoutSeconds = 60;
 
+    private static readonly BossOptions Options = new() {Tiers = 2, SpawnRounds = "40, 42"};
+
     protected override IEnumerator Run()
     {
-        var options = new BossOptions {Tiers = 2, SpawnRounds = "40, 42"};
-        yield return StartInMode(options, 39);
+        yield return BeatenAfterItsRound();
+        yield return ToMainMenu();
+        CustomBossState.Clear();
+        yield return BeatenBeforeItsRound();
+        yield return ToMainMenu();
+    }
+
+    /// <summary>Tier 1 still lives as round 42 starts and is beaten in it: tier 2 comes at once, on round 42</summary>
+    private IEnumerator BeatenAfterItsRound()
+    {
+        yield return StartInMode(Options, 39);
         var bridge = InGame.instance.bridge;
         var spawner = bridge.Simulation.map.spawner;
         var manager = spawner.bossBloonManager;
         bridge.SetFastForward(true);
 
-        // Tier 1 comes on 40 and is beaten; its 3 s of invulnerability are waited out by hitting until it goes
-        var start = Time.realtimeSinceStartup;
-        while (CustomBossState.HighestDefeatedTier < 1)
-        {
-            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"Tier 1 was not beaten: round {bridge.GetCurrentRound() + 1}");
-            Step(bridge);
-            if (manager.CurrentBoss is { } boss && boss.health > 0) Hit(boss);
-            yield return new WaitForSecondsRealtime(0.25f);
-        }
+        yield return WaitUntil(() => manager.CurrentBoss != null, "Tier 1 never came");
+        var tier2 = HideRound(manager);
+        yield return WaitUntil(() => spawner.spawnedRound >= tier2, "Round 42 never started");
+        Assert(manager.CurrentBoss is { } alive && TierMath.TierOf(alive.bloonModel.id) == 1 && alive.health > 0,
+            "Tier 1 is alive as round 42 starts");
+        var round = spawner.spawnedRound;
 
-        // Tier 2's round is hidden from the game until round 42 has started without it
-        var tier2 = manager.spawnRounds[1];
-        manager.spawnRounds[1] = 98;
-        start = Time.realtimeSinceStartup;
-        while (spawner.spawnedRound < tier2)
-        {
-            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"Round 42 never started: {spawner.spawnedRound + 1}");
-            Step(bridge);
-            yield return new WaitForSecondsRealtime(0.1f);
-        }
-        Assert(manager.CurrentBoss == null, "Tier 2 came on round 42 although the game didn't know its round");
+        // Its round back, then tier 1 beaten
         manager.spawnRounds[1] = tier2;
-        var skippedOn = spawner.spawnedRound + 1;
-
-        start = Time.realtimeSinceStartup;
-        while (manager.CurrentBoss == null)
-        {
-            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"Tier 2 never came: round {spawner.spawnedRound + 1}");
-            if (bridge.Simulation.GameOver) Fail($"Lost on round {bridge.GetCurrentRound() + 1}");
-            Step(bridge);
-            yield return new WaitForSecondsRealtime(0.1f);
-        }
-        AssertEquals(TierMath.TierOf(manager.CurrentBoss.bloonModel.id), 2, "Tier of the boss that came");
-        AssertEquals(spawner.spawnedRound + 1, skippedOn + 1, "Round tier 2 came on: the next one after its own");
-        yield return new WaitForSecondsRealtime(1);
-        AssertEquals(InGame.instance.GetBloons().Count(b => b.bloonModel.isBoss), 1, "Bosses on the map");
-        yield return ToMainMenu();
+        Hit(manager.CurrentBoss!);
+        yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came");
+        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: still its own");
+        yield return OneBoss();
     }
 
-    private static void Step(Il2CppAssets.Scripts.Unity.Bridge.UnityToSimulation bridge)
+    /// <summary>Tier 1 is beaten before round 42, which starts without tier 2: it comes on the next round, 43</summary>
+    private IEnumerator BeatenBeforeItsRound()
     {
-        if (!bridge.AreRoundsActive()) bridge.StartRound();
-        NoAutoPlay();
-        foreach (var bloon in InGame.instance.GetBloons().ToArray())
+        yield return StartInMode(Options, 39);
+        var bridge = InGame.instance.bridge;
+        var spawner = bridge.Simulation.map.spawner;
+        var manager = spawner.bossBloonManager;
+        bridge.SetFastForward(true);
+
+        // Hit until it goes: its 3 s of invulnerability are waited out
+        yield return WaitUntil(() =>
         {
-            if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
+            if (manager.CurrentBoss is { } boss && boss.health > 0) Hit(boss);
+            return CustomBossState.HighestDefeatedTier >= 1;
+        }, "Tier 1 was not beaten");
+        var tier2 = HideRound(manager);
+        yield return WaitUntil(() => spawner.spawnedRound >= tier2, "Round 42 never started");
+        Assert(manager.CurrentBoss == null, "Tier 2 came on round 42 although the game didn't know its round");
+        manager.spawnRounds[1] = tier2;
+        var skippedOn = spawner.spawnedRound;
+
+        yield return WaitUntil(() => manager.CurrentBoss != null, "Tier 2 never came");
+        AssertEquals(TierMath.TierOf(manager.CurrentBoss.bloonModel.id), 2, "Tier of the boss that came");
+        AssertEquals(spawner.spawnedRound, skippedOn + 1, "Round tier 2 came on: the next one after its own");
+        yield return OneBoss();
+    }
+
+    /// <summary>Hides tier 2's round from the game; returns it, as the game counts rounds</summary>
+    private static int HideRound(Il2CppAssets.Scripts.Simulation.Track.BossBloonManager manager)
+    {
+        var round = manager.spawnRounds[1];
+        manager.spawnRounds[1] = 98;
+        return round;
+    }
+
+    private IEnumerator OneBoss()
+    {
+        yield return new WaitForSecondsRealtime(1);
+        AssertEquals(InGame.instance.GetBloons().Count(b => b.bloonModel.isBoss), 1, "Bosses on the map");
+    }
+
+    /// <summary>Plays on, with rounds started and other bloons cleared, until <paramref name="done"/></summary>
+    private IEnumerator WaitUntil(Func<bool> done, string failure)
+    {
+        var bridge = InGame.instance.bridge;
+        var start = Time.realtimeSinceStartup;
+        while (!done())
+        {
+            if (bridge.Simulation.GameOver) Fail($"{failure}: lost on round {bridge.GetCurrentRound() + 1}");
+            if (Time.realtimeSinceStartup - start > TimeoutSeconds)
+                Fail($"{failure}: round {bridge.Simulation.map.spawner.spawnedRound + 1}, tiers {CustomBossState.HighestDefeatedTier}");
+            if (!bridge.AreRoundsActive()) bridge.StartRound();
+            NoAutoPlay();
+            foreach (var bloon in InGame.instance.GetBloons().ToArray())
+            {
+                if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
+            }
+            yield return new WaitForSecondsRealtime(0.1f);
         }
     }
 
