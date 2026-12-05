@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The game's new Round Set choice in the Boss Creator**: the Challenge Editor's Round Set row, new in the game,
+  showed in the Boss Creator too, where it would replace the rounds the boss event rounds go into and a share code
+  can't hold it. The row is hidden in the Boss Creator, and a round set picked elsewhere never plays in a boss game.
 - **A game that stopped after a boss was beaten**: when a beaten boss was hit again by damage that ignores
   invulnerability while it lay dying, its round could never end, and the next tier never came. Now the round ends and
   the game goes on, however often the dying boss is hit.
