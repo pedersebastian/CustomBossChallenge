@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-05
+
 ### Added
 
 - **Reset Tier in Advanced Mode**: the window for a tier in the Tier Preview has a Reset Tier button. It makes just
@@ -869,7 +871,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.0...HEAD
+[2.16.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...2.16.0
 [2.15.3]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.2...2.15.3
 [2.15.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.1...2.15.2
 [2.15.1]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.0...2.15.1
