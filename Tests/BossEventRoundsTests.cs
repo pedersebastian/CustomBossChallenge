@@ -9,6 +9,7 @@ using CustomBossChallenge.Persistence;
 using Il2CppAssets.Scripts.Data;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models.Rounds;
+using Il2CppAssets.Scripts.Unity.UI_New.ChallengeEditor;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using UnityEngine;
 using static CustomBossChallenge.Tests.TestUtils;
@@ -73,6 +74,27 @@ public class BossEventRoundsGameTest : CustomBossTest
         yield return Restart();
         AssertRounds(expected, "Rounds after a restart");
 
+        // The game's Round Set choice (December 2026) is hidden in the Boss Creator and never played (#360): with one in
+        // the setup a game plays the same rounds as without
+        var alternate = GameRoundSetChoice("Alternate");
+        var chosen = BaseDcm();
+        ChallengePayloads.ChooseRoundSet(chosen, new Il2CppSystem.Nullable<RoundSetChoice>(alternate));
+        Assert(!string.IsNullOrEmpty(chosen.roundSetRootId), $"The game keeps the Round Set choice elsewhere ({alternate.SetId})");
+        yield return Play(on, chosen);
+        AssertRounds(events, $"Boss Event Rounds with the Round Set {alternate.SetId} chosen");
+        yield return Play(new BossOptions(), chosen);
+        AssertRounds(defaults, $"Default rounds with the Round Set {alternate.SetId} chosen");
+
+        // The other way round: a game that does get the choice plays other rounds, so the checks above would see it. The
+        // game plays the set it put in the round sets, even without the choice's id.
+        Assert(chosen.roundSets?.Contains(alternate.SetId) == true, $"The game no longer puts {alternate.SetId} in the round sets");
+        if (InGame.instance != null) yield return ToMainMenu();
+        var withChoice = BossGameLauncher.BuildInGameData(BaseDcm(), new BossOptions());
+        (withChoice.dcModel.roundSets ??= new Il2CppSystem.Collections.Generic.List<string>()).Add(alternate.SetId);
+        yield return LoadIntoGame(withChoice);
+        var played = Rounds(InGame.instance.GetGameModel().roundSet);
+        Assert(!played.SequenceEqual(defaults), $"The game ignores the Round Set {alternate.SetId} even when it gets it");
+
         // Advanced Mode: each tier arrives on its own boss's round, the other rounds follow the first tier's boss
         // (tier 2 gets a boss whose round 60 differs from Lych's, so the test sees where it comes from)
         var second = Enum.GetValues<BossType>().First(boss => merged[boss][59] != merged[BossType.Lych][59]);
@@ -129,6 +151,17 @@ public class BossEventRoundsGameTest : CustomBossTest
         if (InGame.instance != null) yield return ToMainMenu();
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
         Assert(CustomBossState.IsActive, "Custom state is not active in game");
+    }
+
+    /// <summary>The game's own Round Set choice whose set id holds <paramref name="name"/></summary>
+    private static RoundSetChoice GameRoundSetChoice(string name)
+    {
+        var choices = new List<RoundSetChoice>();
+        var enumerator = ChallengePayloads.RoundSetChoices(BaseDcm()).GetEnumerator();
+        while (enumerator.Cast<Il2CppSystem.Collections.IEnumerator>().MoveNext()) choices.Add(enumerator.Current);
+        return choices.FirstOrDefault(choice => choice.IsGameSet &&
+                   choice.SetId?.Contains(name, StringComparison.OrdinalIgnoreCase) == true) ??
+               throw new Exception("No game round set " + name + " in " + string.Join(", ", choices.Select(c => c.SetId)));
     }
 
     private IEnumerator Restart()

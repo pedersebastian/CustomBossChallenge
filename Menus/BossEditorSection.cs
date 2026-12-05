@@ -1287,6 +1287,7 @@ public sealed class BossEditorSection
         editor.transform.Find(PlayName)?.gameObject.SetActive(false);
         ShowEndRound(editor, true);
         FortifiedModifier.Remove(editor);
+        Patches.ChallengePayloadsPanel_ShowRoundSetRow.Refresh(editor);
     }
 
     /// <summary>
@@ -1330,6 +1331,7 @@ public sealed class BossEditorSection
         else FortifiedModifier.Remove(Editor);
 
         if (show) Load(Editor.dcm, BossMode.Options);
+        Patches.ChallengePayloadsPanel_ShowRoundSetRow.Refresh(Editor);
         Relayout();
     }
 
@@ -1381,6 +1383,7 @@ public sealed class BossEditorSection
         dcm.bloonModifiers.bossSpeedMultiplier = BossSpeed.Value / 100f;
         dcm.bloonModifiers.healthMultipliers.boss = BossHealth.Value / 100f;
         dcm.maxParagons = ParagonMath.FromSlider((int) MaxParagons.Value, (int) MaxParagons.Slider.maxValue);
+        ConfigApplier.ClearRoundSetChoice(dcm);
     }
 
     /// <param name="control">The control that changes, for Undo (<see cref="BossHistory.RecordChange"/>)</param>

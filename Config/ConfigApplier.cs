@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Il2CppAssets.Scripts.Models.ServerEvents;
 
 namespace CustomBossChallenge.Config;
@@ -53,6 +54,7 @@ public static class ConfigApplier
         // and otherwise lets towers be sold for $0. Custom boss games play CHIMPS like the game's own CHIMPS.
         if (dcm.mode == BossOptions.ChimpsMode) dcm.disableSelling = true;
         dcm.customMapModel = null;
+        ClearRoundSetChoice(dcm);
 
         // The game merges the boss's own round set over the default rounds, like in the boss events (#80);
         // CustomBossChallenge.OnNewGameModel then moves them to the tiers' Spawn Rounds. The game doesn't have the
@@ -96,6 +98,25 @@ public static class ConfigApplier
             dcm.roundSets?.Remove(BossOptions.BossEventRoundSet(boss));
         }
         return dcm;
+    }
+
+    /// <summary>
+    /// Takes away the game's Round Set choice (December 2026), which the Boss Creator hides: it replaces the round set
+    /// the boss event rounds go into, and a share code can't hold it. Picking round sets is #360. The game keeps the
+    /// choice in <see cref="DailyChallengeModel.roundSetRootId"/> and also puts the set in
+    /// <see cref="DailyChallengeModel.roundSets"/>, where it plays even without the id; the only sets a boss game has
+    /// there are the bosses' own event sets that <see cref="Prepare"/> adds.
+    /// </summary>
+    public static void ClearRoundSetChoice(DailyChallengeModel dcm)
+    {
+        dcm.roundSetRootId = null;
+        dcm.roundSetModId = null;
+        if (dcm.roundSets == null) return;
+        var bossSets = Enum.GetValues<Il2CppAssets.Scripts.Data.Boss.BossType>().Select(BossOptions.BossEventRoundSet).ToHashSet();
+        for (var i = dcm.roundSets.Count - 1; i >= 0; i--)
+        {
+            if (!bossSets.Contains(dcm.roundSets[i])) dcm.roundSets.RemoveAt(i);
+        }
     }
 
     /// <summary>
