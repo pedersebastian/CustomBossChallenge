@@ -4,7 +4,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { apply, cleanName, decode, defaultOptions, extractCode, filterChallenge, pack, playProblem, readSetup, unescapeDataString } from "@cbc/share-code";
+import { apply, cleanName, data, decode, defaultOptions, extractCode, filterChallenge, pack, playProblem, readSetup, unescapeDataString } from "@cbc/share-code";
 import type { Json, JsonObject } from "@cbc/share-code";
 import { GAME } from "../src/data/types";
 
@@ -231,10 +231,19 @@ describe("why Play would refuse a setup", () => {
     return result.challenge;
   };
 
-  it.each(GAME.unsupportedModes)("refuses the %s game mode", async (mode) => {
-    expect(playProblem({ ...(await challenge()), mode }, [40])).toBe(
-      `The ${GAME.modes[mode] ?? mode} game mode can't be used for boss games.`,
-    );
+  it.each(["Deflation", "Apopalypse"])("plays the %s game mode (#354)", async (mode) => {
+    expect(playProblem({ ...(await challenge()), mode }, [40])).toBeNull();
+  });
+
+  it("refuses a game mode the list of unsupported modes holds", async () => {
+    data.unsupportedModes.push("Deflation");
+    try {
+      expect(playProblem({ ...(await challenge()), mode: "Deflation" }, [40])).toBe(
+        `The ${GAME.modes.Deflation ?? "Deflation"} game mode can't be used for boss games.`,
+      );
+    } finally {
+      data.unsupportedModes.pop();
+    }
   });
 
   it("refuses a start on the first boss tier's round, and plays one round before it", async () => {

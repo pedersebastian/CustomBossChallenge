@@ -27,6 +27,7 @@ public static class DcmJson
         // Never used by Boss Creator, and polymorphic models don't round trip without type names
         copy.customMapModel = null;
         copy.simulationBehaviorsMod = null;
+        Config.ConfigApplier.ClearRoundSetChoice(copy);
         return JsonConvert.SerializeObject(copy);
     }
 
@@ -45,6 +46,7 @@ public static class DcmJson
         {
             dcm.customMapModel = null;
             dcm.simulationBehaviorsMod = null;
+            Config.ConfigApplier.ClearRoundSetChoice(dcm);
         }
 
         return dcm;

@@ -778,10 +778,7 @@
     "Impoppable": "Impoppable",
     "Clicks": "Clicks"
   },
-  "unsupportedModes": [
-    "Deflation",
-    "Apopalypse"
-  ],
+  "unsupportedModes": [],
   "limits": {
     "maxCodeLength": 20000,
     "maxJsonLength": 1000000,

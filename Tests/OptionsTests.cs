@@ -142,6 +142,7 @@ public class BossRandomizerTest : CustomBossTest
         var bosses = new System.Collections.Generic.HashSet<BossType>();
         int defaultSpeed = 0, defaultHealth = 0, elite = 0, defaultTiers = 0, limited = 0, nearNormal = 0, extreme = 0;
         var tierCounts = new int[TierMath.MaxTiers + 1];
+        var pickedModes = new System.Collections.Generic.HashSet<string>();
         try
         {
             for (var i = 0; i < Runs; i++)
@@ -151,6 +152,7 @@ public class BossRandomizerTest : CustomBossTest
                 dcm.mode = modes[i % modes.Length];
                 dcm.startRules.round = i % 50 + 1;
                 var options = BossRandomizer.Randomize(dcm, unsupported);
+                pickedModes.Add(dcm.mode);
 
                 AssertEquals(options, options.Sanitized(), "Random options must already be in range");
                 Assert(!unsupported.Contains(dcm.mode), $"Random game mode {dcm.mode} can't be played with a boss");
@@ -192,6 +194,13 @@ public class BossRandomizerTest : CustomBossTest
             $"paragon limit {limited} of {Runs}, tiers 1-10 {string.Join(", ", tierCounts.Skip(1))}");
         // The game's bosses, and Gildebloon when it is switched on (#25)
         AssertEquals(bosses.Count, Config.BossList.Available.Count(), "Every boss can come up");
+        // Deflation and Apopalypse can be played since #354; a mode Play would refuse still turns into Standard
+        Assert(pickedModes.Contains("Deflation") && pickedModes.Contains(BossOptions.ApopalypseMode),
+            $"Random keeps Deflation and Apopalypse: {string.Join(", ", pickedModes)}");
+        var refused = BaseDcm();
+        refused.mode = "Deflation";
+        BossRandomizer.Randomize(refused, ["Deflation"]);
+        AssertEquals(refused.mode, "Standard", "Random swaps a mode Play refuses for Standard");
         Log($"speed and health just above normal {nearNormal}, at 300 % or more {extreme}");
         Assert(extreme > 0, "Speed and health up to 400 % can come up");
         Assert(nearNormal > extreme * 5, $"Values near 100 % must be far more likely than extreme ones: {nearNormal} vs {extreme}");

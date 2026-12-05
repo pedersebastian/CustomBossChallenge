@@ -301,8 +301,21 @@ export const effectiveSpawnRounds = (options: BossOptions): number[] => spawnRou
 /** Whether the tiers can have different bosses */
 export const isMixed = (options: BossOptions): boolean => options.TierBosses != null;
 
-/** BossOptions.UsesBossEventRounds: the event rounds are played in Standard and in Advanced Mode (#84) */
-export const usesBossEventRounds = (options: BossOptions): boolean => options.BossEventRounds;
+/** The game mode of Apopalypse in the challenge (BossOptions.ApopalypseMode) */
+export const APOPALYPSE_MODE = "Apopalypse";
+
+/**
+ * BossOptions.HasRandomRounds: Apopalypse plays random rounds of its own, which a merged round set would turn off, so
+ * Boss Event Rounds stay out of it (#354)
+ */
+export const hasRandomRounds = (mode: unknown): boolean => mode === APOPALYPSE_MODE;
+
+/**
+ * BossOptions.UsesBossEventRoundsIn: the event rounds are played in Standard and in Advanced Mode (#84), in every mode
+ * but one with random rounds of its own; without a mode, whether the option is on
+ */
+export const usesBossEventRounds = (options: BossOptions, mode?: unknown): boolean =>
+  options.BossEventRounds && !hasRandomRounds(mode);
 
 /**
  * The round set Boss Event Rounds play in <mode>: in CHIMPS the CHIMPS events' set ChimpsRounds picks, for every

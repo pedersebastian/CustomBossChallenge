@@ -105,6 +105,17 @@ describe("the Studio page", () => {
     expect(rowOf("Skulls at Boss HP %").hidden).toBe(false);
   });
 
+  it("hides Boss Event Rounds in Apopalypse, which plays its own random rounds, and keeps the option (#354)", async () => {
+    const eventRows = (): HTMLElement[] =>
+      [...form.querySelectorAll<HTMLElement>(":scope > .studio-row")].filter((r) => r.querySelector("label")?.textContent === "Boss Event Rounds");
+    await openCode(await encode({ c: { mode: "Apopalypse" }, o: { BossEventRounds: true } }, "CBC4:"));
+    expect(eventRows().map((r) => r.hidden)).toEqual([true, true]);
+    const read = await decode(studio.code());
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.options).toMatchObject({ BossEventRounds: true });
+    expect(read.challenge.mode).toBe("Apopalypse");
+  });
+
   it("in CHIMPS, has the Boss Creator's dropdown for the event rounds and keeps Earlier (#139)", async () => {
     const eventRows = (): HTMLElement[] =>
       [...form.querySelectorAll<HTMLElement>(":scope > .studio-row")].filter((r) => r.querySelector("label")?.textContent === "Boss Event Rounds");
@@ -333,7 +344,8 @@ describe("the Studio page", () => {
     lives.dispatchEvent(new Event("change"));
     expect(lives.value).toBe("1");
     const disabled = [...ruleControl("Mode").querySelectorAll("option")].filter((o) => o.disabled).map((o) => o.value);
-    expect(disabled).toEqual(["Deflation", "Apopalypse"]);
+    // Every mode can be played since #354
+    expect(disabled).toEqual([]);
   });
 
   it("groups the maps by the game's difficulty and keeps a map it doesn't know", async () => {

@@ -173,7 +173,7 @@ public static class DifficultyRating
         }
 
         var points = early / weights + skulls / rounds.Length + GapPoints(rounds);
-        if (options.UsesBossEventRounds)
+        if (options.UsesBossEventRoundsIn(facts.Mode))
             points += facts.Mode == BossOptions.ChimpsMode && BossOptions.IsChimpsEventRoundSet(options.BaseEventRoundSetIn(facts.Mode))
                 ? 1
                 : 0.25;

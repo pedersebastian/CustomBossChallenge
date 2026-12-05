@@ -6,7 +6,7 @@
 // five Bloonarius tiers on Medium score about 0. Twice the boss's health and speed, or twice the bloons' health, adds
 // about 1 point, and so does a rule that takes a big tool away. STAR_STEPS turns the points into stars.
 
-import { bossOf, CHIMPS_MODE, chimpsEventRoundSet, effectiveSpawnRounds, entryOf, tierSkullPercents } from "../options";
+import { bossOf, CHIMPS_MODE, chimpsEventRoundSet, effectiveSpawnRounds, entryOf, tierSkullPercents, usesBossEventRounds } from "../options";
 import { clampTiers, extraTierFactor, FIRST_SPAWN_ROUND, healthFactor, ROUNDS_BETWEEN_TIERS, speedFactor, VANILLA_TIERS } from "./tiers";
 import type { SetupFacts } from "./warnings";
 
@@ -150,7 +150,7 @@ export function roundPoints(facts: SetupFacts): number {
   }
 
   let points = early / weights + skulls / rounds.length + gapPoints(rounds);
-  if (options.BossEventRounds) points += facts.mode === CHIMPS_MODE && chimpsEventRoundSet(options, facts.mode) !== null ? 1 : 0.25;
+  if (usesBossEventRounds(options, facts.mode)) points += facts.mode === CHIMPS_MODE && chimpsEventRoundSet(options, facts.mode) !== null ? 1 : 0.25;
   return points;
 }
 

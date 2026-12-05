@@ -9,14 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-05
+
 ### Added
 
 - **Reset Tier in Advanced Mode**: the window for a tier in the Tier Preview has a Reset Tier button. It makes just
   that tier follow the Boss Type again, with its Elite, 100 % speed and health and the game's skulls, and leaves the
   other tiers as they were. One Undo brings the tier back.
+- **Deflation and Apopalypse boss games** (#354): both modes can now be played, picked by Random and opened from Past
+  Events. Deflation keeps your start round and cash and pays nothing. Apopalypse keeps its own random rounds without
+  breaks, so Boss Event Rounds are hidden there and left out of the game; the option keeps its value for other modes.
 
 ### Fixed
 
+- **The game's new Round Set choice in the Boss Creator**: the Challenge Editor's Round Set row, new in the game,
+  showed in the Boss Creator too, where it would replace the rounds the boss event rounds go into and a share code
+  can't hold it. The row is hidden in the Boss Creator, and a round set picked elsewhere never plays in a boss game.
 - **A game that stopped after a boss was beaten**: when a beaten boss was hit again by damage that ignores
   invulnerability while it lay dying, its round could never end, and the next tier never came. Now the round ends and
   the game goes on, however often the dying boss is hit.
@@ -863,7 +871,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.0...HEAD
+[2.16.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...2.16.0
 [2.15.3]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.2...2.15.3
 [2.15.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.1...2.15.2
 [2.15.1]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.0...2.15.1

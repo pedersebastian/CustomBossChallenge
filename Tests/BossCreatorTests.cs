@@ -93,6 +93,12 @@ public class BossCreatorTest : CustomBossTest
         // The end round always follows the last tier, so the editor's own field is hidden
         Assert(!editor.endRound.gameObject.activeSelf, "The Boss Creator shows the End Round field");
         Assert(!editor.endRound.transform.parent.Find("EndRoundLbl").gameObject.activeSelf, "The Boss Creator shows the End Round label");
+        // The game's Round Set choice would replace the rounds the boss event rounds go into (#360)
+        foreach (var panel in editor.GetComponentsInChildren<ChallengePayloadsPanel>(true))
+        {
+            Assert(panel.roundSetDropdown == null || !panel.roundSetDropdown.gameObject.activeInHierarchy,
+                "The Boss Creator shows the game's Round Set choice");
+        }
 
         // Every boss option explains itself through an info button
         var infoButtons = 0;
@@ -629,6 +635,11 @@ public class BossCreatorTest : CustomBossTest
         AssertEquals(FortifiedModifier.ExtraHeight(FortifiedModifier.Settings(editor)!), 0f, "The normal editor's modifier panels must keep their size");
         Assert(editor.endRound.gameObject.activeSelf, "The normal Challenge Editor hides the End Round field");
         Assert(editor.endRound.transform.parent.Find("EndRoundLbl").gameObject.activeSelf, "The normal Challenge Editor hides the End Round label");
+        var roundSets = editor.GetComponentsInChildren<ChallengePayloadsPanel>(true)
+            .Where(panel => panel.gameObject.activeInHierarchy && panel.roundSetDropdown != null).ToList();
+        Assert(roundSets.Count > 0, "The normal Challenge Editor has no Round Set choice");
+        Assert(roundSets.All(panel => panel.roundSetDropdown.gameObject.activeInHierarchy),
+            "The normal Challenge Editor hides the game's Round Set choice");
 
         // The normal editor's map picker opens as the game opens it
         editor.MapSelectClicked();
@@ -687,11 +698,13 @@ public class BossCreatorTest : CustomBossTest
     {
         var editor = Object.FindObjectOfType<ChallengeEditor>();
         var mode = editor.dcm.mode;
-        foreach (var unsupported in BossEditorSection.UnsupportedModes)
+        // Every mode of the editor can be played since #354; a mode the list holds is refused, with its name
+        foreach (var playable in new[] {"Deflation", BossOptions.ApopalypseMode})
         {
-            editor.dcm.mode = unsupported;
-            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), Texts.UnsupportedMode.T(unsupported),
-                $"Playing {unsupported}");
+            editor.dcm.mode = playable;
+            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, $"Playing {playable}");
+            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options, [playable]), Texts.UnsupportedMode.T(playable),
+                $"Playing {playable} when it is unsupported");
         }
         editor.dcm.mode = mode;
         AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, "Playing the setup");
@@ -705,19 +718,6 @@ public class BossCreatorTest : CustomBossTest
         editor.dcm.startRules.round = firstSpawn;
         AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, "Starting on the first tier's round");
         editor.dcm.startRules.round = startRound;
-
-        // The unsupported modes the editor offers for this difficulty, through the real mode dropdown
-        var original = editor.gameModeDropdown.value;
-        foreach (var unsupported in BossEditorSection.UnsupportedModes)
-        {
-            var index = editor.gameModes.IndexOf(unsupported);
-            if (index < 0) continue;
-
-            editor.gameModeDropdown.value = index;
-            yield return PlayShowsPopup(play, Texts.UnsupportedMode.T(unsupported));
-        }
-        editor.gameModeDropdown.value = original;
-        editor.ApplyUiSettingsToDCM();
 
         var options = BossMode.Options;
         BossMode.Options = options with {Boss = (BossType) 99};

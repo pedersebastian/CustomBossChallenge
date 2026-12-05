@@ -1915,10 +1915,7 @@
     "Medium": "Medium",
     "Hard": "Hard"
   },
-  "unsupportedModes": [
-    "Deflation",
-    "Apopalypse"
-  ],
+  "unsupportedModes": [],
   "limits": {
     "maxCodeLength": 20000,
     "maxJsonLength": 1000000,

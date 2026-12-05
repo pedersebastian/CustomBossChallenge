@@ -30,8 +30,11 @@ public sealed class BossEditorSection
     public static string Title => Texts.BossCreator.T();
     public const string SelectedMarker = "Selected";
 
-    /// <summary>Game modes a boss game doesn't support</summary>
-    public static readonly string[] UnsupportedModes = {"Deflation", "Apopalypse"};
+    /// <summary>
+    /// Game modes a boss game doesn't support. Empty since Deflation and Apopalypse were opened (#354); kept so Play,
+    /// Random, Past Events and the website can turn away a mode the game may add.
+    /// </summary>
+    public static readonly string[] UnsupportedModes = [];
 
     private const float Padding = 150;
     private const float Spacing = 96;
@@ -1155,7 +1158,7 @@ public sealed class BossEditorSection
     public static string Describe(BossOptions options, DailyChallengeModel dcm) =>
         $"'{dcm.name}', {(options.Elite ? "Elite " : "")}{BossList.Name(options.Boss)}, {options.Tiers} tiers" +
         (options.Mixed ? $" ({options.TierBosses})" : "") +
-        (options.UsesBossEventRounds ? $", boss event rounds {options.BaseEventRoundSetIn(dcm.mode)}" : "") +
+        (options.UsesBossEventRoundsIn(dcm.mode) ? $", boss event rounds {options.BaseEventRoundSetIn(dcm.mode)}" : "") +
         $", {dcm.map}, {dcm.difficulty}, {dcm.mode}";
 
     /// <summary>
@@ -1165,7 +1168,7 @@ public sealed class BossEditorSection
     {
         var boss = options.Mixed ? Texts.DifferentBosses.T()
             : Visuals.BossHud.Name(options.Boss, options.Elite);
-        var rounds = !options.UsesBossEventRounds ? ""
+        var rounds = !options.UsesBossEventRoundsIn(dcm.mode) ? ""
             : dcm.mode == BossOptions.ChimpsMode ? $", {Texts.BossEventRounds.T()} ({ChimpsEntry(options).T()})"
             : $", {Texts.BossEventRounds.T()}";
         return $"<b>{PlainText(dcm.name)}</b>\n{boss}, {Texts.TierCount.T(options.Tiers)}{rounds}\n" +
@@ -1298,6 +1301,7 @@ public sealed class BossEditorSection
         editor.transform.Find(PlayName)?.gameObject.SetActive(false);
         ShowEndRound(editor, true);
         FortifiedModifier.Remove(editor);
+        Patches.ChallengePayloadsPanel_ShowRoundSetRow.Refresh(editor);
     }
 
     /// <summary>
@@ -1341,6 +1345,7 @@ public sealed class BossEditorSection
         else FortifiedModifier.Remove(Editor);
 
         if (show) Load(Editor.dcm, BossMode.Options);
+        Patches.ChallengePayloadsPanel_ShowRoundSetRow.Refresh(Editor);
         Relayout();
     }
 
@@ -1392,6 +1397,7 @@ public sealed class BossEditorSection
         dcm.bloonModifiers.bossSpeedMultiplier = BossSpeed.Value / 100f;
         dcm.bloonModifiers.healthMultipliers.boss = BossHealth.Value / 100f;
         dcm.maxParagons = ParagonMath.FromSlider((int) MaxParagons.Value, (int) MaxParagons.Slider.maxValue);
+        ConfigApplier.ClearRoundSetChoice(dcm);
     }
 
     /// <param name="control">The control that changes, for Undo (<see cref="BossHistory.RecordChange"/>)</param>
@@ -1778,10 +1784,12 @@ public sealed class BossEditorSection
     }
 
     /// <summary>
-    /// The Boss Event Rounds tick, or in CHIMPS the dropdown in its place with its entry for the options (#139)
+    /// The Boss Event Rounds tick, or in CHIMPS the dropdown in its place with its entry for the options (#139). In a
+    /// mode with random rounds of its own the row is hidden (#354); the option keeps its value for the other modes.
     /// </summary>
     internal void ShowEventRounds(string? mode, BossOptions? shown = null)
     {
+        BossEventRoundsRow.SetActive(!BossOptions.HasRandomRounds(mode));
         var chimps = mode == BossOptions.ChimpsMode;
         BossEventRounds.gameObject.SetActive(!chimps);
         ChimpsEventRounds.gameObject.SetActive(chimps);
@@ -1983,10 +1991,11 @@ public sealed class BossEditorSection
     /// <summary>
     /// Why the setup can't be played, or null if it can
     /// </summary>
-    public static string? PlayProblem(DailyChallengeModel dcm, BossOptions options)
+    /// <param name="unsupportedModes">The modes Play refuses, <see cref="UnsupportedModes"/> unless a test gives its own</param>
+    public static string? PlayProblem(DailyChallengeModel dcm, BossOptions options, string[]? unsupportedModes = null)
     {
         if (GildebloonProblem(options) is { } off) return off;
-        if (UnsupportedModes.Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
+        if ((unsupportedModes ?? UnsupportedModes).Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
 
         // Starting after the first tier's round skips it; starting on it is fine (#232)
         var start = dcm.startRules?.round ?? -1;
