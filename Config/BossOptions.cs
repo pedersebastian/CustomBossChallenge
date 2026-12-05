@@ -114,6 +114,22 @@ public sealed record BossOptions
     public bool UsesBossEventRounds => BossEventRounds;
 
     /// <summary>
+    /// Whether a game in <paramref name="mode"/> is played with the boss events' own rounds: never in a mode with
+    /// random rounds of its own (<see cref="HasRandomRounds"/>), whatever <see cref="BossEventRounds"/> says
+    /// </summary>
+    public bool UsesBossEventRoundsIn(string? mode) => UsesBossEventRounds && !HasRandomRounds(mode);
+
+    /// <summary>The game mode of Apopalypse in the game's challenge models</summary>
+    public const string ApopalypseMode = "Apopalypse";
+
+    /// <summary>
+    /// Whether <paramref name="mode"/> plays random rounds of its own instead of a round set (#354). The game's
+    /// Apopalypse makes its rounds as it goes (its spawner's round manager is a FreeplayRoundManager); a round set
+    /// merged into the match would turn that off and play the default rounds, so Boss Event Rounds stay out of it.
+    /// </summary>
+    public static bool HasRandomRounds(string? mode) => mode == ApopalypseMode;
+
+    /// <summary>
     /// The round set the game merges over the default rounds with Boss Event Rounds: the first tier's boss's
     /// </summary>
     [JsonIgnore]

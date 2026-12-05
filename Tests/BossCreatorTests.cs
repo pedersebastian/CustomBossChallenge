@@ -697,11 +697,13 @@ public class BossCreatorTest : CustomBossTest
     {
         var editor = Object.FindObjectOfType<ChallengeEditor>();
         var mode = editor.dcm.mode;
-        foreach (var unsupported in BossEditorSection.UnsupportedModes)
+        // Every mode of the editor can be played since #354; a mode the list holds is refused, with its name
+        foreach (var playable in new[] {"Deflation", BossOptions.ApopalypseMode})
         {
-            editor.dcm.mode = unsupported;
-            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), Texts.UnsupportedMode.T(unsupported),
-                $"Playing {unsupported}");
+            editor.dcm.mode = playable;
+            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, $"Playing {playable}");
+            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options, [playable]), Texts.UnsupportedMode.T(playable),
+                $"Playing {playable} when it is unsupported");
         }
         editor.dcm.mode = mode;
         AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, "Playing the setup");
@@ -715,19 +717,6 @@ public class BossCreatorTest : CustomBossTest
         editor.dcm.startRules.round = firstSpawn;
         AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, "Starting on the first tier's round");
         editor.dcm.startRules.round = startRound;
-
-        // The unsupported modes the editor offers for this difficulty, through the real mode dropdown
-        var original = editor.gameModeDropdown.value;
-        foreach (var unsupported in BossEditorSection.UnsupportedModes)
-        {
-            var index = editor.gameModes.IndexOf(unsupported);
-            if (index < 0) continue;
-
-            editor.gameModeDropdown.value = index;
-            yield return PlayShowsPopup(play, Texts.UnsupportedMode.T(unsupported));
-        }
-        editor.gameModeDropdown.value = original;
-        editor.ApplyUiSettingsToDCM();
 
         var options = BossMode.Options;
         BossMode.Options = options with {Boss = (BossType) 99};

@@ -197,7 +197,7 @@ describe("the Past Events page", () => {
   it("says which rules the Boss Creator leaves out, and why an event can't be opened", async () => {
     const root = await page();
     const unsupported = root.querySelector<HTMLElement>('[data-id="MadeUpUnsupported"]')!;
-    expect(unsupported.querySelector(".past-event-note")!.textContent).toContain("tower FutureMonkey, mode Deflation");
+    expect(unsupported.querySelector(".past-event-note")!.textContent).toContain("tower FutureMonkey, disableInstas");
 
     const noRules = root.querySelector<HTMLElement>('[data-id="MadeUpNoRules"]')!;
     const levels = noRules.querySelectorAll(".past-event-level");

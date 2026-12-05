@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reset Tier in Advanced Mode**: the window for a tier in the Tier Preview has a Reset Tier button. It makes just
   that tier follow the Boss Type again, with its Elite, 100 % speed and health and the game's skulls, and leaves the
   other tiers as they were. One Undo brings the tier back.
+- **Deflation and Apopalypse boss games** (#354): both modes can now be played, picked by Random and opened from Past
+  Events. Deflation keeps your start round and cash and pays nothing. Apopalypse keeps its own random rounds without
+  breaks, so Boss Event Rounds are hidden there and left out of the game; the option keeps its value for other modes.
 
 ### Fixed
 

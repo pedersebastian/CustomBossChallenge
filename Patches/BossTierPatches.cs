@@ -41,6 +41,7 @@ internal static class BossBloonManager_Init
     {
         BossTierPatches.EnsureBossTimes(__instance);
         BossDeathPatches.Clear();
+        MissedTiers.Reset();
 
         // A restart makes a new simulation but reuses the game model, so this is where every match starts
         if (CustomBossState.IsActive) CustomBossState.OnMatchStart();
@@ -96,6 +97,7 @@ internal static class BossVictoryPatches
 
         CustomBossState.OnBossDefeated(Config.TierMath.TierOf(model.id));
         GuardVictory(manager);
+        MissedTiers.BossDestroyed();
     }
 
     internal static void GuardVictory(BossBloonManager manager)
@@ -124,6 +126,9 @@ internal static class BossBloonManager_Process
 {
     [HarmonyPrefix]
     internal static void Prefix(BossBloonManager __instance) => BossVictoryPatches.GuardVictory(__instance);
+
+    [HarmonyPostfix]
+    internal static void Postfix(BossBloonManager __instance) => MissedTiers.Step(__instance);
 }
 
 [HarmonyPatch(typeof(BossBloonManager), nameof(BossBloonManager.OnRoundEnd))]

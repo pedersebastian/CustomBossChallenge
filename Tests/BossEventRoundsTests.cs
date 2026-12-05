@@ -430,6 +430,24 @@ public class BossEventRoundsCreatorTest : CustomBossTest
         section.BossEventRounds.Toggle.isOn = true;
         Assert(BossMode.Options.BossEventRounds && section.BossEventRounds.Toggle.isOn, "Ticking turns it on");
 
+        // Apopalypse plays its own random rounds: the row goes away and the option keeps its value for later (#354)
+        {
+            var apopalypseEditor = section.Editor;
+            var before = apopalypseEditor.gameModeDropdown.value;
+            var apopalypse = apopalypseEditor.gameModes.IndexOf(BossOptions.ApopalypseMode);
+            Assert(apopalypse >= 0, "The editor offers Apopalypse");
+            apopalypseEditor.gameModeDropdown.value = apopalypse;
+            apopalypseEditor.ApplyUiSettingsToDCM();
+            yield return null;
+            Assert(!row.activeSelf, "No Boss Event Rounds in Apopalypse");
+            Assert(BossMode.Options.BossEventRounds, "The option stays on in Apopalypse");
+            Assert(!BossMode.Options.UsesBossEventRoundsIn(apopalypseEditor.dcm.mode), "Apopalypse doesn't play them");
+            apopalypseEditor.gameModeDropdown.value = before;
+            apopalypseEditor.ApplyUiSettingsToDCM();
+            yield return null;
+            Assert(row.activeSelf && section.BossEventRounds.Toggle.isOn, "The tick is back, still on, out of Apopalypse");
+        }
+
         // In CHIMPS the Tier Preview warns that the CHIMPS events' rounds are much harder (#139), and only then
         bool Warned() => section.Strip.Warnings.Any(w => w.Kind == SetupWarning.ChimpsEventRounds);
         Assert(!Warned(), "No CHIMPS warning in Standard");

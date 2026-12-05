@@ -2,7 +2,7 @@
 // Same rules as PastEventsFormat.Read and PastEventRules.Map in the mod.
 
 import { describe, expect, it } from "vitest";
-import { hasRules, mapPastEvent, matchesPastEvent, newestFirst, pastEventModes, readPastEvents, searchText, setupName, type PastEvent } from "@cbc/share-code";
+import { data, hasRules, mapPastEvent, matchesPastEvent, newestFirst, pastEventModes, readPastEvents, searchText, setupName, type PastEvent } from "@cbc/share-code";
 
 const GENERATED = "2026-01-01T00:00:00Z";
 const file = (events: unknown[], extra: object = {}) => JSON.stringify({ formatVersion: 1, generated: GENERATED, events, ...extra });
@@ -107,12 +107,25 @@ describe("an event's rules as a setup", () => {
     expect(setup.unsupported).toEqual(["tower NoSuchTower", "somethingNew"]);
   });
 
+  it("plays Deflation and Apopalypse as they are (#354)", () => {
+    for (const mode of ["Deflation", "Apopalypse"]) {
+      const setup = map({ map: "Tutorial", mode, maxTowers: 3 });
+      expect(setup.challenge).toMatchObject({ mode, maxTowers: 3 });
+      expect(setup.unsupported).toEqual([]);
+    }
+  });
+
   it("plays a mode the Boss Creator can't as Standard, and says so", () => {
-    const setup = map({ map: "Tutorial", mode: "Deflation", maxTowers: 3 });
-    expect(setup.challenge).toMatchObject({ mode: "Standard", maxTowers: 3 });
-    expect(setup.challenge).not.toHaveProperty("startRules");
-    expect(allowed(setup.challenge.towers)).toEqual([]);
-    expect(setup.unsupported).toEqual(["mode Deflation"]);
+    data.unsupportedModes.push("Deflation");
+    try {
+      const setup = map({ map: "Tutorial", mode: "Deflation", maxTowers: 3 });
+      expect(setup.challenge).toMatchObject({ mode: "Standard", maxTowers: 3 });
+      expect(setup.challenge).not.toHaveProperty("startRules");
+      expect(allowed(setup.challenge.towers)).toEqual([]);
+      expect(setup.unsupported).toEqual(["mode Deflation"]);
+    } finally {
+      data.unsupportedModes.pop();
+    }
   });
 
   it("lists a rule it doesn't know only when it changes something", () => {
