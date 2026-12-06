@@ -196,3 +196,38 @@ boss costs one empty-list check.
   and a match without the boss.
 - **Random:** a tier the game picks at random is resolved before the game starts (`BossGameLauncher.Resolve`), so the hooks of
   the boss it picked are in the match like any other.
+
+## Rounds, problems and Random (#371)
+
+**Rounds.** A boss mod can bring its own rounds with `ModCustomBoss.RoundSetJson`: the text of a round set in the game's
+JSON format (CBC's `Config/RoundSets/*.json` show it), usually an embedded resource of the mod's own DLL. The set is
+called by the boss's name in lower case, and is used wherever the game would use the host's boss event rounds: normal
+games, and CHIMPS when the setup asks for the boss's own rounds (`ChimpsRounds.Own`). The CHIMPS events' own rounds, and
+Apopalypse's random rounds (#354), are as they were: a boss's set is not merged into them. A boss that gives no rounds
+plays its host's. Details:
+
+- The set is read when the boss is added: one that can't be read, or has no rounds, **refuses the boss** (it would fail in
+  a match). It is asked for again when the rounds are needed, so what it gives can change; a provider that throws then means the
+  host's rounds (text that has become unreadable since is not guarded).
+- A name that is the name of one of CBC's own round sets (the CHIMPS events') is refused as a boss name.
+
+**Problems.** `SetupProblem(BossOptions)` says what is wrong with a setup that has the boss, as text for the player. It is
+asked whether or not the boss is available. A boss that isn't available stops the setup from being played, loaded or
+pasted: with the boss's own text when `SetupProblem` has one (Gildebloon says it is off in Mod Settings, or that the code
+is from a newer version), otherwise with CBC's general text that the boss isn't available and its mod may be missing or
+switched off. A check that throws blocks the setup too, and is logged. Every place that starts or loads a setup (Play,
+pasting a code, loading a saved setup, the unfinished game) goes through `BossApi.ProblemOf`.
+
+**Random.** `RandomWeight` (default 1, 0 to keep the boss out, at most 10) is how many times Random picks the boss to the
+game bosses' one. Only the draw uses the weights (`BossList.RandomPool`); the pickers list a boss once. Gildebloon stays
+in Random. The website never picks mod bosses.
+
+**Difficulty rating** was done in #368 (`DifficultyWeight`, `SkullWeight`, own skulls); a boss that says nothing counts as
+an average boss.
+
+**Ranked.** Not touched: custom games are never ranked, whatever boss they have. The screens that name Gildebloon belong to
+presentation (#372).
+
+**Tests.** `BossApiRoundsTest` (in game, no match): host fallback, own rounds, CHIMPS, Apopalypse, rounds that change.
+`BossApiRegistrationTest`: unreadable rounds, weights and problems with stub bosses. Unit tests: the registry's weights,
+round set names and failures.

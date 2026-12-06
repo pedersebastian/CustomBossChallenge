@@ -649,7 +649,7 @@ public class GildebloonRoundsTest : GildebloonTest
     protected override IEnumerator RunOn()
     {
         var defaults = Il2CppAssets.Scripts.Data.GameData.Instance.RoundSetByName("DefaultRoundSet").rounds;
-        var gold = ChimpsRoundSet.Rounds(BossOptions.GildebloonRoundSet);
+        var gold = ChimpsRoundSet.Rounds("gildebloon");
         string Mine(ChimpsRoundSet.Round round) => string.Join(" ", round.Groups.Select(g => $"{g.Count}x{g.Bloon}@{g.Start * 60f:0}"));
         string Game(Il2CppAssets.Scripts.Models.Rounds.RoundModel round) => string.Join(" ", round.groups.Select(g => $"{g.count}x{g.bloon}@{g.start:0}"));
         Il2CppAssets.Scripts.Models.Rounds.RoundModel[] Match() => InGame.instance.GetGameModel().roundSet.rounds.ToArray();

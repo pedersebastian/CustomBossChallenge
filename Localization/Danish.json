@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "{0} bananfarme låst i {1} s",
   "CustomBossChallenge-GildebloonSeizedFor": "Udpantet: {0} s",
   "CustomBossChallenge-CodeTooNew": "Denne kode kommer fra en nyere version af Custom Boss Challenge. Opdater modden for at indlæse den.",
+  "CustomBossChallenge-ModBossMissing": "Denne opsætning har bossen {0}, som ikke er tilgængelig. Dens mod mangler måske eller er slået fra.",
   "CustomBossChallenge-PastEvents": "Tidligere events",
   "CustomBossChallenge-PastEventsInfo": "Spil de officielle boss-events igen med deres egne regler: bane, tilstand, penge, liv, tårne og bloon- og boss-modifikatorer, normal eller Elite. Gennemse viser alle boss-events siden 2021; søg på navn, bane eller tilstand, eller vælg en boss, et år eller en tilstand. Nye events hentes, når spillet starter, medmindre det er slået fra i moddens indstillinger.",
   "CustomBossChallenge-BrowsePastEvents": "Gennemse events ({0})",

@@ -25,8 +25,12 @@ public sealed record BossRating(double Weight, double SkullWeight, int Skulls, i
 /// <param name="IsAvailable">Whether it can be picked and played now</param>
 /// <param name="Source">The mod it comes from, for messages; null for the game's own</param>
 /// <param name="Tag">What registered it, so the mod can find the definition again</param>
+/// <param name="RoundSetJson">Asked for when the boss's own round set is needed, in the game's JSON format
+/// (<see cref="ChimpsRoundSet"/>), null when the boss plays its host's rounds. Not read at registration, so what it gives
+/// can be changed later (the tests do)</param>
+/// <param name="RandomWeight">How often Random picks it next to a game boss (1): 0 keeps it out of Random</param>
 public sealed record BossInfo(BossType Id, string Name, BossType Host, bool IsMod, Func<bool> IsAvailable, string? Source,
-    BossRating? Rating, object? Tag);
+    BossRating? Rating, object? Tag, Func<string?>? RoundSetJson = null, int RandomWeight = 1);
 
 /// <summary>
 /// The bosses the mod knows: the game's seven, and the ones other mods add (#363). Kept free of the game's types for the
@@ -43,6 +47,9 @@ public sealed class BossRegistry
     /// far below it.
     /// </summary>
     public const int FirstModId = 1000;
+
+    /// <summary>The most often Random may pick a mod boss, next to the game's bosses at 1</summary>
+    public const int MaxRandomWeight = 10;
 
     /// <summary>The longest name a boss can have</summary>
     public const int MaxNameLength = 32;
@@ -82,7 +89,7 @@ public sealed class BossRegistry
     /// </summary>
     /// <param name="available">Whether it can be picked now; null for always</param>
     public (BossInfo? Boss, string? Problem) Register(string? name, BossType host, Func<bool>? available = null,
-        string? source = null, BossRating? rating = null, object? tag = null)
+        string? source = null, BossRating? rating = null, object? tag = null, Func<string?>? roundSetJson = null, int randomWeight = 1)
     {
         if (NameProblem(name) is { } problem) return (null, problem);
         if (!Enum.IsDefined(host)) return (null, $"its host boss {(int) host} is not one of the game's bosses");
@@ -98,7 +105,7 @@ public sealed class BossRegistry
             }
 
             var info = new BossInfo((BossType) nextId++, name, host, true, available ?? (() => true), source,
-                rating ?? BossRating.Average, tag);
+                rating ?? BossRating.Average, tag, roundSetJson, Math.Clamp(randomWeight, 0, MaxRandomWeight));
             Add(info);
             Rebuild();
             return (info, null);
@@ -136,6 +143,8 @@ public sealed class BossRegistry
         if (IsAsciiDigit(name[^1])) return $"the name {name} must not end with a digit, the tier goes there";
         if (name.EndsWith("Elite", StringComparison.OrdinalIgnoreCase)) return $"the name {name} must not end with Elite";
         if (string.Equals(name, TierBossMath.Random, StringComparison.OrdinalIgnoreCase)) return $"{name} is not a name for a boss";
+        // The name in lower case is the name of the boss's round set, and the CHIMPS events' sets have theirs
+        if (BossOptions.IsChimpsEventRoundSet(name.ToLowerInvariant())) return $"{name} is the name of a round set of CBC's own";
         return null;
     }
 
@@ -181,6 +190,35 @@ public sealed class BossRegistry
 
     /// <summary>The bosses that can be picked and played now, in the order of <see cref="Infos"/></summary>
     public BossType[] Available() => ids.Where(IsAvailable).ToArray();
+
+    /// <summary>
+    /// What Random draws a boss from: the bosses that can be played, each as many times as its weight, so a plain pick
+    /// from it is the weighted one. The game's bosses weigh 1. Only for drawing: lists the player picks from have each
+    /// boss once (<see cref="Available"/>).
+    /// </summary>
+    public BossType[] RandomPool() =>
+        ids.Where(IsAvailable).SelectMany(id => Enumerable.Repeat(id, byId[id].RandomWeight)).ToArray();
+
+    /// <summary>The mod boss's own round set as JSON, or null when it has none or can't give it</summary>
+    public string? RoundSetJsonOf(BossType boss)
+    {
+        if (!byId.TryGetValue(boss, out var info) || !info.IsMod || info.RoundSetJson == null) return null;
+        try
+        {
+            return info.RoundSetJson();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The mod boss whose own round set is called <paramref name="name"/> (its name in lower case), if it has one</summary>
+    public BossInfo? BossWithRoundSet(string? name)
+    {
+        if (name == null || !byName.TryGetValue(name, out var info) || !info.IsMod || info.Name.ToLowerInvariant() != name) return null;
+        return RoundSetJsonOf(info.Id) != null ? info : null;
+    }
 
     /// <summary>
     /// The boss, Elite and tier a model id stands for, e.g. "GildebloonElite3": the whole name has to match, so a boss

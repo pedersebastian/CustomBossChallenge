@@ -25,6 +25,15 @@ internal interface IBossDefinition : IBossHooks
     int OwnSkulls { get; }
     int EliteOwnSkulls { get; }
 
+    /// <summary>The boss's own round set in the game's JSON format, or null to play the host's (#371)</summary>
+    string? RoundSetJson => null;
+
+    /// <summary>What is wrong with the setup, or null; asked for every setup that has the boss, also while it isn't available</summary>
+    string? SetupProblem(Config.BossOptions options) => null;
+
+    /// <summary>How often Random picks it next to a game boss (1): 0 keeps it out of Random</summary>
+    int RandomWeight => 1;
+
     /// <summary>The mod the boss comes from, for messages</summary>
     string SourceName { get; }
 

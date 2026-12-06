@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "{0} granjas de plátanos bloqueadas durante {1} s",
   "CustomBossChallenge-GildebloonSeizedFor": "Embargada: {0} s",
   "CustomBossChallenge-CodeTooNew": "Este código es de una versión más nueva de Custom Boss Challenge. Actualiza el mod para cargarlo.",
+  "CustomBossChallenge-ModBossMissing": "Esta configuración tiene al jefe {0}, que no está disponible. Puede que falte su mod o esté desactivado.",
   "CustomBossChallenge-PastEvents": "Eventos pasados",
   "CustomBossChallenge-PastEventsInfo": "Vuelve a jugar los eventos de jefe oficiales con sus propias reglas: mapa, modo, dinero, vidas, torres y los modificadores de bloons y del jefe, normal o Élite. Explorar muestra cada evento de jefe desde 2021; busca por nombre, mapa o modo, o elige un jefe, un año o un modo. Los eventos nuevos se descargan al iniciar el juego, salvo que esté desactivado en los ajustes del mod.",
   "CustomBossChallenge-BrowsePastEvents": "Explorar eventos ({0})",

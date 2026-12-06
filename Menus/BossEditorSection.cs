@@ -883,9 +883,9 @@ public sealed class BossEditorSection
             return;
         }
 
-        if (GildebloonProblem(options) is { } off)
+        if (ModBossProblem(options) is { } off)
         {
-            ModHelper.Msg<CustomBossChallenge>("Pasted a share code with Gildebloon, which is off");
+            ModHelper.Msg<CustomBossChallenge>("Pasted a share code with a mod boss that isn't available");
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
             return;
         }
@@ -1096,9 +1096,9 @@ public sealed class BossEditorSection
             return;
         }
 
-        if (GildebloonProblem(options) is { } off)
+        if (ModBossProblem(options) is { } off)
         {
-            ModHelper.Msg<CustomBossChallenge>($"The saved setup '{name}' has Gildebloon, which is off");
+            ModHelper.Msg<CustomBossChallenge>($"The saved setup '{name}' has a mod boss that isn't available");
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
             return;
         }
@@ -1994,7 +1994,7 @@ public sealed class BossEditorSection
     /// <param name="unsupportedModes">The modes Play refuses, <see cref="UnsupportedModes"/> unless a test gives its own</param>
     public static string? PlayProblem(DailyChallengeModel dcm, BossOptions options, string[]? unsupportedModes = null)
     {
-        if (GildebloonProblem(options) is { } off) return off;
+        if (ModBossProblem(options) is { } off) return off;
         if ((unsupportedModes ?? UnsupportedModes).Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
 
         // Starting after the first tier's round skips it; starting on it is fine (#232)
@@ -2057,13 +2057,11 @@ public sealed class BossEditorSection
     }
 
     /// <summary>
-    /// Why a setup with the mod's own boss Gildebloon can't be loaded or played, or null when it can (#25): it is off
-    /// in Mod Settings, or this version doesn't have it at all, which reads like a code from a newer version
+    /// Why a setup with a boss a mod added can't be loaded or played, or null when it can (#363): the boss isn't
+    /// available, which the boss says in its own words when it has some (Gildebloon is off in Mod Settings, or this
+    /// version doesn't have it), or its own check of the setup finds a problem
     /// </summary>
-    public static string? GildebloonProblem(BossOptions options) =>
-        !Config.Gildebloon.IsIn(options) || Experimental.GildebloonAvailable ? null
-        : Experimental.Gildebloon ? Texts.GildebloonOff.T()
-        : Texts.CodeTooNew.T();
+    public static string? ModBossProblem(BossOptions options) => Api.BossApi.ProblemOf(options);
 
     public static string Portrait(BossType boss, bool elite) => (boss, elite) switch
     {

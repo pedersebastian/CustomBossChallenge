@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "ฟาร์มกล้วย {0} แห่งถูกล็อก {1} วินาที",
   "CustomBossChallenge-GildebloonSeizedFor": "ถูกยึด: {0} วินาที",
   "CustomBossChallenge-CodeTooNew": "โค้ดนี้มาจาก Custom Boss Challenge เวอร์ชันที่ใหม่กว่า อัปเดตม็อดเพื่อโหลดโค้ดนี้",
+  "CustomBossChallenge-ModBossMissing": "การตั้งค่านี้มีบอส {0} ซึ่งใช้งานไม่ได้ ม็อดของบอสอาจหายไปหรือถูกปิดอยู่",
   "CustomBossChallenge-PastEvents": "อีเวนต์ที่ผ่านมา",
   "CustomBossChallenge-PastEventsInfo": "เล่นอีเวนต์บอสอย่างเป็นทางการอีกครั้งด้วยกฎของอีเวนต์นั้นเอง: แผนที่ โหมด เงิน ชีวิต ป้อม และตัวปรับของบลูนกับบอส แบบปกติหรือ Elite ปุ่มดูอีเวนต์จะแสดงอีเวนต์บอสทั้งหมดตั้งแต่ปี 2021 ค้นหาด้วยชื่อ แผนที่ หรือโหมด หรือเลือกบอส ปี หรือโหมด อีเวนต์ใหม่จะดาวน์โหลดเมื่อเริ่มเกม เว้นแต่จะปิดไว้ในการตั้งค่าของม็อด",
   "CustomBossChallenge-BrowsePastEvents": "ดูอีเวนต์ ({0})",
