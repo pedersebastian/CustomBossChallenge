@@ -163,3 +163,34 @@ start a boss mod, copy this folder**, rename the project, the namespace and the 
 
 Not covered here, on purpose: what a boss in the Elite tiers of Advanced Mode or Random does in a played game (the setup
 test covers the lists; the games are Gildebloon's tests, #376).
+
+## Behaviour hooks (#370)
+
+A boss runs its own behaviour by overriding hooks on `ModCustomBoss`. All are optional, and called only in a match that has
+the boss in it (the setup's boss, or one of its tiers' bosses). `Api/BossHooks.cs` is the one place that calls them, from the
+game's boss manager patches that were already there: **no boss needs a Harmony patch of its own**, and a match without a mod
+boss costs one empty-list check.
+
+| Hook | When |
+|---|---|
+| `OnMatchStart(BossMatchContext)` | A match with the boss starts or restarts. Forget what the last one left. |
+| `OnTick(BossTickContext)` | Every simulation frame of the match, **whichever boss is on the map**, so a boss that was beaten still gets frames to wrap up (Gildebloon pays out its Vault then). `OwnBoss`, `Tier` and `HealthLastFrame` say whether and how its own boss is on the map. |
+| `OnSpawn(BossTierContext)` | A tier of the boss spawned. Not for a game continued from a save with the boss already on the map: start what the boss needs from `OnTick` when it first sees `OwnBoss`. |
+| `OnTierDefeated(BossTierContext)` | A tier was beaten. |
+| `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, **not a defeat**. It doesn't count for the victory. This rule is for mod bosses only; the game's own are as they were. |
+| `OwnedBloonIds` + `OnOwnedBloonLeaked(OwnedBloonContext)` | The ids of the bloons the boss sends in besides its tiers. CBC leaves the host's boss skin off them, and asks the boss when one leaks. Return true when the boss dealt with it (took cash, say): the lives it would cost are held up and put back. |
+| `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss), or the player is back at the main menu. |
+
+- **One context object per hook**, not separate parameters, so a later version can add a field without changing the
+  signature a compiled boss mod overrides. New virtual members are binary compatible, so adding hooks doesn't change
+  `CbcApi.Version`. The context objects are reused from call to call: don't keep them.
+- **No damage hook**, and there never will be: a Harmony patch on the game's damage crashes it natively at the first hit
+  (docs/gildebloon.md). `BossTickContext.HealthLastFrame` and `HealthLost` give what the boss lost since the last frame,
+  which is how Gildebloon's Skittish and the look's hit animation work.
+- **Every call is guarded.** An exception is logged once, with the boss's name and the hook, and stops neither the match nor
+  the other bosses. Each boss's time per frame is kept in `UpdateTicks` under `Boss <name>`.
+- Gildebloon is ported: `Patches/GildebloonPatches.cs` is gone, its brain runs from `GildebloonBoss`'s hooks, and a guard
+  test fails if a Harmony patch is named for it again.
+- Tests (`Tests/BossHooksTests.cs`): a counting stub gets the test boss's hooks through the `BossHooks.Override` seam, so a
+  real game of the test boss runs through them without a second boss on the list: a whole game, hooks that throw, a leak,
+  and a match without the boss.

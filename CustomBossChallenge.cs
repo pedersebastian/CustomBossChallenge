@@ -32,6 +32,8 @@ public class CustomBossChallenge : BloonsTD6Mod
     public override void OnMainMenu()
     {
         _ = Patches.PatchCheck.AllInPlace;
+        // Back at the main menu no match is on: the bosses of the last one are told it is over
+        Api.BossHooks.EndMatch();
         Menus.LanguageText.ListenForLanguage();
         Patches.ConflictReport.LogOnce();
         Visuals.TierLookApplier.Prepare();

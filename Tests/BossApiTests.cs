@@ -24,7 +24,7 @@ namespace CustomBossChallenge.Tests;
 public abstract class BossApiTest : CustomBossTest
 {
     protected const string TestBossName = "TestBoss";
-    protected const string SwitchVariable = "CBC_TESTBOSS";
+    public const string SwitchVariable = "CBC_TESTBOSS";
 
     /// <summary>The boss the test mod added, with a message that says what to do when it isn't there</summary>
     protected static BossType TestBoss

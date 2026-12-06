@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BTD_Mod_Helper;
+using CustomBossChallenge.Config;
+using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Simulation.Bloons;
+using Il2CppAssets.Scripts.Simulation.Track;
+
+namespace CustomBossChallenge.Api;
+
+/// <summary>
+/// Calls the hooks of the mod bosses a match has in it (#370). The patches of the game's boss manager call here, once for
+/// all bosses, instead of one patch for each boss. A match without a mod boss has an empty list, so every call returns at
+/// once. Every call into a boss is guarded: an exception is logged once for the boss and the hook, and neither stops the
+/// match nor the other bosses.
+/// </summary>
+internal static class BossHooks
+{
+    /// <summary>The mutator the game dresses the bloons a boss sends in with</summary>
+    public const string BossSkinMutator = "BossSkinMutator";
+
+    private sealed class Entry(BossType id, string name, IBossHooks hooks)
+    {
+        public readonly BossType Id = id;
+        public readonly string Name = name;
+        public readonly IBossHooks Hooks = hooks;
+        public readonly string TickKey = "Boss " + name;
+        public readonly HashSet<string> Owned = new(hooks.OwnedBloonIds ?? Array.Empty<string>());
+        public float LastHealth = -1;
+        public readonly BossMatchContext Match = new() {Boss = id};
+        public readonly BossTickContext Tick = new() {Boss = id};
+        public readonly BossTierContext Tier = new() {Boss = id};
+        public readonly OwnedBloonContext OwnedLeak = new() {Boss = id};
+    }
+
+    private static Entry[] active = [];
+    private static HashSet<string> owned = new();
+    private static readonly HashSet<string> Told = new();
+
+    /// <summary>
+    /// Tests only: hooks to call for a boss in place of its own, so a counting stub can play a real boss's game without
+    /// a boss of its own on the list. Put back to null afterwards.
+    /// </summary>
+    internal static Func<BossType, IBossHooks?>? Override { get; set; }
+
+    /// <summary>The bosses with hooks in the match now</summary>
+    internal static IReadOnlyList<BossType> ActiveBosses => active.Select(entry => entry.Id).ToArray();
+
+    /// <summary>Whether any boss in the match owns bloons: the leak and skin patches look no further when not</summary>
+    internal static bool HasOwned => owned.Count > 0;
+
+    internal static bool IsOwned(string? id) => id != null && owned.Contains(id);
+
+    private static IBossHooks? HooksOf(BossType boss) =>
+        Override?.Invoke(boss) ?? BossApi.Default.Find(boss) as IBossHooks;
+
+    /// <summary>
+    /// A match starts or restarts (the boss manager's Init, which a restart reaches too): the last match's bosses are told it
+    /// is over, whatever the new match is, and the bosses of the new one are found and told it begins
+    /// </summary>
+    internal static void BeginMatch(BossBloonManager? manager)
+    {
+        EndMatch(manager);
+
+        if (!CustomBossState.IsActive || CustomBossState.ActiveOptions is not { } options)
+        {
+            return;
+        }
+
+        var found = new List<Entry>();
+        foreach (var boss in BossList.All)
+        {
+            if (!BossList.IsModBoss(boss) || !options.Uses(boss) || HooksOf(boss) is not { } hooks) continue;
+            try
+            {
+                found.Add(new Entry(boss, BossList.Name(boss), hooks));
+            }
+            catch (Exception e)
+            {
+                Tell(BossList.Name(boss), "OwnedBloonIds", e);
+            }
+        }
+
+        active = found.ToArray();
+        owned = new HashSet<string>(active.SelectMany(entry => entry.Owned));
+        foreach (var entry in active)
+        {
+            entry.Match.Manager = manager;
+            entry.Match.Options = options;
+            Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
+        }
+    }
+
+    /// <summary>The match is over: the bosses in it are told, and the list is empty until the next match</summary>
+    internal static void EndMatch(BossBloonManager? manager = null)
+    {
+        var ending = active;
+        active = [];
+        owned = new HashSet<string>();
+        foreach (var entry in ending)
+        {
+            entry.Match.Manager ??= manager;
+            Call(entry, nameof(IBossHooks.OnMatchEnd), () => entry.Hooks.OnMatchEnd(entry.Match));
+        }
+    }
+
+    /// <summary>One simulation frame: every boss in the match gets it, the one on the map or not</summary>
+    internal static void Tick(BossBloonManager manager)
+    {
+        var bosses = active;
+        if (bosses.Length == 0 || manager.sim == null) return;
+
+        var current = manager.CurrentBoss;
+        var currentOwner = current?.bloonModel?.id is { } id ? BossRegistry.Default.ParseModelId(id)?.Boss.Id : null;
+        var frame = (long) manager.sim.time.elapsed;
+        foreach (var entry in bosses)
+        {
+            var own = currentOwner == entry.Id ? current : null;
+            var context = entry.Tick;
+            context.Manager = manager;
+            context.Frame = frame;
+            context.CurrentBoss = current;
+            context.OwnBoss = own;
+            context.Tier = own != null ? manager.CurrentBossTier : 0;
+            context.HealthLastFrame = entry.LastHealth;
+
+            var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            Call(entry, nameof(IBossHooks.OnTick), () => entry.Hooks.OnTick(context));
+            CustomBossChallenge.UpdateTicks[entry.TickKey] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.TickKey, out var ticks) ? ticks : 0) +
+                                                             System.Diagnostics.Stopwatch.GetTimestamp() - start;
+            entry.LastHealth = own != null ? (float) own.health : -1;
+        }
+    }
+
+    /// <summary>A boss tier has spawned: the boss it belongs to is told</summary>
+    internal static void Spawned(BossBloonManager manager, int tier) => TierEvent(manager, manager.CurrentBoss, tier, nameof(IBossHooks.OnSpawn),
+        (hooks, context) => hooks.OnSpawn(context));
+
+    /// <summary>A mod boss was beaten</summary>
+    internal static void Defeated(BossBloonManager? manager, Bloon boss, int tier) => TierEvent(manager, boss, tier,
+        nameof(IBossHooks.OnTierDefeated), (hooks, context) => hooks.OnTierDefeated(context));
+
+    /// <summary>A mod boss left the map with health left</summary>
+    internal static void Leaked(BossBloonManager? manager, Bloon boss, int tier) => TierEvent(manager, boss, tier,
+        nameof(IBossHooks.OnLeak), (hooks, context) => hooks.OnLeak(context));
+
+    private static void TierEvent(BossBloonManager? manager, Bloon? boss, int tier, string hook, Action<IBossHooks, BossTierContext> call)
+    {
+        if (active.Length == 0 || boss?.bloonModel?.id is not { } id || BossRegistry.Default.ParseModelId(id) is not { } parsed) return;
+
+        foreach (var entry in active)
+        {
+            if (entry.Id != parsed.Boss.Id) continue;
+            var context = entry.Tier;
+            context.Manager = manager;
+            context.Bloon = boss;
+            context.Tier = tier;
+            Call(entry, hook, () => call(entry.Hooks, context));
+        }
+    }
+
+    /// <summary>
+    /// Whether the bloon is a mod boss's own tier, which leaving with health left makes a leak and not a defeat. Only mod
+    /// bosses: the game's own are as they were.
+    /// </summary>
+    internal static bool IsModBossModel(string? id) => BossRegistry.Default.ParseModelId(id) is {Boss.IsMod: true};
+
+    /// <summary>
+    /// An owned bloon leaked: the boss that owns it is asked
+    /// </summary>
+    /// <returns>Whether the boss dealt with it, so the player loses no lives for it</returns>
+    internal static bool OwnedLeaked(Bloon bloon)
+    {
+        var id = bloon.bloonModel?.id;
+        if (id == null || !owned.Contains(id)) return false;
+
+        var handled = false;
+        foreach (var entry in active)
+        {
+            if (!entry.Owned.Contains(id)) continue;
+            entry.OwnedLeak.Bloon = bloon;
+            Call(entry, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled |= entry.Hooks.OnOwnedBloonLeaked(entry.OwnedLeak));
+        }
+
+        return handled;
+    }
+
+    private static void Call(Entry entry, string hook, Action call)
+    {
+        try
+        {
+            call();
+        }
+        catch (Exception e)
+        {
+            Tell(entry.Name, hook, e);
+        }
+    }
+
+    private static void Tell(string boss, string hook, Exception e)
+    {
+        if (Told.Add($"{boss}/{hook}")) ModHelper.Warning<CustomBossChallenge>($"The boss {boss} failed in {hook}: {e}");
+    }
+
+    /// <summary>Tests only: the failures logged so far, as boss/hook</summary>
+    internal static IReadOnlyCollection<string> ToldKeys => Told;
+
+    /// <summary>Tests only: forget which failures were already logged, so a test sees the first one</summary>
+    internal static void ForgetTold() => Told.Clear();
+}
