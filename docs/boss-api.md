@@ -264,3 +264,37 @@ stops neither the match nor the other bosses.
 **Tests.** `BossApiLooksTest` (no match): host fallback, own portrait and icon, a throwing look logged once, the frames of a
 match, lingering while busy, the map look. The Gildebloon tests check what its visuals show; their screenshots can't be
 taken in a headless run (the game gives an invalid texture), so they were not compared picture by picture.
+
+## Saves, share codes and a missing boss mod (#373)
+
+**Decision (the owner, on #363's three options): keep the name and block Play.** A boss whose mod isn't installed keeps its
+name everywhere, the setup can't be played, and the player is told which boss is missing. Falling back to the host would change
+the setup's meaning (another boss, other health) and its share code; refusing alone would lose the setup.
+
+- **A placeholder for every name that is read.** When a setup is read from a file, a code or a tier list and a name is not a
+  boss anyone registered, `BossRegistry.Resolve` makes a placeholder for it: a mod boss with that name that is never available
+  (`BossList.IsMissing`). It is stored by name like any mod boss, so the file or code is written back as it was, and no path
+  has to know the difference. The placeholders are made where names are read: `BossNameConverter` (the boss of a setup) and
+  the tier list's tokens (`TierBossMath`). A name that no boss can have (empty, digits first, ending in a digit, "Random", ...)
+  is still dropped, and a tier token that is no name follows the setup's boss as before.
+- **The mod can come later.** Files are read before the boss mods register (the last setup, an unfinished game), so a boss
+  that registers under the name of a placeholder takes its place **under the same value**, as an ordinary boss. Another mod
+  with that name is refused as before.
+- **Where it shows.** Play, loading a saved setup, pasting a code, the last setup and the unfinished game all go through
+  `BossApi.ProblemOf`, which says "this setup has the boss X, which isn't available; its mod may be missing or switched off".
+  The text names the boss and not the mod: a file or a code holds only the boss's name. The Boss Creator's lists never offer a
+  missing boss, Random never picks one, and a missing boss's portrait and icon are CBC's generic boss icon, not its host's,
+  so nobody takes it for another boss.
+- **The last setup isn't lost.** A last setup that can't be played makes the Boss Creator start from the defaults, and the
+  editor writes the last setup again at its first change. Before that the setup is put among the saved setups
+  (`BossMode.KeepUnplayable`), unless a setup by that name is there already or the list is full.
+- **Share codes.** `CBC8:` means "may hold a mod boss"; there is no prefix per boss. A code with a name nobody knows reads and
+  writes back to the same code. The website doesn't know this yet: it still drops such a name (#374), so
+  `web/test/option-cases.json` still holds the website's answer for a few values (`True`, `Custom`, ... as a boss), which the
+  C# test skips and `MissingBossTests` checks instead.
+- **Older builds.** A saved setup is a code, so a release that reads `CBC8:` as too new keeps it. The last setup and an
+  unfinished game are JSON files with the boss's name in them, which the released builds (2.16 and before) can't read as an
+  unknown enum name: they treat the file as unreadable and the next save overwrites it. Nothing in the new files can be
+  read as another boss by them.
+- **Tests.** `UnitTests/MissingBossTests.cs` (placeholders, adoption by the same value, files, tier tokens, version 8) and the
+  in-game `BossApiMissingTest` (Play's message, a code reading back to itself, the last and the saved setups).

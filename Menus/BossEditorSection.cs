@@ -2080,6 +2080,7 @@ public sealed class BossEditorSection
         (BossType.Diamondback, false) => VanillaSprites.DiamondbackPortrait,
         (BossType.Diamondback, true) => VanillaSprites.DiamondbackPortraitElite,
         // A boss from a mod brings its own portrait, or has its host's (#372)
+        _ when BossList.IsMissing(boss) => VanillaSprites.BossChallenge,
         _ when BossList.IsModBoss(boss) => Api.BossLooks.Portrait(boss, elite) ?? Portrait(BossList.Host(boss), elite),
         _ => MissingSprite(boss, "portrait")
     };

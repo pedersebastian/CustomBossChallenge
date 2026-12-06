@@ -28,6 +28,13 @@ public sealed class BossNameConverter : StringEnumConverter
             return boss;
         }
 
+        // A name nobody has registered keeps the name: its mod isn't installed, and the setup is written back as it was (#373)
+        if (type == typeof(BossType) && reader.TokenType == JsonToken.String && reader.Value is string text &&
+            !System.Enum.TryParse<BossType>(text, true, out _) && !int.TryParse(text, out _) && BossList.Resolve(text, out var kept))
+        {
+            return kept;
+        }
+
         // A mod boss only goes by its name: a number is no mod boss, as before the API existed
         var read = base.ReadJson(reader, objectType, existingValue, serializer);
         return read is BossType number && BossList.IsModBoss(number) && reader.TokenType != JsonToken.String

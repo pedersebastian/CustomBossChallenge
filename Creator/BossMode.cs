@@ -60,9 +60,11 @@ public static class BossMode
     /// </summary>
     public static void Enter()
     {
-        // A last setup with Gildebloon while it is off starts from the defaults; the file keeps it for later (#25)
+        // A last setup with a mod's boss that isn't available starts from the defaults. The editor writes the last setup
+        // again at the first change, so the setup is kept among the saved ones first (#25, #373).
         if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.ModBossProblem(options) != null)
         {
+            if (dcm != null) KeepUnplayable(options, dcm);
             options = BossOptions.NewSetup;
             dcm = DefaultDcm(options);
         }
@@ -70,6 +72,25 @@ public static class BossMode
         Enter(options, dcm);
         TellAboutNewerFiles();
         Menus.WhatsNew.ShowIfNew();
+    }
+
+    /// <summary>
+    /// Puts a setup that can't be played now (its boss's mod is missing or off) among the saved setups, unless one by that
+    /// name is there: starting the Boss Creator from the defaults would write over the last setup, and the setup is the
+    /// player's. Never throws; a full or unreadable list keeps nothing.
+    /// </summary>
+    internal static bool KeepUnplayable(BossOptions options, DailyChallengeModel dcm)
+    {
+        try
+        {
+            if (Saved.IsTooNew || Saved.Contains(SavedSetupsStore.NameOf(options, dcm))) return false;
+            return Saved.Save(options, dcm) == SavedSetupsStore.SaveResult.Saved;
+        }
+        catch (System.Exception e)
+        {
+            ModHelper.Warning<CustomBossChallenge>($"Couldn't keep the last setup among the saved ones: {e.Message}");
+            return false;
+        }
     }
 
     /// <summary>

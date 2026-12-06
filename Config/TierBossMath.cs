@@ -111,8 +111,9 @@ public static class TierBossMath
     private static string[] KnownChoices => [..BossList.AllNames, Random];
 
     /// <summary>
-    /// The tiers' bosses in <paramref name="list"/>, at most <see cref="TierMath.MaxTiers"/>. Unknown tokens follow
-    /// the setup's boss. Case doesn't matter.
+    /// The tiers' bosses in <paramref name="list"/>, at most <see cref="TierMath.MaxTiers"/>. A token that isn't a name
+    /// follows the setup's boss; a name nobody has registered is kept, as a boss whose mod isn't installed (#373). Case
+    /// doesn't matter.
     /// </summary>
     public static TierBoss[] Parse(string? list)
     {
@@ -144,6 +145,8 @@ public static class TierBossMath
         var elite = token.EndsWith(EliteSuffix, StringComparison.OrdinalIgnoreCase);
         var name = elite ? token[..^EliteSuffix.Length] : token;
         var known = KnownChoices.FirstOrDefault(choice => string.Equals(choice, name, StringComparison.OrdinalIgnoreCase));
+        // A name nobody has registered is a boss whose mod isn't installed: it keeps its name (#373)
+        if (known == null && !string.IsNullOrEmpty(name) && BossList.Resolve(name, out var missing)) known = BossList.Name(missing);
         return skulls with {Boss = known, Elite = known != null && elite, Speed = speed, Health = health};
     }
 

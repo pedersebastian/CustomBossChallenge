@@ -266,6 +266,69 @@ public class BossApiLooksTest : BossApiTest
 }
 
 /// <summary>
+/// A boss whose mod isn't installed (#373), without a match: the name is kept through a code, the last setup and the saved
+/// setups, the setup can't be played and says which boss is missing, and a last setup that can't be played is kept among
+/// the saved ones before the Boss Creator starts from the defaults
+/// </summary>
+public class BossApiMissingTest : CustomBossTest
+{
+    protected override IEnumerator Run()
+    {
+        var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "cbc-missing-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(folder);
+        var (store, saved) = (BossMode.Store, BossMode.Saved);
+        try
+        {
+            BossList.Resolve("Mistbloon", out var missing);
+            Assert(BossList.IsMissing(missing), "A name nobody registered is a missing boss");
+            var options = new BossOptions {Boss = missing, Elite = true, Tiers = 2, TierBosses = "Mistbloon,LychElite"}.Sanitized();
+            var dcm = BaseDcm();
+
+            // Play says which boss is missing
+            AssertEquals(Menus.BossEditorSection.PlayProblem(dcm, options), Menus.Texts.T(Menus.Texts.ModBossMissing, "Mistbloon"), "Why it can't be played");
+            Assert(Menus.BossEditorSection.ModBossProblem(new BossOptions {Boss = BossType.Lych}) == null, "A game boss has no problem");
+
+            // A code keeps the name and reads back to the same code
+            var code = SetupCode.Encode(options, dcm);
+            Assert(code.StartsWith(SetupCode.Version8Prefix), $"A setup with a mod boss is a CBC8 code: {code[..8]}");
+            Assert(SetupCode.TryDecode(code, out var read, out var readDcm, out _) && readDcm != null, "The code reads");
+            AssertEquals(BossList.Name(read.Boss), "Mistbloon", "The code keeps the name");
+            AssertEquals(read.TierBosses, options.TierBosses, "And the tiers");
+            AssertEquals(SetupCode.Encode(read, readDcm!), code, "It reads back to the same code");
+
+            // The last setup and the saved ones too
+            BossMode.Store = new LastSetupStore(System.IO.Path.Combine(folder, "LastSetup.json"));
+            BossMode.Saved = new SavedSetupsStore(System.IO.Path.Combine(folder, "SavedSetups.json"));
+            BossMode.Store.Save(options, dcm);
+            Assert(BossMode.Store.TryLoad(out var last, out _), "The last setup loads");
+            AssertEquals(BossList.Name(last.Boss), "Mistbloon", "The last setup keeps the name");
+
+            // The Boss Creator starts from the defaults, but the setup isn't lost: it is among the saved ones, once
+            Assert(BossMode.KeepUnplayable(last, dcm), "The setup is kept among the saved ones");
+            Assert(!BossMode.KeepUnplayable(last, dcm), "Not twice");
+            AssertEquals(BossMode.Saved.All.Count, 1, "One saved setup");
+            Assert(BossMode.Saved.TryLoad(BossMode.Saved.All[0].Name, out var kept, out _, out _), "It loads");
+            AssertEquals(BossList.Name(kept.Boss), "Mistbloon", "The saved setup keeps the name");
+        }
+        finally
+        {
+            BossMode.Store = store;
+            BossMode.Saved = saved;
+            try
+            {
+                System.IO.Directory.Delete(folder, true);
+            }
+            catch (Exception)
+            {
+                // A temporary folder
+            }
+        }
+
+        yield break;
+    }
+}
+
+/// <summary>
 /// A setup with the test boss: read and written by name in codes, files and per-tier lists, kept while the boss is off,
 /// and Random never gives a number
 /// </summary>

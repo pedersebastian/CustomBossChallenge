@@ -25,7 +25,6 @@ public sealed class GildebloonGuardTests
         "Config/BossRegistry.cs",
         "Config/ConfigApplier.cs",
         "Config/Experimental.cs",
-        "Creator/BossMode.cs",
         "CustomBossChallenge.csproj",
         "Persistence/CodeFormat.cs",
         "Persistence/SetupCode.cs",

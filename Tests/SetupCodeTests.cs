@@ -209,8 +209,13 @@ public class MaliciousCodeTest : CustomBossTest
             $"A code with extreme values must still load: {problem}");
         AssertEquals(options.Tiers, TierMath.MaxTiers, "Tiers");
         AssertEquals(options.Boss, new BossOptions().Boss, "Unknown boss number");
-        Assert(!SetupCode.TryDecode(SetupCode.Pack("{\"o\":{\"Boss\":\"NotABoss\"},\"c\":{}}"), out _, out _, out _),
-            "A boss this version doesn't know must not load");
+        // A name that no boss can have doesn't load; one that could be a boss's loads as a boss whose mod is missing, which
+        // can't be played (#373)
+        Assert(!SetupCode.TryDecode(SetupCode.Pack("{\"o\":{\"Boss\":\"Not A Boss\"},\"c\":{}}"), out _, out _, out _),
+            "A name no boss can have must not load");
+        Assert(SetupCode.TryDecode(SetupCode.Pack("{\"o\":{\"Boss\":\"NotABoss\"},\"c\":{}}"), out var missing, out var missingDcm, out _) &&
+               BossList.IsMissing(missing.Boss), "A boss this version doesn't know loads as a missing boss");
+        Assert(Menus.BossEditorSection.PlayProblem(missingDcm!, missing) != null, "Which can't be played");
         var defaults = DailyChallengeModel.CreateDefaultEditorModel();
         var modifiers = dcm!.bloonModifiers;
         AssertEquals(modifiers.bossSpeedMultiplier, ChallengeLimits.MaxBossSpeed, "Boss speed");
