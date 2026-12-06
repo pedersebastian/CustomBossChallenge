@@ -32,7 +32,6 @@ public sealed class GildebloonGuardTests
         "Menus/BossEditorSection.cs",
         "Menus/MainMenuButton.cs",
         "Menus/Texts.cs",
-        "Patches/BossTierPatches.cs",
         "Patches/ChallengePatches.cs",
         "Patches/MixedBosses.cs",
         "Patches/RankedVictoryPatches.cs",
@@ -102,6 +101,15 @@ public sealed class GildebloonGuardTests
     {
         var naming = NamingFiles().ToHashSet();
         Assert.Empty(Allowed.Except(naming).OrderBy(file => file));
+    }
+
+    [Fact]
+    public void No_patch_is_named_for_Gildebloon()
+    {
+        // The files called Gildebloon* are exempt from the scan above, which would hide a Harmony patch that names it: what
+        // a boss does in a match goes through the boss API's hooks instead (#370)
+        var patches = Directory.GetFiles(Path.Combine(Root(), "Patches"), "*.cs", SearchOption.AllDirectories);
+        Assert.DoesNotContain(patches, file => Path.GetFileName(file).Contains("Gildebloon", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

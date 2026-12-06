@@ -9,7 +9,7 @@ namespace CustomBossChallenge.Api;
 /// implementation in the mod. It is its own interface so the tests can add bosses (good, broken and clashing) to a
 /// <see cref="BossApi"/> of their own without Mod Helper finding them and adding them to the real list.
 /// </summary>
-internal interface IBossDefinition
+internal interface IBossDefinition : IBossHooks
 {
     string BossName { get; }
     BossType Host { get; }

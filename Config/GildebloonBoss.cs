@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CustomBossChallenge.Api;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
@@ -35,6 +36,22 @@ public sealed class GildebloonBoss : ModCustomBoss
     public override int OwnSkulls => 4;
 
     public override int EliteOwnSkulls => 7;
+
+    // What it does in a match is its brain's (#25), run through the boss API's hooks
+    public override void OnMatchStart(BossMatchContext context) => GildebloonBrain.Reset();
+
+    public override void OnMatchEnd(BossMatchContext context) => GildebloonBrain.Reset();
+
+    public override void OnTick(BossTickContext context) => GildebloonBrain.Tick(context.Manager);
+
+    // The Tax Collectors: no boss skin, and a leak takes cash instead of lives
+    public override IReadOnlyCollection<string> OwnedBloonIds => Gildebloon.CollectorKinds.Select(kind => kind.Id).ToArray();
+
+    public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
+    {
+        GildebloonBrain.CollectorLeaked(context.Bloon);
+        return true;
+    }
 
     // Only while it is switched on in the code, whatever Mod Settings say, as it always was
     public override int AddToGameModel(GameModel gameModel) => Gildebloon.Register(gameModel);

@@ -74,6 +74,61 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     public virtual int EliteOwnSkulls => BossRating.Average.EliteSkulls;
 
+    // ---- Hooks (#370). All optional, and only called in a match that has the boss in it. Every call is guarded: an
+    // exception is logged once, with the boss's name, and neither stops the match nor the other bosses. There is no hook
+    // for damage: the game crashes when it is patched. A hit is the health the boss lost since the last frame, which
+    // OnTick's context gives. OnSpawn doesn't come for a game that is continued from a save with the boss already on the
+    // map: let OnTick start what the boss needs when it first sees its boss. ----
+
+    /// <summary>A match with this boss in it starts, or restarts. Forget what the last match left.</summary>
+    public virtual void OnMatchStart(BossMatchContext context)
+    {
+    }
+
+    /// <summary>The match is over, or the next one is starting, or the player left for the main menu</summary>
+    public virtual void OnMatchEnd(BossMatchContext context)
+    {
+    }
+
+    /// <summary>
+    /// Once per simulation frame, for as long as the match lasts, whichever boss is on the map: a boss that has been
+    /// beaten still gets its frames, to wrap up. Keep it cheap: the time it takes is counted per boss.
+    /// </summary>
+    public virtual void OnTick(BossTickContext context)
+    {
+    }
+
+    /// <summary>A tier of this boss has spawned</summary>
+    public virtual void OnSpawn(BossTierContext context)
+    {
+    }
+
+    /// <summary>A tier of this boss was beaten</summary>
+    public virtual void OnTierDefeated(BossTierContext context)
+    {
+    }
+
+    /// <summary>
+    /// A tier of this boss left the map with health left, which is a leak and not a defeat: the tier isn't beaten and
+    /// doesn't count for the game's victory
+    /// </summary>
+    public virtual void OnLeak(BossTierContext context)
+    {
+    }
+
+    /// <summary>
+    /// The ids of the bloons this boss sends in besides its own tiers (helpers, minions). CBC doesn't dress
+    /// them in the host's boss skin, and tells <see cref="OnOwnedBloonLeaked"/> when one leaks.
+    /// </summary>
+    public virtual IReadOnlyCollection<string> OwnedBloonIds => System.Array.Empty<string>();
+
+    /// <summary>
+    /// A bloon from <see cref="OwnedBloonIds"/> leaked. Return true when the boss dealt with the leak itself (took cash,
+    /// say): CBC then holds the player's lives up while the game processes the leak and puts them back, so the leak
+    /// can't end the game. False, the default, leaves the leak as the game has it.
+    /// </summary>
+    public virtual bool OnOwnedBloonLeaked(OwnedBloonContext context) => false;
+
     /// <summary>
     /// What the mod calls the boss for this run. Not stored anywhere, and not the same in the next run: only
     /// <see cref="BossName"/> is.

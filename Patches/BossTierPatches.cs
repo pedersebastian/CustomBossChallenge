@@ -45,7 +45,7 @@ internal static class BossBloonManager_Init
 
         // A restart makes a new simulation but reuses the game model, so this is where every match starts
         if (CustomBossState.IsActive) CustomBossState.OnMatchStart();
-        Config.GildebloonBrain.Reset();
+        Api.BossHooks.BeginMatch(__instance);
         MixedBosses.Sync(__instance);
     }
 }
@@ -79,7 +79,11 @@ internal static class BossBloonManager_SpawnBoss
     }
 
     [HarmonyPostfix]
-    internal static void Postfix(BossBloonManager __instance, int tier) => MixedBosses.AfterSpawn(__instance, tier);
+    internal static void Postfix(BossBloonManager __instance, int tier)
+    {
+        MixedBosses.AfterSpawn(__instance, tier);
+        Api.BossHooks.Spawned(__instance, tier);
+    }
 }
 
 /// <summary>
@@ -95,10 +99,21 @@ internal static class BossVictoryPatches
         var bloon = obj?.TryCast<Il2CppAssets.Scripts.Simulation.Bloons.Bloon>();
         var model = bloon?.bloonModel;
         if (model == null || !model.isBoss || model.isBossSegment) return;
-        // The game also takes a Gildebloon away like this when it leaks, with health left: that is a loss (#25)
-        if (Config.Gildebloon.IsGildebloon(model.id) && bloon!.health > 0) return;
+        var tier = Config.TierMath.TierOf(model.id);
+        if (Api.BossHooks.IsModBossModel(model.id))
+        {
+            // The game also takes a mod boss away like this when it leaks, with health left: that is a loss, not a defeat
+            // (#25, #370). The game's own bosses are as they were.
+            if (bloon!.health > 0)
+            {
+                Api.BossHooks.Leaked(manager, bloon, tier);
+                return;
+            }
 
-        CustomBossState.OnBossDefeated(Config.TierMath.TierOf(model.id));
+            Api.BossHooks.Defeated(manager, bloon, tier);
+        }
+
+        CustomBossState.OnBossDefeated(tier);
         GuardVictory(manager);
         MissedTiers.BossDestroyed();
     }
@@ -131,7 +146,11 @@ internal static class BossBloonManager_Process
     internal static void Prefix(BossBloonManager __instance) => BossVictoryPatches.GuardVictory(__instance);
 
     [HarmonyPostfix]
-    internal static void Postfix(BossBloonManager __instance) => MissedTiers.Step(__instance);
+    internal static void Postfix(BossBloonManager __instance)
+    {
+        MissedTiers.Step(__instance);
+        Api.BossHooks.Tick(__instance);
+    }
 }
 
 [HarmonyPatch(typeof(BossBloonManager), nameof(BossBloonManager.OnRoundEnd))]

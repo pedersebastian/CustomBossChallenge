@@ -1192,7 +1192,7 @@ public class GildebloonCostTest : GildebloonTest
 
         if (timeIt)
         {
-            var parts = new[] {"Gildebloon vault", "Gildebloon look", "Gildebloon's money", "Gildebloon's Repossession"};
+            var parts = new[] {"Gildebloon vault", "Gildebloon look", "Gildebloon's money", "Gildebloon's Repossession", "Boss Gildebloon"};
             var start = parts.ToDictionary(part => part, part => CustomBossChallenge.UpdateTicks.TryGetValue(part, out var t) ? t : 0);
             var frames = 0;
             var began = Time.realtimeSinceStartup;

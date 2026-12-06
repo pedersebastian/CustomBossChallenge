@@ -1,0 +1,74 @@
+using CustomBossChallenge.Config;
+using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Simulation.Bloons;
+using Il2CppAssets.Scripts.Simulation.Track;
+
+namespace CustomBossChallenge.Api;
+
+// What a boss's hooks are given (#370). Each hook gets one object, not separate parameters, so a later version can add a
+// field without changing the signature a compiled boss mod overrides. The objects are CBC's own and reused from call to
+// call: read what is needed during the call, and don't keep them.
+
+/// <summary>The match a boss is in, at its start and end</summary>
+public sealed class BossMatchContext
+{
+    /// <summary>The boss the hook is for</summary>
+    public BossType Boss { get; internal set; }
+
+    /// <summary>The match's boss manager, which is the game's one</summary>
+    public BossBloonManager? Manager { get; internal set; }
+
+    /// <summary>The setup the match is played with</summary>
+    public BossOptions Options { get; internal set; } = new();
+}
+
+/// <summary>One simulation frame of a match that has this boss in it, whether or not it is the boss on the map now</summary>
+public sealed class BossTickContext
+{
+    public BossType Boss { get; internal set; }
+
+    public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The simulation frame, counted from the start of the match</summary>
+    public long Frame { get; internal set; }
+
+    /// <summary>The boss on the map now, whichever boss it is; null between tiers</summary>
+    public Bloon? CurrentBoss { get; internal set; }
+
+    /// <summary>The boss on the map now if it is this one, otherwise null</summary>
+    public Bloon? OwnBoss { get; internal set; }
+
+    /// <summary>The tier of <see cref="OwnBoss"/>, or 0 without one</summary>
+    public int Tier { get; internal set; }
+
+    /// <summary>
+    /// The health <see cref="OwnBoss"/> had at the last frame, or -1 when this boss wasn't on the map then. There is no
+    /// damage hook (a Harmony patch on the game's damage crashes it), so a hit is what <see cref="OwnBoss"/>'s health
+    /// lost since this: <see cref="HealthLost"/>.
+    /// </summary>
+    public float HealthLastFrame { get; internal set; }
+
+    /// <summary>How much health <see cref="OwnBoss"/> lost since the last frame, 0 when none or it has just arrived</summary>
+    public float HealthLost => OwnBoss != null && HealthLastFrame >= 0 ? System.Math.Max(0, HealthLastFrame - OwnBoss.health) : 0;
+}
+
+/// <summary>A tier of the boss: it spawned, was beaten, or leaked with health left</summary>
+public sealed class BossTierContext
+{
+    public BossType Boss { get; internal set; }
+
+    public BossBloonManager? Manager { get; internal set; }
+
+    public int Tier { get; internal set; }
+
+    /// <summary>The boss of the tier</summary>
+    public Bloon Bloon { get; internal set; } = null!;
+}
+
+/// <summary>A bloon the boss owns (<see cref="ModCustomBoss.OwnedBloonIds"/>) that leaked</summary>
+public sealed class OwnedBloonContext
+{
+    public BossType Boss { get; internal set; }
+
+    public Bloon Bloon { get; internal set; } = null!;
+}

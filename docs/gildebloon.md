@@ -167,8 +167,8 @@ What could still show of Bloonarius, and how each is handled:
 - **Its pops and sounds** are a ZOMG's (`PopEffectModel`, `CreateSoundOnDamageBloonModel`,
   `CreateSoundOnSpawnBloonModel`).
 - **Its skin on the Tax Collectors.** Bloons a boss sends get a `BossSkinMutator`, which adds a separate display
-  (`BfbBloonariusTag`, Bloonarius's toad-skin bumps) outside the bloon's own. `Patches.Bloon_AddMutator_Gildebloon`
-  keeps it off the Tax Collectors, which get a small gold vault of their own as a look.
+  (`BfbBloonariusTag`, Bloonarius's toad-skin bumps) outside the bloon's own. the boss API's `Patches.Bloon_AddMutator_OwnedBloons` (#370)
+  keeps it off the Tax Collectors, which `GildebloonBoss` lists as its owned bloons, which get a small gold vault of their own as a look.
 - **Skulls.** The skull trigger now has `preventFallthrough` like the game's bosses, so no single hit takes it past a
   skull, and every Repossession happens.
 
@@ -246,7 +246,8 @@ lives) and Retry Last Round after Gildebloon leaked (offered, and Gildebloon com
 It found that a leaking Gildebloon counted as beaten (and paid out, so no retry was offered): the game takes a boss
 away through `BossBloonManager.BloonDestroyed` also when it leaks, so a Gildebloon with health left isn't counted
 there now. A leaking Tax Collector cost the lives of the bloons inside it whatever its model's leak damage said, so
-`Patches.Bloon_Leaked` holds the lives up while it leaks and puts them back.
+the boss API's `Patches.Bloon_Leaked` (#370) holds the lives up while it leaks and puts them back, when
+`GildebloonBoss.OnOwnedBloonLeaked` says it dealt with the leak.
 
 ## What it costs (2026-11-22)
 
