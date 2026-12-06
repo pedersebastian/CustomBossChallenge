@@ -29,8 +29,10 @@ public sealed record BossRating(double Weight, double SkullWeight, int Skulls, i
 /// (<see cref="ChimpsRoundSet"/>), null when the boss plays its host's rounds. Not read at registration, so what it gives
 /// can be changed later (the tests do)</param>
 /// <param name="RandomWeight">How often Random picks it next to a game boss (1): 0 keeps it out of Random</param>
+/// <param name="IsPlaceholder">A name that was read from a file or a code, and nobody has registered a boss for: it keeps
+/// the name, can't be played and is saved back as it was (#373). A boss that registers under the name later takes its place.</param>
 public sealed record BossInfo(BossType Id, string Name, BossType Host, bool IsMod, Func<bool> IsAvailable, string? Source,
-    BossRating? Rating, object? Tag, Func<string?>? RoundSetJson = null, int RandomWeight = 1);
+    BossRating? Rating, object? Tag, Func<string?>? RoundSetJson = null, int RandomWeight = 1, bool IsPlaceholder = false);
 
 /// <summary>
 /// The bosses the mod knows: the game's seven, and the ones other mods add (#363). Kept free of the game's types for the
@@ -97,20 +99,58 @@ public sealed class BossRegistry
         lock (gate)
         {
             name = name!.Trim();
-            if (byName.TryGetValue(name, out var taken))
+            var id = (BossType) nextId;
+            if (byName.TryGetValue(name, out var taken) && taken.IsPlaceholder)
+            {
+                // The name was read from a file before its boss registered: the boss is the one that was missing, under the
+                // same value, so what was read with it is still its (#373)
+                id = taken.Id;
+                taken = null;
+            }
+            else if (taken == null)
+            {
+                nextId++;
+            }
+
+            if (taken != null)
             {
                 return (null, taken.IsMod
                     ? $"the name {name} is already taken by the boss of {taken.Source ?? "another mod"}"
                     : $"the name {name} is one of the game's bosses");
             }
 
-            var info = new BossInfo((BossType) nextId++, name, host, true, available ?? (() => true), source,
+            var info = new BossInfo(id, name, host, true, available ?? (() => true), source,
                 rating ?? BossRating.Average, tag, roundSetJson, Math.Clamp(randomWeight, 0, MaxRandomWeight));
             Add(info);
             Rebuild();
             return (info, null);
         }
     }
+
+    /// <summary>
+    /// The boss with the name, or a placeholder made for it when nobody has registered one (#373): used when a setup is read
+    /// from a file or a code, so a boss whose mod isn't installed keeps its name and the setup is written back the way it
+    /// was. A placeholder is a mod boss that is never available. Null when the name can't be a boss's.
+    /// </summary>
+    public BossInfo? Resolve(string? name)
+    {
+        name = name?.Trim();
+        if (Info(name) is { } known) return known;
+        if (NameProblem(name) != null) return null;
+
+        lock (gate)
+        {
+            if (byName.TryGetValue(name!, out var made)) return made;
+            var info = new BossInfo((BossType) nextId++, name!, BossType.Bloonarius, true, () => false, null, BossRating.Average, null,
+                null, 0, true);
+            Add(info);
+            Rebuild();
+            return info;
+        }
+    }
+
+    /// <summary>Whether the boss is a name that was read and has no boss behind it (yet)</summary>
+    public bool IsMissing(BossType boss) => byId.TryGetValue(boss, out var info) && info.IsPlaceholder;
 
     private void Add(BossInfo info)
     {

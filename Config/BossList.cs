@@ -51,6 +51,20 @@ public static class BossList
     /// <summary>The names of <see cref="All"/></summary>
     public static IEnumerable<string> AllNames => All.Select(Name);
 
+    /// <summary>
+    /// The boss with the name, or a placeholder that keeps the name when no mod has added one (#373): for names read from a
+    /// file or a code. Null for a name no boss can have.
+    /// </summary>
+    public static bool Resolve(string? name, out BossType boss)
+    {
+        var info = Registry.Resolve(name);
+        boss = info?.Id ?? default;
+        return info != null;
+    }
+
+    /// <summary>Whether the boss is only a name that was read, because the mod that adds it isn't installed</summary>
+    public static bool IsMissing(BossType boss) => Registry.IsMissing(boss);
+
     /// <summary>The boss with the name, any case; a number is not a name here</summary>
     public static bool TryParse(string? name, out BossType boss) => Registry.TryParse(name, out boss);
 }

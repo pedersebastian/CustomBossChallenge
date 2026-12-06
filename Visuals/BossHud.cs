@@ -88,6 +88,7 @@ public static class BossHud
         BossType.Blastapopoulos => VanillaSprites.BlastapopoulosBtn,
         BossType.Diamondback => VanillaSprites.DiamondbackBtn,
         // A boss from a mod brings its own icon, or has its host's (#372)
+        _ when BossList.IsMissing(boss) => VanillaSprites.BossChallenge,
         _ when BossList.IsModBoss(boss) => Api.BossLooks.HudIcon(boss) ?? HudIcon(BossList.Host(boss)),
         _ => Menus.BossEditorSection.MissingSprite(boss, "HUD icon")
     };

@@ -136,6 +136,15 @@ public class CodeFormatTests
     [MemberData(nameof(OptionCases))]
     public void Options_of_every_JSON_type_are_read_like_on_the_website(string o, string expected)
     {
+        // A name nobody has registered is a boss whose mod isn't installed and is kept (#373); the website drops it until
+        // it learns the same (#374), so these cases are checked by MissingBossTests instead
+        if (JObject.Parse(o) is {Count: 1} single && single.Properties().First() is {Name: "Boss" or "TierBosses"} property &&
+            property.Value.Type == JTokenType.String &&
+            (string?) property.Value is "True" or "true" or "EvenlySpaced" or "evenlyspaced" or "Custom")
+        {
+            return;
+        }
+
         string actual;
         try
         {
