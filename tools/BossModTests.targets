@@ -1,0 +1,70 @@
+<Project>
+    <!--
+        For a boss mod that tests itself in the game (#375, docs/boss-api.md): Debug builds know which code they were built
+        from, so the tests can write a receipt (TestResults/ingame.json) that the mod's release check compares with the tagged
+        code, like Custom Boss Challenge's own (CONTRIBUTING.md). Import it in the mod's csproj, after btd6.targets:
+
+            <Import Project="path\to\CustomBossChallenge\tools\BossModTests.targets" />
+
+        Properties, all optional, set before the import:
+            CbcRepoRoot          the folder of the mod's repository, where TestResults/ goes (the project's folder)
+            CbcReceipt           the receipt's path below it (TestResults/ingame.json)
+            CbcSourceHashScript  Get-SourceHash.ps1 (the one next to this file)
+        Release builds carry nothing of this: no author's folder or commit.
+    -->
+    <PropertyGroup>
+        <CbcRepoRoot Condition="'$(CbcRepoRoot)' == ''">$(MSBuildProjectDirectory)</CbcRepoRoot>
+        <CbcReceipt Condition="'$(CbcReceipt)' == ''">TestResults/ingame.json</CbcReceipt>
+        <CbcSourceHashScript Condition="'$(CbcSourceHashScript)' == ''">$(MSBuildThisFileDirectory)..\.github\scripts\Get-SourceHash.ps1</CbcSourceHashScript>
+    </PropertyGroup>
+
+    <Target Name="EmbedBossModTestedSource" BeforeTargets="GetAssemblyAttributes" Condition="'$(Configuration)' == 'Debug'">
+        <PropertyGroup>
+            <PowerShell Condition="'$(OS)' == 'Windows_NT'">powershell -NoProfile -ExecutionPolicy Bypass</PowerShell>
+            <PowerShell Condition="'$(OS)' != 'Windows_NT'">pwsh -NoProfile</PowerShell>
+        </PropertyGroup>
+        <Exec Command="$(PowerShell) -File &quot;$(CbcSourceHashScript)&quot; -Root &quot;$(CbcRepoRoot)&quot;"
+              ConsoleToMSBuild="true" StandardOutputImportance="low">
+            <Output TaskParameter="ConsoleOutput" PropertyName="TestedSourceHash" />
+        </Exec>
+        <Exec Command="git rev-parse HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low" ContinueOnError="true"
+              WorkingDirectory="$(CbcRepoRoot)" IgnoreExitCode="true">
+            <Output TaskParameter="ConsoleOutput" PropertyName="TestedCommit" />
+            <Output TaskParameter="ExitCode" PropertyName="TestedCommitExit" />
+        </Exec>
+        <PropertyGroup>
+            <!-- Not a git repository (yet): no commit, rather than git's error text -->
+            <TestedCommit Condition="'$(TestedCommitExit)' != '0'"></TestedCommit>
+        </PropertyGroup>
+        <Exec Command="git status --porcelain" ConsoleToMSBuild="true" StandardOutputImportance="low" ContinueOnError="true"
+              WorkingDirectory="$(CbcRepoRoot)">
+            <Output TaskParameter="ConsoleOutput" PropertyName="TestedChanges" />
+        </Exec>
+        <PropertyGroup>
+            <TestedDirty>false</TestedDirty>
+            <TestedDirty Condition="'$(TestedChanges)' != ''">true</TestedDirty>
+        </PropertyGroup>
+        <ItemGroup>
+            <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>CBC.SourceHash</_Parameter1>
+                <_Parameter2>$(TestedSourceHash)</_Parameter2>
+            </AssemblyAttribute>
+            <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>CBC.Commit</_Parameter1>
+                <_Parameter2>$(TestedCommit)</_Parameter2>
+            </AssemblyAttribute>
+            <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>CBC.Dirty</_Parameter1>
+                <_Parameter2>$(TestedDirty)</_Parameter2>
+            </AssemblyAttribute>
+            <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>CBC.RepoRoot</_Parameter1>
+                <_Parameter2>$(CbcRepoRoot)</_Parameter2>
+            </AssemblyAttribute>
+            <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>CBC.Receipt</_Parameter1>
+                <_Parameter2>$(CbcReceipt)</_Parameter2>
+            </AssemblyAttribute>
+        </ItemGroup>
+    </Target>
+</Project>

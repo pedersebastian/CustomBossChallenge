@@ -24,6 +24,14 @@
 
     <Import Project="..\..\btd6.targets" />
 
+    <!-- The test boss's own tests (#375) write a receipt of their own, TestResults/ingame-testboss.json, with the source
+         hash of this repository: the folder is part of what CBC's release check counts (Get-SourceHash.ps1) -->
+    <PropertyGroup>
+        <CbcRepoRoot>$(MSBuildProjectDirectory)\..</CbcRepoRoot>
+        <CbcReceipt>TestResults/ingame-testboss.json</CbcReceipt>
+    </PropertyGroup>
+    <Import Project="..\tools\BossModTests.targets" />
+
     <!-- Debug builds go to Mods, like every mod, so the tests can run it. A Release build doesn't: this mod is for the
          tests, and a copy left in Mods would put a boss nobody asked for in the Boss Creator (it also says no unless the
          tests turn it on, see TestBossDefinition.IsAvailable). Defined again here so it replaces btd6.targets' own. -->

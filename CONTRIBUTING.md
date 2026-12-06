@@ -322,7 +322,11 @@ writing its files. `suite` says which kind of run it was: `full`, `quick` or `se
 `ContinueAfterCrashTest` needs two starts of the game (`CBC_CRASH_PHASE`, `CBC_CRASH_FOLDER`), so a normal run lists it
 under `onRequest` instead: not passed, but not keeping the run from counting for a release.
 
-Tests never touch the player's own files: `CustomBossTest` gives every test temporary stores for the unfinished
+The test boss's mod (`TestBoss/`) has its own tests and its own receipt, `TestResults/ingame-testboss.json`, because Mod
+Helper runs one mod's tests per game start. `Run-InGameTests.ps1` starts the game for each (`-Mod` picks which), and
+`Check-Release.ps1` checks both receipts. How a boss mod tests itself is in `docs/boss-api.md` (#375).
+
+Tests never touch the player's own files: `CustomBossTest` (on `Api/Testing/BossModTest`) gives every test temporary stores for the unfinished
 game, the last setup and the saved setups, and puts the player's back afterwards.
 
 Some failures can't be made to happen on purpose, so the mod has test hooks for them: `CustomBossChallenge.FailNextUpdate`
@@ -333,7 +337,7 @@ A release needs this report (see **Release version** below), so before tagging:
 1. Bump `Version` (and `WorksOnVersion`) in `ModHelperData.cs`.
 2. Build Debug (`dotnet build -c Debug`) and run the full suite of in-game tests (without `CBC_SUITE` and
    `CBC_TESTS`).
-3. Commit `TestResults/ingame.json` with the version bump.
+3. Commit `TestResults/ingame.json` and `TestResults/ingame-testboss.json` with the version bump.
 4. Make the README's pictures again (below), look through the ones that changed, and commit them with
    `TestResults/screenshots.json`.
 5. Run `Check-Release.ps1` (below), then tag. It warns when the pictures weren't made for this version.

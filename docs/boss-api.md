@@ -313,7 +313,8 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
   version, `hidden`, badge colour, display name, link, portraits, rating, and health, speed and skulls for the five tiers, normal and Elite); a boss's skulls
   are evenly spaced, as many as `OwnSkulls`. `WebsiteHidden`, `WebsiteColour`, `WebsiteDisplayName`, `WebsiteLink` and `WebsitePortraits` on `ModCustomBoss` are the
   things the file has that nothing else says. CBC's own test writes Gildebloon's file (`WebDataTest`, with `CBC_WEB_DATA`) and checks that
-  the committed file is what the mod gives. Making the writer public for boss mods' own tests is #375.
+  the committed file is what the mod gives. `BossWebData` is public (#375): a boss mod's own test calls `BossWebData.Of(boss)`
+  to compare with its committed file, or `BossWebData.WriteTo(folder, boss)` to write it.
 - **The site lists the bosses it has a file for**: `web/src/data/modbosses/<name>.json`, merged into `GAME.bosses` and registered
   with the package (`registerModBoss`) so the difficulty rating uses the boss's own numbers; a boss nobody registered rates as
   an average one. A hidden boss is only in the Studio's boss row with `?experimental=<name>` in the address, also on the dev server.
@@ -321,3 +322,31 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
   and `registerModBoss`.
 - **Tests.** `web/test/modbosses.test.ts` (the files' shape, and that no site code names a boss), `web/test/gildebloon.test.ts`,
   the in-game `BossApiWebDataTest` and `WebDataTest`.
+
+## Testing a boss mod in the game (#375)
+
+A boss mod tests itself with CBC's tools, and its tests are not part of CBC's suite.
+
+- **Write the tests** as `ModTest` subclasses that inherit `CustomBossChallenge.Api.Testing.BossModTest` instead of `ModTest`.
+  It gives each test what CBC's own have: temporary stores for the player's files, the language and speed switches, the
+  `CBC_SUITE` / `CBC_TESTS` selection, and helpers (`LoadIntoGame`, `ToMainMenu`, `WaitFor`, `WaitForPopup`, `Skip`, ...).
+  `StartBossGame(options, change)` starts a match with the setup you give it, e.g. `new BossOptions { Boss = boss, Tiers = 2 }`.
+  `TestBoss/TestBossGameTest.cs` is the smallest example.
+- **Mod Helper runs one mod's tests per game start** (`test mod <ModName>`), so a boss mod's tests are never inside CBC's run.
+  `.github/scripts/Run-InGameTests.ps1 -Mod <ModName>` starts the game for that mod; without `-Mod` it runs CBC and the test
+  boss in turn, so the test boss's tests are part of CBC's quick suite.
+  `-Mod` loads only CBC and the mod named (`--modhelper.only`), so the mod's own dependencies must be listed in its
+  `<Dependencies>`.
+- **A receipt per mod.** Import `tools/BossModTests.targets` in the mod's csproj, after `btd6.targets`: a Debug build then
+  carries the source hash, commit and repo folder, and the run writes `TestResults/ingame.json` in the mod's repository
+  (`CbcReceipt` changes the path, `CbcRepoRoot` the folder). `Get-SourceHash.ps1 -Root <repo>` is the same fingerprint
+  CBC uses, and `Check-Release.ps1 -Receipts <paths>` checks the receipts of a release. A mod outside this repository
+  copies those two scripts, or points at them.
+- **Selecting tests.** `CBC_TESTS=<class names>` matches by class name in every mod, so give your classes names that start
+  with the mod's (`GildebloonFightTest`, not `FightTest`). A name the test boss or CBC also has runs in both.
+- **Pure code** (math, parsing) is better as unit tests in a plain xunit project. Link the files the way
+  `UnitTests/` links `Shared/`, and keep what needs the game apart.
+- **Proof.** A throwaway mod outside this repository (a `ModCustomBoss`, a `BossModTest` that starts a match with it, the
+  targets import) ran with `Run-InGameTests.ps1 -Mod ThrowawayBoss -Tests ThrowawayBossTest`: one test passed and the
+  receipt was written to the throwaway mod's own `TestResults/ingame.json`.
+- Moving Gildebloon's own tests out of CBC, and measuring the suite's time again, is #376.

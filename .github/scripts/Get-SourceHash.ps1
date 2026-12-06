@@ -23,7 +23,10 @@ $skipAtTop = @("UnitTests", "PropertyTests", "web", "UnityProject", "docs", "too
 # embedded file counts without a rule of its own. Wildcards (the website's data, only in Debug builds) are left to the
 # rules below.
 $embedded = @{}
-[xml] $project = Get-Content -Raw (Join-Path $Root "CustomBossChallenge.csproj")
+# A boss mod's repository (#375) has a project of its own; the hash is made the same way
+$projectFile = Join-Path $Root "CustomBossChallenge.csproj"
+if (-not (Test-Path $projectFile)) { $projectFile = @(Get-ChildItem -Path $Root -Filter *.csproj -File)[0].FullName }
+[xml] $project = Get-Content -Raw $projectFile
 foreach ($item in $project.SelectNodes("//*[local-name()='EmbeddedResource'][@Include]")) {
     foreach ($include in $item.Include.Split(';')) {
         $path = $include.Trim().Replace('\', '/')

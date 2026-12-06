@@ -11,12 +11,28 @@ namespace CustomBossChallenge.Api;
 /// preview, and its skulls are evenly spaced as many as <c>OwnSkulls</c>. A boss mod's tests write its file with this (#375),
 /// and the website checks that its tests read the numbers back the same.
 /// </summary>
-internal static class BossWebData
+public static class BossWebData
 {
     /// <summary>The file's name for a boss, in the folder the website reads: lower case, like its round set</summary>
     public static string FileName(string bossName) => "modbosses/" + bossName.ToLowerInvariant() + ".json";
 
-    public static JObject Of(IBossDefinition boss)
+    /// <summary>The website's file for a boss mod's boss, as JSON: what <c>web/src/data/modbosses/&lt;name&gt;.json</c> holds</summary>
+    public static JObject Of(ModCustomBoss boss) => Of((IBossDefinition) boss);
+
+    /// <summary>
+    /// Writes the file into the website's data folder (<c>web/src/data</c>, as the folder <c>CBC_WEB_DATA</c> names) and
+    /// returns its path: a boss mod's test calls this when its environment variable asks for it, and compares the file with
+    /// <see cref="Of(ModCustomBoss)"/> otherwise, as CBC's <c>WebDataTest</c> does for its own
+    /// </summary>
+    public static string WriteTo(string webDataFolder, ModCustomBoss boss)
+    {
+        var path = System.IO.Path.Combine(webDataFolder, FileName(boss.BossName));
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+        System.IO.File.WriteAllText(path, Of(boss).ToString(Newtonsoft.Json.Formatting.Indented).ReplaceLineEndings("\n") + "\n");
+        return path;
+    }
+
+    internal static JObject Of(IBossDefinition boss)
     {
         var json = new JObject
         {
