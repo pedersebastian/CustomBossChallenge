@@ -87,7 +87,8 @@ public static class BossHud
         BossType.Phayze => VanillaSprites.PhayzeBtn,
         BossType.Blastapopoulos => VanillaSprites.BlastapopoulosBtn,
         BossType.Diamondback => VanillaSprites.DiamondbackBtn,
-        _ when Config.Gildebloon.Is(boss) => Menus.BossEditorSection.GildebloonPortrait("Gildebloon"),
+        // A boss from a mod brings its own icon, or has its host's (#372)
+        _ when BossList.IsModBoss(boss) => Api.BossLooks.HudIcon(boss) ?? HudIcon(BossList.Host(boss)),
         _ => Menus.BossEditorSection.MissingSprite(boss, "HUD icon")
     };
 
@@ -107,7 +108,7 @@ public static class BossHud
     /// </summary>
     public static void ShowPortraits(BossUI ui)
     {
-        // Also a game with only Gildebloon, which the game's panel would show as the boss it is made from (#25)
+        // Also a game with only a mod's boss, which the game's panel would show as the boss it is made from (#25)
         var options = CustomBossState.IsActive && CustomBossState.ActiveOptions is { } active && MixedBosses.SetsType(active)
             ? active
             : null;

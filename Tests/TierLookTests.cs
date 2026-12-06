@@ -218,7 +218,7 @@ public class TierLookTest : CustomBossTest
                 Assert(graphics.Any(graphic => TierLookScene.Aura(graphic) != null), $"{name} tier {tier} has no aura");
                 var color = glows[0].GetColor(glows[0].HasProperty("_TierColor") ? "_TierColor" : "_BaseColor");
                 AssertEquals(glows[0].shader.name, TierGlowBundle.ShaderName, $"{name} tier {tier} glow shader");
-                var expected = TierLook.Color(options.BossOf(tier).Boss.ToString(), tier);
+                var expected = TierLook.Color(BossList.Name(options.BossOf(tier).Boss), tier);
                 Assert(Math.Abs(color.r - expected.R) < 0.01f && Math.Abs(color.g - expected.G) < 0.01f && Math.Abs(color.b - expected.B) < 0.01f,
                     $"{name} tier {tier} glows in {color}, expected {expected.Hex}");
                 Assert(colors.All(other => Math.Abs(other.r - color.r) + Math.Abs(other.g - color.g) + Math.Abs(other.b - color.b) > 0.1f),
@@ -395,7 +395,7 @@ public class TierLookLifecycleTest : CustomBossTest
         Assert(TierLookApplier.Count > 0, "Tier 7 has no look");
 
         var ui = AssertNotNull(Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.InGame.Races.BossUI>(), "No boss panel")!;
-        var color = TierLook.Color(options.Boss.ToString(), 7);
+        var color = TierLook.Color(BossList.Name(options.Boss), 7);
         for (var i = 0; i < ui.stars.Length; i++)
         {
             var star = ui.stars[i].color;

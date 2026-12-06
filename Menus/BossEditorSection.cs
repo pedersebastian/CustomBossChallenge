@@ -2058,7 +2058,7 @@ public sealed class BossEditorSection
 
     /// <summary>
     /// Why a setup with a boss a mod added can't be loaded or played, or null when it can (#363): the boss isn't
-    /// available, which the boss says in its own words when it has some (Gildebloon is off in Mod Settings, or this
+    /// available, which the boss says in its own words when it has some (a boss that is off in Mod Settings, or one that this
     /// version doesn't have it), or its own check of the setup finds a problem
     /// </summary>
     public static string? ModBossProblem(BossOptions options) => Api.BossApi.ProblemOf(options);
@@ -2079,16 +2079,10 @@ public sealed class BossEditorSection
         (BossType.Blastapopoulos, true) => VanillaSprites.BlastapopoulosPortraitElite,
         (BossType.Diamondback, false) => VanillaSprites.DiamondbackPortrait,
         (BossType.Diamondback, true) => VanillaSprites.DiamondbackPortraitElite,
-        _ when Config.Gildebloon.Is(boss) => GildebloonPortrait(elite ? "GildebloonElite" : "Gildebloon"),
+        // A boss from a mod brings its own portrait, or has its host's (#372)
+        _ when BossList.IsModBoss(boss) => Api.BossLooks.Portrait(boss, elite) ?? Portrait(BossList.Host(boss), elite),
         _ => MissingSprite(boss, "portrait")
     };
-
-    /// <summary>
-    /// Gildebloon's portrait from Images/, rendered by UnityProject's BuildGildebloon (#25), or the Golden Bloon if it
-    /// is missing
-    /// </summary>
-    internal static string GildebloonPortrait(string name) =>
-        BTD_Mod_Helper.Api.ModContent.GetTextureGUID<CustomBossChallenge>(name) is {Length: > 0} guid ? guid : VanillaSprites.GoldenBloonIcon;
 
     private static readonly HashSet<string> MissingSprites = new();
 

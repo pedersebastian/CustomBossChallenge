@@ -20,7 +20,6 @@ public class CustomBossChallenge : BloonsTD6Mod
     public override void OnApplicationStart()
     {
         ModHelper.Msg<CustomBossChallenge>("CustomBossChallenge loaded!");
-        Config.Experimental.GildebloonSetting = () => Settings.IncludeGildebloon;
         // Before anything of the mod writes to its folder: a fresh install has none (#264)
         Menus.WhatsNew.OnGameStart(System.IO.Directory.Exists(Persistence.WhatsNewStore.ModFolder));
     }
@@ -39,8 +38,9 @@ public class CustomBossChallenge : BloonsTD6Mod
         Visuals.TierLookApplier.Prepare();
         Api.BossApi.Discover();
         Api.BossApi.AddModels(Il2CppAssets.Scripts.Unity.Game.instance.model);
-        // Loading from a bundle during a match crashes the game; at the main menu it works, like TierGlow's shader
-        if (Config.Experimental.Gildebloon) Visuals.GildebloonLook.Load();
+        // Loading from a bundle during a match crashes the game; at the main menu it works, like TierGlow's shader. The mod
+        // bosses load what they need now (#372).
+        Api.BossLooks.MainMenu();
         Visuals.MysteryMapFx.Load();
         Persistence.PastEvents.Start();
     }
@@ -58,10 +58,7 @@ public class CustomBossChallenge : BloonsTD6Mod
             Visuals.BossHud.Update();
         });
         Guarded("ranked timer", () => Visuals.RankedHud.Update());
-        Guarded("Gildebloon vault", Visuals.GildebloonHud.Update);
-        Guarded("Gildebloon look", Visuals.GildebloonLook.Update);
-        Guarded("Gildebloon's money", Visuals.GildebloonMapLook.Update);
-        Guarded("Gildebloon's Repossession", Visuals.GildebloonSeizeLook.Update);
+        Guarded("boss looks", Api.BossLooks.Update);
         Guarded("mystery map effects", Visuals.MysteryMapFx.Update);
         if (Time.realtimeSinceStartup >= nextPresentationCheck)
         {
@@ -120,7 +117,7 @@ public class CustomBossChallenge : BloonsTD6Mod
 
     /// <summary>
     /// How long each part of <see cref="OnUpdate"/> has taken, in <see cref="System.Diagnostics.Stopwatch"/> ticks, for
-    /// the tests that measure what the mod costs a frame (GildebloonCostTest)
+    /// the tests that measure what the mod costs a frame (the cost tests)
     /// </summary>
     internal static readonly System.Collections.Generic.Dictionary<string, long> UpdateTicks = new();
 

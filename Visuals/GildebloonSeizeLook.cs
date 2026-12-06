@@ -79,6 +79,9 @@ public static class GildebloonSeizeLook
     /// <summary>How many reach rings were shown this session, for tests</summary>
     public static int RingsShown { get; private set; }
 
+    /// <summary>Whether there is something of the look left to put away</summary>
+    public static bool Busy => Padlocks.Count > 0 || Rings.Count > 0 || Coins.Count > 0 || Opening.Count > 0;
+
     /// <summary>Called every frame</summary>
     public static void Update()
     {

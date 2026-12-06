@@ -68,6 +68,9 @@ internal static class BossHooks
             return;
         }
 
+        // The bosses' per-frame visuals (#372) follow the same bosses
+        BossLooks.BeginMatch(options);
+
         var found = new List<Entry>();
         foreach (var boss in BossList.All)
         {
@@ -95,6 +98,7 @@ internal static class BossHooks
     /// <summary>The match is over: the bosses in it are told, and the list is empty until the next match</summary>
     internal static void EndMatch(BossBloonManager? manager = null)
     {
+        BossLooks.EndMatch();
         var ending = active;
         active = [];
         owned = new HashSet<string>();

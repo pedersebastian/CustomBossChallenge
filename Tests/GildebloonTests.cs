@@ -233,7 +233,7 @@ public class GildebloonOffTest : CustomBossTest
                 Experimental.GildebloonSetting = () => wanted;
                 AssertEquals(BossList.Available.Length, Enum.GetValues<BossType>().Length, $"Bosses with code {code}, setting {wanted}");
                 AssertEquals(Menus.BossEditorSection.PlayProblem(BaseDcm(), options),
-                    code ? Menus.Texts.GildebloonOff.T() : Menus.Texts.CodeTooNew.T(), "Why it can't be played");
+                    code ? GildebloonTexts.GildebloonOff.T() : Menus.Texts.CodeTooNew.T(), "Why it can't be played");
             }
 
             // A normal Boss Challenge plays the game's own boss, with Gildebloon's models in the game
@@ -335,8 +335,8 @@ public class GildebloonBrainTest : GildebloonTest
         var banner = AssertNotNull(Visuals.GildebloonHud.Banner, "The Repossession banner shows")!;
         Log($"banner: {banner.Shown().Replace('\n', '/')}; frozen {GildebloonBrain.FrozenCount}, padlocks {Visuals.GildebloonSeizeLook.PadlockCount}");
         // In the player's language, which need not be English, as the game shows it (#291)
-        var repossessionTitle = Texts.GildebloonRepossessionTitle.T();
-        var oneFarm = Texts.GildebloonFarmLocked.T(GildebloonBrain.SeizeSeconds);
+        var repossessionTitle = GildebloonTexts.GildebloonRepossessionTitle.T();
+        var oneFarm = GildebloonTexts.GildebloonFarmLocked.T(GildebloonBrain.SeizeSeconds);
         Assert(banner.Shown().StartsWith(ScreenText.Plain(repossessionTitle), StringComparison.Ordinal) && banner.Shows(oneFarm),
             $"Banner: {banner.Shown()}");
         Assert(Visuals.GildebloonHud.CashShown > 0, "What it took showed at the cash");
@@ -347,9 +347,9 @@ public class GildebloonBrainTest : GildebloonTest
         // The banner says what it took, a line each, in the right form
         string Lines(double cash, int frozen, int farms) =>
             string.Join(" / ", Visuals.GildebloonHud.BannerLines(new GildebloonBrain.Repossession(cash, frozen, farms, 50, boss)));
-        AssertEquals(Lines(2400, 1, 0), $"-$2,400 / {Texts.GildebloonTowerFrozen.T(GildebloonBrain.FreezeSeconds)}", "One tower");
-        AssertEquals(Lines(2400, 30, 2), $"-$2,400 / {Texts.GildebloonTowersFrozen.T(30, GildebloonBrain.FreezeSeconds)} / " +
-            Texts.GildebloonFarmsLocked.T(2, GildebloonBrain.SeizeSeconds), "Many towers and farms");
+        AssertEquals(Lines(2400, 1, 0), $"-$2,400 / {GildebloonTexts.GildebloonTowerFrozen.T(GildebloonBrain.FreezeSeconds)}", "One tower");
+        AssertEquals(Lines(2400, 30, 2), $"-$2,400 / {GildebloonTexts.GildebloonTowersFrozen.T(30, GildebloonBrain.FreezeSeconds)} / " +
+            GildebloonTexts.GildebloonFarmsLocked.T(2, GildebloonBrain.SeizeSeconds), "Many towers and farms");
         AssertEquals(Lines(80, 0, 1), $"-$80 / {oneFarm}", "One farm");
         AssertEquals(Visuals.GildebloonHud.BannerText(new GildebloonBrain.Repossession(80, 0, 0, 50, boss)),
             repossessionTitle + "\n<size=60%>-$80</size>", "Only cash");
@@ -360,7 +360,7 @@ public class GildebloonBrainTest : GildebloonTest
         menu.SelectTower(farmView);
         yield return new WaitForSecondsRealtime(1);
         var line = AssertNotNull(Visuals.GildebloonHud.SeizedLine, "The selected farm's time left shows")!;
-        Assert(Enumerable.Range(1, GildebloonBrain.SeizeSeconds).Any(seconds => line.ShowsExactly(Texts.GildebloonSeizedFor.T(seconds))),
+        Assert(Enumerable.Range(1, GildebloonBrain.SeizeSeconds).Any(seconds => line.ShowsExactly(GildebloonTexts.GildebloonSeizedFor.T(seconds))),
             $"Seized line: {line.Shown()}");
         var folder = System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable);
         if (!string.IsNullOrEmpty(folder)) yield return ScreenshotTour.Capture(folder, "gildebloon-tower-menu");
@@ -414,9 +414,9 @@ public class GildebloonLookTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        Assert(Menus.BossEditorSection.GildebloonPortrait("Gildebloon") != BTD_Mod_Helper.Api.Enums.VanillaSprites.GoldenBloonIcon,
+        Assert(Config.GildebloonBoss.PortraitFor("Gildebloon") != BTD_Mod_Helper.Api.Enums.VanillaSprites.GoldenBloonIcon,
             "Gildebloon's portrait is in the mod");
-        Assert(Menus.BossEditorSection.GildebloonPortrait("GildebloonElite") != BTD_Mod_Helper.Api.Enums.VanillaSprites.GoldenBloonIcon,
+        Assert(Config.GildebloonBoss.PortraitFor("GildebloonElite") != BTD_Mod_Helper.Api.Enums.VanillaSprites.GoldenBloonIcon,
             "Elite Gildebloon's portrait is in the mod");
 
         var options = new BossOptions {Tiers = 2, SpawnRounds = "40,41", TierBosses = "Gildebloon,GildebloonElite"};
@@ -1192,7 +1192,7 @@ public class GildebloonCostTest : GildebloonTest
 
         if (timeIt)
         {
-            var parts = new[] {"Gildebloon vault", "Gildebloon look", "Gildebloon's money", "Gildebloon's Repossession", "Boss Gildebloon"};
+            var parts = new[] {"Look Gildebloon", "Boss Gildebloon"};
             var start = parts.ToDictionary(part => part, part => CustomBossChallenge.UpdateTicks.TryGetValue(part, out var t) ? t : 0);
             var frames = 0;
             var began = Time.realtimeSinceStartup;

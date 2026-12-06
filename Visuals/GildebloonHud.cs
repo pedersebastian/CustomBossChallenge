@@ -60,6 +60,9 @@ public static class GildebloonHud
     /// <summary>The amount it shows, for tests</summary>
     public static string? Shown => amount != null ? amount.text : null;
 
+    /// <summary>Whether the Vault, a banner or the payout is still on screen, so the frames after a match put it away</summary>
+    public static bool Busy => Flying > 0 || (Panel != null && Panel.activeSelf) || Banner != null || SeizedLine != null;
+
     /// <summary>Called every frame</summary>
     public static void Update()
     {
@@ -155,17 +158,17 @@ public static class GildebloonHud
     /// "2 Banana Farms locked for 12 s"
     /// </summary>
     public static string BannerText(GildebloonBrain.Repossession repossession) =>
-        Texts.GildebloonRepossessionTitle.T() + "\n<size=60%>" + string.Join("\n", BannerLines(repossession)) + "</size>";
+        GildebloonTexts.GildebloonRepossessionTitle.T() + "\n<size=60%>" + string.Join("\n", BannerLines(repossession)) + "</size>";
 
     /// <summary>The banner's lines under its title</summary>
     public static List<string> BannerLines(GildebloonBrain.Repossession repossession)
     {
         var lines = new List<string>();
         if (repossession.Cash > 0) lines.Add("-$" + Money(repossession.Cash));
-        if (repossession.Frozen == 1) lines.Add(Texts.GildebloonTowerFrozen.T(GildebloonBrain.FreezeSeconds));
-        else if (repossession.Frozen > 1) lines.Add(Texts.GildebloonTowersFrozen.T(repossession.Frozen, GildebloonBrain.FreezeSeconds));
-        if (repossession.Farms == 1) lines.Add(Texts.GildebloonFarmLocked.T(GildebloonBrain.SeizeSeconds));
-        else if (repossession.Farms > 1) lines.Add(Texts.GildebloonFarmsLocked.T(repossession.Farms, GildebloonBrain.SeizeSeconds));
+        if (repossession.Frozen == 1) lines.Add(GildebloonTexts.GildebloonTowerFrozen.T(GildebloonBrain.FreezeSeconds));
+        else if (repossession.Frozen > 1) lines.Add(GildebloonTexts.GildebloonTowersFrozen.T(repossession.Frozen, GildebloonBrain.FreezeSeconds));
+        if (repossession.Farms == 1) lines.Add(GildebloonTexts.GildebloonFarmLocked.T(GildebloonBrain.SeizeSeconds));
+        else if (repossession.Farms > 1) lines.Add(GildebloonTexts.GildebloonFarmsLocked.T(repossession.Farms, GildebloonBrain.SeizeSeconds));
         return lines;
     }
 
@@ -186,7 +189,7 @@ public static class GildebloonHud
             : GildebloonBrain.SeizedNow().Where(entry => entry.Tower != null && entry.Tower.Pointer == selected.Pointer)
                 .Select(entry => (float?) entry.SecondsLeft).FirstOrDefault();
         seizedLine.gameObject.SetActive(seized != null);
-        if (seized is { } left) seizedLine.text = Texts.GildebloonSeizedFor.T(Math.Ceiling(left));
+        if (seized is { } left) seizedLine.text = GildebloonTexts.GildebloonSeizedFor.T(Math.Ceiling(left));
     }
 
     /// <summary>How many Repossessions the HUD showed, for tests</summary>

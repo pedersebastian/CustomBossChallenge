@@ -163,8 +163,8 @@ public static class MixedBosses
     {
         if (MixedOptions is not { } options) return;
         if (Presented > 0) ApplyPresentation(options);
-        // Before the first tier is shown its boss's effects are the ones the game put there, except for Gildebloon's
-        // (#25), and a first boss the game picked at random stays a secret (#283)
+        // Before the first tier is shown its boss's effects are the ones the game put there, except for a mod boss's
+        // look (#25), and a first boss the game picked at random stays a secret (#283)
         else if (!options.WasRandom(1)) Visuals.BossPresentation.ShowMapEffects(options.BossOf(1).Boss);
     }
 

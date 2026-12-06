@@ -349,7 +349,7 @@ public class MixedBossCreatorTest : CustomBossTest
     {
         var editor = section.Editor;
         float Speed() => editor.dcm.bloonModifiers.bossSpeedMultiplier;
-        bool AllTiers(BossType boss) => TierBossMath.Parse(BossMode.Options.TierBosses).All(t => t.Boss == boss.ToString());
+        bool AllTiers(BossType boss) => TierBossMath.Parse(BossMode.Options.TierBosses).All(t => t.Boss == BossList.Name(boss));
         var lych = new BossOptions {Boss = BossType.Lych};
 
         // A: an edited lineup, Standard, another setup loaded, Advanced: the tiers are the loaded setup's
