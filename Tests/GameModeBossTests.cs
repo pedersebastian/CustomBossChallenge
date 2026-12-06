@@ -193,7 +193,7 @@ public class MissedTierTest : GameModeBossTest
         // Its round back, then tier 1 beaten
         manager.spawnRounds[1] = tier2;
         Hit(manager.CurrentBoss!);
-        yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came");
+        yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came", watch: true);
         AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: still its own");
         yield return OneBoss();
     }
@@ -239,8 +239,12 @@ public class MissedTierTest : GameModeBossTest
         AssertEquals(InGame.instance.GetBloons().Count(b => b.bloonModel.isBoss), 1, "Bosses on the map");
     }
 
-    /// <summary>Plays on, with rounds started and other bloons cleared, until <paramref name="done"/></summary>
-    private IEnumerator WaitUntil(Func<bool> done, string failure)
+    /// <summary>
+    /// Plays on, with rounds started and other bloons cleared, until <paramref name="done"/>. <paramref name="watch"/>
+    /// looks every frame and starts no round: in the tests' fast forward a tenth of a second is 60 simulation frames, in
+    /// which a round could start and be taken for the one the boss came on
+    /// </summary>
+    private IEnumerator WaitUntil(Func<bool> done, string failure, bool watch = false)
     {
         var bridge = InGame.instance.bridge;
         var start = Time.realtimeSinceStartup;
@@ -249,13 +253,13 @@ public class MissedTierTest : GameModeBossTest
             if (bridge.Simulation.GameOver) Fail($"{failure}: lost on round {bridge.GetCurrentRound() + 1}");
             if (Time.realtimeSinceStartup - start > TimeoutSeconds)
                 Fail($"{failure}: round {bridge.Simulation.map.spawner.spawnedRound + 1}, tiers {CustomBossState.HighestDefeatedTier}");
-            if (!bridge.AreRoundsActive()) bridge.StartRound();
+            if (!watch && !bridge.AreRoundsActive()) bridge.StartRound();
             NoAutoPlay();
             foreach (var bloon in InGame.instance.GetBloons().ToArray())
             {
                 if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
             }
-            yield return new WaitForSecondsRealtime(0.1f);
+            yield return watch ? null : new WaitForSecondsRealtime(0.1f);
         }
     }
 

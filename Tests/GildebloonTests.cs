@@ -95,6 +95,20 @@ public abstract class GildebloonTest : CustomBossTest
         Assert(invulnerable, "Gildebloon can't be hurt for a moment at a skull");
     }
 
+    /// <summary>
+    /// Starts the round and plays it on fast forward until the boss arrives, then at normal speed, for tests that watch
+    /// the boss rather than play through: round 39 at normal speed took most of their time
+    /// </summary>
+    protected IEnumerator UntilBossArrives(string what = "Gildebloon arriving")
+    {
+        var bridge = InGame.instance.bridge;
+        var manager = bridge.Simulation.map.spawner.bossBloonManager;
+        bridge.SetFastForward(true);
+        bridge.StartRound();
+        yield return WaitForEachFrame(() => manager.CurrentBoss != null, what, 90);
+        bridge.SetFastForward(false);
+    }
+
     /// <summary>A custom game that starts on round 39 with weak bosses and lives to spare</summary>
     protected static Il2CppAssets.Scripts.Models.ServerEvents.DailyChallengeModel WeakBossDcm()
     {
@@ -725,8 +739,7 @@ public class GildebloonOverlayTest : GildebloonTest
 
         var bridge = InGame.instance.bridge;
         var manager = bridge.Simulation.map.spawner.bossBloonManager;
-        bridge.StartRound();
-        yield return WaitFor(() => manager.CurrentBoss != null, "Gildebloon arriving", 90);
+        yield return UntilBossArrives();
         // Tax Collectors are as big as the MOAB or BFB they replace: a look at them before the towers come, without the
         // round's own MOAB in the way
         foreach (var other in InGame.instance.GetBloons().Where(bloon => !bloon.bloonModel.isBoss).ToList()) other.Destroy();
@@ -966,8 +979,7 @@ public class GildebloonCoatsTest : GildebloonTest
             Assert(Visuals.GildebloonBody.Ready, "The modelled body loaded");
             var bridge = InGame.instance.bridge;
             var manager = bridge.Simulation.map.spawner.bossBloonManager;
-            bridge.StartRound();
-            yield return WaitFor(() => manager.CurrentBoss != null, "Gildebloon arriving", 90);
+            yield return UntilBossArrives();
             yield return new WaitForSecondsRealtime(1);
 
             Transform? Overlay(string name)
@@ -1074,8 +1086,7 @@ public class GildebloonCashGuardTest : GildebloonTest
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
         var bridge = InGame.instance.bridge;
         var manager = bridge.Simulation.map.spawner.bossBloonManager;
-        bridge.StartRound();
-        yield return WaitFor(() => manager.CurrentBoss != null, "Gildebloon arriving", 90);
+        yield return UntilBossArrives();
         var position = manager.CurrentBoss!.Position;
 
         // a Sniper far from the Monkey Town, and one beside it
@@ -1164,8 +1175,7 @@ public class GildebloonCostTest : GildebloonTest
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
         var bridge = InGame.instance.bridge;
         var manager = bridge.Simulation.map.spawner.bossBloonManager;
-        bridge.StartRound();
-        yield return WaitFor(() => manager.CurrentBoss != null, $"Elite {bossType} arriving", 90);
+        yield return UntilBossArrives($"Elite {bossType} arriving");
         var boss = manager.CurrentBoss!;
         var position = boss.Position;
         var model = Game.instance.model;
