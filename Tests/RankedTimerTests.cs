@@ -22,7 +22,7 @@ namespace CustomBossChallenge.Tests;
 /// Ranked practice (#83): the Show Ranked Stats setting shows the ranked time and penalty with the upgrade tiers and cash used in
 /// custom games, the time survives a free retry and Continue, and the victory screen shows the time of every tier
 /// </summary>
-[FullSuiteOnly("plays ranked games against the timer (about 1 min)")]
+[FullSuiteOnly("plays ranked games against the timer")]
 public class RankedTimerTest : ContinueTestBase
 {
     private const string ShowRankedStatsKey = Texts.KeyPrefix + "ShowRankedStats Setting Name";
@@ -226,7 +226,7 @@ public class RankedTimerTest : ContinueTestBase
 /// counts as penalty as in the ranked boss events. The game counts it in custom games too; it must reach the panel and
 /// the total, and stay right after a free retry and Continue.
 /// </summary>
-[FullSuiteOnly("plays ranked games with penalties (about 1 min)")]
+[FullSuiteOnly("plays ranked games with penalties")]
 public class RankedPenaltyTest : ContinueTestBase
 {
     private static int Penalty => (int) Math.Round(RankedHud.PenaltyTime.TotalSeconds * RankedTime.FramesPerSecond);
@@ -248,14 +248,20 @@ public class RankedPenaltyTest : ContinueTestBase
         bridge.StartRound();
         var penaltyStart = 0;
         var roundEnd = 0;
-        yield return WaitFor(() =>
+        // Every frame, not every quarter second: in the tests' fast forward a quarter second is 150 simulation frames
+        var start = Time.realtimeSinceStartup;
+        while (true)
         {
             NoAutoPlay();
             if (manager.penaltyTimerOn && manager.penaltyStartFrame > 0) penaltyStart = manager.penaltyStartFrame;
-            if (bridge.GetCurrentRound() + 1 < 40 || bridge.AreRoundsActive()) return false;
-            roundEnd = bridge.Simulation.time.elapsed;
-            return true;
-        }, "Round 39", BossNotDefeatedTest.TimeoutSeconds);
+            if (bridge.GetCurrentRound() + 1 >= 40 && !bridge.AreRoundsActive())
+            {
+                roundEnd = bridge.Simulation.time.elapsed;
+                break;
+            }
+            if (Time.realtimeSinceStartup - start > BossNotDefeatedTest.TimeoutSeconds) Fail("Round 39 took too long");
+            yield return null;
+        }
         Assert(penaltyStart > 0, "The game's penalty clock never started");
         Log($"round 39: penalty clock from frame {penaltyStart}, round end {roundEnd}, penalty {Penalty} frames");
 

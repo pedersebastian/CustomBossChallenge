@@ -29,7 +29,7 @@ namespace CustomBossChallenge.Tests;
 /// off in a longer translation, and English that never went through the mod's localization, which stays plain.
 /// </para>
 /// </summary>
-[FullSuiteOnly("every language the game has (about 2 min)")]
+[FullSuiteOnly("every language the game has")]
 public class LanguageLayoutTest : CustomBossTest
 {
     /// <summary>
@@ -154,7 +154,7 @@ public class LanguageLayoutTest : CustomBossTest
         gameWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in table)
         {
-            if (entry.Key.StartsWith(Texts.KeyPrefix)) english[entry.Key] = entry.Value;
+            if (entry.Key.StartsWith(Texts.KeyPrefix)) english[entry.Key] = entry.Value ?? "";
             else gameWords.UnionWith(PseudoLocalization.PlainWords(entry.Value ?? ""));
         }
 

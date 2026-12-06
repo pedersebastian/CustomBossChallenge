@@ -166,7 +166,7 @@ internal static class TierLookScene
 /// Tiers above 5 get the look of their boss's theme, stronger per tier; tier 5 and the displays the game reuses keep
 /// the game's look, and the look doesn't make new materials while the boss is alive
 /// </summary>
-[FullSuiteOnly("every boss and Elite in a game of its own, tiers 5-10 (about 4.5 min)")]
+[FullSuiteOnly("every boss and Elite, tiers 4-10")]
 public class TierLookTest : CustomBossTest
 {
     protected override IEnumerator Run()
@@ -177,25 +177,23 @@ public class TierLookTest : CustomBossTest
 
         foreach (var boss in TierLookScene.Bosses)
         {
-            foreach (var elite in new[] {false, true})
-            {
-                // Elite shares the normal boss's theme, so its own displays are checked on the first tier with and
-                // without the look: the tier 5 it starts from and tier 10
-                var options = new BossOptions {Boss = boss, Elite = elite, Tiers = 10};
-                yield return TierLookScene.Start(options, data => LoadIntoGame(data));
-                yield return CheckBoss(options, elite ? new[] {5, 10} : Enumerable.Range(5, 6).ToArray());
-                yield return ToMainMenu();
-                AssertEquals(TierLookApplier.Count, 0, "The look must be gone after leaving the game");
-            }
+            // One game per boss: Elite shares the normal boss's theme, so its own displays are checked on a tier
+            // without the look (4) and on the strongest one (10), the normal boss's on tiers 5-9
+            var tiers = Enumerable.Range(1, 10).Select(tier => tier is 4 or 10 ? $"{boss}Elite" : boss.ToString());
+            var options = new BossOptions {Boss = boss, Tiers = 10, TierBosses = string.Join(",", tiers)};
+            yield return TierLookScene.Start(options, data => LoadIntoGame(data));
+            yield return CheckBoss(options, Enumerable.Range(4, 7).ToArray());
+            yield return ToMainMenu();
+            AssertEquals(TierLookApplier.Count, 0, "The look must be gone after leaving the game");
         }
     }
 
     private IEnumerator CheckBoss(BossOptions options, int[] tiers)
     {
-        var name = options.BossId(0).TrimEnd('0');
         var colors = new List<Color>();
         foreach (var tier in tiers)
         {
+            var name = options.BossId(tier);
             Bloon? boss = null;
             yield return TierLookScene.Spawn(options, tier, spawned => boss = spawned);
             yield return new WaitForSecondsRealtime(TierLookApplier.CheckInterval * 3);
@@ -220,7 +218,7 @@ public class TierLookTest : CustomBossTest
                 Assert(graphics.Any(graphic => TierLookScene.Aura(graphic) != null), $"{name} tier {tier} has no aura");
                 var color = glows[0].GetColor(glows[0].HasProperty("_TierColor") ? "_TierColor" : "_BaseColor");
                 AssertEquals(glows[0].shader.name, TierGlowBundle.ShaderName, $"{name} tier {tier} glow shader");
-                var expected = TierLook.Color(options.Boss.ToString(), tier);
+                var expected = TierLook.Color(options.BossOf(tier).Boss.ToString(), tier);
                 Assert(Math.Abs(color.r - expected.R) < 0.01f && Math.Abs(color.g - expected.G) < 0.01f && Math.Abs(color.b - expected.B) < 0.01f,
                     $"{name} tier {tier} glows in {color}, expected {expected.Hex}");
                 Assert(colors.All(other => Math.Abs(other.r - color.r) + Math.Abs(other.g - color.g) + Math.Abs(other.b - color.b) > 0.1f),
@@ -340,7 +338,7 @@ public class TierLookTour : CustomBossTest
 /// The boss panel shows tiers above 5, a restart takes the look off the old boss and gives it to the new one, and a
 /// normal Boss Challenge never gets the look or the tier number
 /// </summary>
-[FullSuiteOnly("the tier look over a game's life (about 30 s)")]
+[FullSuiteOnly("the tier look over a game's life")]
 public class TierLookLifecycleTest : CustomBossTest
 {
     protected override IEnumerator Run()

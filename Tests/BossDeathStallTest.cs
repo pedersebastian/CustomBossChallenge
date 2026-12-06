@@ -14,7 +14,7 @@ namespace CustomBossChallenge.Tests;
 /// over, and the game held its round open once more each time but let it go only once: the round never ended and the
 /// next tier never came (#355). The round must be held only once, end, and tier 2 come.
 /// </summary>
-[FullSuiteOnly("plays a boss round and waits for the next tier (about 40 s)")]
+[FullSuiteOnly("plays a boss round and waits for the next tier")]
 public class BossDeathStallTest : ContinueTestBase
 {
     private const float StallSeconds = 60;

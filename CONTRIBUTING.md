@@ -239,17 +239,39 @@ The result is written to `MelonLoader/Latest.log`, e.g. `Ran 25 test(s), 25 succ
 
 The in-game tests come in two suites (#246):
 
-- **Quick suite**, about 8 minutes: start the game with `CBC_SUITE=quick`. It runs every test except the slow ones
+- **Quick suite**, at most 20 minutes: start the game with `CBC_SUITE=quick`. It runs every test except the slow ones
   marked `[FullSuiteOnly("...")]`, which play long games, every boss, every language or measure memory. It includes the
   core: the Boss Creator (`BossCreatorTest`), a custom game with a retry (`RetryTest`), Continue (`ContinueTest`),
   the Rules panel, the layout, the keyboard, share codes and saved setups. Add the slow tests of the area you changed
   with `CBC_TESTS`, e.g. `CBC_SUITE=quick` and `CBC_TESTS=TierLookTest,TierLookLifecycleTest` for the tier look.
   Gildebloon (#25) keeps a whole game to victory (`GildebloonGameTest`) and its quick checks in the quick suite; for
   a change to it add `CBC_TESTS=GildebloonMixedTest,GildebloonBrainTest,GildebloonLookTest,GildebloonNoBloonariusTest,GildebloonRoundsTest,GildebloonTarnishTest,GildebloonOverlayTest,GildebloonCoatsTest,GildebloonNoStallTest,GildebloonShieldTimeTest,GildebloonInterestTest,GildebloonCashGuardTest`
-  (about 7 minutes; `GildebloonCostTest`, about 3 minutes, measures what it costs).
-- **Full suite**, about 38 minutes: start the game without `CBC_SUITE` and `CBC_TESTS`. Only its receipt counts
+  (`GildebloonCostTest` measures what it costs).
+  `Run-InGameTests.ps1` refuses a quick run whose added tests take it past 20 minutes: run the full suite then.
+- **Full suite**, under 50 minutes: start the game without `CBC_SUITE` and `CBC_TESTS`. Only its receipt counts
   for a release.
 - `CBC_TESTS` alone runs only the tests it names, e.g. while working on them.
+
+Fast forward plays 10 times as fast in tests as the players' 3 times (`Tests/TestSpeed.cs`), so the games tests play
+through take a third of the time. The simulation runs the same steps, only more of them per second.
+`CBC_FAST_FORWARD=3` plays at the players' speed, e.g. to see whether a failure has to do with the speed.
+
+#### Keeping the suites fast
+
+`Tests/TestDurations.json` holds how long each test took in the last full run, and
+`.github/scripts/Check-TestBudget.ps1` adds them up: the quick suite may take 15 minutes of tests, the full suite 45,
+which leaves room for the game's start and a slower run under the 20 and 50 minute limits. The check runs on GitHub
+(`checks.yml`) and fails when a suite is over its budget, or when the file lists a test that is gone.
+
+- **After a full run**, write its times into the file: `Check-TestBudget.ps1 -UpdateFrom <the run's log>` (the log is
+  `MelonLoader/Latest.log`, or `%TEMP%\CBC-languages\<language>.log` from `Run-InGameTests.ps1`), and commit it with
+  the change. A new test without a time yet only gets a warning.
+- **A new test** is in the quick suite. If it takes more than about 20 seconds, mark it `[FullSuiteOnly]` with the
+  reason.
+- **A suite over its budget** gets its slowest tests made faster first: one game where two did the same (as
+  `TierLookTest` checks Elite on tiers of the normal boss's game), fast forward for games that are played through, no
+  fixed waits where a test can wait for what it needs. Moving a test to the full suite only helps the quick one.
+- `Check-TestBudget.ps1` with no arguments prints both suites' minutes and their slowest tests.
 
 #### Tests in every language
 
@@ -272,9 +294,6 @@ several languages one after the other and prints a table of what failed, e.g.
 - Run the quick suite in Arabic after changing a text a test looks at, and before a release. Run all languages now
   and then.
 - The receipt says which language the run was in (`language`). A full run counts for a release in any language.
-
-A new test is in the quick suite. If it takes more than about 20 seconds, mark it `[FullSuiteOnly]`, with the reason,
-so the quick suite stays under 15 minutes. `Tests/TestSuite.cs` has the rules.
 
 What a change needs before its PR:
 

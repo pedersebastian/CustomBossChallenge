@@ -93,7 +93,7 @@ public abstract class GameModeBossTest : ContinueTestBase
 /// Deflation (#354): the challenge's start round and cash stay (no forced round 31 or $20 000), there is no income
 /// at all, the tiers come on their rounds and the game ends 20 rounds after the last one
 /// </summary>
-[FullSuiteOnly("plays and loses Deflation boss games (about 1.5 min)")]
+[FullSuiteOnly("plays and loses Deflation boss games")]
 public class DeflationBossTest : GameModeBossTest
 {
     protected override string Mode => "Deflation";
@@ -124,7 +124,7 @@ public class DeflationBossTest : GameModeBossTest
 /// Apopalypse (#354) plays its own random rounds, Boss Event Rounds or not: no round set is merged in, so its spawner
 /// keeps the FreeplayRoundManager. The tiers come with their rounds' waves, one boss at a time.
 /// </summary>
-[FullSuiteOnly("plays and loses Apopalypse boss games (about 1.5 min)")]
+[FullSuiteOnly("plays and loses Apopalypse boss games")]
 public class ApopalypseBossTest : GameModeBossTest
 {
     protected override string Mode => BossOptions.ApopalypseMode;
@@ -156,7 +156,7 @@ public class ApopalypseBossTest : GameModeBossTest
 /// until that round has started. Tier 2 must then come, alone: at once when tier 1 is beaten after its round started,
 /// and on the next round that starts when tier 1 was beaten before it.
 /// </summary>
-[FullSuiteOnly("plays two Apopalypse boss games past a skipped tier (about 1 min)")]
+[FullSuiteOnly("plays two Apopalypse boss games past a skipped tier")]
 public class MissedTierTest : GameModeBossTest
 {
     protected override string Mode => BossOptions.ApopalypseMode;
@@ -220,7 +220,7 @@ public class MissedTierTest : GameModeBossTest
         var skippedOn = spawner.spawnedRound;
 
         yield return WaitUntil(() => manager.CurrentBoss != null, "Tier 2 never came");
-        AssertEquals(TierMath.TierOf(manager.CurrentBoss.bloonModel.id), 2, "Tier of the boss that came");
+        AssertEquals(TierMath.TierOf(manager.CurrentBoss!.bloonModel.id), 2, "Tier of the boss that came");
         AssertEquals(spawner.spawnedRound, skippedOn + 1, "Round tier 2 came on: the next one after its own");
         yield return OneBoss();
     }

@@ -52,6 +52,9 @@ public abstract class CustomBossTest : ModTest
         CustomBossChallenge.FailNextUpdate = null;
         Visuals.RankedHud.ShowRankedStatsOverride = null;
 
+        // Fast forward plays faster in tests than for players, so games that are played through take less time
+        TestSpeed.Start(TestSuite.FastForward);
+
         // The time each test takes is logged, to see which tests make the suite slow
         Log("starting");
         var started = UnityEngine.Time.realtimeSinceStartup;
@@ -68,6 +71,7 @@ public abstract class CustomBossTest : ModTest
             yield return RunSafely(TestLanguage.Restore());
         }
         Log($"done in {UnityEngine.Time.realtimeSinceStartup - started:0}s");
+        TestSpeed.Stop();
 
         Visuals.RankedHud.ShowRankedStatsOverride = null;
         CustomBossRetries.Store = store;
