@@ -1,6 +1,8 @@
 # Prints a SHA-256 of the mod's own source: every file that ends up in the DLL or the Thunderstore package, and the
 # ones that decide how it is built. The in-game tests count too, since they are built into the DLL; docs, the website,
-# CI and the unit and property tests don't. CHANGELOG.md and LICENSE are left out: the release rotates CHANGELOG.md
+# CI and the unit and property tests don't. The test boss (TestBoss/, #369) counts,
+# on purpose: it is not part of the DLL, but the boss API's in-game tests run against it, so a change to it has to make them
+# run again (its .cs and .csproj files match the rules below, and nothing skips the folder). CHANGELOG.md and LICENSE are left out: the release rotates CHANGELOG.md
 # after the tests ran, and neither changes what the mod does. Debug builds embed it (CustomBossChallenge.csproj), the in-game tests write it to TestResults/ingame.json and
 # Check-Release.ps1 compares it with the tagged code, so a release is refused when the code changed after the tests
 # ran. Text files count with LF line endings, so a Windows checkout and CI's Linux checkout agree. Works in Windows

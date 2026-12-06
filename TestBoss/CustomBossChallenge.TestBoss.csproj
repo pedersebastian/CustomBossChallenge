@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        The smallest boss mod there is (#369): one boss, from outside CustomBossChallenge.dll. Copy this folder to start a
+        boss mod of your own (docs/boss-api.md). Here it is also what CBC's in-game tests of the boss API run against.
+        Not part of CBC's DLL or the Thunderstore package, and a Release build doesn't put it in Mods.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <RootNamespace>CustomBossChallenge.TestBoss</RootNamespace>
+        <AssemblyName>CustomBossChallenge.TestBoss</AssemblyName>
+        <Nullable>enable</Nullable>
+        <LangVersion>preview</LangVersion>
+        <Configurations>Debug;Release</Configurations>
+        <!-- A boss mod needs none of Mod Helper's generators: it has no resources, changelog or workflow -->
+        <ModHelperSourceGenerators>false</ModHelperSourceGenerators>
+        <ModHelperMSBuildTasks>false</ModHelperMSBuildTasks>
+        <GenerateModResources>false</GenerateModResources>
+        <GenerateActionsWorkflow>false</GenerateActionsWorkflow>
+        <AutoEmbed>false</AutoEmbed>
+        <DontCopyLaunchSettings>true</DontCopyLaunchSettings>
+        <!-- btd6.targets' own way to reference another mod: the DLL names, found in the game's Mods folder -->
+        <Dependencies>CustomBossChallenge</Dependencies>
+    </PropertyGroup>
+
+    <Import Project="..\..\btd6.targets" />
+
+    <!-- Debug builds go to Mods, like every mod, so the tests can run it. A Release build doesn't: this mod is for the
+         tests, and a copy left in Mods would put a boss nobody asked for in the Boss Creator (it also says no unless the
+         tests turn it on, see TestBossDefinition.IsAvailable). Defined again here so it replaces btd6.targets' own. -->
+    <Target Name="MoveDllToMods" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug' And Exists('$(TargetDir)$(TargetName).dll')">
+        <Message Text="Copying $(ProjectName).dll to $(OutputFolder) Folder..." Importance="High"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFiles="$(BloonsTD6)\$(OutputFolder)\$(ProjectName).dll"
+              Retries="3" RetryDelayMilliseconds="250"/>
+    </Target>
+</Project>

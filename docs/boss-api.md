@@ -134,3 +134,27 @@ What exists after the first slice (`Api/`, `Config/BossRegistry.cs`):
 Not in this slice, on purpose: the per-boss *Include* switch (Gildebloon's `IsAvailable` is still the code flag and the
 Mod Settings toggle it had), the behaviour hooks (#370), rounds and rules (#371), presentation (#372), and what happens to
 a setup whose boss mod is missing (#373).
+
+## The test boss (#369)
+
+`TestBoss/` is the smallest boss mod: `CustomBossChallenge.TestBoss.csproj`, a Melon mod class that does nothing
+(`TestBossMod.cs`) and the boss (`TestBossDefinition.cs`: a name, a host, two health tables and two speed tables). **To
+start a boss mod, copy this folder**, rename the project, the namespace and the boss, and change the numbers.
+
+- It is a mod of its own, built from its own project, which references `CustomBossChallenge.dll` through
+  `<Dependencies>CustomBossChallenge</Dependencies>`. `CustomBossChallenge.csproj` removes `TestBoss\**` from its own build, so
+  nothing of it is in the released DLL or the Thunderstore package (`thunderstore.toml` only copies CBC's DLL).
+- A Debug build copies it to the game's `Mods` folder; a Release build doesn't. If the DLL is left in `Mods` it still adds
+  nothing: `IsAvailable` is true only while the environment variable `CBC_TESTBOSS` is 1, which `BossApiTest` sets itself
+  for the length of a test.
+- `Run-InGameTests.ps1` builds it and starts the game with `--modhelper.only=CustomBossChallenge;CustomBossChallenge.TestBoss;`.
+  For a run by hand, add the second name to `--modhelper.only` and build `TestBoss/` first.
+- It counts in the source hash on purpose (`Get-SourceHash.ps1`): the API's tests run against it.
+- The tests are in `Tests/BossApiTests.cs`: registered and found by name and as its host; only offered while available;
+  models with the tables' health and speed; a setup, a share code (`CBC8:`) and a per-tier list that read back by name;
+  and a whole custom game with two tiers, won.
+- It also settles what the spike left open: **a base class in CBC's own DLL, with the subclass in another mod, is found by
+  Mod Helper** (the log says "Added the boss TestBoss of CustomBossChallenge.TestBoss").
+
+Not covered here, on purpose: what a boss in the Elite tiers of Advanced Mode or Random does in a played game (the setup
+test covers the lists; the games are Gildebloon's tests, #376).
