@@ -109,7 +109,7 @@ public sealed class GildebloonBoss : ModCustomBoss
 
     public override int OwnSkulls => 4;
 
-    // Not on the website's boss row until it is finished: the dev server and ?experimental=<name> show it
+    // Not on the website's boss row until it is finished: ?experimental=<name> shows it
     public override bool WebsiteHidden => true;
 
     public override string WebsiteColour => "#e8b923";

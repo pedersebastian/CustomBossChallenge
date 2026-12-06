@@ -316,7 +316,7 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
   the committed file is what the mod gives. Making the writer public for boss mods' own tests is #375.
 - **The site lists the bosses it has a file for**: `web/src/data/modbosses/<name>.json`, merged into `GAME.bosses` and registered
   with the package (`registerModBoss`) so the difficulty rating uses the boss's own numbers; a boss nobody registered rates as
-  an average one. A hidden boss is only in the Studio's boss row on the dev server or with `?experimental=<name>`.
+  an average one. A hidden boss is only in the Studio's boss row with `?experimental=<name>` in the address, also on the dev server.
 - **Breaking in the package (0.2.0):** `MOD_BOSSES`, `KNOWN_BOSSES` and `usesGildebloon` are gone; use `isModBoss`, `usesModBoss`
   and `registerModBoss`.
 - **Tests.** `web/test/modbosses.test.ts` (the files' shape, and that no site code names a boss), `web/test/gildebloon.test.ts`,

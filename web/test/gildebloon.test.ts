@@ -1,5 +1,5 @@
 // The mod's own boss Gildebloon (#25): codes with it are version 8 and read back the same, its numbers are known for
-// the preview, and only the Studio's hidden switch (?experimental=gildebloon, or the dev server) offers it
+// the preview, and only the Studio's hidden switch (?experimental=gildebloon) offers it
 import { describe, expect, it } from "vitest";
 import {
   BOSSES,
@@ -75,13 +75,12 @@ describe("Gildebloon", () => {
     }
   });
 
-  it("is in the Studio only with the hidden switch or on the dev server", () => {
-    expect(experimentalBosses("", false)).toEqual([]);
-    expect(experimentalBosses("?code=CBC8:abc", false)).toEqual([]);
-    expect(experimentalBosses("?experimental=gildebloon", false)).toEqual(["Gildebloon"]);
-    expect(experimentalBosses("?code=x&experimental=Gildebloon", false)).toEqual(["Gildebloon"]);
-    expect(experimentalBosses("?experimental=other,gildebloon", false)).toEqual(["Gildebloon"]);
-    expect(experimentalBosses("", true)).toEqual(["Gildebloon"]);
+  it("is in the Studio only with the hidden switch, not on the dev server either", () => {
+    expect(experimentalBosses("")).toEqual([]);
+    expect(experimentalBosses("?code=CBC8:abc")).toEqual([]);
+    expect(experimentalBosses("?experimental=gildebloon")).toEqual(["Gildebloon"]);
+    expect(experimentalBosses("?code=x&experimental=Gildebloon")).toEqual(["Gildebloon"]);
+    expect(experimentalBosses("?experimental=other,gildebloon")).toEqual(["Gildebloon"]);
 
     expect(studioBosses([])).toEqual(BOSSES);
     expect(studioBosses(["Gildebloon"])).toEqual([...BOSSES, "Gildebloon"]);
