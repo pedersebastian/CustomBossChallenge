@@ -290,12 +290,34 @@ the setup's meaning (another boss, other health) and its share code; refusing al
   (`BossMode.KeepUnplayable`), unless a setup by that name is there already or the list is full.
 - **Share codes.** `CBC8:` means "may hold a mod boss"; there is no prefix per boss. A code with a name nobody knows reads and
   writes back to the same code, and the website reads it the same way (#374: `web/test/option-cases.json` is read by both).
-  The name is kept as it was first read: the same name in another case (`Mk2boss` after `Mk2Boss`) is the same boss, and
-  a session that has read one casing writes that one, so only a code that holds one casing of a name reads back to
-  exactly itself. Names may hold digits (`Mk2Boss`) as long as the last character is a letter.
+  A name nobody registered is kept as it was written on the website, but the mod keeps the casing it read first
+  (`Mk2boss` after `Mk2Boss` is the same boss and writes `Mk2Boss`), so the two agree on every code that holds one casing of a
+  name; the website, which registers the bosses it has files for, writes those in their own casing too. Names may hold digits (`Mk2Boss`) as long as the last character is a letter.
 - **Older builds.** A saved setup is a code, so a release that reads `CBC8:` as too new keeps it. The last setup and an
   unfinished game are JSON files with the boss's name in them, which the released builds (2.16 and before) can't read as an
   unknown enum name: they treat the file as unreadable and the next save overwrites it. Nothing in the new files can be
   read as another boss by them.
 - **Tests.** `UnitTests/MissingBossTests.cs` (placeholders, adoption by the same value, files, tier tokens, version 8) and the
   in-game `BossApiMissingTest` (Play's message, a code reading back to itself, the last and the saved setups).
+
+## The website and the share-code package (#374)
+
+The website and `@cbc/share-code` know no mod boss by name. Three layers:
+
+- **Any name round-trips.** `isBossName` (the package's port of `BossRegistry.NameProblem`) decides which names a boss can have.
+  The `Boss` option, the tier tokens and `bossOf` keep such a name as it was written, a setup with a boss outside the game's
+  seven is a `CBC8:` code (`usesModBoss`, like `BossOptions.UsesModBoss`), and the Studio shows the boss by its name with a
+  "Needs a boss mod" warning and no numbers. `web/test/option-cases.json` holds the cases both sides must read the same (digits
+  in a name, 32 and 33 letters, `Random`, a CHIMPS round set's name, ...).
+- **A boss mod writes a data file.** `BossWebData.Of(definition)` makes the JSON the website reads (name, host, mod, minimum CBC
+  version, `hidden`, badge colour, display name, link, portraits, rating, and health, speed and skulls for the five tiers, normal and Elite); a boss's skulls
+  are evenly spaced, as many as `OwnSkulls`. `WebsiteHidden`, `WebsiteColour`, `WebsiteDisplayName`, `WebsiteLink` and `WebsitePortraits` on `ModCustomBoss` are the
+  things the file has that nothing else says. CBC's own test writes Gildebloon's file (`WebDataTest`, with `CBC_WEB_DATA`) and checks that
+  the committed file is what the mod gives. Making the writer public for boss mods' own tests is #375.
+- **The site lists the bosses it has a file for**: `web/src/data/modbosses/<name>.json`, merged into `GAME.bosses` and registered
+  with the package (`registerModBoss`) so the difficulty rating uses the boss's own numbers; a boss nobody registered rates as
+  an average one. A hidden boss is only in the Studio's boss row on the dev server or with `?experimental=<name>`.
+- **Breaking in the package (0.2.0):** `MOD_BOSSES`, `KNOWN_BOSSES` and `usesGildebloon` are gone; use `isModBoss`, `usesModBoss`
+  and `registerModBoss`.
+- **Tests.** `web/test/modbosses.test.ts` (the files' shape, and that no site code names a boss), `web/test/gildebloon.test.ts`,
+  the in-game `BossApiWebDataTest` and `WebDataTest`.

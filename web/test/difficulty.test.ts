@@ -4,7 +4,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { decode, defaultOptions, pastEventCode, readPastEvents, type BossOptions, type Challenge } from "@cbc/share-code";
+import { BOSSES, decode, defaultOptions, modBossRating, pastEventCode, readPastEvents, type BossOptions, type Challenge } from "@cbc/share-code";
 import { difficultyPoints, difficultyStars, MAX_STARS, OWN_SKULLS, SKULL_WEIGHTS, starsOf, STAR_STEPS } from "@cbc/share-code/difficulty";
 import { factsOf, setupFacts, towerCounts, type SetupFacts } from "@cbc/share-code/warnings";
 import { GAME } from "../src/data/types";
@@ -47,12 +47,15 @@ describe("the skulls", () => {
     for (const [boss, data] of Object.entries(GAME.bosses)) {
       for (const elite of [false, true]) {
         const counts = new Set((elite ? data.elite : data.normal).map((tier) => tier.skulls.length));
-        expect([...counts], `${boss}${elite ? " Elite" : ""}`).toEqual([elite ? OWN_SKULLS[boss].elite : OWN_SKULLS[boss].normal]);
+        // A mod's boss has its own skulls in its rating (its data file), the game's in the table
+        const rating = modBossRating(boss);
+        const own = OWN_SKULLS[boss] ?? { normal: rating?.skulls, elite: rating?.eliteSkulls };
+        expect([...counts], `${boss}${elite ? " Elite" : ""}`).toEqual([elite ? own.elite : own.normal]);
       }
     }
   });
 
-  it("weigh every boss", () => expect(Object.keys(SKULL_WEIGHTS).sort()).toEqual(Object.keys(GAME.bosses).sort()));
+  it("weigh every boss", () => expect(Object.keys(SKULL_WEIGHTS).sort()).toEqual([...BOSSES].sort()));
 });
 
 describe("stars", () => {

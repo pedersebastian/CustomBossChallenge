@@ -24,8 +24,8 @@ describe("the public API", () => {
       { ...defaultOptions(), Tiers: 2, TierBosses: tierBosses.formatTierBosses(tierBosses.parseTierBosses("Lych@100/4200")) },
       // The bosses a game picked for its Random tiers (#270)
       { ...defaultOptions(), Tiers: 3, TierBosses: "Vortex,LychElite,Phayze", RandomTiers: "2,3" },
-      // The mod's own boss Gildebloon (#25)
-      { ...defaultOptions(), Boss: "Gildebloon", Elite: true },
+      // A boss a mod adds (#363, #374): any name that could be one is kept
+      { ...defaultOptions(), Boss: "Mk2Boss", Elite: true },
     ];
     const made = await Promise.all(setups.map((options) => encode(options)));
     expect(made.map((code) => code.slice(0, 5))).toEqual([...PREFIXES]);

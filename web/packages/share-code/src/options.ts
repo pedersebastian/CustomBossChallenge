@@ -11,6 +11,7 @@ import {
   spawnRounds,
 } from "./math/tiers";
 import { isBossName } from "./bossName";
+import { canonicalBossName } from "./modBosses";
 import { clamp, toLowerAscii } from "./math/dotnet";
 import { FOLLOWS, RANDOM, normalizeTierBosses, parseTierList, tierEntry, tierPercents, withTier, type TierBoss } from "./math/tierBosses";
 
@@ -119,7 +120,7 @@ function toEnum(value: Json, names: readonly string[], name: string, otherNames 
     const found = names.find((candidate) => text !== null && toLowerAscii(candidate) === toLowerAscii(text));
     if (found !== undefined) return found;
     // A boss no mod here adds keeps its name, so a code with one reads back as it was (#373, #374)
-    if (otherNames && text !== null && isBossName(text)) return text;
+    if (otherNames && text !== null && isBossName(text)) return canonicalBossName(text);
     throw new OptionTypeError(`${name} '${value}' is unknown`);
   }
   // A number is the enum's value; an undefined one is replaced by sanitize

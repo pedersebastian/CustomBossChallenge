@@ -3,6 +3,7 @@
 import game from "./game.json";
 import examples from "./examples.json";
 import tierLook from "./tierlook.json";
+import { MOD_BOSSES } from "./modBosses";
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type JsonObject = { [key: string]: Json };
@@ -86,6 +87,8 @@ export interface Example {
 }
 
 export const GAME = game as unknown as GameData;
+// The mod bosses' numbers sit with the game's, so a tier's card is made the same way for every boss
+for (const boss of MOD_BOSSES) GAME.bosses[boss.name] = { normal: boss.normal, elite: boss.elite };
 export const EXAMPLES = examples as Example[];
 
 /**

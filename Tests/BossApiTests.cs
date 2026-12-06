@@ -400,6 +400,11 @@ internal sealed class StubBoss : IBossDefinition
     public string? Problem { get; set; }
     public bool ThrowOnSetup { get; set; }
     public int RandomWeight { get; set; } = 1;
+    public bool WebsiteHidden { get; set; }
+    public string WebsiteColour { get; set; } = "";
+    public string WebsiteDisplayName { get; set; } = "";
+    public string WebsiteLink { get; set; } = "";
+    public IReadOnlyList<string> WebsitePortraits { get; set; } = [];
 
     public string? SetupProblem(BossOptions options) =>
         ThrowOnSetup ? throw new InvalidOperationException("This boss can't check a setup") : Problem;
@@ -416,6 +421,35 @@ internal sealed class StubBoss : IBossDefinition
         OnModels?.Invoke(this);
         if (ThrowOnModels) throw new InvalidOperationException("This boss can't make its models");
         return ModelsToAdd;
+    }
+}
+
+/// <summary>
+/// The file the website reads for a boss a mod adds (#374): <see cref="BossWebData"/> writes the boss's name, rating and the
+/// numbers of its tiers, with its skulls evenly spaced
+/// </summary>
+public class BossApiWebDataTest : CustomBossTest
+{
+    protected override IEnumerator Run()
+    {
+        var boss = new StubBoss {BossName = "Webbloon", OwnSkulls = 3, EliteOwnSkulls = 2, WebsiteHidden = true, WebsiteColour = "#112233",
+            WebsiteLink = "https://example.test/webbloon", WebsitePortraits = ["Webbloon.webp"]};
+        var json = BossWebData.Of(boss);
+        Assert(BossWebData.FileName("Webbloon") == "modbosses/webbloon.json", "The file is named for the boss, in lower case");
+        Assert((string?) json["name"] == "Webbloon" && (string?) json["host"] == "Bloonarius" && (string?) json["mod"] == "Stub Mod",
+            "The file has the name, host and mod");
+        Assert((bool) json["hidden"]! && (string?) json["colour"] == "#112233", "The file says it is hidden and has its colour");
+        Assert((string?) json["displayName"] == "Webbloon" && (string?) json["link"] == "https://example.test/webbloon" &&
+               json["portraits"]!.Count() == 1, "The file has the display name (the name when there is none), the link and the portraits");
+        Assert((double) json["rating"]!["weight"]! == 0.9 && (int) json["rating"]!["skulls"]! == 3 && (int) json["rating"]!["eliteSkulls"]! == 2,
+            "The file has the rating");
+        var normal = (Newtonsoft.Json.Linq.JArray) json["normal"]!;
+        var elite = (Newtonsoft.Json.Linq.JArray) json["elite"]!;
+        Assert(normal.Count == 5 && elite.Count == 5, "Five tiers, normal and Elite");
+        Assert((float) normal[2]["health"]! == 30 && (float) normal[2]["speed"]! == 1f, "A tier has its health and speed");
+        Assert(string.Join(",", normal[0]["skulls"]!.Select(percent => (float) percent)) == "0.75,0.5,0.25", "Normal skulls are evenly spaced");
+        Assert(elite[0]["skulls"]!.Count() == 2, "Elite has its own number of skulls");
+        yield break;
     }
 }
 

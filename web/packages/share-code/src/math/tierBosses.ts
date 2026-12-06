@@ -4,6 +4,7 @@
 // their health percentages ("#75%;50%;25%").
 
 import { isBossName } from "../bossName";
+import { canonicalBossName } from "../modBosses";
 import { isNullOrWhiteSpace, netTrim, toLowerAscii } from "./dotnet";
 import { MAX_HEALTH, MIN_HEALTH, snapHealth } from "./healthSteps";
 import { DEFAULT_COUNT, DEFAULT_CUSTOM, MAX_SKULLS, evenlySpaced, formatCustom, formatPercent, parseCustom } from "./skulls";
@@ -129,7 +130,7 @@ function parseToken(token: string): TierBoss {
   const name = toLowerAscii(elite ? trimmed.slice(0, -ELITE.length) : trimmed);
   let known = KNOWN_CHOICES.find((choice) => toLowerAscii(choice) === name);
   // A name no boss here has is a boss a mod adds, which may not be installed: it keeps its name (#373, #374)
-  if (known === undefined && isBossName(trimmedName(trimmed, elite))) known = trimmedName(trimmed, elite);
+  if (known === undefined && isBossName(trimmedName(trimmed, elite))) known = canonicalBossName(trimmedName(trimmed, elite));
   return { ...FOLLOWS, ...skulls, boss: known ?? null, elite: known !== undefined && elite, speed, health };
 }
 
