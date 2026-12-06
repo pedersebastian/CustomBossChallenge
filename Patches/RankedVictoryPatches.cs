@@ -16,6 +16,6 @@ internal static class BossVictoryScreen_Open
     private static void Postfix(BossVictoryScreen __instance)
     {
         RankedHud.ShowSummary(__instance);
-        GildebloonScreens.Victory(__instance);
+        ModBossScreens.Victory(__instance);
     }
 }

@@ -231,3 +231,36 @@ presentation (#372).
 **Tests.** `BossApiRoundsTest` (in game, no match): host fallback, own rounds, CHIMPS, Apopalypse, rounds that change.
 `BossApiRegistrationTest`: unreadable rounds, weights and problems with stub bosses. Unit tests: the registry's weights,
 round set names and failures.
+
+## Presentation (#372)
+
+A boss shows itself through optional members of `ModCustomBoss`; a boss that says nothing looks like its host, which is
+the test boss's case. Every call is guarded like the hooks: an exception is logged once for the boss and the call, and
+stops neither the match nor the other bosses.
+
+- **Portrait and icon:** `PortraitSprite(elite)` and `HudIconSprite()` give a sprite (a texture GUID, e.g.
+  `ModContent.GetTextureGUID<YourMod>("Portrait")`: only the boss's own mod can find its textures). CBC shows them in the
+  Boss Creator, the tier picker, the boss panel and the end screens; null, nothing or an exception means the host's.
+  The buttons, the Boss Creator row and the secret die (`MixedBosses.IsSecret`) stay CBC's, so a Random boss is a die
+  until it arrives whatever its portrait is.
+- **Map look:** `ShowMapLook(context)` puts the boss's look on the map and switches the host's effects off (the context has
+  them); return true. Returning false, the default, leaves the host's effects as a game boss has them. `HideMapLook()` is
+  called for every mod boss that isn't the one the map shows, so one boss's look never stays under another's.
+- **Per frame:** `OnUpdate(context)` runs once per frame of the game's update, for the bosses the match has in it only. Return
+  true while something of the boss is still on screen (a payout in flight, a look on the map): it then gets frames after the
+  match, with `InMatch` false, until it returns false, so it can put everything away. Each boss's time is counted under
+  `Look <name>`; keep it cheap and don't allocate.
+- **Loading:** `OnMainMenu()` is called for every added boss when the main menu is up, **the only safe time to load a bundle,
+  a mesh or a texture**. Loading during a match crashes the game. Keep what was loaded.
+- **Screens:** CBC puts the boss's name and portrait on the defeat and victory screens, then calls `OnDefeatScreen` or
+  `OnVictoryScreen` for anything more.
+- **Texts:** a boss keeps its own texts in its own mod, as Mod Helper localization keys (`ModContent.Localize<YourMod>`) with
+  its own `Localization/<Language>.json`; CBC doesn't translate them. `CbcText.Shape(text)` gives them the Arabic shaping the
+  game's own texts have. `Check-Localization.ps1` also reads the `Config/*Texts.cs` files, where Gildebloon keeps its
+  texts for now (#376 moves them out with the boss).
+- **Random and mystery:** nothing to do: a mod boss is picked by Random with its weight (#371) and kept secret like the
+  game's.
+
+**Tests.** `BossApiLooksTest` (no match): host fallback, own portrait and icon, a throwing look logged once, the frames of a
+match, lingering while busy, the map look. The Gildebloon tests check what its visuals show; their screenshots can't be
+taken in a headless run (the game gives an invalid texture), so they were not compared picture by picture.

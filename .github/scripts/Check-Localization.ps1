@@ -127,10 +127,15 @@ if (-not (Test-Path $sourcesPath)) {
 }
 
 # Every text the mod uses must exist in English
-$texts = [System.IO.File]::ReadAllText((Join-Path $Root "Menus/Texts.cs"))
-foreach ($match in [regex]::Matches($texts, 'Key\(nameof\((\w+)\)')) {
-    $key = "CustomBossChallenge-$($match.Groups[1].Value)"
-    if (-not $english.Contains($key)) { Report "Localization/English.json" "missing $key, used in Menus/Texts.cs" }
+# (Menus/Texts.cs, and the files of a boss that keeps its own texts: Config/*Texts.cs)
+$textFiles = @(Join-Path $Root "Menus/Texts.cs") + @(Get-ChildItem (Join-Path $Root "Config") -Filter "*Texts.cs" | ForEach-Object { $_.FullName })
+foreach ($file in $textFiles) {
+    $texts = [System.IO.File]::ReadAllText($file)
+    $shown = ($file.Substring($Root.ToString().Length).TrimStart('\', '/')) -replace '\\', '/'
+    foreach ($match in [regex]::Matches($texts, 'Key\(nameof\((\w+)\)')) {
+        $key = "CustomBossChallenge-$($match.Groups[1].Value)"
+        if (-not $english.Contains($key)) { Report "Localization/English.json" "missing $key, used in $shown" }
+    }
 }
 
 if ($errors.Count -gt 0) {

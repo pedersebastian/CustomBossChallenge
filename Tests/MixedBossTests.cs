@@ -207,7 +207,7 @@ public class MixedBossGameTest : CustomBossTest
                 presentation = null;
                 var effects = Visuals.BossPresentation.MapEffects;
                 Log($"tier {tier}: map effects {string.Join(", ", effects)}, music {Visuals.BossPresentation.MusicPlaying}");
-                Assert(effects.Length > 0 && effects.All(effect => effect.StartsWith(presentedBoss.ToString())),
+                Assert(effects.Length > 0 && effects.All(effect => effect.StartsWith(BossList.Name(presentedBoss))),
                     $"Tier {tier}'s map effects are {presentedBoss}'s: {string.Join(", ", effects)}");
                 Assert(Visuals.MysteryMapFx.Ambient == null && Visuals.MysteryMapFx.Track == null,
                     $"Tier {tier} arrived: no mystery effects (#285)");
@@ -219,7 +219,7 @@ public class MixedBossGameTest : CustomBossTest
                 defeated = CustomBossState.HighestDefeatedTier;
                 beaten = (InGame.instance.bridge.GetCurrentRound(), defeated);
                 nextRoundAt = null;
-                var beatenBoss = options.BossOf(defeated).Boss.ToString();
+                var beatenBoss = BossList.Name(options.BossOf(defeated).Boss);
                 Assert(Visuals.BossPresentation.MapEffects.All(effect => effect.StartsWith(beatenBoss)),
                     $"Right after tier {defeated} is beaten the map keeps {beatenBoss}'s effects: {BossPresentationTest.Names()}");
             }
@@ -231,7 +231,7 @@ public class MixedBossGameTest : CustomBossTest
                     beaten = null;
                     // A Random boss keeps its secret: the map has no boss effects until it arrives (#283)
                     var secret = options.WasRandom(beatenTier + 1) && manager.CurrentBoss == null;
-                    var next = options.BossOf(beatenTier + 1).Boss.ToString();
+                    var next = BossList.Name(options.BossOf(beatenTier + 1).Boss);
                     var effects = BossPresentationTest.Names();
                     Log($"tier {beatenTier} beaten on round {round + 1}, round {InGame.instance.bridge.GetCurrentRound() + 1}: {effects}" +
                         (manager.CurrentBoss == null ? ", next boss not here yet" : ""));
@@ -426,7 +426,7 @@ public class MixedBossRandomTest : CustomBossTest
 
         AssertEquals(CustomBossState.ActiveOptions, resolved, "A restart keeps the bosses");
         var model = InGame.instance.bridge.Simulation.model;
-        AssertEquals(model.bossBloonType, resolved.BossOf(1).Boss.ToString(), "After a restart the game is tier 1's boss again");
+        AssertEquals(model.bossBloonType, BossList.Name(resolved.BossOf(1).Boss), "After a restart the game is tier 1's boss again");
         AssertEquals(model.bossEliteMode, resolved.BossOf(1).Elite, "Elite after a restart");
         yield return ToMainMenu();
     }
@@ -479,7 +479,7 @@ public class MixedBossSecretTest : CustomBossTest
             var manager = InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
             manager.SpawnBoss(1, false);
             yield return new WaitForSecondsRealtime(1.5f);
-            var first = resolved.BossOf(1).Boss.ToString();
+            var first = BossList.Name(resolved.BossOf(1).Boss);
             Assert(!Patches.MixedBosses.PresentedHidden, "The map shows the boss effects once tier 1 arrives");
             Assert(Visuals.BossPresentation.MapEffects.Length > 0 && Visuals.BossPresentation.MapEffects.All(effect => effect.StartsWith(first)),
                 $"Tier 1's map effects are {first}'s: {BossPresentationTest.Names()}");

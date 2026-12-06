@@ -10,17 +10,18 @@ using UnityEngine.UI;
 namespace CustomBossChallenge.Visuals;
 
 /// <summary>
-/// The victory and defeat screens name and show the boss of the game's boss data, which for Gildebloon is Bloonarius,
-/// the boss it is made from (#25). When the boss in question is Gildebloon, its name and portrait take their place.
+/// The victory and defeat screens name and show the boss of the game's boss data, which for a boss a mod added is the
+/// boss it is made from (#25, #363). When the boss in question is a mod's, its name and portrait take their place, and
+/// the boss is told the screen is open (#372).
 /// </summary>
-public static class GildebloonScreens
+public static class ModBossScreens
 {
     /// <summary>The victory screen shows the last tier's boss, the one just beaten</summary>
     public static void Victory(BossVictoryScreen screen)
     {
         if (CustomBossState.ActiveOptions is not { } options || !CustomBossState.IsActive) return;
         var (boss, elite) = options.BossOf(Math.Max(1, CustomBossState.HighestDefeatedTier));
-        Show(screen.gameObject, screen.bossIcon, boss, elite);
+        Show(screen.gameObject, screen.bossIcon, boss, elite, true);
         if (BossList.IsModBoss(boss) && screen.defeatedBossTxt != null) FillName(screen.defeatedBossTxt, BossList.Name(boss));
     }
 
@@ -28,13 +29,13 @@ public static class GildebloonScreens
     public static void Defeat(BossDefeatScreen screen)
     {
         if (CustomBossState.ActiveOptions is not { } options || !CustomBossState.IsActive) return;
-        // A boss Random picked that hasn't arrived stays a die, its name unsaid, even when it is Gildebloon (#283)
+        // A boss Random picked that hasn't arrived stays a die, its name unsaid, even when it is a mod's (#283)
         if (BossHud.DefeatSecretTier() > 0) return;
         var (boss, elite) = options.BossOf(CustomBossState.HighestDefeatedTier + 1);
-        Show(screen.gameObject, screen.bossIcon, boss, elite);
+        Show(screen.gameObject, screen.bossIcon, boss, elite, false);
     }
 
-    private static void Show(GameObject screen, Image? icon, Il2CppAssets.Scripts.Data.Boss.BossType boss, bool elite)
+    private static void Show(GameObject screen, Image? icon, Il2CppAssets.Scripts.Data.Boss.BossType boss, bool elite, bool victory)
     {
         if (!BossList.IsModBoss(boss)) return;
         try
@@ -47,6 +48,7 @@ public static class GildebloonScreens
             }
 
             if (icon != null) icon.SetSprite(Menus.BossEditorSection.Portrait(boss, elite));
+            Api.BossLooks.Screen(boss, elite, victory, screen, icon);
         }
         catch (Exception e)
         {
@@ -55,7 +57,7 @@ public static class GildebloonScreens
     }
 
     /// <summary>
-    /// In Arabic the game leaves the boss's place in its victory line empty, as {0} (#291): Gildebloon's name goes
+    /// In Arabic the game leaves the boss's place in its victory line empty, as {0} (#291): the mod boss's name goes
     /// there, written forward. The game turns the line around for right-to-left once more after this, and laying it out
     /// right to left turns it back, so the name reads the right way.
     /// </summary>

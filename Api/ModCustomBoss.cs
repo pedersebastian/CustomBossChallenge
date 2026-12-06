@@ -154,6 +154,54 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// </summary>
     public virtual bool OnOwnedBloonLeaked(OwnedBloonContext context) => false;
 
+    // ---- Presentation (#372). All optional: a boss that says nothing looks like its host. Every call is guarded like the
+    // hooks. Loading an asset (a bundle, a mesh, a texture) during a match crashes the game: do it in OnMainMenu, the only
+    // safe time, and keep what was loaded. ----
+
+    /// <summary>
+    /// The sprite (a texture GUID, e.g. <c>ModContent.GetTextureGUID&lt;YourMod&gt;("Portrait")</c>) for the boss's portrait in
+    /// the Boss Creator, the tier picker and the end screens, or null for the host's. The mod's own textures need its own
+    /// mod type to be found, which is why the boss gives the GUID.
+    /// </summary>
+    public virtual string? PortraitSprite(bool elite) => null;
+
+    /// <summary>The sprite for the small icon on the boss panel in a match, or null for the host's</summary>
+    public virtual string? HudIconSprite() => null;
+
+    /// <summary>
+    /// Puts the boss's own look on the map and switches the host's boss effects off (<c>context.Effects</c>); return true. Return
+    /// false, the default, to have the host's effects shown as for the game's own boss. Called now and then while the
+    /// boss is the one the map shows, not once, so check what is already there.
+    /// </summary>
+    public virtual bool ShowMapLook(BossMapContext context) => false;
+
+    /// <summary>Takes the boss's map look away, also when it isn't showing: it is called for every boss that isn't the one the map shows</summary>
+    public virtual void HideMapLook()
+    {
+    }
+
+    /// <summary>
+    /// Once per frame of the game's update while a match has this boss in it, for visuals that don't belong to the
+    /// simulation. Return true while the boss still has something on screen to put away: it then gets frames after the match
+    /// too, with <c>InMatch</c> false, until it returns false. Keep it cheap and don't allocate: it is timed per boss.
+    /// </summary>
+    public virtual bool OnUpdate(BossFrameContext context) => false;
+
+    /// <summary>The main menu is up, which is the only safe time to load a bundle, a mesh or a texture. Called for every added boss.</summary>
+    public virtual void OnMainMenu()
+    {
+    }
+
+    /// <summary>The defeat screen opened with this boss on it. CBC has put the boss's name and portrait on it already.</summary>
+    public virtual void OnDefeatScreen(BossScreenContext context)
+    {
+    }
+
+    /// <summary>The victory screen opened with this boss on it. CBC has put the boss's name and portrait on it already.</summary>
+    public virtual void OnVictoryScreen(BossScreenContext context)
+    {
+    }
+
     /// <summary>
     /// What the mod calls the boss for this run. Not stored anywhere, and not the same in the next run: only
     /// <see cref="BossName"/> is.

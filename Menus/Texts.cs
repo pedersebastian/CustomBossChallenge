@@ -241,14 +241,6 @@ public static class Texts
         "Load this setup? Your current setup will be replaced.");
     public static readonly string CodeInvalid = Key(nameof(CodeInvalid),
         "The clipboard doesn't contain a Boss Creator code. Copy the whole code, starting with CBC.");
-    public static readonly string GildebloonOff = Key(nameof(GildebloonOff),
-        "This setup has Gildebloon, a boss made by this mod. Turn on Include Gildebloon in Mod Settings to play it.");
-    public static readonly string GildebloonRepossessionTitle = Key(nameof(GildebloonRepossessionTitle), "Repossession!");
-    public static readonly string GildebloonTowerFrozen = Key(nameof(GildebloonTowerFrozen), "1 tower frozen for {0} s");
-    public static readonly string GildebloonTowersFrozen = Key(nameof(GildebloonTowersFrozen), "{0} towers frozen for {1} s");
-    public static readonly string GildebloonFarmLocked = Key(nameof(GildebloonFarmLocked), "1 Banana Farm locked for {0} s");
-    public static readonly string GildebloonFarmsLocked = Key(nameof(GildebloonFarmsLocked), "{0} Banana Farms locked for {1} s");
-    public static readonly string GildebloonSeizedFor = Key(nameof(GildebloonSeizedFor), "Repossessed: {0} s");
     public static readonly string ModBossMissing = Key(nameof(ModBossMissing),
         "This setup has the boss {0}, which isn't available. Its mod may be missing or switched off.");
     public static readonly string CodeTooNew = Key(nameof(CodeTooNew),

@@ -95,6 +95,9 @@ public static class GildebloonMapLook
         Modelled = false;
     }
 
+    /// <summary>Whether the look, or the gold round the screen, is still there to put away</summary>
+    public static bool Busy => Showing || GildebloonMapOoze.Shown != null;
+
     /// <summary>Called every frame: a few coins on top turn slowly, catching the light</summary>
     public static void Update()
     {

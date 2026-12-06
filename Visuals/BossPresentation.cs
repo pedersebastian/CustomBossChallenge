@@ -51,21 +51,25 @@ public static class BossPresentation
     public static void ShowMapEffects(BossType boss)
     {
         MysteryMapFx.Hide();
-        // Gildebloon has no effects of the game's: the game's are hidden and it has its pile of money instead (#25)
+        // A boss from a mod may put a look of its own in place of its host's effects (#25, #372); one that has none shows
+        // its host's, as a game boss does
         if (Config.BossList.IsModBoss(boss))
         {
             if (MapRoot() is not { } root) return;
             var effects = Effects(root);
-            // Switched off while a boss was a secret (#283): Gildebloon's look takes the place of the ones shown
+            // Switched off while a boss was a secret (#283): the boss's look takes the place of the ones shown
             if (shown is {Boss: null} hidden && hidden.Map == root.GetInstanceID())
             {
                 foreach (var effect in effects) effect.SetActive(!effect.name.EndsWith(AmbientSuffix) || AmbientEffectsEnabled);
                 shown = null;
             }
-            GildebloonMapLook.Show(root, effects, TrackSuffix);
-            return;
+            if (Api.BossLooks.ShowMapLook(boss, root, effects, TrackSuffix)) return;
+            boss = Config.BossList.Host(boss);
         }
-        GildebloonMapLook.Hide();
+        else
+        {
+            Api.BossLooks.HideMapLooks();
+        }
 
         try
         {
@@ -118,8 +122,8 @@ public static class BossPresentation
     {
         try
         {
-            // Gildebloon's pile of money would give a boss away too (#25)
-            GildebloonMapLook.Hide();
+            // A mod boss's look on the map would give a boss away too (#25)
+            Api.BossLooks.HideMapLooks();
             var map = MapRoot();
             if (map == null) return;
             var effects = Effects(map);

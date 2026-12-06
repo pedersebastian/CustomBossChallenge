@@ -267,6 +267,9 @@ public static class GildebloonLook
     /// <summary>How many body parts the game turned back on and were hidden again, for tests</summary>
     public static int BodyShownAgain { get; private set; }
 
+    /// <summary>Whether there is something of the look left to put away, which the frames after a match do</summary>
+    public static bool Busy => Looks.Count > 0 || Leaving.Count > 0 || Bursts.Count > 0;
+
     /// <summary>Called every frame</summary>
     public static void Update()
     {

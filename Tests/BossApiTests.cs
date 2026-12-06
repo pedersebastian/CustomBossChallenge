@@ -168,6 +168,104 @@ public class BossApiRoundsTest : BossApiTest
 }
 
 /// <summary>
+/// How a boss shows itself (#372), without a match: no portrait or icon means the host's, a boss's own is used, one that
+/// throws means the host's and is logged once; the frames of the bosses in a match go to each boss on its own, and a
+/// boss that is busy keeps getting frames after the match; a boss without a map look leaves the host's effects.
+/// </summary>
+public class BossApiLooksTest : BossApiTest
+{
+    private sealed class Looks : IBossPresentation
+    {
+        public string? Portrait;
+        public string? Icon;
+        public bool Throw;
+        public int Frames;
+        public int BusyFrames;
+        public int OutOfMatch;
+        public int Hidden;
+        public int Screens;
+
+        public string? PortraitSprite(bool elite) => Throw ? throw new InvalidOperationException("no portrait") : Portrait;
+        public string? HudIconSprite() => Icon;
+        public void HideMapLook() => Hidden++;
+
+        public bool OnUpdate(BossFrameContext context)
+        {
+            Frames++;
+            if (!context.InMatch) OutOfMatch++;
+            if (Throw) throw new InvalidOperationException("no frame");
+            return BusyFrames-- > 0;
+        }
+
+        public void OnDefeatScreen(BossScreenContext context) => Screens++;
+    }
+
+    protected override IEnumerator RunOn()
+    {
+        var boss = TestBoss;
+        BossLooks.ForgetTold();
+        var looks = new Looks();
+        BossLooks.Override = asked => asked == boss ? looks : null;
+        try
+        {
+            // Nothing given: the host's
+            AssertEquals(Menus.BossEditorSection.Portrait(boss, false), Menus.BossEditorSection.Portrait(BossType.Bloonarius, false), "The host's portrait");
+            AssertEquals(Menus.BossEditorSection.Portrait(boss, true), Menus.BossEditorSection.Portrait(BossType.Bloonarius, true), "The host's Elite portrait");
+            AssertEquals(Visuals.BossHud.HudIcon(boss), Visuals.BossHud.HudIcon(BossType.Bloonarius), "The host's icon");
+
+            // Its own
+            looks.Portrait = "own-portrait";
+            looks.Icon = "own-icon";
+            AssertEquals(Menus.BossEditorSection.Portrait(boss, false), "own-portrait", "Its portrait");
+            AssertEquals(Visuals.BossHud.HudIcon(boss), "own-icon", "Its icon");
+
+            // One that throws gives the host's, and is logged once
+            looks.Throw = true;
+            AssertEquals(Menus.BossEditorSection.Portrait(boss, false), Menus.BossEditorSection.Portrait(BossType.Bloonarius, false), "The host's after a throw");
+            Menus.BossEditorSection.Portrait(boss, false);
+            AssertEquals(BossLooks.ToldKeys.Count(key => key.EndsWith("PortraitSprite")), 1, "Logged once");
+
+            // The frames of a match: a game boss's setup has none to give, the test boss's has
+            BossLooks.BeginMatch(new BossOptions {Boss = BossType.Lych});
+            AssertEquals(BossLooks.InMatchCount, 0, "A game boss's match has no mod boss");
+            BossLooks.BeginMatch(new BossOptions {Boss = boss});
+            AssertEquals(BossLooks.InMatchCount, 1, "The test boss is in its match");
+            BossLooks.Update();
+            AssertEquals(looks.Frames, 1, "It gets a frame");
+            Assert(BossLooks.ToldKeys.Any(key => key.EndsWith("OnUpdate")), "A frame that throws is logged");
+            BossLooks.Update();
+            AssertEquals(BossLooks.ToldKeys.Count(key => key.EndsWith("OnUpdate")), 1, "Once");
+
+            // After the match it keeps getting frames while it is busy, and then no more
+            looks.Throw = false;
+            looks.BusyFrames = 2;
+            BossLooks.EndMatch();
+            AssertEquals(BossLooks.LingeringCount, 1, "It lingers");
+            var before = looks.Frames;
+            for (var i = 0; i < 6; i++) BossLooks.Update();
+            AssertEquals(looks.Frames - before, 3, "Frames while busy, then one that says it is done");
+            AssertEquals(looks.OutOfMatch, 3, "They say the match is over");
+            AssertEquals(BossLooks.LingeringCount, 0, "Then it is let go");
+
+            // The map: a boss without a look gives the host's effects, and the others' looks are put away first
+            looks.Hidden = 0;
+            Assert(!BossLooks.ShowMapLook(BossType.Lych, null!, [], "Track"), "A game boss has no mod look");
+            AssertEquals(looks.Hidden, 1, "Every other mod boss's look is taken away");
+            BossLooks.HideMapLooks(boss);
+            AssertEquals(looks.Hidden, 1, "Not the one that is coming");
+            Assert(!BossLooks.ShowMapLook(boss, null!, [], "Track"), "No look of its own means the host's effects");
+        }
+        finally
+        {
+            BossLooks.Override = null;
+            BossLooks.EndMatch();
+        }
+
+        yield break;
+    }
+}
+
+/// <summary>
 /// A setup with the test boss: read and written by name in codes, files and per-tier lists, kept while the boss is off,
 /// and Random never gives a number
 /// </summary>
