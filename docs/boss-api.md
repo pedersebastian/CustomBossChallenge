@@ -74,9 +74,11 @@ title screen.
 - **CI** (a boss mod's GitHub Actions) has no game folder. CBC's own `build.yml` shows the pattern for Mod Helper: download
   the DLL into `BloonsTD6/Mods/` before building. A boss mod does the same with a CBC release's DLL. To confirm in #368: that
   every CBC release has `CustomBossChallenge.dll` as an asset.
-- **Do not use `const` for the API version.** A `const` is copied into the boss mod when it is built, so it would always
-  say the version it was built against. Use `static readonly` (or a property), and put the lowest version in the boss mod as
-  its own `const` to compare with.
+- **The API version is a `const` on purpose** (`CbcApi.Version`). A `const` is copied into the boss mod when it is built,
+  so a boss that returns it as its `ApiVersion` carries the version it was *built against*, which is what CBC wants to
+  check. What a boss mod reads about CBC *while it runs* (CBC's own version, say) must not be a `const`, or it would be
+  frozen at build time too: CBC reads its own through `ModHelperData.Version`. The lowest CBC a boss needs is the boss's own
+  `MinCbcVersion`.
 
 ### 6. Ids
 
@@ -95,11 +97,40 @@ title screen.
    `Shared/` builds, free of the game's types, for the unit tests.
 2. **Discovery by `ModContent`** (`ModCustomBoss : NamedModContent`), not an explicit `Register` call. The registry reads
    `ModContent.GetContent<ModCustomBoss>()` at the main menu, and again whenever a boss shows up late. Fallback in 2 above.
-3. **The stored name is the plain name** (`Gildebloon`), as in the `CBC7:` codes the branch writes. Two bosses with the same
+3. **The stored name is the plain name** (`Gildebloon`), as in the `CBC8:` codes the branch writes. Two bosses with the same
    name: the second is refused and logged with its mod's name. Names compare without case but are kept as written.
 4. **A boss mod references CBC with `<Dependencies>CustomBossChallenge</Dependencies>`**, and declares
    `[assembly: MelonAdditionalDependencies("CustomBossChallenge")]` and the Thunderstore dependency
-   `pedersebastian-CustomBossChallenge`. The API version is `static readonly`, and a boss states the lowest it needs.
+   `pedersebastian-CustomBossChallenge`. The API version is a `const` (a boss carries the version it was built against), and a boss states the lowest CBC it needs.
 
 Left open on purpose, for the owner: what happens to a setup whose boss mod is missing (#373), and where Gildebloon's mod
 lives (#376).
+
+## The registry (#368)
+
+What exists after the first slice (`Api/`, `Config/BossRegistry.cs`):
+
+- **`BossRegistry`** (free of the game's types, so unit-tested) knows every boss: the game's seven and the mod bosses.
+  `BossList` is a thin facade over `BossRegistry.Default`, so everything that listed or parsed bosses before still goes
+  through it. A mod boss gets a `BossType` value from 1000 up when it registers, in registration order, which can differ
+  between runs: nothing may store it, everything stored goes by name. Mod bosses are listed by name after the game's.
+- **Names:** letters and digits, starting with a letter, at most 32 long, not ending with a digit (the tier goes there) or
+  with `Elite`, and not `Random`. Taken names are refused, ignoring case: the first boss keeps it.
+- **`ModCustomBoss : NamedModContent`** is what a boss mod extends. Abstract: `BossName`, `Host`, `ApiVersion`,
+  `TierHealth`, `EliteTierHealth`, `TierSpeed`. Optional: `EliteTierSpeed`, `MinCbcVersion`, `IsAvailable`, and the rating
+  numbers (`DifficultyWeight`, `SkullWeight`, `OwnSkulls`, `EliteOwnSkulls`). By default CBC makes the models of the five
+  tiers and the five Elite tiers from the host's, with the tables' health and speed; a boss with models of its own
+  overrides `AddToGameModel`.
+- **Registering never throws.** Mod Helper calls `Register()` at the title screen, which hands the boss to `BossApi.Add`:
+  a boss with a bad name, tables, API version or a taken name is logged with its mod's name and left out, and the rest
+  load as before. The same boss registered twice does nothing and logs once.
+- **Models** are added at the main menu and in each new game model for every registered boss, whether or not it can be
+  picked now. One boss that throws doesn't stop the others.
+- **Gildebloon** registers as `GildebloonBoss` through the same path. The unit tests can't load the game, so they register
+  a stand-in (`UnitTests/GildebloonStub.cs`) with the same name and rating.
+- **`UnitTests/GildebloonGuardTests.cs`** is the ratchet of the epic: the files that still name Gildebloon outside its own
+  files are listed there, each slice shortens the list, and it must be empty when the epic is done.
+
+Not in this slice, on purpose: the per-boss *Include* switch (Gildebloon's `IsAvailable` is still the code flag and the
+Mod Settings toggle it had), the behaviour hooks (#370), rounds and rules (#371), presentation (#372), and what happens to
+a setup whose boss mod is missing (#373).

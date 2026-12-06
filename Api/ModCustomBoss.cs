@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using BTD_Mod_Helper.Api;
+using CustomBossChallenge.Config;
+using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Models.Bloons;
+
+namespace CustomBossChallenge.Api;
+
+/// <summary>
+/// A boss another mod adds to Custom Boss Challenge (#363). A boss mod has a class that extends this, the way a Mod
+/// Helper mod has a class for each tower: Mod Helper finds it, and CBC puts the boss in the Boss Creator next to the
+/// game's. It plays as <see cref="Host"/>, the game boss it is made from, with models of its own made from the host's:
+/// <c>Name1</c> to <c>Name5</c> and <c>NameElite1</c> to <c>NameElite5</c>, with the health and speed of the tables.
+/// <br/>
+/// What a boss must give is the abstract members: a name, its host, the API version it was written for, and the tables.
+/// Everything else has a default. See docs/boss-api.md.
+/// </summary>
+public abstract class ModCustomBoss : NamedModContent
+{
+    /// <summary>
+    /// The boss's name, used in saves, share codes and the website, so it can never change once the boss is out. Letters
+    /// and digits, starting with a letter, and not ending with a digit or with "Elite" (<see cref="BossRegistry.NameProblem"/>).
+    /// </summary>
+    public abstract string BossName { get; }
+
+    /// <summary>
+    /// The game's boss it is made from, and plays as wherever the game needs a boss of its own (the boss data and the
+    /// boss event rounds). Bloonarius has no boss panel of its own and is the simplest.
+    /// </summary>
+    public abstract BossType Host { get; }
+
+    /// <summary>
+    /// The version of the boss API the boss was written for: return <see cref="CbcApi.Version"/>, which is copied into
+    /// the boss when it is built. A boss written for a newer API than the installed Custom Boss Challenge has is refused.
+    /// </summary>
+    public abstract int ApiVersion { get; }
+
+    /// <summary>
+    /// The health of each of the five tiers (normal), before the Boss Creator's own changes. Whole numbers above zero.
+    /// </summary>
+    public abstract IReadOnlyList<int> TierHealth { get; }
+
+    /// <summary>The health of each of the five Elite tiers</summary>
+    public abstract IReadOnlyList<int> EliteTierHealth { get; }
+
+    /// <summary>The speed of each of the five tiers; the game's bosses go from about 1 to 2</summary>
+    public abstract IReadOnlyList<float> TierSpeed { get; }
+
+    /// <summary>The speed of each Elite tier; the same as <see cref="TierSpeed"/> unless it says otherwise</summary>
+    public virtual IReadOnlyList<float> EliteTierSpeed => TierSpeed;
+
+    /// <summary>
+    /// The lowest version of Custom Boss Challenge itself the boss works with, like "2.17.0"; empty for any. A boss is
+    /// refused with a message when CBC is older.
+    /// </summary>
+    public virtual string MinCbcVersion => "";
+
+    /// <summary>
+    /// Whether the boss can be picked and played now. A boss that is not available is still known, so a setup or code
+    /// that has it is kept. Read often: keep it cheap.
+    /// </summary>
+    public virtual bool IsAvailable => true;
+
+    /// <summary>How much harder it is than Bloonarius, in the difficulty rating's points (0 to about 1)</summary>
+    public virtual double DifficultyWeight => BossRating.Average.Weight;
+
+    /// <summary>What each skull more than its own adds to the difficulty rating</summary>
+    public virtual double SkullWeight => BossRating.Average.SkullWeight;
+
+    /// <summary>How many skulls it has, and its Elite has, for the difficulty rating</summary>
+    public virtual int OwnSkulls => BossRating.Average.Skulls;
+
+    public virtual int EliteOwnSkulls => BossRating.Average.EliteSkulls;
+
+    /// <summary>
+    /// What the mod calls the boss for this run. Not stored anywhere, and not the same in the next run: only
+    /// <see cref="BossName"/> is.
+    /// </summary>
+    public BossType Boss => registered ?? throw new InvalidOperationException($"{BossName} is not registered as a boss");
+
+    /// <summary>Whether the boss was added: its name and tables were fine, and no other boss had the name</summary>
+    public bool IsRegistered => registered != null;
+
+    private BossType? registered;
+
+    internal void SetRegistered(BossType boss) => registered = boss;
+
+    /// <summary>Mod Helper registers the content; here that is putting the boss on CBC's list. Never throws.</summary>
+    public sealed override void Register() => BossApi.Add(this);
+
+    /// <summary>
+    /// Adds the boss's models to a game model, once. By default each tier is the host's model of the same tier with the
+    /// tables' health and speed (<see cref="CreateModels"/>); a boss that makes its own models, with their own
+    /// behaviours, overrides this and adds them with <see cref="AddModel"/>.
+    /// </summary>
+    /// <returns>How many models were added</returns>
+    public virtual int AddToGameModel(GameModel gameModel)
+    {
+        var added = 0;
+        foreach (var model in CreateModels(gameModel)) added += AddModel(gameModel, model);
+        return added;
+    }
+
+    /// <summary>The models <see cref="AddToGameModel"/> adds: the host's, with this boss's id, health and speed</summary>
+    protected virtual IEnumerable<BloonModel> CreateModels(GameModel gameModel)
+    {
+        foreach (var elite in new[] {false, true})
+        {
+            for (var tier = 1; tier <= CbcApi.Tiers; tier++)
+            {
+                var id = BossOptions.BossIdOf(Boss, elite, tier);
+                var source = BossOptions.BossIdOf(Host, elite, tier);
+                if (gameModel.DoesBloonExist(id) || !gameModel.DoesBloonExist(source)) continue;
+
+                var model = gameModel.GetBloon(source).Clone().Cast<BloonModel>();
+                model.id = id;
+                model.name = id;
+                model._name = id;
+                model.baseId = BossName;
+                var speed = (elite ? EliteTierSpeed : TierSpeed)[tier - 1];
+                model.maxHealth = (elite ? EliteTierHealth : TierHealth)[tier - 1];
+                model.speed = speed;
+                model.speedFrames = speed / 60f;
+                yield return model;
+            }
+        }
+    }
+
+    /// <summary>Adds a bloon model to the game model if it isn't there yet</summary>
+    /// <returns>1 when it was added, 0 when the game model had it</returns>
+    public static int AddModel(GameModel gameModel, BloonModel model)
+    {
+        if (gameModel.bloonsByName.ContainsKey(model.id)) return 0;
+        gameModel.bloons = gameModel.bloons.AddTo(model);
+        gameModel.AddChildDependant(model);
+        gameModel.bloonsByName[model.id] = model;
+        return 1;
+    }
+}

@@ -135,7 +135,7 @@ public class GildebloonModelTest : GildebloonTest
         {
             for (var tier = 1; tier <= TierMath.VanillaTiers; tier++)
             {
-                var id = BossOptions.BossIdOf(BossList.Gildebloon, elite, tier);
+                var id = BossOptions.BossIdOf(Config.Gildebloon.Boss, elite, tier);
                 Assert(game.DoesBloonExist(id), $"{id} exists");
                 var model = game.GetBloon(id);
                 AssertEquals(model.maxHealth, (elite ? Gildebloon.EliteHealth : Gildebloon.Health)[tier - 1], $"{id} health");
@@ -160,7 +160,7 @@ public class GildebloonModelTest : GildebloonTest
         }
 
         // Tiers above 5 are made from its tier 5, like the game's bosses'
-        var options = new BossOptions {Boss = BossList.Gildebloon, Elite = true, Tiers = 7};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Elite = true, Tiers = 7};
         AssertEquals(ExtraTiers.MissingVanillaTier(game, options), null, "Every tier has a source model");
         AssertEquals(options.SourceId(7), "GildebloonElite5", "Tier 7's source");
 
@@ -189,7 +189,7 @@ public class GildebloonGameTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 2, SpawnRounds = "40,42"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 2, SpawnRounds = "40,42"};
         AssertEquals(Menus.BossEditorSection.PlayProblem(BaseDcm(), options), null, "The setup can be played");
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakBossDcm(), options));
         Assert(ExtraTiers.HasAllTiers(InGame.instance.GetGameModel(), options), "The match has Gildebloon's tiers");
@@ -207,7 +207,7 @@ public class GildebloonMixedTest : GildebloonTest
     protected override IEnumerator RunOn()
     {
         var options = new BossOptions {Tiers = 3, SpawnRounds = "40,42,44", TierBosses = "Lych,GildebloonElite,Bloonarius"};
-        Assert(options.UsesGildebloon, "The setup has Gildebloon");
+        Assert(options.UsesModBoss, "The setup has Gildebloon");
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakBossDcm(), options));
         yield return PlayToVictory(options);
         yield return ToMainMenu();
@@ -226,7 +226,7 @@ public class GildebloonOffTest : CustomBossTest
         var setting = Experimental.GildebloonSetting;
         try
         {
-            var options = new BossOptions {Boss = BossList.Gildebloon};
+            var options = new BossOptions {Boss = Config.Gildebloon.Boss};
             foreach (var (code, wanted) in new[] {(false, false), (false, true), (true, false)})
             {
                 Experimental.Gildebloon = code;
@@ -267,7 +267,7 @@ public class GildebloonBrainTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 20000;
         dcm.bloonModifiers.healthMultipliers.boss = 1;
@@ -397,8 +397,8 @@ public class GildebloonBrainTest : GildebloonTest
         // Gildebloon's name is the same in every language; the game's own text around it is not (#291)
         var title = screen!.defeatedBossTxt.Shown();
         Log($"victory screen: {title} (as held: {screen.defeatedBossTxt.text})");
-        Assert(title.Contains(BossList.GildebloonName, StringComparison.OrdinalIgnoreCase), $"The victory screen names Gildebloon: {title}");
-        Assert(!title.Contains(BossList.Name(BossList.Host(BossList.Gildebloon)), StringComparison.OrdinalIgnoreCase),
+        Assert(title.Contains(Config.Gildebloon.Name, StringComparison.OrdinalIgnoreCase), $"The victory screen names Gildebloon: {title}");
+        Assert(!title.Contains(BossList.Name(BossList.Host(Config.Gildebloon.Boss)), StringComparison.OrdinalIgnoreCase),
             $"The victory screen doesn't name Bloonarius: {title}");
         if (!string.IsNullOrEmpty(folder)) yield return ScreenshotTour.Capture(folder, "gildebloon-victory");
         yield return ToMainMenu();
@@ -475,7 +475,7 @@ public class GildebloonDefeatTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Elite = true, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Elite = true, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.lives = dcm.startRules.maxLives = 1;
         dcm.bloonModifiers.bossSpeedMultiplier = 10;
@@ -486,8 +486,8 @@ public class GildebloonDefeatTest : GildebloonTest
         var texts = string.Join(" | ", found!.GetComponentsInChildren<Il2CppTMPro.TMP_Text>(true)
             .Select(text => text.Shown()).Where(text => !string.IsNullOrWhiteSpace(text)));
         Log($"defeat screen: {texts}");
-        Assert(texts.Contains(BossList.GildebloonName, StringComparison.OrdinalIgnoreCase), $"The defeat screen names Gildebloon: {texts}");
-        Assert(!texts.Contains(BossList.Name(BossList.Host(BossList.Gildebloon)), StringComparison.OrdinalIgnoreCase),
+        Assert(texts.Contains(Config.Gildebloon.Name, StringComparison.OrdinalIgnoreCase), $"The defeat screen names Gildebloon: {texts}");
+        Assert(!texts.Contains(BossList.Name(BossList.Host(Config.Gildebloon.Boss)), StringComparison.OrdinalIgnoreCase),
             $"The defeat screen doesn't name Bloonarius: {texts}");
         var folder = System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable);
         if (!string.IsNullOrEmpty(folder)) yield return ScreenshotTour.Capture(folder, "gildebloon-defeat");
@@ -506,7 +506,7 @@ public class GildebloonNoBloonariusTest : GildebloonTest
     protected override IEnumerator RunOn()
     {
         var folder = System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable);
-        var options = new BossOptions {Boss = BossList.Gildebloon, Elite = true, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Elite = true, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.bloonModifiers.healthMultipliers.boss = 1;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
@@ -654,7 +654,7 @@ public class GildebloonRoundsTest : GildebloonTest
         string Game(Il2CppAssets.Scripts.Models.Rounds.RoundModel round) => string.Join(" ", round.groups.Select(g => $"{g.count}x{g.bloon}@{g.start:0}"));
         Il2CppAssets.Scripts.Models.Rounds.RoundModel[] Match() => InGame.instance.GetGameModel().roundSet.rounds.ToArray();
 
-        var on = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40", BossEventRounds = true};
+        var on = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40", BossEventRounds = true};
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(BaseDcm(), on));
         var rounds = Match();
         AssertEquals(rounds.Length, defaults.Length, "As many rounds as the default, freeplay after them");
@@ -697,7 +697,7 @@ public class GildebloonTarnishTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 20000;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
@@ -729,7 +729,7 @@ public class GildebloonOverlayTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 20000;
         dcm.bloonModifiers.healthMultipliers.boss = 30;
@@ -804,7 +804,7 @@ public class GildebloonNoStallTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 1_000_000;
         dcm.bloonModifiers.healthMultipliers.boss = 1;
@@ -838,7 +838,7 @@ public class GildebloonShieldTimeTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 50_000;
         dcm.bloonModifiers.healthMultipliers.boss = 1;
@@ -883,7 +883,7 @@ public class GildebloonCollectorLeakTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 100_000;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
@@ -916,7 +916,7 @@ public class GildebloonInterestTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Elite = true, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Elite = true, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 50_000;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
@@ -970,7 +970,7 @@ public class GildebloonCoatsTest : GildebloonTest
         var failed = new System.Collections.Generic.List<string>();
         foreach (var (tower, overlay, coat) in Steps)
         {
-            var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+            var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
             var dcm = WeakBossDcm();
             dcm.startRules.cash = 20000;
             dcm.bloonModifiers.healthMultipliers.boss = 30;
@@ -1021,7 +1021,7 @@ public class GildebloonCollectorSizeTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
         Assert(Visuals.GildebloonBody.Ready, "The modelled body loaded");
@@ -1078,7 +1078,7 @@ public class GildebloonCashGuardTest : GildebloonTest
                  })
             AssertEquals(cashTowers.Contains(tower), makesCash, $"{tower} makes cash");
 
-        var options = new BossOptions {Boss = BossList.Gildebloon, Tiers = 1, SpawnRounds = "40"};
+        var options = new BossOptions {Boss = Config.Gildebloon.Boss, Tiers = 1, SpawnRounds = "40"};
         var dcm = WeakBossDcm();
         dcm.startRules.cash = 20000;
         dcm.bloonModifiers.healthMultipliers.boss = 30;
@@ -1130,7 +1130,7 @@ public class GildebloonCostTest : GildebloonTest
     protected override IEnumerator RunOn()
     {
         var gildebloon = 0.0;
-        yield return Matches(BossList.Gildebloon, grown => gildebloon = grown);
+        yield return Matches(Config.Gildebloon.Boss, grown => gildebloon = grown);
         // the same with the game's own boss: the game's memory grows from match to match by itself
         var bloonarius = 0.0;
         yield return Matches(BossType.Bloonarius, grown => bloonarius = grown);
@@ -1143,7 +1143,7 @@ public class GildebloonCostTest : GildebloonTest
     /// <summary>A match to fill the caches (meshes, materials, the HUD's templates), then <see cref="Games"/> more, measured</summary>
     private IEnumerator Matches(BossType boss, System.Action<double> gameGrown)
     {
-        yield return Match(boss, boss == BossList.Gildebloon);
+        yield return Match(boss, boss == Config.Gildebloon.Boss);
         var templates = Visuals.GildebloonHud.TemplatesMade;
         var before = new System.Collections.Generic.Dictionary<string, int>();
         var (managed, game) = (0.0, 0.0);
@@ -1157,7 +1157,7 @@ public class GildebloonCostTest : GildebloonTest
         Log($"{boss} per match: {string.Join(", ", grown.Select(g => $"{g.key} {g.per:+0.0;-0.0;0}"))}; " +
             $"{(managedAfter - managed) / Games:0.000} MB managed, {(gameAfter - game) / Games:0.00} MB game memory");
         gameGrown((gameAfter - game) / Games);
-        if (boss != BossList.Gildebloon) yield break;
+        if (boss != Config.Gildebloon.Boss) yield break;
         // the HUD is copied from a template made once, not made with Mod Helper each match (about 1.2 MB a match)
         AssertEquals(Visuals.GildebloonHud.TemplatesMade, templates, "The HUD's template isn't made again each match");
         foreach (var (key, per) in grown)
@@ -1186,7 +1186,7 @@ public class GildebloonCostTest : GildebloonTest
         yield return new WaitForSecondsRealtime(3);
         var repossessions = Visuals.GildebloonHud.Repossessions;
         boss.SetHealth((int) (boss.bloonModel.maxHealth * 0.86f));
-        if (bossType == BossList.Gildebloon)
+        if (bossType == Config.Gildebloon.Boss)
             yield return WaitFor(() => Visuals.GildebloonHud.Repossessions > repossessions && Visuals.GildebloonSeizeLook.PadlockCount > 0, "A Repossession", 10);
         yield return new WaitForSecondsRealtime(1);
 

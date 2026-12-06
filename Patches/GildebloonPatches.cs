@@ -59,7 +59,7 @@ internal static class Bloon_AddMutator_Gildebloon
     [HarmonyPrefix]
     internal static bool Prefix(Bloon __instance, Il2CppAssets.Scripts.Simulation.Objects.BehaviorMutator mutator)
     {
-        if (!Config.Experimental.Gildebloon || CustomBossState.ActiveOptions is not {UsesGildebloon: true} || !CustomBossState.IsActive) return true;
+        if (!Config.Experimental.Gildebloon || CustomBossState.ActiveOptions is not {} active || !Config.Gildebloon.IsIn(active) || !CustomBossState.IsActive) return true;
         return !(mutator?.id == Visuals.GildebloonLook.BossSkinMutator && Config.Gildebloon.IsCollector(__instance.bloonModel?.id));
     }
 }

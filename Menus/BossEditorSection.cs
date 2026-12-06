@@ -2061,7 +2061,7 @@ public sealed class BossEditorSection
     /// in Mod Settings, or this version doesn't have it at all, which reads like a code from a newer version
     /// </summary>
     public static string? GildebloonProblem(BossOptions options) =>
-        !options.UsesGildebloon || Experimental.GildebloonAvailable ? null
+        !Config.Gildebloon.IsIn(options) || Experimental.GildebloonAvailable ? null
         : Experimental.Gildebloon ? Texts.GildebloonOff.T()
         : Texts.CodeTooNew.T();
 
@@ -2081,8 +2081,7 @@ public sealed class BossEditorSection
         (BossType.Blastapopoulos, true) => VanillaSprites.BlastapopoulosPortraitElite,
         (BossType.Diamondback, false) => VanillaSprites.DiamondbackPortrait,
         (BossType.Diamondback, true) => VanillaSprites.DiamondbackPortraitElite,
-        (BossList.Gildebloon, false) => GildebloonPortrait("Gildebloon"),
-        (BossList.Gildebloon, true) => GildebloonPortrait("GildebloonElite"),
+        _ when Config.Gildebloon.Is(boss) => GildebloonPortrait(elite ? "GildebloonElite" : "Gildebloon"),
         _ => MissingSprite(boss, "portrait")
     };
 

@@ -47,23 +47,23 @@ public sealed class BossListTests : IDisposable
     [Fact]
     public void Gildebloon_has_a_name_of_its_own()
     {
-        Assert.Equal("Gildebloon", BossList.Name(BossList.Gildebloon));
+        Assert.Equal("Gildebloon", BossList.Name(GildebloonStub.Boss));
         Assert.Equal("Lych", BossList.Name(BossType.Lych));
         Assert.True(BossList.TryParse("gildebloon", out var boss));
-        Assert.Equal(BossList.Gildebloon, boss);
+        Assert.Equal(GildebloonStub.Boss, boss);
         Assert.True(BossList.TryParse("Vortex", out boss));
         Assert.Equal(BossType.Vortex, boss);
         Assert.False(BossList.TryParse("100", out _), "A number is not a boss name");
         Assert.False(BossList.TryParse("Gilde", out _));
-        Assert.False(Enum.IsDefined(BossList.Gildebloon), "Gildebloon must not be a value the game uses");
+        Assert.False(Enum.IsDefined(GildebloonStub.Boss), "Gildebloon must not be a value the game uses");
     }
 
     [Fact]
     public void Its_models_are_named_like_the_games()
     {
-        Assert.Equal("Gildebloon3", BossOptions.BossIdOf(BossList.Gildebloon, false, 3));
-        Assert.Equal("GildebloonElite5", BossOptions.BossIdOf(BossList.Gildebloon, true, 5));
-        Assert.Equal("GildebloonElite5", new BossOptions {Boss = BossList.Gildebloon, Elite = true, Tiers = 8}.SourceId(8));
+        Assert.Equal("Gildebloon3", BossOptions.BossIdOf(GildebloonStub.Boss, false, 3));
+        Assert.Equal("GildebloonElite5", BossOptions.BossIdOf(GildebloonStub.Boss, true, 5));
+        Assert.Equal("GildebloonElite5", new BossOptions {Boss = GildebloonStub.Boss, Elite = true, Tiers = 8}.SourceId(8));
     }
 
     [Theory]
@@ -77,8 +77,8 @@ public sealed class BossListTests : IDisposable
         Assert.Equal(BossList.Vanilla, BossList.Available);
         Assert.Equal(TierBossMath.VanillaBosses, TierBossMath.Bosses);
         Assert.DoesNotContain("Gildebloon", TierBossMath.Choices);
-        Assert.False(BossList.IsAvailable(BossList.Gildebloon));
-        Assert.True(BossList.IsKnown(BossList.Gildebloon), "A setup with it is still read");
+        Assert.False(BossList.IsAvailable(GildebloonStub.Boss));
+        Assert.True(BossList.IsKnown(GildebloonStub.Boss), "A setup with it is still read");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class BossListTests : IDisposable
     {
         TurnOn();
         Assert.True(Experimental.GildebloonAvailable);
-        Assert.Equal([..BossList.Vanilla, BossList.Gildebloon], BossList.Available);
+        Assert.Equal([..BossList.Vanilla, GildebloonStub.Boss], BossList.Available);
         Assert.Equal([..TierBossMath.VanillaBosses, "Gildebloon"], TierBossMath.Bosses);
         Assert.Equal("Random", TierBossMath.Choices[^1]);
         Assert.Equal("Gildebloon", TierBossMath.Choices[^2]);
@@ -110,22 +110,22 @@ public sealed class BossListTests : IDisposable
     public void A_setup_with_it_keeps_it_even_when_it_is_off()
     {
         TurnOn(false, false);
-        var options = new BossOptions {Boss = BossList.Gildebloon, Elite = true}.Sanitized();
-        Assert.Equal(BossList.Gildebloon, options.Boss);
-        Assert.True(options.UsesGildebloon);
+        var options = new BossOptions {Boss = GildebloonStub.Boss, Elite = true}.Sanitized();
+        Assert.Equal(GildebloonStub.Boss, options.Boss);
+        Assert.True(options.UsesModBoss);
 
         var mixed = new BossOptions {Tiers = 3, TierBosses = "Lych,GildebloonElite@120/80"}.Sanitized();
         Assert.Equal("Lych,GildebloonElite@120/80", mixed.TierBosses);
-        Assert.Equal((BossList.Gildebloon, true), mixed.BossOf(2));
-        Assert.True(mixed.UsesGildebloon);
-        Assert.False(new BossOptions {Tiers = 1, TierBosses = ",GildebloonElite"}.UsesGildebloon, "Tier 2 isn't played");
-        Assert.False(new BossOptions().UsesGildebloon);
+        Assert.Equal((GildebloonStub.Boss, true), mixed.BossOf(2));
+        Assert.True(mixed.UsesModBoss);
+        Assert.False(new BossOptions {Tiers = 1, TierBosses = ",GildebloonElite"}.UsesModBoss, "Tier 2 isn't played");
+        Assert.False(new BossOptions().UsesModBoss);
     }
 
     [Fact]
     public void Files_store_it_by_name()
     {
-        var options = new BossOptions {Boss = BossList.Gildebloon, SkullMode = SkullMode.EvenlySpaced};
+        var options = new BossOptions {Boss = GildebloonStub.Boss, SkullMode = SkullMode.EvenlySpaced};
         var json = JsonConvert.SerializeObject(options, FormatJson.WithEnumNames);
         Assert.Contains("\"Boss\": \"Gildebloon\"", json);
         Assert.Contains("\"SkullMode\": \"EvenlySpaced\"", json);

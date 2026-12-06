@@ -272,7 +272,7 @@ public static class GildebloonLook
     {
         var sim = InGame.instance?.bridge?.Simulation;
         if (!Experimental.Gildebloon || !CustomBossState.IsActive || sim == null ||
-            CustomBossState.ActiveOptions is not {UsesGildebloon: true})
+            CustomBossState.ActiveOptions is not {} active || !Config.Gildebloon.IsIn(active))
         {
             ClearAll();
             return;

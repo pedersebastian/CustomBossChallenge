@@ -19,6 +19,27 @@ namespace CustomBossChallenge.Config;
 /// </summary>
 public static class Gildebloon
 {
+    /// <summary>The name it goes by in files, codes and the game (#363: the name of a boss is what is stored)</summary>
+    public const string Name = "Gildebloon";
+
+    /// <summary>
+    /// What the mod calls it for this run (<see cref="BossList"/>); never stored. Throws when it isn't registered, which
+    /// the boss API does at start (<see cref="GildebloonBoss"/>).
+    /// </summary>
+    public static Il2CppAssets.Scripts.Data.Boss.BossType Boss =>
+        BossList.TryParse(Name, out var boss) && BossList.IsModBoss(boss)
+            ? boss
+            : throw new System.InvalidOperationException("Gildebloon is not registered as a boss");
+
+    /// <summary>Whether the boss is Gildebloon, not another mod's boss or one of the game's</summary>
+    public static bool Is(Il2CppAssets.Scripts.Data.Boss.BossType boss) => BossList.IsModBoss(boss) && BossList.Name(boss) == Name;
+
+    /// <summary>Whether the setup has Gildebloon for itself or one of its tiers</summary>
+    public static bool IsIn(BossOptions options) => BossList.TryParse(Name, out var boss) && options.Uses(boss);
+
+    /// <summary>The id of its model of a tier, e.g. "GildebloonElite3"</summary>
+    public static string IdOf(bool elite, int tier) => $"{Name}{(elite ? "Elite" : "")}{tier}";
+
     /// <summary>The game boss the models are made from</summary>
     public const string Source = "Bloonarius";
 
@@ -115,7 +136,7 @@ public static class Gildebloon
     /// <returns>How many models were added</returns>
     public static int Register(GameModel gameModel)
     {
-        if (!Experimental.Gildebloon || gameModel.DoesBloonExist(BossOptions.BossIdOf(BossList.Gildebloon, false, 1))) return 0;
+        if (!Experimental.Gildebloon || gameModel.DoesBloonExist(IdOf(false, 1))) return 0;
 
         var added = 0;
         foreach (var kind in CollectorKinds)
@@ -143,14 +164,7 @@ public static class Gildebloon
         return added;
     }
 
-    private static int Add(GameModel gameModel, BloonModel model)
-    {
-        if (gameModel.bloonsByName.ContainsKey(model.id)) return 0;
-        gameModel.bloons = gameModel.bloons.AddTo(model);
-        gameModel.AddChildDependant(model);
-        gameModel.bloonsByName[model.id] = model;
-        return 1;
-    }
+    private static int Add(GameModel gameModel, BloonModel model) => Api.ModCustomBoss.AddModel(gameModel, model);
 
     /// <summary>
     /// Gildebloon's model for a tier, from Bloonarius's model of the same tier
@@ -158,12 +172,12 @@ public static class Gildebloon
     public static BloonModel Create(BloonModel source, bool elite, int tier, string? collector,
         (SetInvulnerableActionModel On, SetInvulnerableActionModel Off)? invulnerability)
     {
-        var id = BossOptions.BossIdOf(BossList.Gildebloon, elite, tier);
+        var id = IdOf(elite, tier);
         var model = source.Clone().Cast<BloonModel>();
         model.id = id;
         model.name = id;
         model._name = id;
-        model.baseId = BossList.GildebloonName;
+        model.baseId = Name;
 
         var index = tier - 1;
         model.maxHealth = (elite ? EliteHealth : Health)[index];
@@ -352,6 +366,5 @@ public static class Gildebloon
     public static bool IsCollector(string? id) => CollectorKind(id) != null;
 
     /// <summary>Whether a model id is one of Gildebloon's tiers, e.g. "GildebloonElite3"</summary>
-    public static bool IsGildebloon(string? id) =>
-        id != null && id.StartsWith(BossList.GildebloonName) && !IsCollector(id) && TierMath.TierOf(id) > 0;
+    public static bool IsGildebloon(string? id) => BossRegistry.Default.ParseModelId(id) is {Boss: {IsMod: true, Name: Name}};
 }

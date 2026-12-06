@@ -1,0 +1,201 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Il2CppAssets.Scripts.Data.Boss;
+
+namespace CustomBossChallenge.Config;
+
+/// <summary>
+/// What the difficulty rating needs to know about a boss the game doesn't have (#363): how much harder it is than
+/// Bloonarius, what each skull more than its own adds, and how many skulls it has. A boss that says nothing counts as an
+/// average boss, like a Random tier.
+/// </summary>
+public sealed record BossRating(double Weight, double SkullWeight, int Skulls, int EliteSkulls)
+{
+    public static BossRating Average { get; } = new(DifficultyRating.RandomBossWeight, DifficultyRating.RandomSkullWeight,
+        DifficultyRating.RandomOwnSkulls(false), DifficultyRating.RandomOwnSkulls(true));
+}
+
+/// <summary>
+/// One boss the mod knows: the game's own, or one a boss mod added through the API (#363)
+/// </summary>
+/// <param name="Id">The value the mod uses for the boss. A mod boss's is handed out when it registers, and is never
+/// stored: files, codes and the game only ever see <see cref="Name"/></param>
+/// <param name="Host">The game boss the mod boss is made from, and plays as wherever the game needs one of its own</param>
+/// <param name="IsAvailable">Whether it can be picked and played now</param>
+/// <param name="Source">The mod it comes from, for messages; null for the game's own</param>
+/// <param name="Tag">What registered it, so the mod can find the definition again</param>
+public sealed record BossInfo(BossType Id, string Name, BossType Host, bool IsMod, Func<bool> IsAvailable, string? Source,
+    BossRating? Rating, object? Tag);
+
+/// <summary>
+/// The bosses the mod knows: the game's seven, and the ones other mods add (#363). Kept free of the game's types for the
+/// unit tests, which make registries of their own. <see cref="BossList"/> is the one the mod uses, <see cref="Default"/>.
+/// <br/>
+/// A mod boss is a <see cref="BossType"/> value the game doesn't use, since the game's enum can't get a new one. The
+/// values are handed out in the order the bosses register, which can differ between runs, so nothing may store one:
+/// everything stored goes by name (Persistence/BossNameConverter).
+/// </summary>
+public sealed class BossRegistry
+{
+    /// <summary>
+    /// The first value handed to a mod boss. The game's own bosses are 0 to 6, and a game that adds a few more is still
+    /// far below it.
+    /// </summary>
+    public const int FirstModId = 1000;
+
+    /// <summary>The longest name a boss can have</summary>
+    public const int MaxNameLength = 32;
+
+    /// <summary>The registry the mod uses</summary>
+    public static BossRegistry Default { get; } = new();
+
+    private readonly object gate = new();
+    private readonly Dictionary<BossType, BossInfo> byId = new();
+    private readonly Dictionary<string, BossInfo> byName = new(StringComparer.OrdinalIgnoreCase);
+    private int nextId = FirstModId;
+
+    // Rebuilt when a boss registers, so asking for them again and again (a setup is looked at every frame in a match)
+    // costs nothing
+    private BossInfo[] infos = [];
+    private BossType[] ids = [];
+
+    /// <summary>Every boss, the game's in its own order, then the mod bosses by name: the same in every run</summary>
+    public IReadOnlyList<BossInfo> Infos => infos;
+
+    /// <summary>The value of every boss, in the order of <see cref="Infos"/></summary>
+    public BossType[] Ids => ids;
+
+    /// <summary>The game's own bosses, in the game's order</summary>
+    public BossType[] Vanilla { get; }
+
+    public BossRegistry()
+    {
+        Vanilla = Enum.GetValues<BossType>();
+        foreach (var boss in Vanilla) Add(new BossInfo(boss, boss.ToString(), boss, false, () => true, null, null, null));
+        Rebuild();
+    }
+
+    /// <summary>
+    /// Adds a mod boss. Never throws: a boss that can't be added comes back with what is wrong with it, and the others
+    /// are not affected.
+    /// </summary>
+    /// <param name="available">Whether it can be picked now; null for always</param>
+    public (BossInfo? Boss, string? Problem) Register(string? name, BossType host, Func<bool>? available = null,
+        string? source = null, BossRating? rating = null, object? tag = null)
+    {
+        if (NameProblem(name) is { } problem) return (null, problem);
+        if (!Enum.IsDefined(host)) return (null, $"its host boss {(int) host} is not one of the game's bosses");
+
+        lock (gate)
+        {
+            name = name!.Trim();
+            if (byName.TryGetValue(name, out var taken))
+            {
+                return (null, taken.IsMod
+                    ? $"the name {name} is already taken by the boss of {taken.Source ?? "another mod"}"
+                    : $"the name {name} is one of the game's bosses");
+            }
+
+            var info = new BossInfo((BossType) nextId++, name, host, true, available ?? (() => true), source,
+                rating ?? BossRating.Average, tag);
+            Add(info);
+            Rebuild();
+            return (info, null);
+        }
+    }
+
+    private void Add(BossInfo info)
+    {
+        byId[info.Id] = info;
+        byName[info.Name] = info;
+    }
+
+    private void Rebuild()
+    {
+        var mods = byId.Values.Where(info => info.IsMod).OrderBy(info => info.Name, StringComparer.OrdinalIgnoreCase);
+        infos = [..Vanilla.Select(boss => byId[boss]), ..mods];
+        ids = infos.Select(info => info.Id).ToArray();
+    }
+
+    /// <summary>
+    /// What is wrong with a boss's name, or null. A name goes into model ids ("LychElite3"), tier tokens
+    /// ("Lych,GildebloonElite@120/80") and share codes, so it is letters and digits, starts with a letter, doesn't end
+    /// with a digit (the tier follows it) or with "Elite", and is not "Random".
+    /// </summary>
+    public static string? NameProblem(string? name)
+    {
+        name = name?.Trim();
+        if (string.IsNullOrEmpty(name)) return "it has no name";
+        if (name.Length > MaxNameLength) return $"the name {name} is longer than {MaxNameLength} letters";
+        if (!IsAsciiLetter(name[0]) || !name.All(c => IsAsciiLetter(c) || IsAsciiDigit(c)))
+        {
+            return $"the name {name} must be letters and digits, starting with a letter";
+        }
+
+        if (IsAsciiDigit(name[^1])) return $"the name {name} must not end with a digit, the tier goes there";
+        if (name.EndsWith("Elite", StringComparison.OrdinalIgnoreCase)) return $"the name {name} must not end with Elite";
+        if (string.Equals(name, TierBossMath.Random, StringComparison.OrdinalIgnoreCase)) return $"{name} is not a name for a boss";
+        return null;
+    }
+
+    // The mod targets a framework without char.IsAscii...
+    private static bool IsAsciiLetter(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z';
+
+    private static bool IsAsciiDigit(char c) => c is >= '0' and <= '9';
+
+    public BossInfo? Info(BossType boss) => byId.GetValueOrDefault(boss);
+
+    public BossInfo? Info(string? name) => name != null && byName.TryGetValue(name.Trim(), out var info) ? info : null;
+
+    /// <summary>The boss with the name, any case; a number is not a name here</summary>
+    public bool TryParse(string? name, out BossType boss)
+    {
+        var info = Info(name);
+        boss = info?.Id ?? default;
+        return info != null;
+    }
+
+    /// <summary>The boss's name, e.g. "Lych"; the game's own name for its bosses</summary>
+    public string Name(BossType boss) => byId.TryGetValue(boss, out var info) ? info.Name : boss.ToString();
+
+    public BossType Host(BossType boss) => byId.TryGetValue(boss, out var info) ? info.Host : boss;
+
+    public bool IsMod(BossType boss) => byId.TryGetValue(boss, out var info) && info.IsMod;
+
+    public bool IsKnown(BossType boss) => byId.ContainsKey(boss);
+
+    /// <summary>Whether the boss can be played now. A boss whose check throws can't.</summary>
+    public bool IsAvailable(BossType boss)
+    {
+        if (!byId.TryGetValue(boss, out var info)) return false;
+        try
+        {
+            return info.IsAvailable();
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The bosses that can be picked and played now, in the order of <see cref="Infos"/></summary>
+    public BossType[] Available() => ids.Where(IsAvailable).ToArray();
+
+    /// <summary>
+    /// The boss, Elite and tier a model id stands for, e.g. "GildebloonElite3": the whole name has to match, so a boss
+    /// called "Lyc" doesn't claim "Lych3". Null for anything else, the bosses' helper bloons included.
+    /// </summary>
+    public (BossInfo Boss, bool Elite, int Tier)? ParseModelId(string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        var end = id.Length;
+        while (end > 0 && IsAsciiDigit(id[end - 1])) end--;
+        if (end == id.Length || end == 0 || !int.TryParse(id.AsSpan(end), out var tier) || tier < 1) return null;
+
+        var name = id[..end];
+        var elite = name.EndsWith("Elite", StringComparison.Ordinal);
+        if (elite) name = name[..^"Elite".Length];
+        return byName.TryGetValue(name, out var info) && info.Name == name ? (info, elite, tier) : null;
+    }
+}

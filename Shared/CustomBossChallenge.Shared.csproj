@@ -13,6 +13,8 @@
     <ItemGroup>
         <Compile Include="..\Config\BossOptions.cs" Link="Mod\BossOptions.cs" />
         <Compile Include="..\Config\BossList.cs" Link="Mod\BossList.cs" />
+        <Compile Include="..\Config\BossRegistry.cs" Link="Mod\BossRegistry.cs" />
+        <Compile Include="..\Api\CbcApi.cs" Link="Mod\CbcApi.cs" />
         <Compile Include="..\Config\Experimental.cs" Link="Mod\Experimental.cs" />
         <Compile Include="..\Persistence\BossNameConverter.cs" Link="Mod\BossNameConverter.cs" />
         <Compile Include="..\Config\BossRoundsMath.cs" Link="Mod\BossRoundsMath.cs" />

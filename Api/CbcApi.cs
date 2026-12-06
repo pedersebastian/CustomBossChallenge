@@ -1,0 +1,62 @@
+using System.Linq;
+
+namespace CustomBossChallenge.Api;
+
+/// <summary>
+/// The version of the API boss mods write against (#363), and the check of what a boss asks for. Kept free of the game's
+/// types for the unit tests.
+/// </summary>
+public static class CbcApi
+{
+    /// <summary>
+    /// The version of the boss API. It goes up when a boss written for the one before could break, and a boss that
+    /// asks for a higher one than this CBC has is refused. A <c>const</c> on purpose: a boss that uses it as its
+    /// <c>ApiVersion</c> gets the version it was built against copied into it, which is what the check wants to know.
+    /// What a boss mod reads about CBC while it runs (CBC's own version) must be read at runtime instead.
+    /// </summary>
+    public const int Version = 1;
+
+    /// <summary>
+    /// What is wrong with the versions a boss asks for, or null when this CBC can run it
+    /// </summary>
+    /// <param name="apiVersion">The API version the boss was written for</param>
+    /// <param name="minCbcVersion">The lowest version of CBC itself it works with, like "2.17.0"; empty for any</param>
+    /// <param name="cbcVersion">The version of this CBC</param>
+    public static string? Problem(int apiVersion, string? minCbcVersion, string cbcVersion)
+    {
+        if (apiVersion < 1) return $"its API version {apiVersion} is not a version of the boss API";
+        if (apiVersion > Version) return $"it was written for boss API version {apiVersion}, and this Custom Boss Challenge has {Version}: update it";
+        if (string.IsNullOrWhiteSpace(minCbcVersion)) return null;
+
+        if (!System.Version.TryParse(minCbcVersion.Trim(), out var wanted)) return $"its lowest version of Custom Boss Challenge, {minCbcVersion}, is not a version";
+        return System.Version.TryParse(cbcVersion, out var have) && have < wanted
+            ? $"it needs Custom Boss Challenge {minCbcVersion} or newer, and this is {cbcVersion}: update it"
+            : null;
+    }
+
+    /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
+    public const int Tiers = 5;
+
+    /// <summary>
+    /// What is wrong with a boss's health and speed tables, or null: each has a number for each of the five tiers, health
+    /// a whole number above zero and speed above zero
+    /// </summary>
+    public static string? TablesProblem(System.Collections.Generic.IReadOnlyList<int>? health,
+        System.Collections.Generic.IReadOnlyList<int>? eliteHealth, System.Collections.Generic.IReadOnlyList<float>? speed,
+        System.Collections.Generic.IReadOnlyList<float>? eliteSpeed)
+    {
+        foreach (var (name, table) in new[] {("TierHealth", health), ("EliteTierHealth", eliteHealth)})
+        {
+            if (table == null || table.Count != Tiers) return $"{name} needs a number for each of the {Tiers} tiers";
+            if (table.Any(value => value <= 0)) return $"{name} has a health that is not above zero";
+        }
+
+        foreach (var (name, table) in new[] {("TierSpeed", speed), ("EliteTierSpeed", eliteSpeed)})
+        {
+            if (table == null || table.Count != Tiers) return $"{name} needs a number for each of the {Tiers} tiers";
+            if (table.Any(value => !(value > 0) || float.IsInfinity(value))) return $"{name} has a speed that is not above zero";
+        }
+
+        return null;
+    }
+}

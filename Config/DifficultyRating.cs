@@ -40,9 +40,8 @@ public static class DifficultyRating
         BossType.Diamondback => 0.5,
         BossType.Lych => 0.75,
         BossType.Phayze => 1,
-        // It takes cash, freezes towers and locks farms: as hard as Lych, whose abilities take buffs away (#25)
-        BossList.Gildebloon => 0.75,
-        _ => RandomBossWeight
+        // A boss a mod added says how hard it is (#363); one that says nothing counts as an average boss
+        _ => (BossRegistry.Default.Info(boss)?.Rating ?? BossRating.Average).Weight
     };
 
     /// <summary>A Random tier's boss isn't known before the game, so it counts as an average boss</summary>
@@ -76,9 +75,7 @@ public static class DifficultyRating
         BossType.Dreadbloon => 0.2,
         BossType.Lych => 0.2,
         BossType.Phayze => 0.3,
-        // Each skull is a Repossession, a bigger share of the cash each time
-        BossList.Gildebloon => 0.2,
-        _ => RandomSkullWeight
+        _ => (BossRegistry.Default.Info(boss)?.Rating ?? BossRating.Average).SkullWeight
     };
 
     /// <summary>A Random tier's boss isn't known before the game, so its skulls count as an average boss's</summary>
@@ -98,8 +95,7 @@ public static class DifficultyRating
         BossType.Blastapopoulos => elite ? 7 : 4,
         BossType.Diamondback => elite ? 7 : 5,
         BossType.Bloonarius or BossType.Vortex or BossType.Dreadbloon => elite ? 7 : 3,
-        BossList.Gildebloon => elite ? 7 : 4,
-        _ => RandomOwnSkulls(elite)
+        _ => BossRegistry.Default.Info(boss)?.Rating is { } rating ? (elite ? rating.EliteSkulls : rating.Skulls) : RandomOwnSkulls(elite)
     };
 
     /// <summary>The skulls a Random tier counts as having, about the bosses' average</summary>

@@ -91,11 +91,11 @@ public class GildebloonRoundsTests
     [Fact]
     public void IsGildebloonsOwnSet()
     {
-        Assert.Equal("gildebloon", BossOptions.BossEventRoundSet(BossList.Gildebloon));
+        Assert.Equal("gildebloon", BossOptions.BossEventRoundSet(GildebloonStub.Boss));
         Assert.True(BossOptions.IsModRoundSet("gildebloon"));
         Assert.False(BossOptions.IsChimpsEventRoundSet("gildebloon"));
-        Assert.Equal("chimpsboss", BossOptions.EventRoundSet(BossList.Gildebloon, BossOptions.ChimpsMode));
-        Assert.Equal("gildebloon", BossOptions.EventRoundSet(BossList.Gildebloon, BossOptions.ChimpsMode, ChimpsRounds.Own));
+        Assert.Equal("chimpsboss", BossOptions.EventRoundSet(GildebloonStub.Boss, BossOptions.ChimpsMode));
+        Assert.Equal("gildebloon", BossOptions.EventRoundSet(GildebloonStub.Boss, BossOptions.ChimpsMode, ChimpsRounds.Own));
         Assert.Equal("bloonarius", BossOptions.BossEventRoundSet(Il2CppAssets.Scripts.Data.Boss.BossType.Bloonarius));
     }
 }
