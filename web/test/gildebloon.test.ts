@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import {
   BOSSES,
-  KNOWN_BOSSES,
   VERSION5_PREFIX,
   VERSION8_PREFIX,
   bossOf,
@@ -12,7 +11,7 @@ import {
   encode,
   pack,
   prefixFor,
-  usesGildebloon,
+  usesModBoss,
 } from "@cbc/share-code";
 import { CHOICES, RANDOM, TIER_BOSSES, parseTierBosses } from "@cbc/share-code/tier-bosses";
 import type { Challenge } from "@cbc/share-code";
@@ -21,8 +20,7 @@ import { tierCards } from "../src/preview/compute";
 import { experimentalOn, studioBosses, studioChoices } from "../src/studio/experimental";
 
 describe("Gildebloon", () => {
-  it("is known but not offered", () => {
-    expect(KNOWN_BOSSES).toContain("Gildebloon");
+  it("is not offered", () => {
     expect(BOSSES).not.toContain("Gildebloon");
     expect(TIER_BOSSES).not.toContain("Gildebloon");
     expect(CHOICES).not.toContain("Gildebloon");
@@ -34,7 +32,7 @@ describe("Gildebloon", () => {
       { ...defaultOptions(), Boss: "Gildebloon", Elite: true, Tiers: 7 },
       { ...defaultOptions(), Tiers: 3, TierBosses: "Lych,GildebloonElite@120/80" },
     ]) {
-      expect(usesGildebloon(setup)).toBe(true);
+      expect(usesModBoss(setup)).toBe(true);
       const code = await encode(setup);
       expect(code.startsWith(VERSION8_PREFIX)).toBe(true);
       const read = await decode(code);
@@ -45,10 +43,10 @@ describe("Gildebloon", () => {
 
   it("only makes codes version 8 when a tier that is played has it", () => {
     const options = { ...defaultOptions(), Tiers: 1, TierBosses: ",GildebloonElite", ChimpsRounds: "Own" as const };
-    expect(usesGildebloon(options)).toBe(false);
+    expect(usesModBoss(options)).toBe(false);
     expect(prefixFor(options)).toBe(VERSION5_PREFIX);
     expect(bossOf({ ...options, Tiers: 2 }, 2)).toEqual({ boss: "Gildebloon", elite: true });
-    expect(parseTierBosses("gildebloonelite")[0]).toMatchObject({ boss: "Gildebloon", elite: true });
+    expect(parseTierBosses("GildebloonElite")[0]).toMatchObject({ boss: "Gildebloon", elite: true });
   });
 
   it("goes by its name only: its number is no boss, as before it existed", async () => {

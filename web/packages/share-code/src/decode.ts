@@ -15,7 +15,7 @@ export const VERSION4_PREFIX = "CBC4:";
 export const VERSION5_PREFIX = "CBC5:";
 export const VERSION6_PREFIX = "CBC6:";
 export const VERSION7_PREFIX = "CBC7:";
-/** Codes with the mod's own boss Gildebloon (#25) */
+/** Codes that may hold a boss a mod adds (#363) */
 export const VERSION8_PREFIX = "CBC8:";
 const KNOWN_PREFIXES = [PREFIX, VERSION2_PREFIX, VERSION3_PREFIX, VERSION4_PREFIX, VERSION5_PREFIX, VERSION6_PREFIX, VERSION7_PREFIX, VERSION8_PREFIX];
 const PREFIX_LENGTH = 5;

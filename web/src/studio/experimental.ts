@@ -2,8 +2,11 @@
 // boss row and the tier bosses offer it only on the dev server (npm run dev) or with ?experimental=gildebloon in the
 // address. Codes with it open and preview everywhere; Random never picks it.
 
-import { BOSSES, MOD_BOSSES } from "@cbc/share-code";
+import { BOSSES } from "@cbc/share-code";
 import { CHOICES, RANDOM } from "@cbc/share-code/tier-bosses";
+
+/** The mod bosses the Studio offers behind the switch, until the data files list them (#374) */
+const MOD_BOSSES = ["Gildebloon"];
 
 /** The address switch that shows Gildebloon in the Studio */
 export const EXPERIMENTAL_PARAM = "experimental";

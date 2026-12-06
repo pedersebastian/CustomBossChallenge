@@ -28,7 +28,8 @@ const read = async (o: object) => decode(await pack(JSON.stringify({ o })));
 
 describe("a code's option values", () => {
   it.each([
-    [{ Boss: "Nope" }, "Boss 'Nope' is unknown"],
+    [{ Boss: "No pe" }, "Boss has the wrong type"],
+    [{ Boss: "Random" }, "Boss 'Random' is unknown"],
     [{ Elite: null }, "Elite is null"],
     [{ Elite: 3 }, "Elite has the wrong type"],
     [{ Tiers: "5.0" }, "Tiers has the wrong type"],
@@ -255,7 +256,10 @@ describe("the tiers' bosses, more closely", () => {
     expect(parseTierList("   ")).toEqual([]);
   });
 
-  it("has no Elite for a boss it doesn't know", () => expect(parseTierBosses("NobodyElite")).toEqual([FOLLOWS]));
+  it("keeps the name and Elite of a boss a mod may add", () =>
+    expect(parseTierBosses("NobodyElite")[0]).toMatchObject({ boss: "Nobody", elite: true }));
+
+  it("has no boss for a name no boss can have", () => expect(parseTierBosses("No bodyElite")).toEqual([FOLLOWS]));
 
   it("reads a speed without a health", () => {
     expect(parseTierBosses("Lych@150")[0]).toMatchObject({ boss: "Lych", speed: 150, health: 100 });

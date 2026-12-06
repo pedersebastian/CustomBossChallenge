@@ -289,9 +289,10 @@ the setup's meaning (another boss, other health) and its share code; refusing al
   editor writes the last setup again at its first change. Before that the setup is put among the saved setups
   (`BossMode.KeepUnplayable`), unless a setup by that name is there already or the list is full.
 - **Share codes.** `CBC8:` means "may hold a mod boss"; there is no prefix per boss. A code with a name nobody knows reads and
-  writes back to the same code. The website doesn't know this yet: it still drops such a name (#374), so
-  `web/test/option-cases.json` still holds the website's answer for a few values (`True`, `Custom`, ... as a boss), which the
-  C# test skips and `MissingBossTests` checks instead.
+  writes back to the same code, and the website reads it the same way (#374: `web/test/option-cases.json` is read by both).
+  The name is kept as it was first read: the same name in another case (`Mk2boss` after `Mk2Boss`) is the same boss, and
+  a session that has read one casing writes that one, so only a code that holds one casing of a name reads back to
+  exactly itself. Names may hold digits (`Mk2Boss`) as long as the last character is a letter.
 - **Older builds.** A saved setup is a code, so a release that reads `CBC8:` as too new keeps it. The last setup and an
   unfinished game are JSON files with the boss's name in them, which the released builds (2.16 and before) can't read as an
   unknown enum name: they treat the file as unreadable and the next save overwrites it. Nothing in the new files can be
