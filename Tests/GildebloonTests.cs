@@ -187,7 +187,7 @@ public class GildebloonGameTest : GildebloonTest
 /// <summary>
 /// Gildebloon as one tier of a setup with a boss per tier: the game's boss type goes from Lych to Gildebloon and back
 /// </summary>
-[FullSuiteOnly("plays a three-tier game with Lych, Gildebloon and Bloonarius to victory (about 50 s)")]
+[FullSuiteOnly("plays a three-tier game with Lych, Gildebloon and Bloonarius to victory")]
 public class GildebloonMixedTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -248,7 +248,7 @@ public class GildebloonOffTest : CustomBossTest
 /// Gildebloon's own abilities (#25): it steals cash into a shield, seizes a Banana Farm next to it at a skull, and
 /// pays back what it stole, with interest, when it is beaten
 /// </summary>
-[FullSuiteOnly("plays Toll, a Repossession and the Payout to victory (about 45 s)")]
+[FullSuiteOnly("plays Toll, a Repossession and the Payout to victory")]
 public class GildebloonBrainTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -288,6 +288,9 @@ public class GildebloonBrainTest : GildebloonTest
         var farm = bridge.Simulation.towerManager.GetTowersByBaseId(GildebloonBrain.FarmBaseId).ToList()[0];
         var beforeSkull = GildebloonBrain.Stolen;
         var cashBefore = bridge.GetCash(-1);
+        // At normal speed while the skull's effects are checked: the farm is seized for SeizeSeconds of the game's time,
+        // which the tests' fast forward would run through in the seconds the checks below take
+        bridge.SetFastForward(false);
         boss.SetHealth((int) (boss.bloonModel.maxHealth * 0.79f));
         yield return WaitFor(() => GildebloonBrain.SeizedCount > 0, "A farm seized", 5);
         Assert(farm.IsAttackingDisabled, "The seized farm makes no money");
@@ -357,6 +360,7 @@ public class GildebloonBrainTest : GildebloonTest
         // Payout: beaten, it pays back what it stole, with interest
         var vault = GildebloonBrain.Stolen;
         ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
+        bridge.SetFastForward(true);
         var start = Time.realtimeSinceStartup;
         while (!bridge.Simulation.gameWon)
         {
@@ -391,7 +395,7 @@ public class GildebloonBrainTest : GildebloonTest
 /// Gildebloon's own model from Bundles/gildebloon.bundle takes the place of its Bloonarius body, normal and Elite,
 /// and its portraits come from Images/ (#25). With CBC_SCREENSHOTS set it takes a screenshot of each.
 /// </summary>
-[FullSuiteOnly("hurts each tier's look down to no health (about 35 s)")]
+[FullSuiteOnly("hurts each tier's look down to no health")]
 public class GildebloonLookTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -482,7 +486,7 @@ public class GildebloonDefeatTest : GildebloonTest
 /// as the Elite is beaten down past every skull and dies, not its skin on the Tax Collectors. In Advanced Mode the
 /// map's effects follow the boss: a game boss's come back after Gildebloon's pile.
 /// </summary>
-[FullSuiteOnly("plays two games scanning every renderer for Bloonarius (about 30 s)")]
+[FullSuiteOnly("plays two games scanning every renderer for Bloonarius")]
 public class GildebloonNoBloonariusTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -625,7 +629,7 @@ public class GildebloonNoBloonariusTest : GildebloonTest
 /// mod brings them, and freeplay after; without, the default rounds; in CHIMPS the CHIMPS events' rounds, unless the
 /// setup picks the boss's own. In Advanced Mode a Gildebloon tier gets its own boss round.
 /// </summary>
-[FullSuiteOnly("compares Gold Rush's rounds with the game's in five games (about 25 s)")]
+[FullSuiteOnly("compares Gold Rush's rounds with the game's in five games")]
 public class GildebloonRoundsTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -674,7 +678,7 @@ public class GildebloonRoundsTest : GildebloonTest
 /// Tarnish shows (#25): an Alchemist's potions hitting Gildebloon make its modelled body play TarnishHit. The game's
 /// damage can't be hooked, so the look counts a hit right after an acid projectile was at it.
 /// </summary>
-[FullSuiteOnly("plays a game until an Alchemist has hit it (about 30 s)")]
+[FullSuiteOnly("plays a game until an Alchemist has hit it")]
 public class GildebloonTarnishTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -706,7 +710,7 @@ public class GildebloonTarnishTest : GildebloonTest
 /// own coats in place of the game's, which are shaped for Bloonarius, and so does a Dartling's Laser Shock. Tax
 /// Collectors are spawned for a look at their size.
 /// </summary>
-[FullSuiteOnly("plays a game until glue, fire, laser shock and a sticky bomb are on it (about 35 s)")]
+[FullSuiteOnly("plays a game until glue, fire, laser shock and a sticky bomb are on it")]
 public class GildebloonOverlayTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -782,7 +786,7 @@ public class GildebloonOverlayTest : GildebloonTest
 /// Gildebloon never stands still for a player with a lot of cash and weak towers (#25): its health goes down between
 /// skulls. A shield from every Toll once made tier 3 stand at 195,001 of 200,000 (2026-11-22); Tolls give none now.
 /// </summary>
-[FullSuiteOnly("plays a rich game with one weak tower until its health drops (about 25 s)")]
+[FullSuiteOnly("plays a rich game with one weak tower until its health drops")]
 public class GildebloonNoStallTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -816,7 +820,7 @@ public class GildebloonNoStallTest : GildebloonTest
 /// The shield from a skull runs out (#25): after the skull's invulnerability and its <see cref="GildebloonBrain.ShieldSeconds"/>
 /// it is gone even if no tower broke it, the look plays VaultBreak, and Gildebloon moves at its own speed again
 /// </summary>
-[FullSuiteOnly("waits out a skull's shield (about 20 s)")]
+[FullSuiteOnly("waits out a skull's shield")]
 public class GildebloonShieldTimeTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -834,15 +838,15 @@ public class GildebloonShieldTimeTest : GildebloonTest
         yield return WaitFor(() => manager.CurrentBoss != null, "Gildebloon arriving", 90);
         var boss = manager.CurrentBoss!;
         boss.SetHealth((int) (boss.bloonModel.maxHealth * 0.79f));
-        yield return WaitFor(() => GildebloonBrain.Armour(boss) > 0, "The skull's shield", 10);
+        yield return WaitForEachFrame(() => GildebloonBrain.Armour(boss) > 0, "The skull's shield", 10);
         var shieldAt = bridge.Simulation.time.elapsed;
-        // On fast forward the test sees the shield some frames after it came, so it times what was left then
+        // On fast forward the test sees the shield a frame after it came, some simulation frames late, so it times what was left then
         var left = GildebloonBrain.ShieldSecondsLeft;
         Log($"shield {GildebloonBrain.Armour(boss)}, {left:0.0} s");
         const float full = GildebloonBrain.ShieldSeconds + Gildebloon.SkullSeconds;
         Assert(left > full - 2 && left <= full + 0.05f, $"The skull and its shield last {full} s: {left:0.0} s left when seen");
 
-        yield return WaitFor(() => GildebloonBrain.Armour(boss) <= 0, "The shield running out", 30);
+        yield return WaitForEachFrame(() => GildebloonBrain.Armour(boss) <= 0, "The shield running out", 30);
         var lasted = (bridge.Simulation.time.elapsed - shieldAt) / (float) GildebloonBrain.FramesPerSecond;
         Log($"the shield lasted {lasted:0.0} s; last animation {Visuals.GildebloonLook.LastAnimation}");
         Assert(Math.Abs(lasted - left) <= 0.5f, $"It lasted the {left:0.0} s it had left: {lasted:0.0}");
@@ -894,7 +898,7 @@ public class GildebloonCollectorLeakTest : GildebloonTest
 /// Elite's Interest (#25): while nothing hits it its Vault grows, which is paid back, and gives it no shield (the
 /// shield comes only at a skull)
 /// </summary>
-[FullSuiteOnly("waits for an Elite's Interest (about 20 s)")]
+[FullSuiteOnly("waits for an Elite's Interest")]
 public class GildebloonInterestTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -935,7 +939,7 @@ public class GildebloonInterestTest : GildebloonTest
 /// the game's overlay is on, Gildebloon's own coat shows and the game's (shaped for Bloonarius) doesn't draw. The game
 /// switches its overlays to what is on the boss every frame, so it takes the real towers.
 /// </summary>
-[FullSuiteOnly("plays three games, a tower's coat in each (about 60 s)")]
+[FullSuiteOnly("plays three games, a tower's coat in each")]
 public class GildebloonCoatsTest : GildebloonTest
 {
     private static readonly (string Tower, string Overlay, string Coat)[] Steps =
@@ -1020,8 +1024,9 @@ public class GildebloonCollectorSizeTest : GildebloonTest
                 return collector != null && Visuals.GildebloonLook.HasLook(collector);
             }, $"A {kind.Source} Tax Collector with its look", 5);
             yield return null;
+            var found = collector!;
 
-            var node = collector!.GetUnityDisplayNode().transform;
+            var node = found.GetUnityDisplayNode().transform;
             var look = node.GetComponentsInChildren<Transform>(true).First(t => t.name.StartsWith(Visuals.GildebloonLook.RootName) && t.parent == node);
             var points = look.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null).SelectMany(f =>
                 new[] {-1, 1}.SelectMany(x => new[] {-1, 1}.SelectMany(y => new[] {-1, 1}.Select(z =>
@@ -1032,8 +1037,8 @@ public class GildebloonCollectorSizeTest : GildebloonTest
             Log($"{kind.Id}: {width:0.0} x {length:0.0}, its bloon {kind.Width} x {kind.Length}");
             Assert(System.Math.Abs(length - kind.Length) <= kind.Length * 0.1f, $"{kind.Id} is as long as a {kind.Source}: {length:0.0} of {kind.Length}");
             Assert(System.Math.Abs(width - kind.Width) <= kind.Width * 0.1f, $"{kind.Id} is as wide as a {kind.Source}: {width:0.0} of {kind.Width}");
-            Assert(!Visuals.GildebloonLook.BodyShows(collector), $"The {kind.Source}'s own body doesn't draw");
-            collector.Destroy();
+            Assert(!Visuals.GildebloonLook.BodyShows(found), $"The {kind.Source}'s own body doesn't draw");
+            found.Destroy();
             yield return null;
         }
         yield return ToMainMenu();
@@ -1045,7 +1050,7 @@ public class GildebloonCollectorSizeTest : GildebloonTest
 /// <see cref="Gildebloon.CashTowerDamage"/> of their damage to it, and so do towers in a Monkey Town's reach. Two
 /// Sniper Monkeys 2-0-0 shoot it, one beside a Monkey Village 0-0-3: that one does about half the damage.
 /// </summary>
-[FullSuiteOnly("two Snipers shoot it, one in a Monkey Town (about 25 s)")]
+[FullSuiteOnly("two Snipers shoot it, one in a Monkey Town")]
 public class GildebloonCashGuardTest : GildebloonTest
 {
     protected override IEnumerator RunOn()
@@ -1106,7 +1111,7 @@ public class GildebloonCashGuardTest : GildebloonTest
 /// coins flying) a few times over. Logs what each of its per-frame parts takes, and checks that nothing piles up from
 /// match to match: the game's meshes, materials, textures, sprites and objects, and memory.
 /// </summary>
-[FullSuiteOnly("eight busy matches, Gildebloon's and Bloonarius's, measuring time and memory (about 3 min)")]
+[FullSuiteOnly("eight busy matches, Gildebloon's and Bloonarius's, measuring time and memory")]
 public class GildebloonCostTest : GildebloonTest
 {
     private const int Games = 3;

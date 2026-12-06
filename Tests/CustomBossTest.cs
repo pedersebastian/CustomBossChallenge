@@ -303,6 +303,20 @@ public abstract class CustomBossTest : ModTest
     }
 
     /// <summary>
+    /// <see cref="WaitFor"/>, looking every frame: for a test that times what it waits for, as in the tests' fast forward a
+    /// quarter second is 150 simulation frames
+    /// </summary>
+    protected IEnumerator WaitForEachFrame(Func<bool> condition, string what, float seconds = 20)
+    {
+        var start = Time.realtimeSinceStartup;
+        while (!condition())
+        {
+            if (Time.realtimeSinceStartup - start > seconds) Fail($"{what} took more than {seconds}s");
+            yield return null;
+        }
+    }
+
+    /// <summary>
     /// Goes to the main menu. Mod Helper's EnsureOnMainMenuWithNoPopUps can wait forever when it is called again
     /// right after reaching the main menu, so it is only used when actually needed.
     /// </summary>
