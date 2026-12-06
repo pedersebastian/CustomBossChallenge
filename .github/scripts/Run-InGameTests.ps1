@@ -8,7 +8,8 @@
 #   .github/scripts/Run-InGameTests.ps1 -Language All                    # the quick suite in every language
 #   .github/scripts/Run-InGameTests.ps1 -Language Arabic -Tests RetryTest  # only these tests (CBC_TESTS)
 #
-# Build the mod first (dotnet build), which copies it into the game's Mods folder. Only one game may run at a time.
+# Build the mod first (dotnet build), which copies it into the game's Mods folder. The test boss (TestBoss/, #369), the mod
+# the boss API's tests run against, is built here and loaded with it. Only one game may run at a time.
 [CmdletBinding()]
 param(
     # Languages by their name in the game (LocalizationTest.Languages), Monkey for its joke language, or All
@@ -47,7 +48,7 @@ Write-Host "Each game: $estimate, plus about a minute to start"
 
 $exe = Join-Path $Game "BloonsTD6.exe"
 $log = Join-Path $Game "MelonLoader/Latest.log"
-$arguments = @("moddingDev", "-batchmode", "--modhelper.offline", "--modhelper.only=CustomBossChallenge;",
+$arguments = @("moddingDev", "-batchmode", "--modhelper.offline", "--modhelper.only=CustomBossChallenge;CustomBossChallenge.TestBoss;",
     "--modhelper.noaudio", "--modhelper.run", "-q", "test", "mod", "CustomBossChallenge")
 
 if ($DryRun) {
@@ -60,6 +61,10 @@ if ($DryRun) {
 
 if (-not (Test-Path $exe)) { throw "No game at $exe" }
 New-Item -ItemType Directory -Force $LogFolder | Out-Null
+
+# The boss API's tests need the test boss's DLL in Mods, and built from the code that is here
+& dotnet build (Join-Path $root "TestBoss/CustomBossChallenge.TestBoss.csproj") -c Debug -v quiet --nologo
+if ($LASTEXITCODE -ne 0) { throw "The test boss didn't build" }
 
 $results = foreach ($name in $languages) {
     if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue) {

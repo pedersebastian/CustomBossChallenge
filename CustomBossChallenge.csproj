@@ -25,6 +25,13 @@
         <None Remove=".claude\**" />
     </ItemGroup>
 
+    <!-- The test boss (#369) is a mod of its own, built from its own project: nothing of it goes into this DLL -->
+    <ItemGroup>
+        <Compile Remove="TestBoss\**" />
+        <EmbeddedResource Remove="TestBoss\**" />
+        <None Remove="TestBoss\**" />
+    </ItemGroup>
+
     <!-- README screenshots are not mod resources; the README itself is, so the tests can check its example codes -->
     <ItemGroup>
         <EmbeddedResource Remove="docs\**" />
