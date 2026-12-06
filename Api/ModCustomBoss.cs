@@ -17,7 +17,7 @@ namespace CustomBossChallenge.Api;
 /// What a boss must give is the abstract members: a name, its host, the API version it was written for, and the tables.
 /// Everything else has a default. See docs/boss-api.md.
 /// </summary>
-public abstract class ModCustomBoss : NamedModContent
+public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 {
     /// <summary>
     /// The boss's name, used in saves, share codes and the website, so it can never change once the boss is out. Letters
@@ -85,7 +85,9 @@ public abstract class ModCustomBoss : NamedModContent
 
     private BossType? registered;
 
-    internal void SetRegistered(BossType boss) => registered = boss;
+    void IBossDefinition.SetRegistered(BossType boss) => registered = boss;
+
+    string IBossDefinition.SourceName => mod?.Info?.Name ?? GetType().Assembly.GetName().Name ?? "another mod";
 
     /// <summary>Mod Helper registers the content; here that is putting the boss on CBC's list. Never throws.</summary>
     public sealed override void Register() => BossApi.Add(this);

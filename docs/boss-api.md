@@ -156,5 +156,10 @@ start a boss mod, copy this folder**, rename the project, the namespace and the 
 - It also settles what the spike left open: **a base class in CBC's own DLL, with the subclass in another mod, is found by
   Mod Helper** (the log says "Added the boss TestBoss of CustomBossChallenge.TestBoss").
 
+- `BossApiRegistrationTest` and `BossApiModelsTest` add stub bosses to a `BossApi` of their own (the stubs implement
+  `IBossDefinition`, so Mod Helper never finds them): a good boss, thirteen kinds of broken ones (API version, lowest CBC
+  version, tables, names, taken name, host) and one that throws everywhere are refused without a crash and without stopping
+  the next, a check that throws means "not available", and a boss that throws while making its models doesn't stop the others.
+
 Not covered here, on purpose: what a boss in the Elite tiers of Advanced Mode or Random does in a played game (the setup
 test covers the lists; the games are Gildebloon's tests, #376).

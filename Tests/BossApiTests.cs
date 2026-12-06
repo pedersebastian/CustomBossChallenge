@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using BTD_Mod_Helper.Extensions;
 using CustomBossChallenge.Api;
@@ -204,5 +205,180 @@ public class BossApiGameTest : BossApiTest
 
         AssertEquals(highest, options.Tiers, "Won with the last tier");
         yield return ToMainMenu();
+    }
+}
+
+/// <summary>
+/// A boss for the tests of <see cref="BossApi"/>: it implements the interface and not <see cref="ModCustomBoss"/>, so Mod
+/// Helper doesn't find it and the real list never gets it. What it says, and whether it throws, is set by each test.
+/// </summary>
+internal sealed class StubBoss : IBossDefinition
+{
+    public string BossName { get; set; } = "Stub";
+    public BossType Host { get; set; } = BossType.Bloonarius;
+    public int ApiVersion { get; set; } = CbcApi.Version;
+    public string MinCbcVersion { get; set; } = "";
+    public IReadOnlyList<int> TierHealth { get; set; } = [10, 20, 30, 40, 50];
+    public IReadOnlyList<int> EliteTierHealth { get; set; } = [10, 20, 30, 40, 50];
+    public IReadOnlyList<float> TierSpeed { get; set; } = [1f, 1f, 1f, 1f, 1f];
+    public IReadOnlyList<float> EliteTierSpeed { get; set; } = [1f, 1f, 1f, 1f, 1f];
+    public bool IsAvailable { get; set; } = true;
+    public double DifficultyWeight { get; set; } = 0.9;
+    public double SkullWeight { get; set; } = 0.25;
+    public int OwnSkulls { get; set; } = 3;
+    public int EliteOwnSkulls { get; set; } = 6;
+    public string SourceName { get; set; } = "Stub Mod";
+
+    public BossType? Registered { get; private set; }
+    public int ModelsToAdd { get; set; }
+    public bool ThrowOnModels { get; set; }
+    public Action<StubBoss>? OnModels { get; set; }
+
+    public void SetRegistered(BossType boss) => Registered = boss;
+
+    public int AddToGameModel(Il2CppAssets.Scripts.Models.GameModel gameModel)
+    {
+        OnModels?.Invoke(this);
+        if (ThrowOnModels) throw new InvalidOperationException("This boss can't make its models");
+        return ModelsToAdd;
+    }
+}
+
+/// <summary>
+/// What <see cref="BossApi"/> does with bosses that are good, broken or clash: a good one is added with everything it said,
+/// a broken one is refused with a message and never throws, and none of them stops the next. Each test has a list of its
+/// own, so none of it reaches the real one.
+/// </summary>
+public class BossApiRegistrationTest : CustomBossTest
+{
+    private const string CbcVersion = "2.17.0";
+
+    protected override IEnumerator Run()
+    {
+        // A good boss is added with its name, host, rating and availability, and is told its value
+        var registry = new BossRegistry();
+        var api = new BossApi(registry);
+        var good = new StubBoss {BossName = "Alpha", Host = BossType.Vortex, SourceName = "Alpha Mod"};
+        Assert(api.Register(good, CbcVersion), "A good boss is added");
+        var info = registry.Info("Alpha");
+        AssertNotNull(info, "It is on the list");
+        AssertEquals(good.Registered, info!.Id, "It was told its value");
+        AssertEquals(info.Host, BossType.Vortex, "Its host");
+        AssertEquals(info.Source, "Alpha Mod", "Its mod");
+        AssertEquals(info.Rating, new BossRating(0.9, 0.25, 3, 6), "Its rating");
+        AssertEquals(api.Find(info.Id), good, "Its definition is kept");
+        Assert(registry.IsAvailable(info.Id), "Available when it says so");
+        good.IsAvailable = false;
+        Assert(!registry.IsAvailable(info.Id), "Not available when it says no");
+
+        // The same boss again is the same boss, not a second one with a taken name
+        var count = registry.Ids.Length;
+        Assert(api.Register(good, CbcVersion), "The same boss twice is still added");
+        AssertEquals(registry.Ids.Length, count, "No second boss from the same instance");
+
+        // Broken bosses are refused, and none of them throws or stops the next
+        var broken = new (string What, StubBoss Boss)[]
+        {
+            ("a newer API than this CBC has", new StubBoss {BossName = "Newer", ApiVersion = CbcApi.Version + 1}),
+            ("API version 0", new StubBoss {BossName = "Zero", ApiVersion = 0}),
+            ("a CBC newer than this", new StubBoss {BossName = "Needy", MinCbcVersion = "99.0.0"}),
+            ("a lowest CBC that is no version", new StubBoss {BossName = "Odd", MinCbcVersion = "later"}),
+            ("a health table of 4", new StubBoss {BossName = "Short", TierHealth = [1, 2, 3, 4]}),
+            ("health 0", new StubBoss {BossName = "Zeroed", EliteTierHealth = [1, 2, 0, 4, 5]}),
+            ("no speed", new StubBoss {BossName = "Still", TierSpeed = [1, 1, 1, 0, 1]}),
+            ("a null table", new StubBoss {BossName = "Empty", TierHealth = null!}),
+            ("a name that ends with a digit", new StubBoss {BossName = "Spike2"}),
+            ("an empty name", new StubBoss {BossName = ""}),
+            ("a game boss's name", new StubBoss {BossName = "lych"}),
+            ("a taken name", new StubBoss {BossName = "ALPHA"}),
+            ("a host the game doesn't have", new StubBoss {BossName = "Hosted", Host = (BossType) 77}),
+        };
+        foreach (var (what, boss) in broken)
+        {
+            Assert(!api.Register(boss, CbcVersion), $"A boss with {what} is refused");
+            AssertEquals(boss.Registered, null, $"A boss with {what} is not told a value");
+        }
+
+        AssertEquals(registry.Ids.Length, count, "Nothing broken got on the list");
+
+        // A boss whose own code throws is refused too, wherever it throws
+        var throwing = new ThrowingBoss();
+        Assert(!api.Register(throwing, CbcVersion), "A boss that throws when asked its name is refused");
+        var late = new StubBoss {BossName = "Omega"};
+        Assert(api.Register(late, CbcVersion), "A good boss after the broken ones is still added");
+        Assert(registry.Info("Omega") != null, "Omega is on the list");
+
+        // Availability that throws is "no", not a crash
+        var shaky = new StubBoss {BossName = "Shaky"};
+        api.Register(new ShakyAvailability(shaky), CbcVersion);
+        var shakyInfo = registry.Info("Shaky");
+        AssertNotNull(shakyInfo, "Shaky is on the list");
+        Assert(!registry.IsAvailable(shakyInfo!.Id), "A check that throws means not available");
+        yield break;
+    }
+
+    /// <summary>A boss that throws the moment it is asked anything</summary>
+    private sealed class ThrowingBoss : IBossDefinition
+    {
+        private static T Throw<T>() => throw new InvalidOperationException("This boss throws");
+        public string BossName => Throw<string>();
+        public BossType Host => Throw<BossType>();
+        public int ApiVersion => Throw<int>();
+        public string MinCbcVersion => Throw<string>();
+        public IReadOnlyList<int> TierHealth => Throw<IReadOnlyList<int>>();
+        public IReadOnlyList<int> EliteTierHealth => Throw<IReadOnlyList<int>>();
+        public IReadOnlyList<float> TierSpeed => Throw<IReadOnlyList<float>>();
+        public IReadOnlyList<float> EliteTierSpeed => Throw<IReadOnlyList<float>>();
+        public bool IsAvailable => Throw<bool>();
+        public double DifficultyWeight => Throw<double>();
+        public double SkullWeight => Throw<double>();
+        public int OwnSkulls => Throw<int>();
+        public int EliteOwnSkulls => Throw<int>();
+        public string SourceName => Throw<string>();
+        public void SetRegistered(BossType boss) => Throw<int>();
+        public int AddToGameModel(Il2CppAssets.Scripts.Models.GameModel gameModel) => Throw<int>();
+    }
+
+    /// <summary>A good boss whose <c>IsAvailable</c> throws</summary>
+    private sealed class ShakyAvailability(StubBoss inner) : IBossDefinition
+    {
+        public string BossName => inner.BossName;
+        public BossType Host => inner.Host;
+        public int ApiVersion => inner.ApiVersion;
+        public string MinCbcVersion => inner.MinCbcVersion;
+        public IReadOnlyList<int> TierHealth => inner.TierHealth;
+        public IReadOnlyList<int> EliteTierHealth => inner.EliteTierHealth;
+        public IReadOnlyList<float> TierSpeed => inner.TierSpeed;
+        public IReadOnlyList<float> EliteTierSpeed => inner.EliteTierSpeed;
+        public bool IsAvailable => throw new InvalidOperationException("Can't tell");
+        public double DifficultyWeight => inner.DifficultyWeight;
+        public double SkullWeight => inner.SkullWeight;
+        public int OwnSkulls => inner.OwnSkulls;
+        public int EliteOwnSkulls => inner.EliteOwnSkulls;
+        public string SourceName => inner.SourceName;
+        public void SetRegistered(BossType boss) => inner.SetRegistered(boss);
+        public int AddToGameModel(Il2CppAssets.Scripts.Models.GameModel gameModel) => inner.AddToGameModel(gameModel);
+    }
+}
+
+/// <summary>
+/// The models of the bosses on a list: each boss is asked in name order, a boss that is off still gets its models (the
+/// Boss Creator reads them), and one that throws is skipped without stopping the others
+/// </summary>
+public class BossApiModelsTest : CustomBossTest
+{
+    protected override IEnumerator Run()
+    {
+        var api = new BossApi(new BossRegistry());
+        var asked = new List<string>();
+        var bravo = new StubBoss {BossName = "Bravo", ModelsToAdd = 4, IsAvailable = false, OnModels = boss => asked.Add(boss.BossName)};
+        var broken = new StubBoss {BossName = "Charlie", ThrowOnModels = true, OnModels = boss => asked.Add(boss.BossName)};
+        var alpha = new StubBoss {BossName = "Alpha", ModelsToAdd = 3, OnModels = boss => asked.Add(boss.BossName)};
+        foreach (var boss in new[] {bravo, broken, alpha}) Assert(api.Register(boss, "2.17.0"), $"{boss.BossName} is added");
+
+        var added = api.AddModelsTo(Il2CppAssets.Scripts.Unity.Game.instance.model);
+        AssertEquals(string.Join(",", asked), "Alpha,Bravo,Charlie", "Asked in name order, whatever the registration order");
+        AssertEquals(added, 7, "A boss that throws doesn't stop the others, and one that is off still gets its models");
+        yield break;
     }
 }
