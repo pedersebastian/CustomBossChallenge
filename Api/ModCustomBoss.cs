@@ -124,7 +124,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     /// <summary>
     /// A bloon from <see cref="OwnedBloonIds"/> leaked. Return true when the boss dealt with the leak itself (took cash,
-    /// say): the player then loses no lives for it. False, the default, leaves the leak as the game has it.
+    /// say): CBC then holds the player's lives up while the game processes the leak and puts them back, so the leak
+    /// can't end the game. False, the default, leaves the leak as the game has it.
     /// </summary>
     public virtual bool OnOwnedBloonLeaked(OwnedBloonContext context) => false;
 

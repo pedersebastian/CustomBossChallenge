@@ -178,7 +178,7 @@ boss costs one empty-list check.
 | `OnSpawn(BossTierContext)` | A tier of the boss spawned. Not for a game continued from a save with the boss already on the map: start what the boss needs from `OnTick` when it first sees `OwnBoss`. |
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, **not a defeat**. It doesn't count for the victory. This rule is for mod bosses only; the game's own are as they were. |
-| `OwnedBloonIds` + `OnOwnedBloonLeaked(OwnedBloonContext)` | The ids of the bloons the boss sends in besides its tiers. CBC leaves the host's boss skin off them, and asks the boss when one leaks. Return true when the boss dealt with it (took cash, say): the lives it would cost are held up and put back. |
+| `OwnedBloonIds` + `OnOwnedBloonLeaked(OwnedBloonContext)` | The ids of the bloons the boss sends in besides its tiers. CBC leaves the host's boss skin off them, and asks the boss when one leaks. Return true when the boss dealt with it (took cash, say): the lives are held up while the game processes the leak and put back, so it can't end the game. (Tested: the lives are put back and the boss is asked; that a real leak costs nothing is Gildebloon's own finding, docs/gildebloon.md.) |
 | `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss), or the player is back at the main menu. |
 
 - **One context object per hook**, not separate parameters, so a later version can add a field without changing the
@@ -189,8 +189,10 @@ boss costs one empty-list check.
   which is how Gildebloon's Skittish and the look's hit animation work.
 - **Every call is guarded.** An exception is logged once, with the boss's name and the hook, and stops neither the match nor
   the other bosses. Each boss's time per frame is kept in `UpdateTicks` under `Boss <name>`.
-- Gildebloon is ported: `Patches/GildebloonPatches.cs` is gone, its brain runs from `GildebloonBoss`'s hooks, and a guard
+- Gildebloon is ported: `Patches/GildebloonPatches.cs` is gone, its brain runs from `GildebloonBoss`'s hooks (the screens' patches, `ChallengePatches` and `RankedVictoryPatches`, wait for #372), and a guard
   test fails if a Harmony patch is named for it again.
 - Tests (`Tests/BossHooksTests.cs`): a counting stub gets the test boss's hooks through the `BossHooks.Override` seam, so a
   real game of the test boss runs through them without a second boss on the list: a whole game, hooks that throw, a leak,
   and a match without the boss.
+- **Random:** a tier the game picks at random is resolved before the game starts (`BossGameLauncher.Resolve`), so the hooks of
+  the boss it picked are in the match like any other.
