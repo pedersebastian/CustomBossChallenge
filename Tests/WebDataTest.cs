@@ -185,7 +185,7 @@ public class WebDataTest : CustomBossTest
                 ["skulls"] = new JArray((elite ? Gildebloon.EliteSkulls : Gildebloon.Skulls).Select(p => (object) p))
             }));
         }
-        bosses[BossList.GildebloonName] = gildebloon;
+        bosses[Config.Gildebloon.Name] = gildebloon;
 
         var defaults = DailyChallengeModel.CreateDefaultEditorModel();
         var maps = new JObject();

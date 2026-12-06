@@ -92,10 +92,10 @@ public static class TierBossMath
         ["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos", "Diamondback"];
 
     /// <summary>
-    /// The bosses that can be picked now, in the order the Boss Creator shows them: the game's, then Gildebloon when
-    /// it is on (<see cref="Experimental.GildebloonAvailable"/>)
+    /// The bosses that can be picked now, in the order the Boss Creator shows them: the game's, then the mod bosses that
+    /// are on (#363)
     /// </summary>
-    public static string[] Bosses => Experimental.GildebloonAvailable ? [..VanillaBosses, BossList.GildebloonName] : VanillaBosses;
+    public static string[] Bosses => BossList.Available.Select(BossList.Name).ToArray();
 
     /// <summary>
     /// What a tier can be stepped through: every boss that can be picked, then Random
@@ -103,9 +103,9 @@ public static class TierBossMath
     public static string[] Choices => [..Bosses, Random];
 
     /// <summary>
-    /// Every name a tier's token can have, Gildebloon included even when it is off, so a setup with it keeps it
+    /// Every name a tier's token can have, the mod bosses included even when they are off, so a setup with one keeps it
     /// </summary>
-    private static readonly string[] KnownChoices = [..VanillaBosses, BossList.GildebloonName, Random];
+    private static string[] KnownChoices => [..BossList.AllNames, Random];
 
     /// <summary>
     /// The tiers' bosses in <paramref name="list"/>, at most <see cref="TierMath.MaxTiers"/>. Unknown tokens follow

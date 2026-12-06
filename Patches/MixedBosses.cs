@@ -28,13 +28,13 @@ public static class MixedBosses
 
     /// <summary>
     /// The options of a custom game whose boss type has to be set before each tier: one with a boss per tier, or with
-    /// the mod's own Gildebloon, which the game only spawns when the type says so (#25)
+    /// a boss a mod added (#363), which the game only spawns when the type says so
     /// </summary>
     private static BossOptions? MixedOptions =>
         CustomBossState.IsActive && CustomBossState.ActiveOptions is { } options && SetsType(options) ? options : null;
 
     /// <summary>Whether the game's boss type is set per tier for these options</summary>
-    public static bool SetsType(BossOptions options) => options.Mixed || options.UsesGildebloon;
+    public static bool SetsType(BossOptions options) => options.Mixed || options.UsesModBoss;
 
     /// <summary>
     /// The tier whose boss the game should show now: the one alive, or else the next one to come

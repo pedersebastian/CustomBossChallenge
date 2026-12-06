@@ -296,13 +296,16 @@ public sealed record BossOptions
     public float[]? TierSkullPercents(int tier) => EntryOf(tier).SkullPercents ?? SkullPercents;
 
     /// <summary>
-    /// Whether the setup has the mod's own boss Gildebloon (#25) for itself or one of its tiers, which only plays when
-    /// it is on (<see cref="Experimental.GildebloonAvailable"/>)
+    /// Whether the setup has a boss a mod added (#363, Gildebloon is one) for itself or one of its tiers, which only
+    /// plays when that boss is on (<see cref="BossList.IsAvailable"/>)
     /// </summary>
     [JsonIgnore]
-    public bool UsesGildebloon =>
-        Boss == BossList.Gildebloon ||
-        System.Linq.Enumerable.Any(System.Linq.Enumerable.Range(1, TierMath.ClampTiers(Tiers)), tier => BossOf(tier).Boss == BossList.Gildebloon);
+    public bool UsesModBoss =>
+        BossList.IsModBoss(Boss) || Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossList.IsModBoss(BossOf(tier).Boss));
+
+    /// <summary>Whether the boss is the setup's boss or the boss of one of the tiers it plays</summary>
+    public bool Uses(BossType boss) =>
+        Boss == boss || Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossOf(tier).Boss == boss);
 
     /// <summary>Whether a tier will get a random boss when the game starts</summary>
     [JsonIgnore]

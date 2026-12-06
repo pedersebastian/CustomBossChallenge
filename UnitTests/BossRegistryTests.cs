@@ -1,0 +1,201 @@
+using System;
+using System.Linq;
+using CustomBossChallenge.Api;
+using CustomBossChallenge.Config;
+using Il2CppAssets.Scripts.Data.Boss;
+using Xunit;
+
+namespace CustomBossChallenge.UnitTests;
+
+/// <summary>
+/// The registry the boss API (#363) puts mod bosses in. Each test makes a registry of its own, so none depends on what
+/// the others, or the Gildebloon stub, registered in <see cref="BossRegistry.Default"/>.
+/// </summary>
+public sealed class BossRegistryTests
+{
+    [Fact]
+    public void A_new_registry_has_only_the_games_bosses()
+    {
+        var registry = new BossRegistry();
+        Assert.Equal(Enum.GetValues<BossType>(), registry.Ids);
+        Assert.All(registry.Infos, info => Assert.False(info.IsMod));
+        Assert.Equal("Lych", registry.Name(BossType.Lych));
+    }
+
+    [Fact]
+    public void A_mod_boss_gets_a_value_above_the_games_and_plays_as_its_host()
+    {
+        var registry = new BossRegistry();
+        var (info, problem) = registry.Register("Spike", BossType.Vortex);
+        Assert.Null(problem);
+        Assert.NotNull(info);
+        Assert.True((int) info.Id >= BossRegistry.FirstModId);
+        Assert.False(Enum.IsDefined(info.Id));
+        Assert.True(registry.IsMod(info.Id));
+        Assert.Equal(BossType.Vortex, registry.Host(info.Id));
+        Assert.True(registry.TryParse("spike", out var parsed));
+        Assert.Equal(info.Id, parsed);
+        Assert.False(registry.TryParse(((int) info.Id).ToString(), out _), "A number is not a name");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("1Spike")]
+    [InlineData("Spike2")]
+    [InlineData("Spike Boss")]
+    [InlineData("Spike-Boss")]
+    [InlineData("Æther")]
+    [InlineData("SpikeElite")]
+    [InlineData("spikeelite")]
+    [InlineData("Random")]
+    [InlineData("random")]
+    [InlineData("AVeryLongNameThatGoesOnAndOnAndOn")]
+    public void Names_that_would_break_ids_tokens_or_codes_are_refused(string? name)
+    {
+        Assert.NotNull(BossRegistry.NameProblem(name));
+        var registry = new BossRegistry();
+        var (info, problem) = registry.Register(name, BossType.Bloonarius);
+        Assert.Null(info);
+        Assert.NotNull(problem);
+        Assert.Equal(Enum.GetValues<BossType>().Length, registry.Ids.Length);
+    }
+
+    [Theory]
+    [InlineData("Spike")]
+    [InlineData("SpikeTwo")]
+    [InlineData("Spike2Two")]
+    [InlineData("Elite2Boss")]
+    public void Ordinary_names_are_fine(string name) => Assert.Null(BossRegistry.NameProblem(name));
+
+    [Fact]
+    public void A_name_that_is_taken_is_refused_in_any_case_and_the_first_boss_keeps_it()
+    {
+        var registry = new BossRegistry();
+        var (first, _) = registry.Register("Spike", BossType.Bloonarius, source: "Mod One");
+        var (second, problem) = registry.Register("SPIKE", BossType.Lych, source: "Mod Two");
+        Assert.Null(second);
+        Assert.Contains("Mod One", problem);
+        Assert.Equal(first!.Id, registry.Info("spike")!.Id);
+
+        var (lych, gameProblem) = registry.Register("lych", BossType.Lych);
+        Assert.Null(lych);
+        Assert.Contains("game's", gameProblem);
+    }
+
+    [Fact]
+    public void A_host_that_is_not_one_of_the_games_bosses_is_refused()
+    {
+        var (info, problem) = new BossRegistry().Register("Spike", (BossType) 77);
+        Assert.Null(info);
+        Assert.NotNull(problem);
+    }
+
+    [Fact]
+    public void Mod_bosses_are_listed_by_name_whatever_the_registration_order()
+    {
+        var one = new BossRegistry();
+        one.Register("Bravo", BossType.Bloonarius);
+        one.Register("Alpha", BossType.Bloonarius);
+        var two = new BossRegistry();
+        two.Register("Alpha", BossType.Bloonarius);
+        two.Register("Bravo", BossType.Bloonarius);
+
+        var expected = new[] {"Alpha", "Bravo"};
+        Assert.Equal(expected, one.Infos.Where(info => info.IsMod).Select(info => info.Name));
+        Assert.Equal(expected, two.Infos.Where(info => info.IsMod).Select(info => info.Name));
+        Assert.Equal(Enum.GetValues<BossType>(), one.Ids.Take(Enum.GetValues<BossType>().Length));
+    }
+
+    [Fact]
+    public void A_boss_is_available_when_it_says_so_and_a_check_that_throws_means_no()
+    {
+        var registry = new BossRegistry();
+        var on = true;
+        var (switched, _) = registry.Register("Switched", BossType.Bloonarius, () => on);
+        var (broken, _) = registry.Register("Broken", BossType.Bloonarius, () => throw new InvalidOperationException("no"));
+        Assert.True(registry.IsAvailable(switched!.Id));
+        on = false;
+        Assert.False(registry.IsAvailable(switched.Id));
+        Assert.True(registry.IsKnown(switched.Id), "A boss that is off is still known, so a setup with it is kept");
+        Assert.False(registry.IsAvailable(broken!.Id));
+        Assert.DoesNotContain(broken.Id, registry.Available());
+        Assert.Contains(BossType.Lych, registry.Available());
+    }
+
+    [Fact]
+    public void A_model_id_has_to_match_the_whole_boss_name()
+    {
+        var registry = new BossRegistry();
+        registry.Register("Lyc", BossType.Bloonarius);
+        registry.Register("Spike", BossType.Bloonarius);
+
+        var parsed = registry.ParseModelId("SpikeElite3");
+        Assert.Equal(("Spike", true, 3), (parsed!.Value.Boss.Name, parsed.Value.Elite, parsed.Value.Tier));
+        Assert.Equal("Spike", registry.ParseModelId("Spike1")!.Value.Boss.Name);
+        Assert.Equal("Lych", registry.ParseModelId("Lych3")!.Value.Boss.Name);
+        Assert.Null(registry.ParseModelId("Spike"));
+        Assert.Null(registry.ParseModelId("Spike0"));
+        Assert.Null(registry.ParseModelId("Spikes2"));
+        Assert.Null(registry.ParseModelId("3"));
+        Assert.Null(registry.ParseModelId(""));
+        Assert.Null(registry.ParseModelId(null));
+    }
+
+    [Fact]
+    public void A_boss_without_a_rating_counts_as_an_average_boss()
+    {
+        var registry = new BossRegistry();
+        var (average, _) = registry.Register("Plain", BossType.Bloonarius);
+        var (rated, _) = registry.Register("Hard", BossType.Bloonarius, rating: new BossRating(1, 0.3, 5, 8));
+        Assert.Equal(BossRating.Average, average!.Rating);
+        Assert.Equal(1, rated!.Rating!.Weight);
+    }
+
+    [Fact]
+    public void Nothing_stored_holds_a_value_that_changes_between_runs()
+    {
+        // The value a mod boss gets depends on the order the bosses register, so a code or a file with it would mean
+        // another boss next run. Everything stored goes by name.
+        var registry = new BossRegistry();
+        var (info, _) = registry.Register("Spike", BossType.Bloonarius);
+        Assert.Equal("Spike", registry.Name(info!.Id));
+        Assert.DoesNotContain(((int) info.Id).ToString(), BossOptions.BossIdOf(info.Id, true, 3));
+    }
+}
+
+public sealed class CbcApiTests
+{
+    [Fact]
+    public void A_boss_for_the_same_or_an_older_api_is_fine()
+    {
+        Assert.Null(CbcApi.Problem(CbcApi.Version, null, "2.17.0"));
+        Assert.Null(CbcApi.Problem(CbcApi.Version, "", "2.17.0"));
+        Assert.Null(CbcApi.Problem(CbcApi.Version, "2.17.0", "2.17.0"));
+        Assert.Null(CbcApi.Problem(CbcApi.Version, "2.16.9", "2.17.0"));
+    }
+
+    [Fact]
+    public void A_boss_for_a_newer_api_or_cbc_is_refused_with_a_message()
+    {
+        Assert.NotNull(CbcApi.Problem(CbcApi.Version + 1, null, "2.17.0"));
+        Assert.NotNull(CbcApi.Problem(0, null, "2.17.0"));
+        Assert.Contains("2.18.0", CbcApi.Problem(CbcApi.Version, "2.18.0", "2.17.0"));
+        Assert.NotNull(CbcApi.Problem(CbcApi.Version, "not a version", "2.17.0"));
+    }
+
+    [Fact]
+    public void Tables_need_five_good_numbers_each()
+    {
+        int[] health = [100, 200, 300, 400, 500];
+        float[] speed = [1, 1, 1, 1, 1];
+        Assert.Null(CbcApi.TablesProblem(health, health, speed, speed));
+        Assert.NotNull(CbcApi.TablesProblem(null, health, speed, speed));
+        Assert.NotNull(CbcApi.TablesProblem(health[..4], health, speed, speed));
+        Assert.NotNull(CbcApi.TablesProblem(health, [100, 200, 0, 400, 500], speed, speed));
+        Assert.NotNull(CbcApi.TablesProblem(health, health, [1, 1, 1, 1, 0], speed));
+        Assert.NotNull(CbcApi.TablesProblem(health, health, speed, [1, 1, float.NaN, 1, 1]));
+        Assert.NotNull(CbcApi.TablesProblem(health, health, speed, [1, 1, float.PositiveInfinity, 1, 1]));
+    }
+}

@@ -8,7 +8,7 @@ namespace CustomBossChallenge.Persistence;
 
 /// <summary>
 /// Writes enums as their names, like <see cref="StringEnumConverter"/>, and bosses by <see cref="BossList.Name"/>, so
-/// the mod's own Gildebloon is "Gildebloon" in files and codes instead of a number the game doesn't know (#25).
+/// a boss a mod added (#363) is its name in files and codes, never the number the mod gave it for this run.
 /// Reading takes the names of every boss the mod knows, and numbers as before.
 /// </summary>
 public sealed class BossNameConverter : StringEnumConverter
@@ -28,7 +28,7 @@ public sealed class BossNameConverter : StringEnumConverter
             return boss;
         }
 
-        // Gildebloon only goes by its name: its number is no boss, as it was before it existed
+        // A mod boss only goes by its name: a number is no mod boss, as before the API existed
         var read = base.ReadJson(reader, objectType, existingValue, serializer);
         return read is BossType number && BossList.IsModBoss(number) && reader.TokenType != JsonToken.String
             ? (BossType) (-1)

@@ -35,7 +35,8 @@ public class CustomBossChallenge : BloonsTD6Mod
         Menus.LanguageText.ListenForLanguage();
         Patches.ConflictReport.LogOnce();
         Visuals.TierLookApplier.Prepare();
-        Config.Gildebloon.Register(Il2CppAssets.Scripts.Unity.Game.instance.model);
+        Api.BossApi.Discover();
+        Api.BossApi.AddModels(Il2CppAssets.Scripts.Unity.Game.instance.model);
         // Loading from a bundle during a match crashes the game; at the main menu it works, like TierGlow's shader
         if (Config.Experimental.Gildebloon) Visuals.GildebloonLook.Load();
         Visuals.MysteryMapFx.Load();
@@ -127,7 +128,7 @@ public class CustomBossChallenge : BloonsTD6Mod
 
         CustomBossState.OnMatchStart();
         var options = CustomBossState.ActiveOptions!;
-        Config.Gildebloon.Register(result);
+        Api.BossApi.AddModels(result);
         var tiers = ExtraTiers.Add(result, options);
         // All Camo, All Regrow and All Fortified also for the bloons the bosses spawn, extra tiers included (#90)
         var spawned = SpawnedBloonModifiers.Apply(result, InGameData.CurrentGame?.dcModel?.bloonModifiers);
