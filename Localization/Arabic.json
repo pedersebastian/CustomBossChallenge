@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "مزارع موز مقفلة: {0}، لمدة {1} ث",
   "CustomBossChallenge-GildebloonSeizedFor": "مُصادَر: {0} ث",
   "CustomBossChallenge-CodeTooNew": "هذا الرمز من إصدار أحدث من Custom Boss Challenge. حدّث التعديل لتحميله.",
+  "CustomBossChallenge-ModBossMissing": "يحتوي هذا الإعداد على الزعيم {0}، وهو غير متاح. قد تكون الإضافة الخاصة به مفقودة أو متوقفة.",
   "CustomBossChallenge-PastEvents": "الأحداث السابقة",
   "CustomBossChallenge-PastEventsInfo": "العب أحداث الزعماء الرسمية مرة أخرى بقواعدها الخاصة: الخريطة والوضع والمال والأرواح والأبراج ومعدّلات البالونات والزعيم، عادي أو Elite. يعرض «تصفّح الأحداث» كل حدث زعيم منذ 2021؛ ابحث بالاسم أو الخريطة أو الوضع، أو اختر زعيمًا أو سنة أو وضعًا. تُنزَّل الأحداث الجديدة عند بدء اللعبة، ما لم يُوقَف ذلك في إعدادات التعديل.",
   "CustomBossChallenge-BrowsePastEvents": "تصفّح الأحداث ({0})",

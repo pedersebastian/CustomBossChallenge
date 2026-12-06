@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "{0} Banana Farms locked for {1} s",
   "CustomBossChallenge-GildebloonSeizedFor": "Repossessed: {0} s",
   "CustomBossChallenge-CodeTooNew": "This code comes from a newer version of Custom Boss Challenge. Update the mod to load it.",
+  "CustomBossChallenge-ModBossMissing": "This setup has the boss {0}, which isn't available. Its mod may be missing or switched off.",
   "CustomBossChallenge-PastEvents": "Past Events",
   "CustomBossChallenge-PastEventsInfo": "Play the official boss events again with their own rules: the map, mode, cash, lives, towers and the bloon and boss modifiers, normal or Elite. Browse lists every boss event since 2021; search by name, map or mode, or pick a boss, year or mode. New events are downloaded when the game starts, unless that is turned off in the mod's settings.",
   "CustomBossChallenge-BrowsePastEvents": "Browse Events ({0})",

@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "{0} fattorie di banane bloccate per {1} s",
   "CustomBossChallenge-GildebloonSeizedFor": "Pignorata: {0} s",
   "CustomBossChallenge-CodeTooNew": "Questo codice proviene da una versione più recente di Custom Boss Challenge. Aggiorna la mod per caricarlo.",
+  "CustomBossChallenge-ModBossMissing": "Questa configurazione ha il boss {0}, che non è disponibile. La sua mod potrebbe mancare o essere disattivata.",
   "CustomBossChallenge-PastEvents": "Eventi passati",
   "CustomBossChallenge-PastEventsInfo": "Rigioca gli eventi boss ufficiali con le loro regole: mappa, modalità, soldi, vite, torri e i modificatori di bloon e boss, normale o Elite. Sfoglia elenca ogni evento boss dal 2021; cerca per nome, mappa o modalità, oppure scegli un boss, un anno o una modalità. I nuovi eventi vengono scaricati all'avvio del gioco, a meno che non sia disattivato nelle impostazioni della mod.",
   "CustomBossChallenge-BrowsePastEvents": "Sfoglia eventi ({0})",

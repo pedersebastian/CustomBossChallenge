@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "{0} Bananenfarmen für {1} s gesperrt",
   "CustomBossChallenge-GildebloonSeizedFor": "Gepfändet: {0} s",
   "CustomBossChallenge-CodeTooNew": "Dieser Code stammt aus einer neueren Version von Custom Boss Challenge. Aktualisiere die Mod, um ihn zu laden.",
+  "CustomBossChallenge-ModBossMissing": "Dieses Setup enthält den Boss {0}, der nicht verfügbar ist. Sein Mod fehlt oder ist ausgeschaltet.",
   "CustomBossChallenge-PastEvents": "Vergangene Events",
   "CustomBossChallenge-PastEventsInfo": "Spiele die offiziellen Boss-Events noch einmal mit ihren eigenen Regeln: Karte, Modus, Geld, Leben, Türme sowie Bloon- und Boss-Modifikatoren, normal oder Elite. Durchsuchen zeigt jedes Boss-Event seit 2021; suche nach Name, Karte oder Modus oder wähle einen Boss, ein Jahr oder einen Modus. Neue Events werden beim Spielstart heruntergeladen, außer das ist in den Einstellungen der Mod ausgeschaltet.",
   "CustomBossChallenge-BrowsePastEvents": "Events durchsuchen ({0})",

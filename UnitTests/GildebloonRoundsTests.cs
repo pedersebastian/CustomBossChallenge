@@ -19,7 +19,7 @@ public class GildebloonRoundsTests
     private static readonly JObject Rbe = JObject.Parse(File.ReadAllText(Path.Combine(Root, "tools", "data", "bloonrbe.json")));
     private static readonly IReadOnlyList<ChimpsRoundSet.Round> Defaults =
         ChimpsRoundSet.Parse(File.ReadAllText(Path.Combine(Root, "tools", "data", "defaultroundset.json")));
-    private static readonly IReadOnlyList<ChimpsRoundSet.Round> Rounds = ChimpsRoundSet.Rounds(BossOptions.GildebloonRoundSet);
+    private static readonly IReadOnlyList<ChimpsRoundSet.Round> Rounds = ChimpsRoundSet.Rounds("gildebloon");
 
     private static string FindRoot()
     {

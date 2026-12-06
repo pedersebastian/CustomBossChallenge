@@ -198,4 +198,66 @@ public sealed class CbcApiTests
         Assert.NotNull(CbcApi.TablesProblem(health, health, speed, [1, 1, float.NaN, 1, 1]));
         Assert.NotNull(CbcApi.TablesProblem(health, health, speed, [1, 1, float.PositiveInfinity, 1, 1]));
     }
+
+    [Fact]
+    public void A_name_that_is_a_round_set_of_CBCs_own_is_refused()
+    {
+        Assert.True(BossOptions.IsChimpsEventRoundSet("chimpsboss"));
+        Assert.NotNull(BossRegistry.NameProblem("ChimpsBoss"));
+        Assert.Null(BossRegistry.NameProblem("Gildebloon"));
+    }
+
+    [Fact]
+    public void Random_picks_a_boss_as_often_as_its_weight_and_the_lists_have_it_once()
+    {
+        var registry = new BossRegistry();
+        var (heavy, _) = registry.Register("Heavy", BossType.Lych, randomWeight: 3);
+        var (off, _) = registry.Register("Quiet", BossType.Lych, randomWeight: 0);
+        var (huge, _) = registry.Register("Huge", BossType.Lych, randomWeight: 1000);
+
+        var pool = registry.RandomPool();
+        Assert.Equal(3, pool.Count(boss => boss == heavy!.Id));
+        Assert.DoesNotContain(off!.Id, pool);
+        Assert.Equal(BossRegistry.MaxRandomWeight, pool.Count(boss => boss == huge!.Id));
+        Assert.All(registry.Vanilla, boss => Assert.Single(pool, boss));
+        Assert.Single(registry.Available(), off.Id);
+    }
+
+    [Fact]
+    public void A_boss_that_is_not_available_is_not_in_the_random_pool()
+    {
+        var registry = new BossRegistry();
+        var (gone, _) = registry.Register("Gone", BossType.Lych, () => false, randomWeight: 5);
+        Assert.DoesNotContain(gone!.Id, registry.RandomPool());
+    }
+
+    [Fact]
+    public void A_boss_with_rounds_has_a_round_set_of_its_name_and_one_without_plays_its_hosts()
+    {
+        var registry = new BossRegistry();
+        var rounds = "{\"rounds\":[]}";
+        var (own, _) = registry.Register("Mine", BossType.Lych, roundSetJson: () => rounds);
+        var (plain, _) = registry.Register("Plain", BossType.Vortex);
+        var (broken, _) = registry.Register("Broken", BossType.Vortex, roundSetJson: () => throw new InvalidOperationException());
+
+        Assert.Same(own, registry.BossWithRoundSet("mine"));
+        Assert.Null(registry.BossWithRoundSet("Mine"));
+        Assert.Null(registry.BossWithRoundSet("plain"));
+        Assert.Null(registry.BossWithRoundSet("broken"));
+        Assert.Null(registry.BossWithRoundSet("lych"));
+        Assert.Equal(rounds, registry.RoundSetJsonOf(own!.Id));
+        Assert.Null(registry.RoundSetJsonOf(plain!.Id));
+        Assert.Null(registry.RoundSetJsonOf(broken!.Id));
+    }
+
+    [Fact]
+    public void The_rounds_are_asked_for_when_they_are_needed()
+    {
+        var registry = new BossRegistry();
+        var rounds = "one";
+        var (own, _) = registry.Register("Late", BossType.Lych, roundSetJson: () => rounds);
+        Assert.Equal("one", registry.RoundSetJsonOf(own!.Id));
+        rounds = "two";
+        Assert.Equal("two", registry.RoundSetJsonOf(own.Id));
+    }
 }

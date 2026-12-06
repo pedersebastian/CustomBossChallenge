@@ -1,3 +1,4 @@
+using CustomBossChallenge.Menus;
 using System.Collections.Generic;
 using System.Linq;
 using CustomBossChallenge.Api;
@@ -26,6 +27,23 @@ public sealed class GildebloonBoss : ModCustomBoss
 
     /// <summary>On while it is switched on in the code and wanted in Mod Settings (<see cref="Experimental"/>)</summary>
     public override bool IsAvailable => Experimental.GildebloonAvailable;
+
+    /// <summary>Its own rounds, the Gold Rush set that is built into the mod for now</summary>
+    public override string? RoundSetJson => ReadRounds();
+
+    private static string? ReadRounds()
+    {
+        using var stream = typeof(GildebloonBoss).Assembly.GetManifestResourceStream(ChimpsRoundSet.ResourceName(Gildebloon.Name.ToLowerInvariant()));
+        if (stream == null) return null;
+        using var reader = new System.IO.StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>Off in Mod Settings, or not in this version at all, which reads like a code from a newer version</summary>
+    public override string? SetupProblem(BossOptions options) =>
+        Experimental.GildebloonAvailable ? null
+        : Experimental.Gildebloon ? Menus.Texts.GildebloonOff.T()
+        : Menus.Texts.CodeTooNew.T();
 
     // It takes cash, freezes towers and locks farms: as hard as Lych, whose abilities take buffs away. Each skull is a
     // Repossession, a bigger share of the cash each time.

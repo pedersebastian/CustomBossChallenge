@@ -7,6 +7,7 @@ using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using CustomBossChallenge.Persistence;
+using Il2CppAssets.Scripts.Data;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
@@ -111,6 +112,62 @@ public class BossApiRegistryTest : BossApiTest
 }
 
 /// <summary>
+/// The rounds a boss mod brings (#371), without playing a match: a boss with no rounds of its own plays its host's, one
+/// with rounds has a set called by its name that goes into the match's rounds as CBC's own sets do, and Apopalypse's
+/// random rounds stay as they are. The rounds are given by a stand-in definition for the test boss, which has none.
+/// </summary>
+public class BossApiRoundsTest : BossApiTest
+{
+    private const string Json = "{\"rounds\":[{\"roundNumber\":1,\"addToRound\":false,\"bloonGroups\":" +
+                                "[{\"bloon\":\"Blue\",\"count\":7,\"start\":0,\"duration\":3}]}]}";
+
+    protected override IEnumerator RunOn()
+    {
+        var boss = TestBoss;
+        var name = TestBossName.ToLowerInvariant();
+
+        // No rounds of its own: the host's set, and nothing of the boss's own is a round set
+        AssertEquals(BossOptions.BossEventRoundSet(boss), "bloonarius", "A boss without rounds plays its host's");
+        Assert(!BossOptions.IsModRoundSet(name), "It has no round set of its own");
+
+        var own = new StubBoss {BossName = TestBossName, RoundSetJson = Json};
+        BossApi.Default.DefinitionOverride = asked => asked == boss ? own : null;
+        try
+        {
+            AssertEquals(BossOptions.BossEventRoundSet(boss), name, "A boss with rounds plays its own");
+            Assert(BossOptions.IsModRoundSet(name), "Its set is one of the mod's");
+            AssertEquals(BossOptions.EventRoundSet(boss, BossOptions.ChimpsMode), "chimpsboss", "CHIMPS has its own rounds");
+            AssertEquals(BossOptions.EventRoundSet(boss, BossOptions.ChimpsMode, ChimpsRounds.Own), name, "Own rounds in CHIMPS when asked");
+            var options = new BossOptions {Boss = boss, BossEventRounds = true};
+            Assert(!options.UsesBossEventRoundsIn(BossOptions.ApopalypseMode), "Apopalypse keeps its random rounds");
+
+            var read = ChimpsRoundSet.Rounds(name);
+            AssertEquals(read.Count, 1, "The boss's rounds are read");
+            AssertEquals(read[0].Groups[0].Bloon, "Blue", "Its bloon");
+
+            var normal = GameData.Instance.RoundSetByName("DefaultRoundSet").rounds;
+            var rounds = BossEventRounds.ChimpsRounds(normal, name);
+            AssertEquals(rounds.Length, normal.Length, "The match keeps its length");
+            AssertEquals(rounds[0].groups.Length, 1, "Round 1 is the boss's");
+            AssertEquals(rounds[0].groups[0].bloon, "Blue", "With the boss's bloon");
+            AssertEquals(rounds[0].groups[0].count, 7, "And its count");
+            Assert(rounds[1] == normal[1], "Round 2 is the game's own");
+
+            // What the boss gives is asked again, not kept from the first time
+            own.RoundSetJson = Json.Replace("\"Blue\"", "\"Green\"");
+            AssertEquals(ChimpsRoundSet.Rounds(name)[0].Groups[0].Bloon, "Green", "Changed rounds are read again");
+        }
+        finally
+        {
+            BossApi.Default.DefinitionOverride = null;
+        }
+
+        AssertEquals(BossOptions.BossEventRoundSet(boss), "bloonarius", "Back to the host's rounds");
+        yield break;
+    }
+}
+
+/// <summary>
 /// A setup with the test boss: read and written by name in codes, files and per-tier lists, kept while the boss is off,
 /// and Random never gives a number
 /// </summary>
@@ -178,6 +235,13 @@ internal sealed class StubBoss : IBossDefinition
     public int OwnSkulls { get; set; } = 3;
     public int EliteOwnSkulls { get; set; } = 6;
     public string SourceName { get; set; } = "Stub Mod";
+    public string? RoundSetJson { get; set; }
+    public string? Problem { get; set; }
+    public bool ThrowOnSetup { get; set; }
+    public int RandomWeight { get; set; } = 1;
+
+    public string? SetupProblem(BossOptions options) =>
+        ThrowOnSetup ? throw new InvalidOperationException("This boss can't check a setup") : Problem;
 
     public BossType? Registered { get; private set; }
     public int ModelsToAdd { get; set; }
@@ -264,6 +328,38 @@ public class BossApiRegistrationTest : CustomBossTest
         var shakyInfo = registry.Info("Shaky");
         AssertNotNull(shakyInfo, "Shaky is on the list");
         Assert(!registry.IsAvailable(shakyInfo!.Id), "A check that throws means not available");
+
+        // Rounds: a set that can't be read refuses the boss, a good one is the boss's own and is asked for when needed
+        var good2 = new StubBoss {BossName = "Rounded", RoundSetJson = "{\"rounds\":[{\"roundNumber\":1,\"bloonGroups\":[{\"bloon\":\"Red\",\"count\":1,\"start\":0,\"duration\":0}]}]}"};
+        Assert(api.Register(good2, CbcVersion), "A boss with rounds is added");
+        AssertNotNull(registry.BossWithRoundSet("rounded"), "Its round set is its own");
+        Assert(!api.Register(new StubBoss {BossName = "Garbled", RoundSetJson = "not json"}, CbcVersion), "Unreadable rounds refuse the boss");
+        Assert(!api.Register(new StubBoss {BossName = "Hollow", RoundSetJson = "{\"rounds\":[]}"}, CbcVersion), "A set without rounds refuses the boss");
+        Assert(registry.Info("Garbled") == null && registry.Info("Hollow") == null, "Neither is on the list");
+
+        // Random: the weight is passed on, and 0 keeps the boss out
+        var heavy = new StubBoss {BossName = "Heavy", RandomWeight = 4};
+        var quiet = new StubBoss {BossName = "Quiet", RandomWeight = 0};
+        api.Register(heavy, CbcVersion);
+        api.Register(quiet, CbcVersion);
+        AssertEquals(registry.RandomPool().Count(boss => boss == heavy.Registered), 4, "Weight 4 is four tickets");
+        Assert(!registry.RandomPool().Contains(quiet.Registered!.Value), "Weight 0 is out of Random");
+
+        // Problems: a boss that is off, or says its setup has a problem, or throws, stops the setup; others don't
+        var checkApi = new BossApi(new BossRegistry());
+        var plain = new StubBoss {BossName = "Plain"};
+        var fussy = new StubBoss {BossName = "Fussy", Problem = "No Fussy on a Sunday"};
+        var off = new StubBoss {BossName = "Offline", IsAvailable = false};
+        var offOwn = new StubBoss {BossName = "Offown", IsAvailable = false, Problem = "Offown is switched off"};
+        var thrower = new StubBoss {BossName = "Thrower", ThrowOnSetup = true};
+        foreach (var boss in new[] {plain, fussy, off, offOwn, thrower}) checkApi.Register(boss, CbcVersion);
+        BossOptions With(StubBoss boss) => new() {Boss = boss.Registered!.Value};
+        AssertEquals(checkApi.Problem(new BossOptions {Boss = BossType.Lych}), null, "A game boss has no problem");
+        AssertEquals(checkApi.Problem(With(plain)), null, "A boss with nothing to say has no problem");
+        AssertEquals(checkApi.Problem(With(fussy)), "No Fussy on a Sunday", "Its own problem");
+        Assert(checkApi.Problem(With(off))?.Contains("Offline") == true, "A boss that is off gets the general text with its name");
+        AssertEquals(checkApi.Problem(With(offOwn)), "Offown is switched off", "A boss that is off says so in its own words");
+        Assert(checkApi.Problem(With(thrower)) != null, "A check that throws blocks the setup");
         yield break;
     }
 

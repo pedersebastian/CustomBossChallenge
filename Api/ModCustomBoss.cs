@@ -74,6 +74,31 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     public virtual int EliteOwnSkulls => BossRating.Average.EliteSkulls;
 
+    // ---- Rounds, problems and Random (#371) ----
+
+    /// <summary>
+    /// The boss's own rounds, in the game's round set JSON format (CBC's Config/RoundSets/*.json show it): a boss mod keeps
+    /// the file as an embedded resource of its own DLL and returns its text here. It is used wherever the game would use
+    /// the host's boss event rounds: normal and CHIMPS (with <c>ChimpsRounds.Own</c>); the CHIMPS events' own rounds and
+    /// Apopalypse's random rounds are as they are. Null, the default, plays the host's rounds. It is read when the boss
+    /// is added (a set that can't be read refuses the boss) and when the rounds are needed.
+    /// </summary>
+    public virtual string? RoundSetJson => null;
+
+    /// <summary>
+    /// What is wrong with a setup that has this boss, as text for the player, or null. Asked for whether or not the boss is
+    /// available: when it isn't, what this says is what the player is told, and CBC says that the boss isn't available if
+    /// this has nothing. When the boss is available it is what makes a setup unplayable. A problem check that throws
+    /// blocks the setup too.
+    /// </summary>
+    public virtual string? SetupProblem(BossOptions options) => null;
+
+    /// <summary>
+    /// How often Random picks this boss for a game or a tier, next to the game's bosses at 1. 0 keeps the boss out of
+    /// Random; the most is <see cref="BossRegistry.MaxRandomWeight"/>. The pickers still list the boss once.
+    /// </summary>
+    public virtual int RandomWeight => 1;
+
     // ---- Hooks (#370). All optional, and only called in a match that has the boss in it. Every call is guarded: an
     // exception is logged once, with the boss's name, and neither stops the match nor the other bosses. There is no hook
     // for damage: the game crashes when it is patched. A hit is the health the boss lost since the last frame, which

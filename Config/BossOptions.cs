@@ -137,21 +137,21 @@ public sealed record BossOptions
 
     /// <summary>
     /// The name of a boss's own round set, the same for Elite: in the game's mergeable round sets for the game's bosses,
-    /// e.g. "bloonarius", and the mod's own Gold Rush rounds for Gildebloon (<see cref="GildebloonRoundSet"/>)
+    /// e.g. "bloonarius". A mod boss with a round set of its own (<c>ModCustomBoss.RoundSetJson</c>) has it under its
+    /// name in lower case, which the game doesn't have: <see cref="IsModRoundSet"/>. One without plays its host's.
     /// </summary>
-    public static string BossEventRoundSet(BossType boss) => BossList.Name(boss).ToLowerInvariant();
-
-    /// <summary>
-    /// Gildebloon's own rounds, "Gold Rush" (#25): all 140 rounds, made by tools/make-gildebloon-rounds.py. The game
-    /// doesn't have them, the mod brings them (<see cref="ChimpsRoundSet"/>).
-    /// </summary>
-    public const string GildebloonRoundSet = "gildebloon";
+    public static string BossEventRoundSet(BossType boss)
+    {
+        var name = BossList.Name(boss).ToLowerInvariant();
+        if (!BossList.IsModBoss(boss) || BossRegistry.Default.BossWithRoundSet(name) != null) return name;
+        return BossList.Name(BossList.Host(boss)).ToLowerInvariant();
+    }
 
     /// <summary>
     /// Whether <paramref name="name"/> is a round set the mod brings itself, which the game can't merge: the CHIMPS
-    /// boss events' and Gildebloon's
+    /// boss events' and a mod boss's own
     /// </summary>
-    public static bool IsModRoundSet(string? name) => IsChimpsEventRoundSet(name) || name == GildebloonRoundSet;
+    public static bool IsModRoundSet(string? name) => IsChimpsEventRoundSet(name) || BossRegistry.Default.BossWithRoundSet(name) != null;
 
     /// <summary>The game mode of CHIMPS in the game's challenge models</summary>
     public const string ChimpsMode = "Clicks";

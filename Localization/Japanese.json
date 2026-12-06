@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "バナナファーム {0} 基を {1} 秒間ロック",
   "CustomBossChallenge-GildebloonSeizedFor": "差し押さえ中: {0} 秒",
   "CustomBossChallenge-CodeTooNew": "このコードは Custom Boss Challenge の新しいバージョンのものです。読み込むには MOD を更新してください。",
+  "CustomBossChallenge-ModBossMissing": "この設定にはボス {0} が含まれていますが、利用できません。そのMODがないか、オフになっている可能性があります。",
   "CustomBossChallenge-PastEvents": "過去のイベント",
   "CustomBossChallenge-PastEventsInfo": "公式のボスイベントを、そのイベント自身のルールでもう一度プレイできます：マップ、モード、所持金、ライフ、タワー、ブルーンとボスの補正、ノーマルまたはエリート。「イベントを見る」で2021年以降のすべてのボスイベントを一覧表示します。名前・マップ・モードで検索するか、ボス・年・モードでフィルターできます。新しいイベントはゲーム起動時にダウンロードされます（MOD設定でオフにできます）。",
   "CustomBossChallenge-BrowsePastEvents": "イベントを見る（{0}）",

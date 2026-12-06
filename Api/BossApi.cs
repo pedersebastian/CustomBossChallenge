@@ -4,6 +4,7 @@ using System.Linq;
 using BTD_Mod_Helper;
 using BTD_Mod_Helper.Api;
 using CustomBossChallenge.Config;
+using CustomBossChallenge.Menus;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
 
@@ -24,6 +25,12 @@ internal sealed class BossApi
     private readonly HashSet<IBossDefinition> seen = new(ReferenceEqualityComparer.Instance);
 
     public BossApi(BossRegistry registry) => this.registry = registry;
+
+    /// <summary>
+    /// Tests only: a definition to ask in place of the one a boss was added with, so a stub can give a real boss's game its
+    /// own rounds, problems and weight without a boss of its own on the list. Put back to null afterwards.
+    /// </summary>
+    internal Func<BossType, IBossDefinition?>? DefinitionOverride { get; set; }
 
     /// <summary>
     /// Adds every boss Mod Helper has found. Mod Helper calls <c>Register()</c> of each when it registers its content,
@@ -69,7 +76,15 @@ internal sealed class BossApi
             if (problem == null)
             {
                 var rating = new BossRating(boss.DifficultyWeight, boss.SkullWeight, boss.OwnSkulls, boss.EliteOwnSkulls);
-                (info, problem) = registry.Register(name, boss.Host, () => boss.IsAvailable, source, rating, boss);
+                // A round set that can't be read refuses the boss: it would fail in a match, which is worse
+                if (boss.RoundSetJson is { } rounds) problem = RoundsProblem(rounds);
+                if (problem == null)
+                {
+                    var id = default(BossType);
+                    (info, problem) = registry.Register(name, boss.Host, () => Ask(id, boss).IsAvailable, source, rating, boss,
+                        () => Ask(id, boss).RoundSetJson, boss.RandomWeight);
+                    if (info != null) id = info.Id;
+                }
             }
 
             if (info == null)
@@ -90,7 +105,55 @@ internal sealed class BossApi
         }
     }
 
-    internal IBossDefinition? Find(BossType boss) => definitions.GetValueOrDefault(boss);
+    internal IBossDefinition? Find(BossType boss) => DefinitionOverride?.Invoke(boss) ?? definitions.GetValueOrDefault(boss);
+
+    /// <summary>The definition to ask about <paramref name="id"/> (<paramref name="added"/>, unless a test swapped it)</summary>
+    private IBossDefinition Ask(BossType id, IBossDefinition added) => DefinitionOverride?.Invoke(id) ?? added;
+
+    private static string? RoundsProblem(string json)
+    {
+        try
+        {
+            var rounds = ChimpsRoundSet.Parse(json);
+            return rounds.Count == 0 ? "its round set has no rounds" : null;
+        }
+        catch (Exception e)
+        {
+            return $"its round set can't be read: {e.Message}";
+        }
+    }
+
+    /// <summary>
+    /// What stops the setup being played because of the mod bosses it has, or null: a boss that isn't available stops it
+    /// (with the boss's own text when it has one), and so does a problem the boss gives with its own check. One whose check
+    /// throws stops it too, and is logged.
+    /// </summary>
+    internal static string? ProblemOf(BossOptions options) => Default.Problem(options);
+
+    internal string? Problem(BossOptions options)
+    {
+        foreach (var boss in registry.Ids)
+        {
+            if (!registry.IsMod(boss) || !options.Uses(boss)) continue;
+
+            var name = registry.Name(boss);
+            string? own;
+            try
+            {
+                own = Find(boss)?.SetupProblem(options);
+            }
+            catch (Exception e)
+            {
+                ModHelper.Warning<CustomBossChallenge>($"The setup check of the boss {name} failed: {e}");
+                return Menus.Texts.ModBossMissing.T(name);
+            }
+
+            if (!registry.IsAvailable(boss)) return own ?? Menus.Texts.ModBossMissing.T(name);
+            if (own != null) return own;
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Adds the models of every boss to a game model, whether or not it can be picked now: the Boss Creator reads the

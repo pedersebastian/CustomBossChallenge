@@ -27,6 +27,9 @@ public static class BossList
     /// <summary>The bosses that can be picked and played now: the game's, and the mod bosses that say they can</summary>
     public static BossType[] Available => Registry.Available();
 
+    /// <summary>What Random draws a boss from: <see cref="Available"/>, each as often as its weight. Only for drawing.</summary>
+    public static BossType[] RandomPool => Registry.RandomPool();
+
     /// <summary>
     /// The game boss that stands in for a mod boss wherever the game needs one of its own: its boss data, the boss
     /// event rounds. Gildebloon is made from Bloonarius, which has no boss panel of its own.

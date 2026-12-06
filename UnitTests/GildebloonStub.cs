@@ -20,7 +20,16 @@ internal static class GildebloonStub
     internal static void Register()
     {
         var (info, problem) = BossRegistry.Default.Register(Name, BossType.Bloonarius, () => Experimental.GildebloonAvailable,
-            "the unit tests", new BossRating(0.75, 0.2, 4, 7));
+            "the unit tests", new BossRating(0.75, 0.2, 4, 7), null, OwnRounds);
         Boss = info?.Id ?? throw new System.InvalidOperationException($"Gildebloon is not registered: {problem}");
+    }
+
+    /// <summary>What the mod's GildebloonBoss gives as its rounds: the file the mod brings</summary>
+    private static string? OwnRounds()
+    {
+        using var stream = typeof(ChimpsRoundSet).Assembly.GetManifestResourceStream(ChimpsRoundSet.ResourceName("gildebloon"));
+        if (stream == null) return null;
+        using var reader = new System.IO.StreamReader(stream);
+        return reader.ReadToEnd();
     }
 }

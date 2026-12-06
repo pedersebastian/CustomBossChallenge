@@ -98,6 +98,7 @@
   "CustomBossChallenge-GildebloonFarmsLocked": "{0} banaanifarmia lukittu {1} s ajaksi",
   "CustomBossChallenge-GildebloonSeizedFor": "Ulosmitattu: {0} s",
   "CustomBossChallenge-CodeTooNew": "Tämä koodi on Custom Boss Challengen uudemmasta versiosta. Päivitä modi ladataksesi sen.",
+  "CustomBossChallenge-ModBossMissing": "Tässä asetelmassa on pomo {0}, joka ei ole käytettävissä. Sen modi voi puuttua tai olla pois päältä.",
   "CustomBossChallenge-PastEvents": "Menneet tapahtumat",
   "CustomBossChallenge-PastEventsInfo": "Pelaa virallisia pomotapahtumia uudelleen niiden omilla säännöillä: kartta, tila, rahat, elämät, tornit sekä bloon- ja pomomuuttujat, normaali tai Elite. Selaa näyttää kaikki pomotapahtumat vuodesta 2021; hae nimellä, kartalla tai tilalla tai valitse pomo, vuosi tai tila. Uudet tapahtumat ladataan pelin käynnistyessä, ellei sitä ole kytketty pois modin asetuksista.",
   "CustomBossChallenge-BrowsePastEvents": "Selaa tapahtumia ({0})",

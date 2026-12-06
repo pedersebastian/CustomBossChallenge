@@ -130,7 +130,7 @@ public static partial class BossRandomizer
                 continue;
             }
 
-            var others = TierBossMath.Bosses.Where(boss => boss != previous).ToArray();
+            var others = TierBossMath.RandomBosses.Where(boss => boss != previous).ToArray();
             var boss = previous != null && Chance(SameBossChance) ? previous : others[Random.Next(others.Length)];
             tiers.Add(values with {Boss = boss});
             previous = boss;

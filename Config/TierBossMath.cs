@@ -97,6 +97,9 @@ public static class TierBossMath
     /// </summary>
     public static string[] Bosses => BossList.Available.Select(BossList.Name).ToArray();
 
+    /// <summary>The names Random draws from: <see cref="Bosses"/>, each as often as its weight (more than once only for a mod boss)</summary>
+    public static string[] RandomBosses => BossList.RandomPool.Select(BossList.Name).ToArray();
+
     /// <summary>
     /// What a tier can be stepped through: every boss that can be picked, then Random
     /// </summary>
@@ -265,7 +268,7 @@ public static class TierBossMath
             var entry = tier <= parsed.Length ? parsed[tier - 1] : missing;
             if (entry.FollowsSetup) return entry with {Boss = setupBoss, Elite = setupElite};
             if (!entry.IsRandom) return entry;
-            var bosses = Bosses;
+            var bosses = RandomBosses;
             return entry with {Boss = bosses[Math.Clamp(pick(bosses.Length), 0, bosses.Length - 1)]};
         });
         return string.Join(",", resolved.Select(tier => tier.ToString()));

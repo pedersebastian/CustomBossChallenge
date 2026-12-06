@@ -61,7 +61,7 @@ public static class BossMode
     public static void Enter()
     {
         // A last setup with Gildebloon while it is off starts from the defaults; the file keeps it for later (#25)
-        if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.GildebloonProblem(options) != null)
+        if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.ModBossProblem(options) != null)
         {
             options = BossOptions.NewSetup;
             dcm = DefaultDcm(options);
