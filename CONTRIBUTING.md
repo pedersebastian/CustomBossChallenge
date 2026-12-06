@@ -399,6 +399,18 @@ postfix still runs when one of them skips the method, so another mod can't switc
 value before or after us. Outside of tests, the mod logs a warning at startup when another mod patches one of the
 guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
 
+## The boss API branch
+
+While the API for boss mods is built (#363), the work goes into the long-lived branch `boss-api`, which starts from Gildebloon's
+branch, and not into `master`: Gildebloon's assets (about 4.5 MB) must not reach a release before Gildebloon has moved out
+into its own mod.
+
+- Every API issue (#368-#375) is a pull request into `boss-api`.
+- Merge `master` into `boss-api` often, and at once after each release. Fixes for a new BTD6 version go to `master` first and
+  are merged in, so they are never only on the long branch. Merge, don't rebase: the branch is pushed.
+- `checks.yml` and `build.yml` run on `boss-api` and its pull requests. `codeql.yml` and `pages.yml` only run for `master`, so
+  run the website's tests by hand (`npx vitest run` in `web/`); the first scan and deploy come with the final merge (#376).
+
 ## Checks on GitHub
 
 `.github/workflows/checks.yml` runs on every push to a branch and every pull request, without the game:
