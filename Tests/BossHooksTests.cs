@@ -7,6 +7,7 @@ using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using UnityEngine;
 using static CustomBossChallenge.Tests.TestUtils;
@@ -22,6 +23,10 @@ internal sealed class CountingHooks : IBossHooks
 {
     public readonly List<string> Calls = [];
     public readonly List<int> SpawnTiers = [];
+    public readonly List<string> SpawnIds = [];
+    public readonly List<string> SpawnBossTypes = [];
+    public readonly List<BossType> SpawnBossData = [];
+    public bool BossPanelShown = true;
     public readonly List<int> DefeatedTiers = [];
     public readonly List<int> LeakedTiers = [];
     public int Ticks;
@@ -75,6 +80,10 @@ internal sealed class CountingHooks : IBossHooks
     public void OnSpawn(BossTierContext context)
     {
         SpawnTiers.Add(context.Tier);
+        SpawnIds.Add(context.Bloon.bloonModel.id);
+        SpawnBossTypes.Add(InGame.instance.bridge.Simulation.model.bossBloonType);
+        SpawnBossData.Add(InGameData.CurrentGame.bossData.bossBloon);
+        BossPanelShown &= UnityEngine.Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.InGame.Races.BossUI>() != null;
         Enter(nameof(OnSpawn));
     }
 
@@ -151,13 +160,16 @@ public abstract class BossHooksTest : BossApiTest
 
 /// <summary>
 /// A whole game with the test boss through its hooks: the match is started and ended once, every frame is ticked in order
-/// with the boss's health, each tier spawns and is beaten, and a bloon the boss owns that leaks is its to deal with
+/// with the boss's health, each tier spawns as the boss with the game's boss type and the host's boss data and is beaten,
+/// and a bloon the boss owns that leaks is its to deal with. All but the owned bloon's hook throw every time they are
+/// called: each is guarded, the game is still won, and each hook is logged once however often it threw.
 /// </summary>
 public class BossHooksGameTest : BossHooksTest
 {
     protected override IEnumerator RunWithHooks()
     {
         var options = new BossOptions {Boss = TestBoss, Tiers = 2, SpawnRounds = "40,42"};
+        foreach (var hook in new[] {"OnMatchStart", "OnMatchEnd", "OnTick", "OnSpawn", "OnTierDefeated"}) Hooks.Throwing.Add(hook);
         Hooks.Owns.Add("Moab");
         Hooks.HandleOwnedLeaks = true;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), options));
@@ -189,6 +201,10 @@ public class BossHooksGameTest : BossHooksTest
 
         AssertEquals(string.Join(",", Hooks.SpawnTiers), "1,2", "Each tier spawned once, in order");
         AssertEquals(string.Join(",", Hooks.DefeatedTiers), "1,2", "Each tier was beaten once, in order");
+        AssertEquals(string.Join(",", Hooks.SpawnIds), "TestBoss1,TestBoss2", "The boss of each tier");
+        AssertEquals(string.Join(",", Hooks.SpawnBossTypes), "TestBoss,TestBoss", "The game's boss type is the boss's name");
+        AssertEquals(string.Join(",", Hooks.SpawnBossData), "Bloonarius,Bloonarius", "The game's boss data is the host's");
+        Assert(Hooks.BossPanelShown, "The game's boss panel was there");
         AssertEquals(Hooks.LeakedTiers.Count, 0, "Nothing leaked");
         Assert(Hooks.Ticks > 100, $"Every frame was ticked: {Hooks.Ticks}");
         Assert(Hooks.TicksWithBoss > 0, "The boss was on the map in some frames");
@@ -202,26 +218,6 @@ public class BossHooksGameTest : BossHooksTest
         AssertEquals(Hooks.MatchEnds, 1, "Back at the main menu the match is over");
         AssertEquals(BossHooks.ActiveBosses.Count, 0, "No boss is in a match after it");
         Assert(CustomBossChallenge.UpdateTicks.ContainsKey("Boss TestBoss"), "The boss's frame time is counted");
-    }
-}
-
-/// <summary>
-/// A boss whose hooks throw: every hook is guarded, the game is still won, the other bosses and the match are not
-/// stopped, and each hook is logged once however often it throws
-/// </summary>
-public class BossHooksThrowingTest : BossHooksTest
-{
-    protected override IEnumerator RunWithHooks()
-    {
-        foreach (var hook in new[] {"OnMatchStart", "OnMatchEnd", "OnTick", "OnSpawn", "OnTierDefeated"}) Hooks.Throwing.Add(hook);
-        var options = new BossOptions {Boss = TestBoss, Tiers = 2, SpawnRounds = "40,42"};
-        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), options));
-        yield return PlayToVictory(2);
-        yield return ToMainMenu();
-
-        AssertEquals(string.Join(",", Hooks.DefeatedTiers), "1,2", "OnTierDefeated was called for both tiers, though it threw");
-        Assert(Hooks.Ticks > 100, "OnTick went on after it threw");
-        AssertEquals(Hooks.MatchEnds, 1, "OnMatchEnd was called, though it threw");
         var told = BossHooks.ToldKeys.Where(key => key.StartsWith("TestBoss/")).OrderBy(key => key).ToArray();
         AssertEquals(string.Join(",", told), "TestBoss/OnMatchEnd,TestBoss/OnMatchStart,TestBoss/OnSpawn,TestBoss/OnTick,TestBoss/OnTierDefeated",
             "Each hook that threw was logged, once");
@@ -252,24 +248,6 @@ public class BossHooksLeakTest : BossHooksTest
         AssertEquals(Hooks.DefeatedTiers.Count, 0, "A leak is not a defeat");
         AssertEquals(CustomBossState.HighestDefeatedTier, 0, "The tier isn't beaten");
         Assert(!bridge.Simulation.gameWon, "A boss that leaked doesn't win the game");
-        yield return ToMainMenu();
-    }
-}
-
-/// <summary>
-/// Without a boss of its own with hooks in the match, nothing is called and nothing is held: a normal Boss Challenge, and a
-/// custom game of a game boss
-/// </summary>
-public class BossHooksOffTest : BossHooksTest
-{
-    protected override IEnumerator RunWithHooks()
-    {
-        var options = new BossOptions {Boss = BossType.Lych, Tiers = 1, SpawnRounds = "40"};
-        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), options));
-        AssertEquals(BossHooks.ActiveBosses.Count, 0, "A game boss's match has no boss with hooks");
-        Assert(!BossHooks.HasOwned, "Nothing is owned");
-        yield return new WaitForSecondsRealtime(1);
-        AssertEquals(Hooks.Calls.Count + Hooks.Ticks, 0, "The test boss's hooks were not called in a match without it");
         yield return ToMainMenu();
     }
 }

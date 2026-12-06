@@ -134,7 +134,7 @@ public class BossApiSetupTest : BossApiTest
         var mixed = new BossOptions {Tiers = 3, SpawnRounds = "40,41,42", TierBosses = $"Lych,{TestBossName}Elite,Random"}.Sanitized();
         AssertEquals(mixed.BossOf(2), (boss, true), "The second tier is the test boss");
         AssertEquals(mixed.BossId(2), $"{TestBossName}Elite2", "Its model");
-        Assert(!mixed.TierBosses.Contains(((int) boss).ToString()), "No number in the list");
+        Assert(!(mixed.TierBosses ?? "").Contains(((int) boss).ToString()), "No number in the list");
         Assert(SetupCode.TryDecode(SetupCode.Encode(mixed, dcm), out var mixedBack, out _, out problem), $"The mixed code reads back: {problem}");
         AssertEquals(mixedBack, mixed, "A boss per tier round-trips");
         var json = Newtonsoft.Json.JsonConvert.SerializeObject(mixed);
@@ -155,56 +155,6 @@ public class BossApiSetupTest : BossApiTest
         AssertEquals(kept.Boss, boss, "Kept while the boss is off");
         Assert(!BossList.Available.Contains(boss), "Not offered while off");
         yield break;
-    }
-}
-
-/// <summary>
-/// A custom game with the test boss: both tiers spawn as it, with the game's boss type and the host's boss data, and the
-/// game is won
-/// </summary>
-public class BossApiGameTest : BossApiTest
-{
-    protected override IEnumerator RunOn()
-    {
-        var boss = TestBoss;
-        var options = new BossOptions {Boss = boss, Tiers = 2, SpawnRounds = "40,42"};
-        var dcm = BaseDcm();
-        dcm.startRules.round = 39;
-        dcm.startRules.lives = dcm.startRules.maxLives = 5000;
-        dcm.bloonModifiers.healthMultipliers.boss = 0.05f;
-        dcm.disableMK = true;
-        AssertEquals(Menus.BossEditorSection.PlayProblem(BaseDcm(), options), null, "The setup can be played");
-        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
-        Assert(ExtraTiers.HasAllTiers(InGame.instance.GetGameModel(), options), "The match has the boss's tiers");
-
-        var manager = InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
-        ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
-        InGame.instance.bridge.SetFastForward(true);
-
-        var highest = 0;
-        var start = Time.realtimeSinceStartup;
-        while (!InGame.instance.bridge.Simulation.gameWon)
-        {
-            if (InGame.instance.bridge.Simulation.GameOver) Fail($"Lost on round {InGame.instance.bridge.GetCurrentRound() + 1}");
-            if (Time.realtimeSinceStartup - start > 300) Fail($"No victory after 300s; highest tier {highest}");
-
-            var current = manager.CurrentBoss;
-            if (manager.CurrentBossTier > highest && current != null)
-            {
-                highest = manager.CurrentBossTier;
-                AssertEquals(current.bloonModel.id, options.BossId(highest), "Spawned boss");
-                AssertEquals(manager.sim.model.bossBloonType, TestBossName, $"Boss type of tier {highest}");
-                AssertEquals(InGameData.CurrentGame.bossData.bossBloon, BossType.Bloonarius, $"Boss data of tier {highest} is the host's");
-                AssertNotNull(UnityEngine.Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.InGame.Races.BossUI>(), "The game's boss panel");
-                Log($"tier {highest}: {current.bloonModel.id}, {current.health} health");
-            }
-
-            if (!InGame.instance.bridge.AreRoundsActive()) InGame.instance.bridge.StartRound();
-            yield return null;
-        }
-
-        AssertEquals(highest, options.Tiers, "Won with the last tier");
-        yield return ToMainMenu();
     }
 }
 
