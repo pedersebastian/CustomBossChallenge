@@ -54,8 +54,9 @@ describe("the site's code", () => {
   function sources(folder: string): string[] {
     return readdirSync(folder).flatMap((entry) => {
       const path = join(folder, entry);
-      if (statSync(path).isDirectory()) return entry === "data" ? [] : sources(path);
-      return /\.(ts|css|html|mjs)$/.test(entry) && !/data\.json$/.test(entry) ? [path] : [];
+      // The data files (and src/data's JSON) are where the names live; the code next to them is scanned
+      if (statSync(path).isDirectory()) return entry === "modbosses" ? [] : sources(path);
+      return /\.(ts|css|html|mjs)$/.test(entry) ? [path] : [];
     });
   }
 
