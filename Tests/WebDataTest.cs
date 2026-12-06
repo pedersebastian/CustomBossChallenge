@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using CustomBossChallenge.Menus;
@@ -60,7 +61,9 @@ public class WebDataTest : CustomBossTest
             ["game.json"] = GameInfo(),
             ["tierlook.json"] = TierLookInfo(),
             ["examples.json"] = Examples(),
-            ["fixtures.json"] = Fixtures()
+            ["fixtures.json"] = Fixtures(),
+            // The mod's own boss (#25) as a boss mod writes its file (#374): the website has its numbers whether or not it is on
+            [BossWebData.FileName(Config.Gildebloon.Name)] = ModBossInfo(Config.Gildebloon.Name)
         };
 
         foreach (var (file, json) in data)
@@ -80,6 +83,7 @@ public class WebDataTest : CustomBossTest
             Directory.CreateDirectory(folder);
             foreach (var (file, json) in data)
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, file))!);
                 File.WriteAllText(Path.Combine(folder, file), json.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n");
                 Log($"wrote {Path.Combine(folder, file)}");
             }
@@ -99,7 +103,7 @@ public class WebDataTest : CustomBossTest
         if (!English) Log($"the game is in {LocalizationManager.Instance.ActiveLanguage}: the names in game.json are only checked in English");
         foreach (var (file, json) in data)
         {
-            var stream = typeof(WebDataTest).Assembly.GetManifestResourceStream("CustomBossChallenge.web." + file);
+            var stream = typeof(WebDataTest).Assembly.GetManifestResourceStream("CustomBossChallenge.web." + file.Replace('/', '.'));
             var committed = stream == null ? null : JToken.Parse(new StreamReader(stream).ReadToEnd());
             // Through text like the file, so the game's floats (0.8333f) compare equal to the numbers read back (0.8333)
             var current = JToken.Parse(json.ToString(Formatting.None));
@@ -146,6 +150,10 @@ public class WebDataTest : CustomBossTest
         return "the same";
     }
 
+    /// <summary>The website's file for a boss a mod adds (<see cref="BossWebData"/>)</summary>
+    private static JObject ModBossInfo(string name) =>
+        BossWebData.Of(BossApi.Default.FindByName(name) ?? throw new InvalidOperationException($"{name} is not registered"));
+
     /// <summary>
     /// What the website needs to know about the game
     /// </summary>
@@ -173,19 +181,6 @@ public class WebDataTest : CustomBossTest
 
             bosses[boss.ToString()] = versions;
         }
-
-        // Gildebloon (#25) from the mod's own tables, so the website has its numbers whether or not it is switched on
-        var gildebloon = new JObject();
-        foreach (var elite in new[] {false, true})
-        {
-            gildebloon[elite ? "elite" : "normal"] = new JArray(Enumerable.Range(0, TierMath.VanillaTiers).Select(index => new JObject
-            {
-                ["health"] = (float) (elite ? Gildebloon.EliteHealth : Gildebloon.Health)[index],
-                ["speed"] = Gildebloon.Speed[index],
-                ["skulls"] = new JArray((elite ? Gildebloon.EliteSkulls : Gildebloon.Skulls).Select(p => (object) p))
-            }));
-        }
-        bosses[Config.Gildebloon.Name] = gildebloon;
 
         var defaults = DailyChallengeModel.CreateDefaultEditorModel();
         var maps = new JObject();

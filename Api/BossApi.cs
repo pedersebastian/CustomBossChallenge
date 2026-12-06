@@ -55,6 +55,10 @@ internal sealed class BossApi
     /// <summary>The definition of a mod boss, or null for the game's bosses</summary>
     internal static ModCustomBoss? DefinitionOf(BossType boss) => Default.Find(boss) as ModCustomBoss;
 
+    /// <summary>The definition of the boss with the name, or null</summary>
+    internal IBossDefinition? FindByName(string name) =>
+        registry.TryParse(name, out var boss) ? Find(boss) : null;
+
     /// <summary>
     /// Adds a boss. The same boss again does nothing, and so doesn't log twice. Never throws.
     /// </summary>

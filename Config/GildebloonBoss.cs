@@ -109,6 +109,11 @@ public sealed class GildebloonBoss : ModCustomBoss
 
     public override int OwnSkulls => 4;
 
+    // Not on the website's boss row until it is finished: ?experimental=<name> shows it
+    public override bool WebsiteHidden => true;
+
+    public override string WebsiteColour => "#e8b923";
+
     public override int EliteOwnSkulls => 7;
 
     // What it does in a match is its brain's (#25), run through the boss API's hooks

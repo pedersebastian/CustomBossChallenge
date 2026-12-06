@@ -18,7 +18,8 @@ public class DifficultyRatingTests
 {
     private static readonly JsonSerializer Serializer = JsonSerializer.Create(new JsonSerializerSettings
     {
-        Converters = {new StringEnumConverter()}
+        // Like the mod: a boss from a mod is its name, and one nobody registered keeps it (#373)
+        Converters = {new CustomBossChallenge.Persistence.BossNameConverter()}
     });
 
     public static IEnumerable<object[]> Cases()

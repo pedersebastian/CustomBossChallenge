@@ -6,6 +6,7 @@
 // five Bloonarius tiers on Medium score about 0. Twice the boss's health and speed, or twice the bloons' health, adds
 // about 1 point, and so does a rule that takes a big tool away. STAR_STEPS turns the points into stars.
 
+import { modBossRating } from "../modBosses";
 import { bossOf, CHIMPS_MODE, chimpsEventRoundSet, effectiveSpawnRounds, entryOf, tierSkullPercents, usesBossEventRounds } from "../options";
 import { clampTiers, extraTierFactor, FIRST_SPAWN_ROUND, healthFactor, ROUNDS_BETWEEN_TIERS, speedFactor, VANILLA_TIERS } from "./tiers";
 import type { SetupFacts } from "./warnings";
@@ -27,7 +28,6 @@ export const BOSS_WEIGHTS: Record<string, number> = {
   Diamondback: 0.5,
   Lych: 0.75,
   Phayze: 1,
-  Gildebloon: 0.75,
 };
 
 /** A Random tier's boss isn't known before the game, so it counts as an average boss */
@@ -57,7 +57,6 @@ export const SKULL_WEIGHTS: Record<string, number> = {
   Dreadbloon: 0.2,
   Lych: 0.2,
   Phayze: 0.3,
-  Gildebloon: 0.2,
 };
 
 /** A Random tier's boss isn't known before the game, so its skulls count as an average boss's */
@@ -75,7 +74,6 @@ export const OWN_SKULLS: Record<string, { normal: number; elite: number }> = {
   Phayze: { normal: 3, elite: 5 },
   Blastapopoulos: { normal: 4, elite: 7 },
   Diamondback: { normal: 5, elite: 7 },
-  Gildebloon: { normal: 4, elite: 7 },
 };
 
 /** The skulls a Random tier counts as having, about the bosses' average */
@@ -115,7 +113,7 @@ export function bossPoints(facts: SetupFacts): number {
       Math.max(facts.bossSpeed, 0.01);
     const random = entry.boss === "Random";
     const { boss, elite } = bossOf(options, tier);
-    const bossWeight = random ? RANDOM_BOSS_WEIGHT : (BOSS_WEIGHTS[boss] ?? RANDOM_BOSS_WEIGHT);
+    const bossWeight = random ? RANDOM_BOSS_WEIGHT : (BOSS_WEIGHTS[boss] ?? modBossRating(boss)?.weight ?? RANDOM_BOSS_WEIGHT);
     const isElite = random ? entry.elite : elite;
     sum += tier * (log(strength) + bossWeight + (isElite ? ELITE_WEIGHT : 0));
     weights += tier;
@@ -141,11 +139,12 @@ export function roundPoints(facts: SetupFacts): number {
     if (percents !== null) {
       const entry = entryOf(options, tier);
       const { boss, elite } = bossOf(options, tier);
-      const own = OWN_SKULLS[boss];
+      const rating = modBossRating(boss);
+      const own = OWN_SKULLS[boss] ?? (rating === undefined ? undefined : { normal: rating.skulls, elite: rating.eliteSkulls });
       skulls +=
         entry.boss === "Random" || own === undefined
           ? skullPoints(percents.length, randomOwnSkulls(entry.boss === "Random" ? entry.elite : elite), RANDOM_SKULL_WEIGHT)
-          : skullPoints(percents.length, elite ? own.elite : own.normal, SKULL_WEIGHTS[boss] ?? RANDOM_SKULL_WEIGHT);
+          : skullPoints(percents.length, elite ? own.elite : own.normal, SKULL_WEIGHTS[boss] ?? rating?.skullWeight ?? RANDOM_SKULL_WEIGHT);
     }
   }
 

@@ -12,6 +12,7 @@
     "BossApiRegistryTest": 1,
     "BossApiRoundsTest": 0,
     "BossApiSetupTest": 1,
+    "BossApiWebDataTest": 0,
     "BossChallengeGameTest": 10,
     "BossCreatorTest": 74,
     "BossDeathStallTest": 16,

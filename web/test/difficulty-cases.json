@@ -7,6 +7,7 @@
     {"name":"Phayze counts for more than Bloonarius","facts":{"Options":{"Boss":"Phayze"}},"points":1,"stars":2},
     {"name":"Lych","facts":{"Options":{"Boss":"Lych"}},"points":0.75,"stars":2},
     {"name":"Vortex","facts":{"Options":{"Boss":"Vortex"}},"points":0.25,"stars":1},
+    {"name":"A boss from a mod nobody registered counts as an average one","facts":{"Options":{"Boss":"Mk2Boss","Elite":true,"Tiers":2,"SkullMode":"EvenlySpaced","SkullCount":9}},"points":3.2,"stars":4},
     {"name":"Ten tiers","facts":{"Options":{"Tiers":10}},"points":2.6326,"stars":4},
     {"name":"One tier","facts":{"Options":{"Tiers":1}},"points":-1,"stars":1},
     {"name":"Health per Tier +100 %","facts":{"Options":{"HealthPerTier":100}},"points":1.7576,"stars":3},

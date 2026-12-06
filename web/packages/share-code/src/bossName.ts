@@ -1,0 +1,28 @@
+// Port of BossRegistry.NameProblem: what a boss's name can be. A boss a mod adds (#363) has a name nobody here has a list
+// of, so a code, a file or a tier token keeps any name that could be one, and the site shows it as a boss it has no mod for.
+
+import { netTrim, toLowerAscii } from "./math/dotnet";
+
+/** The longest name a boss can have (BossRegistry.MaxNameLength) */
+export const MAX_NAME_LENGTH = 32;
+
+/** The names of CBC's own CHIMPS round sets, which a boss's round set (its name in lower case) must not take */
+const CHIMPS_EVENT_ROUND_SETS = ["chimpsboss", "chimpsbloonarius"];
+
+const isLetter = (c: string): boolean => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z");
+const isDigit = (c: string): boolean => c >= "0" && c <= "9";
+
+/**
+ * Whether the text, trimmed, can be a boss's name: letters and digits, starting with a letter, not ending with a digit (the
+ * tier follows the name in model ids) or with "Elite" (a tier token's Elite), at most 32 long, and not "Random" or the
+ * name of a CHIMPS event's round set.
+ */
+export function isBossName(text: string | null | undefined): boolean {
+  if (text == null) return false;
+  const name = netTrim(text);
+  if (name === "" || name.length > MAX_NAME_LENGTH) return false;
+  if (!isLetter(name[0]) || ![...name].every((c) => isLetter(c) || isDigit(c))) return false;
+  if (isDigit(name[name.length - 1])) return false;
+  const lower = toLowerAscii(name);
+  return !lower.endsWith("elite") && lower !== "random" && !CHIMPS_EVENT_ROUND_SETS.includes(lower);
+}

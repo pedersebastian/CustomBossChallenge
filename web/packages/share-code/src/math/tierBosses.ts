@@ -3,6 +3,8 @@
 // gives the tier its own speed and health in percent, and "#" its own skulls: a count of evenly spaced skulls ("#4") or
 // their health percentages ("#75%;50%;25%").
 
+import { isBossName } from "../bossName";
+import { canonicalBossName } from "../modBosses";
 import { isNullOrWhiteSpace, netTrim, toLowerAscii } from "./dotnet";
 import { MAX_HEALTH, MIN_HEALTH, snapHealth } from "./healthSteps";
 import { DEFAULT_COUNT, DEFAULT_CUSTOM, MAX_SKULLS, evenlySpaced, formatCustom, formatPercent, parseCustom } from "./skulls";
@@ -27,8 +29,8 @@ const VALUE_STEP = 10;
 export const TIER_BOSSES = ["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos", "Diamondback"];
 /** What a tier can be stepped through: every boss, then Random (TierBossMath.Choices) */
 export const CHOICES = [...TIER_BOSSES, RANDOM];
-/** Every name a tier's token can have: the mod's own Gildebloon too, which nothing offers yet (#25) */
-const KNOWN_CHOICES = [...TIER_BOSSES, "Gildebloon", RANDOM];
+/** The names a tier's token has that aren't a mod's boss: the game's bosses and Random */
+const KNOWN_CHOICES = [...TIER_BOSSES, RANDOM];
 
 export interface TierBoss {
   /** A boss, Random, or null when the tier follows the setup's boss */
@@ -103,6 +105,9 @@ function parseHealth(text: string): number {
   return value === null ? NORMAL : snapHealth(value);
 }
 
+/** The token's name as written, without its Elite */
+const trimmedName = (token: string, elite: boolean): string => (elite ? token.slice(0, -ELITE.length) : token);
+
 function parseToken(token: string): TierBoss {
   let trimmed = netTrim(token);
   let skulls: Pick<TierBoss, "skulls" | "skullCount" | "customSkulls"> = FOLLOWS;
@@ -123,7 +128,9 @@ function parseToken(token: string): TierBoss {
   // OrdinalIgnoreCase against ASCII names, so only A-Z fold (#174)
   const elite = toLowerAscii(trimmed).endsWith(toLowerAscii(ELITE));
   const name = toLowerAscii(elite ? trimmed.slice(0, -ELITE.length) : trimmed);
-  const known = KNOWN_CHOICES.find((choice) => toLowerAscii(choice) === name);
+  let known = KNOWN_CHOICES.find((choice) => toLowerAscii(choice) === name);
+  // A name no boss here has is a boss a mod adds, which may not be installed: it keeps its name (#373, #374)
+  if (known === undefined && isBossName(trimmedName(trimmed, elite))) known = canonicalBossName(trimmedName(trimmed, elite));
   return { ...FOLLOWS, ...skulls, boss: known ?? null, elite: known !== undefined && elite, speed, health };
 }
 

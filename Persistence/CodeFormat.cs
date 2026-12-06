@@ -431,7 +431,7 @@ public static class CodeFormat
     private static readonly System.Text.RegularExpressions.Regex IntText = new(@"^[ \t\r\n]*[+-]?[0-9]+[ \t\r\n]*$");
 
     /// <summary>An enum's name as text; a number in text, or names joined by commas, are not one</summary>
-    private static readonly System.Text.RegularExpressions.Regex EnumText = new(@"^[ \t\r\n]*[A-Za-z]+[ \t\r\n]*$");
+    private static readonly System.Text.RegularExpressions.Regex EnumText = new(@"^[ \t\r\n]*[A-Za-z][A-Za-z0-9]*[ \t\r\n]*$");
 
     /// <summary>
     /// The options of a code (its "o"), each with the JSON type it must have; a value of another type throws a

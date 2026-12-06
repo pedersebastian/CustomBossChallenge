@@ -9,6 +9,7 @@ import { EXAMPLES, GAME, type Json } from "../src/data/types";
 import { setUpStudio, type Studio } from "../src/studio/render";
 import { newSetup } from "../src/studio/state";
 import { encode } from "./encode";
+import { encode as encodeSetup, defaultOptions } from "@cbc/share-code";
 
 let studio: Studio;
 let form: HTMLFormElement;
@@ -45,6 +46,9 @@ const button = (text: string): HTMLElement => {
   if (!found) throw new Error(`No button ${text}`);
   return found;
 };
+
+/** A code for options on top of the defaults, made by the package's own encoder */
+const encodeOptions = (options: object): Promise<string> => encodeSetup({ ...defaultOptions(), ...options } as never);
 
 const gauntlet = EXAMPLES.find((example) => example.code.startsWith("CBC3:"))!.code;
 
@@ -467,6 +471,25 @@ describe("the Studio page", () => {
       expect(bosses().filter((b) => b.tabIndex === 0).map((b) => b.dataset.boss)).toEqual(["Diamondback"]);
       await studio.flush();
       expect(await decode(studio.code())).toMatchObject({ ok: true, options: { Boss: "Diamondback" } });
+    });
+
+    it("opens a code with a boss from a mod it has no data for, by its name, and copies it back unchanged (#374)", async () => {
+      const code = await encodeOptions({ Boss: "Mk2Boss", Elite: true, Tiers: 2, TierBosses: ",ZedBossElite@120/80" });
+      expect(code.startsWith("CBC8:")).toBe(true);
+      const read = await decode(code);
+      if (!read.ok) throw new Error(read.reason);
+      await studio.load({ options: read.options, challenge: read.json }, code);
+      await studio.flush();
+
+      const chosen = bosses().find((b) => b.getAttribute("aria-checked") === "true");
+      expect(chosen?.dataset.boss).toBe("Mk2Boss");
+      expect(chosen?.textContent).toContain("Mk2Boss");
+      expect(preview.textContent).toContain("Needs a boss mod: Mk2Boss, ZedBoss");
+      expect(studio.code()).toBe(code);
+
+      // Picking a boss of the row takes the extra button away again
+      bosses().find((b) => b.dataset.boss === "Lych")!.click();
+      expect(bosses().some((b) => b.dataset.boss === "Mk2Boss")).toBe(false);
     });
 
     it("gives every row an icon before its name", async () => {

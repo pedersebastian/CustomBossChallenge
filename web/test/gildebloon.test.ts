@@ -1,28 +1,29 @@
 // The mod's own boss Gildebloon (#25): codes with it are version 8 and read back the same, its numbers are known for
-// the preview, and only the Studio's hidden switch (?experimental=gildebloon, or the dev server) offers it
+// the preview, and only the Studio's hidden switch (?experimental=gildebloon) offers it
 import { describe, expect, it } from "vitest";
 import {
   BOSSES,
-  KNOWN_BOSSES,
   VERSION5_PREFIX,
   VERSION8_PREFIX,
   bossOf,
   decode,
   defaultOptions,
   encode,
+  modBossRating,
   pack,
   prefixFor,
-  usesGildebloon,
+  usesModBoss,
 } from "@cbc/share-code";
 import { CHOICES, RANDOM, TIER_BOSSES, parseTierBosses } from "@cbc/share-code/tier-bosses";
+import { difficultyPoints } from "@cbc/share-code/difficulty";
+import { setupFacts } from "@cbc/share-code/warnings";
 import type { Challenge } from "@cbc/share-code";
 import { GAME } from "../src/data/types";
 import { tierCards } from "../src/preview/compute";
-import { experimentalOn, studioBosses, studioChoices } from "../src/studio/experimental";
+import { experimentalBosses, studioBosses, studioChoices } from "../src/studio/experimental";
 
 describe("Gildebloon", () => {
-  it("is known but not offered", () => {
-    expect(KNOWN_BOSSES).toContain("Gildebloon");
+  it("is not offered", () => {
     expect(BOSSES).not.toContain("Gildebloon");
     expect(TIER_BOSSES).not.toContain("Gildebloon");
     expect(CHOICES).not.toContain("Gildebloon");
@@ -34,7 +35,7 @@ describe("Gildebloon", () => {
       { ...defaultOptions(), Boss: "Gildebloon", Elite: true, Tiers: 7 },
       { ...defaultOptions(), Tiers: 3, TierBosses: "Lych,GildebloonElite@120/80" },
     ]) {
-      expect(usesGildebloon(setup)).toBe(true);
+      expect(usesModBoss(setup)).toBe(true);
       const code = await encode(setup);
       expect(code.startsWith(VERSION8_PREFIX)).toBe(true);
       const read = await decode(code);
@@ -45,10 +46,10 @@ describe("Gildebloon", () => {
 
   it("only makes codes version 8 when a tier that is played has it", () => {
     const options = { ...defaultOptions(), Tiers: 1, TierBosses: ",GildebloonElite", ChimpsRounds: "Own" as const };
-    expect(usesGildebloon(options)).toBe(false);
+    expect(usesModBoss(options)).toBe(false);
     expect(prefixFor(options)).toBe(VERSION5_PREFIX);
     expect(bossOf({ ...options, Tiers: 2 }, 2)).toEqual({ boss: "Gildebloon", elite: true });
-    expect(parseTierBosses("gildebloonelite")[0]).toMatchObject({ boss: "Gildebloon", elite: true });
+    expect(parseTierBosses("GildebloonElite")[0]).toMatchObject({ boss: "Gildebloon", elite: true });
   });
 
   it("goes by its name only: its number is no boss, as before it existed", async () => {
@@ -74,19 +75,29 @@ describe("Gildebloon", () => {
     }
   });
 
-  it("is in the Studio only with the hidden switch or on the dev server", () => {
-    expect(experimentalOn("", false)).toBe(false);
-    expect(experimentalOn("?code=CBC8:abc", false)).toBe(false);
-    expect(experimentalOn("?experimental=gildebloon", false)).toBe(true);
-    expect(experimentalOn("?code=x&experimental=Gildebloon", false)).toBe(true);
-    expect(experimentalOn("?experimental=other,gildebloon", false)).toBe(true);
-    expect(experimentalOn("", true)).toBe(true);
+  it("is in the Studio only with the hidden switch, not on the dev server either", () => {
+    expect(experimentalBosses("")).toEqual([]);
+    expect(experimentalBosses("?code=CBC8:abc")).toEqual([]);
+    expect(experimentalBosses("?experimental=gildebloon")).toEqual(["Gildebloon"]);
+    expect(experimentalBosses("?code=x&experimental=Gildebloon")).toEqual(["Gildebloon"]);
+    expect(experimentalBosses("?experimental=other,gildebloon")).toEqual(["Gildebloon"]);
 
-    expect(studioBosses(false)).toEqual(BOSSES);
-    expect(studioBosses(true)).toEqual([...BOSSES, "Gildebloon"]);
-    expect(studioChoices(false)).toEqual(CHOICES);
-    const choices = studioChoices(true);
+    expect(studioBosses([])).toEqual(BOSSES);
+    expect(studioBosses(["Gildebloon"])).toEqual([...BOSSES, "Gildebloon"]);
+    expect(studioChoices([])).toEqual(CHOICES);
+    const choices = studioChoices(["Gildebloon"]);
     expect(choices).toContain("Gildebloon");
     expect(choices[choices.length - 1]).toBe(RANDOM);
+  });
+
+  it("is rated by its own numbers, and any other mod boss as an average one", () => {
+    const rated = (boss: string) => difficultyPoints(setupFacts({ options: { ...defaultOptions(), Boss: boss, Tiers: 5 } }));
+    expect(modBossRating("Gildebloon")).toMatchObject({ weight: 0.75, skullWeight: 0.2, skulls: 4, eliteSkulls: 7 });
+    expect(modBossRating("gildebloon")).toBeDefined();
+    expect(modBossRating("Mk2Boss")).toBeUndefined();
+    // Lych weighs 0.75 as well and Gildebloon has 4 skulls where Lych has 5: the same weight, so only the skulls differ
+    expect(rated("Gildebloon")).toBeGreaterThan(rated("Bloonarius"));
+    expect(rated("Mk2Boss")).toBeGreaterThan(rated("Bloonarius"));
+    expect(rated("Mk2Boss")).not.toBe(rated("Gildebloon"));
   });
 });

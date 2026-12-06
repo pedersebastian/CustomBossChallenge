@@ -1,7 +1,7 @@
 // The Boss Creator's warnings under the Tier Preview (#186), with its own texts (Menus/Texts.cs, Texts.Warning)
 
 import type { BossOptions, Challenge } from "@cbc/share-code";
-import { entryOf } from "@cbc/share-code";
+import { bossOf, entryOf, isModBoss } from "@cbc/share-code";
 import { formatHealth, VANILLA_TIERS, clampTiers } from "@cbc/share-code/tiers";
 import { factsOf, setupWarnings, type TierBase, type Warning } from "@cbc/share-code/warnings";
 import { MOD_TEXTS } from "../modTexts";
@@ -44,5 +44,25 @@ export function warningText(warning: Warning): string {
   }
 }
 
-/** The texts of the warnings the Boss Creator shows for the setup */
-export const warningTexts = (options: BossOptions, challenge: Challenge): string[] => warningsOf(options, challenge).map(warningText);
+/** The bosses a mod adds that the setup plays, in the order they come (#374) */
+export function modBossesOf(options: BossOptions): string[] {
+  const names = [options.Boss, ...Array.from({ length: clampTiers(options.Tiers) }, (_, i) => bossOf(options, i + 1).boss)];
+  // The same boss written in two cases is one boss
+  return names.filter(isModBoss).filter((name, i, all) => all.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === i);
+}
+
+/**
+ * The website's own warning for a boss a mod adds: the game plays the setup only with that mod, and the numbers of a boss
+ * the site has no file for are not known. The mod's own warnings are the Boss Creator's.
+ */
+export const modBossWarning = (options: BossOptions): string[] => {
+  const names = modBossesOf(options);
+  if (names.length === 0) return [];
+  return [`Needs a boss mod: ${names.join(", ")} ${names.length === 1 ? "is" : "are"} added by a mod, and the game plays this setup only with it.`];
+};
+
+/** The texts of the warnings the Boss Creator shows for the setup, and the website's about boss mods */
+export const warningTexts = (options: BossOptions, challenge: Challenge): string[] => [
+  ...modBossWarning(options),
+  ...warningsOf(options, challenge).map(warningText),
+];

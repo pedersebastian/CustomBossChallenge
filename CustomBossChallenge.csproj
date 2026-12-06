@@ -71,6 +71,8 @@
         <None Remove="web\**" />
         <EmbeddedResource Include="web\src\data\*.json" LogicalName="CustomBossChallenge.web.%(Filename)%(Extension)"
                           Condition="'$(Configuration)' == 'Debug'" />
+        <EmbeddedResource Include="web\src\data\modbosses\*.json" LogicalName="CustomBossChallenge.web.modbosses.%(Filename)%(Extension)"
+                          Condition="'$(Configuration)' == 'Debug'" />
     </ItemGroup>
 
     <!-- The Past Events list's copy of boss-events.json (#146), built from data/boss-events/ by Node and gzipped, so a

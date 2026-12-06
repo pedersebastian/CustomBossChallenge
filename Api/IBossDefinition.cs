@@ -34,6 +34,21 @@ internal interface IBossDefinition : IBossHooks, IBossPresentation
     /// <summary>How often Random picks it next to a game boss (1): 0 keeps it out of Random</summary>
     int RandomWeight => 1;
 
+    /// <summary>Whether the website only offers the boss behind a hidden switch (#374)</summary>
+    bool WebsiteHidden => false;
+
+    /// <summary>The name the website shows for the boss, empty for <see cref="BossName"/> (#374)</summary>
+    string WebsiteDisplayName => "";
+
+    /// <summary>Where the boss's mod can be found, for the website's note that a setup needs it; empty for none (#374)</summary>
+    string WebsiteLink => "";
+
+    /// <summary>The portrait files the boss's mod gives the website, in web/public/bosses/: <c>Name.webp</c> and <c>NameElite.webp</c> (#374)</summary>
+    IReadOnlyList<string> WebsitePortraits => [];
+
+    /// <summary>The colour of the boss's badge on the website, like "#e8b923"; empty for the website's own default (#374)</summary>
+    string WebsiteColour => "";
+
     /// <summary>The mod the boss comes from, for messages</summary>
     string SourceName { get; }
 

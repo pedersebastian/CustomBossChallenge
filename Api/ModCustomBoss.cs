@@ -99,6 +99,29 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// </summary>
     public virtual int RandomWeight => 1;
 
+    // ---- The website (#374) ----
+
+    /// <summary>
+    /// Whether the website keeps the boss out of the Studio's boss row until its address says otherwise: for a boss that
+    /// isn't finished. A code with the boss opens either way. Only written to the website's data file.
+    /// </summary>
+    public virtual bool WebsiteHidden => false;
+
+    /// <summary>The colour of the boss's badge on the website, like "#e8b923"; empty for the website's own default</summary>
+    public virtual string WebsiteColour => "";
+
+    /// <summary>The name the website shows for the boss; empty for <see cref="BossName"/></summary>
+    public virtual string WebsiteDisplayName => "";
+
+    /// <summary>Where the boss's mod can be found, like its GitHub page, for the website's note that a setup needs it; empty for none</summary>
+    public virtual string WebsiteLink => "";
+
+    /// <summary>
+    /// The portraits of the boss the website has, as the files in its <c>public/bosses/</c> folder: <c>&lt;Name&gt;.webp</c> and
+    /// <c>&lt;Name&gt;Elite.webp</c>. Empty, the default, shows the boss's first letter on its badge.
+    /// </summary>
+    public virtual IReadOnlyList<string> WebsitePortraits => [];
+
     // ---- Hooks (#370). All optional, and only called in a match that has the boss in it. Every call is guarded: an
     // exception is logged once, with the boss's name, and neither stops the match nor the other bosses. There is no hook
     // for damage: the game crashes when it is patched. A hit is the health the boss lost since the last frame, which
