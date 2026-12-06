@@ -60,8 +60,10 @@ public sealed class BossRegistry
     public static BossRegistry Default { get; } = new();
 
     private readonly object gate = new();
-    private readonly Dictionary<BossType, BossInfo> byId = new();
-    private readonly Dictionary<string, BossInfo> byName = new(StringComparer.OrdinalIgnoreCase);
+    // Written under the gate, read without it (the unit tests ask from several threads while names are read and make
+    // placeholders), so they are concurrent dictionaries
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<BossType, BossInfo> byId = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, BossInfo> byName = new(StringComparer.OrdinalIgnoreCase);
     private int nextId = FirstModId;
 
     // Rebuilt when a boss registers, so asking for them again and again (a setup is looked at every frame in a match)
