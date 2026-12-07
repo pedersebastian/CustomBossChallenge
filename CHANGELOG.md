@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- For mod makers: a boss mod can test itself in the game with the same test tools as this mod.
+
 ### Changed
 
 - The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged.

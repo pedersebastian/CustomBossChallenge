@@ -340,8 +340,8 @@ A boss mod tests itself with CBC's tools, and its tests are not part of CBC's su
 - **A receipt per mod.** Import `tools/BossModTests.targets` in the mod's csproj, after `btd6.targets`: a Debug build then
   carries the source hash, commit and repo folder, and the run writes `TestResults/ingame.json` in the mod's repository
   (`CbcReceipt` changes the path, `CbcRepoRoot` the folder). `Get-SourceHash.ps1 -Root <repo>` is the same fingerprint
-  CBC uses, and `Check-Release.ps1 -Receipts <paths>` checks the receipts of a release. A mod outside this repository
-  copies those two scripts, or points at them.
+  CBC uses; a mod outside this repository copies that script, or points at it. Checking the receipt before a release is the
+  mod's own to write: `Check-Release.ps1` checks CBC's version and CHANGELOG.
 - **Selecting tests.** `CBC_TESTS=<class names>` matches by class name in every mod, so give your classes names that start
   with the mod's (`GildebloonFightTest`, not `FightTest`). A name the test boss or CBC also has runs in both.
 - **Pure code** (math, parsing) is better as unit tests in a plain xunit project. Link the files the way

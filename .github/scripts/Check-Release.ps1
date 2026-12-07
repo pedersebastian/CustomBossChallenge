@@ -40,7 +40,7 @@ if (-not $ownSection -and -not $hasUnreleased) {
 # The in-game tests can't run on GitHub, so a release needs their report: a passing run of every test, on this
 # version and this code (TestRunReport.cs writes it, Get-SourceHash.ps1 says what "this code" is)
 # Other mods in the repo have receipts of their own (the test boss's, #375); the first receipt is the mod's, whose version is
-# the tag's. A boss mod's repo passes its own: -Receipts TestResults/ingame.json
+# the tag's.
 $mainReceipt = $Receipts[0]
 foreach ($reportFile in $Receipts) {
 $reportPath = Join-Path $Root $reportFile
