@@ -318,7 +318,7 @@ public class ScreenshotTour : RulesPanelTestBase
         yield return ToMainMenu();
     }
 
-    internal static IEnumerator Capture(string folder, string name)
+    public static IEnumerator Capture(string folder, string name)
     {
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, name + ".png");

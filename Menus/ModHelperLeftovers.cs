@@ -13,7 +13,7 @@ namespace CustomBossChallenge.Menus;
 /// in a <c>using</c> of this: at the end the empty text assets made meanwhile are destroyed. Text assets that were
 /// there before, or have a name or text, are left alone.
 /// </summary>
-internal sealed class ModHelperLeftovers : IDisposable
+public sealed class ModHelperLeftovers : IDisposable
 {
     private readonly HashSet<IntPtr> before;
 

@@ -7,7 +7,7 @@ using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.Tests;
 
-internal static class TestUtils
+public static class TestUtils
 {
     public const string Map = "Tutorial";
 

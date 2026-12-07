@@ -8,6 +8,9 @@ namespace CustomBossChallenge.Api;
 /// </summary>
 public static class CbcApi
 {
+    /// <summary>The mutator the game dresses the bloons a boss sends in with</summary>
+    public const string BossSkinMutator = "BossSkinMutator";
+
     /// <summary>
     /// The version of the boss API. It goes up when a boss written for the one before could break, and a boss that
     /// asks for a higher one than this CBC has is refused. A <c>const</c> on purpose: a boss that uses it as its

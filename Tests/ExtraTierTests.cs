@@ -156,38 +156,6 @@ public class ExtraTierGameTest : CustomBossTest
         AssertEquals(highestTier, options.Tiers, "Victory must come with the last chosen tier");
         Log($"won after tier {highestTier}");
     }
-
-    /// <summary>
-    /// Makes the match's dart monkey pop everything on screen, including bosses
-    /// </summary>
-    internal static void PlaceStrongTower(TowerModel towerModel)
-    {
-        MakeStrong(towerModel);
-        CreateTowerAt(InGame.instance.bridge, Vector2.zero, towerModel, costOverride: 0);
-    }
-
-    /// <summary>
-    /// Changes the match's tower model so its towers pop everything on screen, including bosses
-    /// </summary>
-    internal static void MakeStrong(TowerModel towerModel)
-    {
-        foreach (var attack in towerModel.GetAttackModels())
-        {
-            attack.range = 2000;
-            foreach (var weapon in attack.weapons)
-            {
-                weapon.rate = 0.02f;
-                weapon.projectile.pierce = 100000;
-                var damage = weapon.projectile.GetDamageModel();
-                if (damage == null) continue;
-                damage.damage = 1000000;
-                damage.immuneBloonProperties = Il2Cpp.BloonProperties.None;
-            }
-        }
-
-        towerModel.range = 2000;
-        towerModel.GetDescendants<FilterInvisibleModel>().ForEach(filter => filter.isActive = false);
-    }
 }
 
 /// <summary>
