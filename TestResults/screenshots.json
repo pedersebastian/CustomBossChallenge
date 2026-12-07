@@ -1,0 +1,18 @@
+{
+    "modVersion":  "2.16.1",
+    "made":  "2026-12-07",
+    "resolution":  "1920x1080",
+    "changed":  [
+                    "boss-creator.jpg",
+                    "boss-options.jpg",
+                    "info-popup.jpg",
+                    "modifiers.jpg",
+                    "rules-panel.jpg",
+                    "main-menu.jpg",
+                    "tier-bosses.jpg",
+                    "tier-boss-picker.jpg",
+                    "saved-setups.jpg",
+                    "share-code.jpg",
+                    "tier-preview.jpg"
+                ]
+}
