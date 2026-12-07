@@ -32,7 +32,7 @@ public static class BossList
 
     /// <summary>
     /// The game boss that stands in for a mod boss wherever the game needs one of its own: its boss data, the boss
-    /// event rounds. Gildebloon is made from Bloonarius, which has no boss panel of its own.
+    /// event rounds. A mod boss may be made from Bloonarius, which has no boss panel of its own.
     /// </summary>
     public static BossType Host(BossType boss) => Registry.Host(boss);
 
@@ -45,7 +45,7 @@ public static class BossList
     /// <summary>Whether the boss can be played now: a boss of the game, or a mod boss that is on</summary>
     public static bool IsAvailable(BossType boss) => Registry.IsAvailable(boss);
 
-    /// <summary>The boss's name, e.g. "Lych" or "Gildebloon"; the game's own name for its bosses</summary>
+    /// <summary>The boss's name, e.g. "Lych" or "TestBoss"; the game's own name for its bosses</summary>
     public static string Name(BossType boss) => Registry.Name(boss);
 
     /// <summary>The names of <see cref="All"/></summary>

@@ -15,7 +15,6 @@
         <Compile Include="..\Config\BossList.cs" Link="Mod\BossList.cs" />
         <Compile Include="..\Config\BossRegistry.cs" Link="Mod\BossRegistry.cs" />
         <Compile Include="..\Api\CbcApi.cs" Link="Mod\CbcApi.cs" />
-        <Compile Include="..\Config\Experimental.cs" Link="Mod\Experimental.cs" />
         <Compile Include="..\Persistence\BossNameConverter.cs" Link="Mod\BossNameConverter.cs" />
         <Compile Include="..\Config\BossRoundsMath.cs" Link="Mod\BossRoundsMath.cs" />
         <Compile Include="..\Config\BossRowMath.cs" Link="Mod\BossRowMath.cs" />
@@ -46,7 +45,6 @@
         <Compile Include="..\Visuals\MysteryMeshData.cs" Link="Mod\MysteryMeshData.cs" />
         <Compile Include="..\Config\TierMath.cs" Link="Mod\TierMath.cs" />
         <Compile Include="..\Config\TierBossMath.cs" Link="Mod\TierBossMath.cs" />
-        <Compile Include="..\Visuals\GildebloonBodyData.cs" Link="Mod\GildebloonBodyData.cs" />
         <Compile Include="..\Config\UndoHistory.cs" Link="Mod\UndoHistory.cs" />
         <Compile Include="..\Persistence\CodeFormat.cs" Link="Mod\CodeFormat.cs" />
         <Compile Include="..\Persistence\ContinueFormat.cs" Link="Mod\ContinueFormat.cs" />
@@ -68,7 +66,6 @@
     <ItemGroup>
         <EmbeddedResource Include="..\Config\RoundSets\chimpsbloonarius.json" LogicalName="CustomBossChallenge.chimpsbloonarius.json" />
         <EmbeddedResource Include="..\Config\RoundSets\chimpsboss.json" LogicalName="CustomBossChallenge.chimpsboss.json" />
-        <EmbeddedResource Include="..\Config\RoundSets\gildebloon.json" LogicalName="CustomBossChallenge.gildebloon.json" />
     </ItemGroup>
 
     <ItemGroup>

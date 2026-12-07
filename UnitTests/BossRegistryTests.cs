@@ -9,7 +9,7 @@ namespace CustomBossChallenge.UnitTests;
 
 /// <summary>
 /// The registry the boss API (#363) puts mod bosses in. Each test makes a registry of its own, so none depends on what
-/// the others, or the Gildebloon stub, registered in <see cref="BossRegistry.Default"/>.
+/// the others, or the stand-in boss, registered in <see cref="BossRegistry.Default"/>.
 /// </summary>
 public sealed class BossRegistryTests
 {
@@ -204,7 +204,7 @@ public sealed class CbcApiTests
     {
         Assert.True(BossOptions.IsChimpsEventRoundSet("chimpsboss"));
         Assert.NotNull(BossRegistry.NameProblem("ChimpsBoss"));
-        Assert.Null(BossRegistry.NameProblem("Gildebloon"));
+        Assert.Null(BossRegistry.NameProblem("Standin"));
     }
 
     [Fact]

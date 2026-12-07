@@ -61,9 +61,7 @@ public class WebDataTest : CustomBossTest
             ["game.json"] = GameInfo(),
             ["tierlook.json"] = TierLookInfo(),
             ["examples.json"] = Examples(),
-            ["fixtures.json"] = Fixtures(),
-            // The mod's own boss (#25) as a boss mod writes its file (#374): the website has its numbers whether or not it is on
-            [BossWebData.FileName(Config.Gildebloon.Name)] = ModBossInfo(Config.Gildebloon.Name)
+            ["fixtures.json"] = Fixtures()
         };
 
         foreach (var (file, json) in data)
@@ -149,10 +147,6 @@ public class WebDataTest : CustomBossTest
         }
         return "the same";
     }
-
-    /// <summary>The website's file for a boss a mod adds (<see cref="BossWebData"/>)</summary>
-    private static JObject ModBossInfo(string name) =>
-        BossWebData.Of(BossApi.Default.FindByName(name) ?? throw new InvalidOperationException($"{name} is not registered"));
 
     /// <summary>
     /// What the website needs to know about the game

@@ -48,17 +48,6 @@
     <ItemGroup>
         <EmbeddedResource Include="Config\RoundSets\chimpsbloonarius.json" LogicalName="CustomBossChallenge.chimpsbloonarius.json" />
         <EmbeddedResource Include="Config\RoundSets\chimpsboss.json" LogicalName="CustomBossChallenge.chimpsboss.json" />
-        <EmbeddedResource Include="Config\RoundSets\gildebloon.json" LogicalName="CustomBossChallenge.gildebloon.json" />
-        <!-- How Gildebloon's parts sit together, made with Bundles/gildebloon.bundle by UnityProject (#25) -->
-        <EmbeddedResource Include="Bundles\gildebloon.layout.json" LogicalName="CustomBossChallenge.gildebloon.layout.json" />
-        <!-- Gildebloon's pile of money, modelled in Blender: tools/blender/build-pile.py (#25) -->
-        <EmbeddedResource Include="Bundles\gildebloon-pile.mesh.gz" LogicalName="CustomBossChallenge.gildebloon-pile.mesh.gz" />
-        <!-- Gildebloon's body and animations, made in Blender: tools/blender/build-boss.py (#25) -->
-        <EmbeddedResource Include="Bundles\gildebloon-body.gba.gz" LogicalName="CustomBossChallenge.gildebloon-body.gba.gz" />
-        <!-- The gold oozing in round the map's edges, Gildebloon's effect on the map: tools/blender/build-map.py (#25) -->
-        <EmbeddedResource Include="Bundles\gildebloon-map.gba.gz" LogicalName="CustomBossChallenge.gildebloon-map.gba.gz" />
-        <!-- The padlock over a tower Gildebloon seized: tools/blender/build-padlock.py (#25) -->
-        <EmbeddedResource Include="Bundles\gildebloon-padlock.gba.gz" LogicalName="CustomBossChallenge.gildebloon-padlock.gba.gz" />
         <!-- The map effects of a boss that is still a secret, modelled in Blender: tools/blender/build-mystery.py (#285) -->
         <EmbeddedResource Include="Bundles\mystery-fx.mesh.gz" LogicalName="CustomBossChallenge.mystery-fx.mesh.gz" />
     </ItemGroup>

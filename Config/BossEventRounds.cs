@@ -13,7 +13,7 @@ namespace CustomBossChallenge.Config;
 /// Boss Event Rounds in the match (#80). <see cref="ConfigApplier.Prepare"/> has the game merge the first tier's boss's
 /// round set over the default rounds; here its boss rounds move to the tiers' Spawn Rounds
 /// (<see cref="BossRoundsMath"/>), and in Advanced Mode every tier with another boss gets that boss's own round (#84).
-/// In CHIMPS the match plays the CHIMPS boss events' own rounds instead, the same for every boss (#139). Gildebloon's
+/// In CHIMPS the match plays the CHIMPS boss events' own rounds instead, the same for every boss (#139). a mod boss's
 /// own rounds (#25) the mod brings like the CHIMPS ones.
 /// </summary>
 public static class BossEventRounds
@@ -79,7 +79,7 @@ public static class BossEventRounds
 
     /// <summary>
     /// <paramref name="rounds"/> with the rounds of the mod's own set <paramref name="name"/> (a CHIMPS boss events' set
-    /// or Gildebloon's) in place of their own. The game's own copy wins if
+    /// or a mod boss's) in place of their own. The game's own copy wins if
     /// it ever has one, merged like the boss sets; otherwise the mod's (<see cref="ChimpsRoundSet"/>). Only the rounds
     /// the match has are replaced, so it keeps its length and freeplay starts on the same round as without them.
     /// </summary>

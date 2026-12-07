@@ -35,24 +35,6 @@ the game's URP version is in `BloonsTD6_Data/resources.assets`, e.g. `render-pip
 3. Run `TierLookTest` (`CBC_TESTS=TierLookTest`): it fails if the game can't use the shader. Without the bundle, or
    when the game can't run it, players still get a simpler glow made from the game's own shaders.
 
-The same project makes the look of the mod's own boss Gildebloon (#25, see docs/gildebloon.md). Run it without
-`-nographics`, which the portraits need:
-
-```
-"C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe" -batchmode -quit -projectPath UnityProject -executeMethod BuildGildebloon.Build -logFile -
-```
-
-It writes `Bundles/gildebloon.layout.json` (how its parts sit together), the textures `Images/Gildebloon*Texture.png`
-and the portraits `Images/Gildebloon.png` and `Images/GildebloonElite.png`. There is no bundle for it: the game crashes
-loading a prefab, mesh or texture from one, so the mod makes the meshes itself (`Visuals/GildebloonMeshes.cs`, which
-must stay in step with the script's shapes). `GildebloonLookTest` checks the look in the game.
-
-Gildebloon's own rounds, Gold Rush, are made by `python tools/make-gildebloon-rounds.py` from the game's default rounds
-in `tools/data` (written by the in-game `RoundDataTest` with `CBC_ROUND_DATA=<repo>/tools/data`); `--check` tells
-whether `Config/RoundSets/gildebloon.json` is up to date. On the website the Studio offers Gildebloon only on the dev
-server or with `?experimental=gildebloon` in the address (`web/src/studio/experimental.ts`); codes with it open
-everywhere.
-
 The look itself (colours per boss, strength per tier) is in `Config/TierLook.cs`. `TierLookTour` saves tiers 5-10 of
 every boss next to each other when the game is started with `CBC_SCREENSHOTS=<folder>` (`CBC_TIERLOOK_BOSSES=Lych,Vortex`
 picks bosses).
@@ -104,7 +86,7 @@ Share codes are also tested with random data, in F# with [FsCheck](https://fsche
 `PropertyTests/`. Thousands of random setups the Boss Creator can make, and broken codes, check that:
 
 - a code reads back as exactly the setup it was made from, and encoding that setup again gives the same code;
-- codes use the oldest version that holds the setup (`CBC1:` to `CBC8:`; `CBC8:` has the mod's own boss Gildebloon, docs/gildebloon.md), and only characters chat apps leave
+- codes use the oldest version that holds the setup (`CBC1:` to `CBC8:`; `CBC8:` has a boss a mod adds, docs/boss-api.md), and only characters chat apps leave
   alone;
 - broken codes (cut short, changed, junk, too big once unpacked) are refused as `Invalid` or `TooNew` and never throw;
 - a hand made challenge only keeps the fields `CodeFormat.ChallengeFields` allows, with their types, and nothing the
@@ -244,9 +226,6 @@ The in-game tests come in two suites (#246):
   core: the Boss Creator (`BossCreatorTest`), a custom game with a retry (`RetryTest`), Continue (`ContinueTest`),
   the Rules panel, the layout, the keyboard, share codes and saved setups. Add the slow tests of the area you changed
   with `CBC_TESTS`, e.g. `CBC_SUITE=quick` and `CBC_TESTS=TierLookTest,TierLookLifecycleTest` for the tier look.
-  Gildebloon (#25) keeps a whole game to victory (`GildebloonGameTest`) and its quick checks in the quick suite; for
-  a change to it add `CBC_TESTS=GildebloonMixedTest,GildebloonBrainTest,GildebloonLookTest,GildebloonNoBloonariusTest,GildebloonRoundsTest,GildebloonTarnishTest,GildebloonOverlayTest,GildebloonCoatsTest,GildebloonNoStallTest,GildebloonShieldTimeTest,GildebloonInterestTest,GildebloonCashGuardTest`
-  (`GildebloonCostTest` measures what it costs).
   `Run-InGameTests.ps1` refuses a quick run whose added tests take it past 20 minutes: run the full suite then.
 - **Full suite**, under 50 minutes: start the game without `CBC_SUITE` and `CBC_TESTS`. Only its receipt counts
   for a release.
@@ -405,9 +384,8 @@ guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
 
 ## The boss API branch
 
-While the API for boss mods is built (#363), the work goes into the long-lived branch `boss-api`, which starts from Gildebloon's
-branch, and not into `master`: Gildebloon's assets (about 4.5 MB) must not reach a release before Gildebloon has moved out
-into its own mod.
+While the API for boss mods is built (#363), the work goes into the long-lived branch `boss-api`, and not into `master`,
+until the whole epic is done.
 
 - Every API issue (#368-#375) is a pull request into `boss-api`.
 - Merge `master` into `boss-api` often, and at once after each release. Fixes for a new BTD6 version go to `master` first and

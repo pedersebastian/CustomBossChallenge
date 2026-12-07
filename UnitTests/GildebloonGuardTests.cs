@@ -17,32 +17,7 @@ namespace CustomBossChallenge.UnitTests;
 /// </summary>
 public sealed class GildebloonGuardTests
 {
-    private static readonly string[] Allowed =
-    [
-        "Config/BossEventRounds.cs",
-        "Config/BossList.cs",
-        "Config/BossOptions.cs",
-        "Config/BossRegistry.cs",
-        "Config/ConfigApplier.cs",
-        "Config/Experimental.cs",
-        "CustomBossChallenge.csproj",
-        "Persistence/CodeFormat.cs",
-        "Persistence/SetupCode.cs",
-        "Settings.cs",
-        "Shared/CustomBossChallenge.Shared.csproj",
-        "Tests/BossCreatorTests.cs",
-        "Tests/MixedBossCreatorTest.cs",
-        "Tests/MixedBossTests.cs",
-        "Tests/MysteryMapFxTests.cs",
-        "Tests/OptionsTests.cs",
-        "Tests/RoundDataTest.cs",
-        "Tests/WebDataTest.cs",
-        "UnitTests/BossListTests.cs",
-        "UnitTests/BossRegistryTests.cs",
-        "UnitTests/BossTypeTests.cs",
-        "Visuals/MysteryMapFx.cs",
-        "Visuals/MysteryMeshData.cs",
-    ];
+    private static readonly string[] Allowed = [];
 
     private static readonly string[] SkippedFolders = ["bin", "obj", ".claude", ".git", "web", "docs", "tools", "UnityProject", "node_modules"];
 

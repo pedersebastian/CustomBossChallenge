@@ -38,7 +38,7 @@ public static class CodeFormat
     /// value it doesn't know as a broken code. Version 6 has a Boss Health or a tier's own health that version 5 and
     /// older would change (#250): below 10 %, above 2000 %, or a tier's on a step of 5. Version 7 has the bosses a game
     /// picked for its Random tiers, which the Boss Creator still shows as Random (#270): older readers would show the
-    /// bosses instead. Version 8 has the mod's own boss Gildebloon (#25), for the setup or a tier: older versions ask
+    /// bosses instead. Version 8 has a boss a mod adds (#363), for the setup or a tier: older versions ask
     /// for an update instead of reading a boss they don't know.
     /// <br/>
     /// Every version compares the options with the same defaults, Boss Event Rounds off, though a new setup has it on

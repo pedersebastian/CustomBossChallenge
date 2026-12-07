@@ -169,7 +169,7 @@ public sealed class BossRegistry
 
     /// <summary>
     /// What is wrong with a boss's name, or null. A name goes into model ids ("LychElite3"), tier tokens
-    /// ("Lych,GildebloonElite@120/80") and share codes, so it is letters and digits, starts with a letter, doesn't end
+    /// ("Lych,TestBossElite@120/80") and share codes, so it is letters and digits, starts with a letter, doesn't end
     /// with a digit (the tier follows it) or with "Elite", and is not "Random".
     /// </summary>
     public static string? NameProblem(string? name)
@@ -263,7 +263,7 @@ public sealed class BossRegistry
     }
 
     /// <summary>
-    /// The boss, Elite and tier a model id stands for, e.g. "GildebloonElite3": the whole name has to match, so a boss
+    /// The boss, Elite and tier a model id stands for, e.g. "TestBossElite3": the whole name has to match, so a boss
     /// called "Lyc" doesn't claim "Lych3". Null for anything else, the bosses' helper bloons included.
     /// </summary>
     public (BossInfo Boss, bool Elite, int Tier)? ParseModelId(string? id)

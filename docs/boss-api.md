@@ -350,3 +350,19 @@ A boss mod tests itself with CBC's tools, and its tests are not part of CBC's su
   targets import) ran with `Run-InGameTests.ps1 -Mod ThrowawayBoss -Tests ThrowawayBossTest`: one test passed and the
   receipt was written to the throwaway mod's own `TestResults/ingame.json`.
 - Moving Gildebloon's own tests out of CBC, and measuring the suite's time again, is #376.
+
+## Gildebloon is its own mod (#376)
+
+Gildebloon moved to its own repository, `pedersebastian/Gildebloon`, and CBC's source no longer names it
+(`UnitTests/GildebloonGuardTests.cs` has an empty list). The sections above that speak of it as part of CBC describe how
+the API grew.
+
+- **What the move needed made public:** `BossScreen` (the map's root, the Ambient Map Effects setting, the place under the
+  game's lives and cash), `CbcApi.BossSkinMutator`, `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
+  `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
+  `PlaceStrongTower` and `FrameTicks`.
+- **Installed is the switch.** The experimental flag and the *Include Gildebloon* setting are gone; there is no generic
+  per-boss switch.
+- **The website's data file stays here** (`web/src/data/modbosses/gildebloon.json`); the mod's `GildebloonWebDataTest`
+  writes it with `CBC_WEB_DATA`.
+
