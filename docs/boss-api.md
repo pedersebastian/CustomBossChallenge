@@ -362,8 +362,8 @@ the API grew.
   game's lives and cash), `CbcApi.BossSkinMutator`, `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
   `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
   `PlaceStrongTower` and `FrameTicks`.
-- **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. Open
-  for the owner: whether CBC gets a per-boss *Include* setting, as #376 foresaw, and what it is by default.
+- **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. CBC has
+  no per-boss *Include* setting (decided by the owner): removing the mod is how a boss is turned off.
 - **The website's data file stays here** (`web/src/data/modbosses/gildebloon.json`); the mod's `GildebloonWebDataTest`
   writes it with `CBC_WEB_DATA`.
 
