@@ -257,8 +257,8 @@ stops neither the match nor the other bosses.
   `OnVictoryScreen` for anything more.
 - **Texts:** a boss keeps its own texts in its own mod, as Mod Helper localization keys (`ModContent.Localize<YourMod>`) with
   its own `Localization/<Language>.json`; CBC doesn't translate them. `CbcText.Shape(text)` gives them the Arabic shaping the
-  game's own texts have. `Check-Localization.ps1` also reads the `Config/*Texts.cs` files, where Gildebloon keeps its
-  texts for now (#376 moves them out with the boss).
+  game's own texts have: put a text on screen as `CbcText.Shape(key.Localize())`. CBC's own `.T()` shapes only CBC's keys, so
+  in Arabic another mod's text comes out backwards with it.
 - **Random and mystery:** nothing to do: a mod boss is picked by Random with its weight (#371) and kept secret like the
   game's.
 
@@ -360,7 +360,8 @@ Gildebloon moved to its own repository, `pedersebastian/Gildebloon`, and CBC's s
 the API grew.
 
 - **What the move needed made public:** `BossScreen` (the map's root, the Ambient Map Effects setting, the place under the
-  game's lives and cash), `CbcApi.BossSkinMutator`, `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
+  game's lives and cash), `CbcApi.BossSkinMutator` (like `BossScreen.LeftHudPath` a property and not a `const`: the game controls the
+  value, so a boss mod must read it from the installed CBC), `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
   `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
   `PlaceStrongTower` and `FrameTicks`.
 - **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. CBC has

@@ -18,7 +18,7 @@ namespace CustomBossChallenge.Api;
 internal static class BossHooks
 {
     /// <summary>The mutator the game dresses the bloons a boss sends in with</summary>
-    public const string BossSkinMutator = CbcApi.BossSkinMutator;
+    public static string BossSkinMutator => CbcApi.BossSkinMutator;
 
     private sealed class Entry(BossType id, string name, IBossHooks hooks)
     {

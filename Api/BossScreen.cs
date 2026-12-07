@@ -15,5 +15,5 @@ public static class BossScreen
     public static bool AmbientMapEffectsEnabled => BossPresentation.AmbientEffectsEnabled;
 
     /// <summary>The path of the game's lives and cash at the top left, to put a panel under</summary>
-    public const string LeftHudPath = RankedHud.LeftHudPath;
+    public static string LeftHudPath => RankedHud.LeftHudPath;
 }
