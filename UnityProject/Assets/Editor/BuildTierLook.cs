@@ -47,7 +47,7 @@ public static class BuildTierLook
     public const string PipelinePath = "Assets/Pipeline/URP.asset";
     public const string RendererPath = "Assets/Pipeline/URPRenderer.asset";
 
-    /// <summary>For BuildGildebloon, which needs the same pipeline</summary>
+    /// <summary>For other builders that need the same pipeline</summary>
     public static void UsePipelinePublic() => UsePipeline();
 
     /// <summary>

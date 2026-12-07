@@ -1,8 +1,9 @@
 # Boss API (#363): design notes and findings
 
 How other mods add bosses to Custom Boss Challenge (CBC). The work is split into the sub-issues of #363 and goes into the
-branch `boss-api` (CONTRIBUTING.md, "The boss API branch"). This file grows with each of them: it ends as the guide for
-boss mod authors. For now it holds what the spike (#367) found, and the decisions that follow from it.
+branch `boss-api` (CONTRIBUTING.md, "The boss API branch"). This file is for boss mod authors, with the notes of how the
+API came to be: first what the spike (#367) found and decided, then one section per part of the API. To start a boss mod,
+copy `TestBoss/`, the smallest one there is.
 
 ## Findings (spike #367)
 
@@ -256,8 +257,8 @@ stops neither the match nor the other bosses.
   `OnVictoryScreen` for anything more.
 - **Texts:** a boss keeps its own texts in its own mod, as Mod Helper localization keys (`ModContent.Localize<YourMod>`) with
   its own `Localization/<Language>.json`; CBC doesn't translate them. `CbcText.Shape(text)` gives them the Arabic shaping the
-  game's own texts have. `Check-Localization.ps1` also reads the `Config/*Texts.cs` files, where Gildebloon keeps its
-  texts for now (#376 moves them out with the boss).
+  game's own texts have: put a text on screen as `CbcText.Shape(key.Localize())`. CBC's own `.T()` shapes only CBC's keys, so
+  in Arabic another mod's text comes out backwards with it.
 - **Random and mystery:** nothing to do: a mod boss is picked by Random with its weight (#371) and kept secret like the
   game's.
 
@@ -312,8 +313,9 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
 - **A boss mod writes a data file.** `BossWebData.Of(definition)` makes the JSON the website reads (name, host, mod, minimum CBC
   version, `hidden`, badge colour, display name, link, portraits, rating, and health, speed and skulls for the five tiers, normal and Elite); a boss's skulls
   are evenly spaced, as many as `OwnSkulls`. `WebsiteHidden`, `WebsiteColour`, `WebsiteDisplayName`, `WebsiteLink` and `WebsitePortraits` on `ModCustomBoss` are the
-  things the file has that nothing else says. CBC's own test writes Gildebloon's file (`WebDataTest`, with `CBC_WEB_DATA`) and checks that
-  the committed file is what the mod gives. `BossWebData` is public (#375): a boss mod's own test calls `BossWebData.Of(boss)`
+  things the file has that nothing else says. Gildebloon's file is written by its own mod's test
+  (`GildebloonWebDataTest`, with `CBC_WEB_DATA`), which otherwise checks that the committed file here is what the mod gives.
+  `BossWebData` is public (#375): a boss mod's own test calls `BossWebData.Of(boss)`
   to compare with its committed file, or `BossWebData.WriteTo(folder, boss)` to write it.
 - **The site lists the bosses it has a file for**: `web/src/data/modbosses/<name>.json`, merged into `GAME.bosses` and registered
   with the package (`registerModBoss`) so the difficulty rating uses the boss's own numbers; a boss nobody registered rates as
@@ -350,3 +352,20 @@ A boss mod tests itself with CBC's tools, and its tests are not part of CBC's su
   targets import) ran with `Run-InGameTests.ps1 -Mod ThrowawayBoss -Tests ThrowawayBossTest`: one test passed and the
   receipt was written to the throwaway mod's own `TestResults/ingame.json`.
 - Moving Gildebloon's own tests out of CBC, and measuring the suite's time again, is #376.
+
+## Gildebloon is its own mod (#376)
+
+Gildebloon moved to its own repository, `pedersebastian/Gildebloon`, and CBC's source no longer names it
+(`UnitTests/GildebloonGuardTests.cs` has an empty list). The sections above that speak of it as part of CBC describe how
+the API grew.
+
+- **What the move needed made public:** `BossScreen` (the map's root, the Ambient Map Effects setting, the place under the
+  game's lives and cash), `CbcApi.BossSkinMutator` (like `BossScreen.LeftHudPath` a property and not a `const`: the game controls the
+  value, so a boss mod must read it from the installed CBC), `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
+  `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
+  `PlaceStrongTower` and `FrameTicks`.
+- **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. CBC has
+  no per-boss *Include* setting (decided by the owner): removing the mod is how a boss is turned off.
+- **The website's data file stays here** (`web/src/data/modbosses/gildebloon.json`); the mod's `GildebloonWebDataTest`
+  writes it with `CBC_WEB_DATA`.
+

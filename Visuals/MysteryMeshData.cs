@@ -132,7 +132,7 @@ public sealed class MysteryMeshData
 
     public static MysteryMeshData Read(Stream gzipped)
     {
-        // Unpacked into memory first: reading straight from the gzip stream was slow for Gildebloon's body (#25)
+        // Unpacked into memory first: reading straight from the gzip stream was slow for a big mesh (#25)
         using var memory = new MemoryStream();
         using (var gzip = new GZipStream(gzipped, CompressionMode.Decompress, true)) gzip.CopyTo(memory);
         memory.Position = 0;

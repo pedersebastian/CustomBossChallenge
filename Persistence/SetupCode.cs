@@ -56,7 +56,7 @@ public static class SetupCode
         : Prefix;
 
     /// <summary>
-    /// Whether the code has a boss that version 7 readers don't know: one a mod added (#363), like Gildebloon (#25)
+    /// Whether the code has a boss that version 7 readers don't know: one a mod added (#363)
     /// </summary>
     public static bool NeedsVersion8(BossOptions options) => options.UsesModBoss;
 

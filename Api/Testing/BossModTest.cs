@@ -5,6 +5,8 @@ using System.Linq;
 using BTD_Mod_Helper;
 using BTD_Mod_Helper.Api.Testing;
 using BTD_Mod_Helper.Extensions;
+using Il2CppAssets.Scripts.Models.Towers;
+using Il2CppAssets.Scripts.Models.Towers.Filters;
 using Il2CppAssets.Scripts.Unity.Menu;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using Il2CppAssets.Scripts.Unity.UI_New.Main;
@@ -303,4 +305,73 @@ public abstract class BossModTest : ModTest
         yield return Timeout(EnsureOnMainMenuWithNoPopUps(), MenuTimeout);
         Log("on main menu");
     }
+
+    /// <summary>How long <see cref="LoseAndOpenDefeatScreen"/> gives a game to end</summary>
+    public const float DefeatTimeoutSeconds = 240;
+
+    /// <summary>
+    /// Plays rounds until the game is lost, then waits for the defeat screen
+    /// </summary>
+    protected IEnumerator LoseAndOpenDefeatScreen(Action<Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen> found)
+    {
+        var bridge = InGame.instance.bridge;
+        bridge.SetFastForward(true);
+        var start = Time.realtimeSinceStartup;
+        while (!bridge.Simulation.GameOver)
+        {
+            if (Time.realtimeSinceStartup - start > DefeatTimeoutSeconds) Fail("The game didn't end");
+            if (!bridge.AreRoundsActive()) bridge.StartRound();
+            yield return new WaitForSecondsRealtime(0.25f);
+        }
+        Log($"lost on round {bridge.GetCurrentRound() + 1}");
+
+        Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen? screen;
+        start = Time.realtimeSinceStartup;
+        while ((screen = UnityEngine.Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen>()) == null)
+        {
+            if (Time.realtimeSinceStartup - start > 30) Fail("The defeat screen did not open");
+            yield return new WaitForSecondsRealtime(0.25f);
+        }
+        yield return new WaitForSecondsRealtime(1);
+        found(screen);
+    }
+
+    /// <summary>
+    /// Makes the match's dart monkey pop everything on screen, including bosses
+    /// </summary>
+    protected internal static void PlaceStrongTower(TowerModel towerModel)
+    {
+        MakeStrong(towerModel);
+        CreateTowerAt(InGame.instance.bridge, Vector2.zero, towerModel, costOverride: 0);
+    }
+
+    /// <summary>
+    /// Changes the match's tower model so its towers pop everything on screen, including bosses
+    /// </summary>
+    protected internal static void MakeStrong(TowerModel towerModel)
+    {
+        foreach (var attack in towerModel.GetAttackModels())
+        {
+            attack.range = 2000;
+            foreach (var weapon in attack.weapons)
+            {
+                weapon.rate = 0.02f;
+                weapon.projectile.pierce = 100000;
+                var damage = weapon.projectile.GetDamageModel();
+                if (damage == null) continue;
+                damage.damage = 1000000;
+                damage.immuneBloonProperties = Il2Cpp.BloonProperties.None;
+            }
+        }
+
+        towerModel.range = 2000;
+        towerModel.GetDescendants<FilterInvisibleModel>().ForEach(filter => filter.isActive = false);
+    }
+
+    /// <summary>
+    /// The time CBC has spent so far in a part of its frame update, in Stopwatch ticks; a boss's own hooks are counted
+    /// under "Boss &lt;name&gt;"
+    /// </summary>
+    protected static long FrameTicks(string part) =>
+        CustomBossChallenge.UpdateTicks.TryGetValue(part, out var ticks) ? ticks : 0;
 }

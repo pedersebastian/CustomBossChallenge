@@ -58,7 +58,7 @@ public static class ConfigApplier
 
         // The game merges the boss's own round set over the default rounds, like in the boss events (#80);
         // CustomBossChallenge.OnNewGameModel then moves them to the tiers' Spawn Rounds. The game doesn't have the
-        // CHIMPS events' set (#139) or Gildebloon's (#25): BossEventRounds puts those in instead. Apopalypse keeps its own random rounds (#354).
+        // CHIMPS events' set (#139) or a mod boss's own (#371): BossEventRounds puts those in instead. Apopalypse keeps its own random rounds (#354).
         var eventSet = options.BaseEventRoundSetIn(dcm.mode);
         if (options.UsesBossEventRoundsIn(dcm.mode) && !BossOptions.IsModRoundSet(eventSet))
         {

@@ -296,7 +296,7 @@ public sealed record BossOptions
     public float[]? TierSkullPercents(int tier) => EntryOf(tier).SkullPercents ?? SkullPercents;
 
     /// <summary>
-    /// Whether the setup has a boss a mod added (#363, Gildebloon is one) for itself or one of its tiers, which only
+    /// Whether the setup has a boss a mod added (#363) for itself or one of its tiers, which only
     /// plays when that boss is on (<see cref="BossList.IsAvailable"/>)
     /// </summary>
     [JsonIgnore]

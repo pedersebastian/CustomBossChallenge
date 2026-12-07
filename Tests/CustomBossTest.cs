@@ -49,33 +49,6 @@ public abstract class CustomBossTest : BossModTest
     }
 
     /// <summary>
-    /// Plays rounds until the game is lost, then waits for the defeat screen
-    /// </summary>
-    protected IEnumerator LoseAndOpenDefeatScreen(Action<Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen> found)
-    {
-        var bridge = InGame.instance.bridge;
-        bridge.SetFastForward(true);
-        var start = Time.realtimeSinceStartup;
-        while (!bridge.Simulation.GameOver)
-        {
-            if (Time.realtimeSinceStartup - start > BossNotDefeatedTest.TimeoutSeconds) Fail("The game didn't end");
-            if (!bridge.AreRoundsActive()) bridge.StartRound();
-            yield return new WaitForSecondsRealtime(0.25f);
-        }
-        Log($"lost on round {bridge.GetCurrentRound() + 1}");
-
-        Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen? screen;
-        start = Time.realtimeSinceStartup;
-        while ((screen = UnityEngine.Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen>()) == null)
-        {
-            if (Time.realtimeSinceStartup - start > 30) Fail("The defeat screen did not open");
-            yield return new WaitForSecondsRealtime(0.25f);
-        }
-        yield return new WaitForSecondsRealtime(1);
-        found(screen);
-    }
-
-    /// <summary>
     /// Waits for the game to go on after a retry from the defeat screen
     /// </summary>
     protected IEnumerator WaitForResume()

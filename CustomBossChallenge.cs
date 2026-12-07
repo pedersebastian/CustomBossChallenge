@@ -1,4 +1,5 @@
 global using BTD_Mod_Helper.Extensions;
+global using CustomBossChallenge.Api.Testing;
 using System;
 using MelonLoader;
 using BTD_Mod_Helper;
