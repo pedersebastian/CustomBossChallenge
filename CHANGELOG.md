@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged.
 
+## [2.16.1] - 2026-12-07
+
+### Fixed
+
+- **BTD6 58.1** (#345): the mod works on the game's update 58.1.
+
 ## [2.16.0] - 2026-12-05
 
 ### Added
@@ -880,7 +886,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.0...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.1...HEAD
+[2.16.1]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.0...2.16.1
 [2.16.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...2.16.0
 [2.15.3]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.2...2.15.3
 [2.15.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.1...2.15.2
