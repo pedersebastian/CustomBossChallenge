@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **BTD6 58.1** (#345): the mod works on the game's update 58.1.
+
 ## [2.16.0] - 2026-12-05
 
 ### Added

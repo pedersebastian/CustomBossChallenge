@@ -2,7 +2,7 @@ namespace CustomBossChallenge;
 
 public static class ModHelperData
 {
-    public const string WorksOnVersion = "58.0";
+    public const string WorksOnVersion = "58.1";
     public const string Version = "2.16.0";
     public const string Name = "CustomBossChallenge";
 
