@@ -313,8 +313,9 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
 - **A boss mod writes a data file.** `BossWebData.Of(definition)` makes the JSON the website reads (name, host, mod, minimum CBC
   version, `hidden`, badge colour, display name, link, portraits, rating, and health, speed and skulls for the five tiers, normal and Elite); a boss's skulls
   are evenly spaced, as many as `OwnSkulls`. `WebsiteHidden`, `WebsiteColour`, `WebsiteDisplayName`, `WebsiteLink` and `WebsitePortraits` on `ModCustomBoss` are the
-  things the file has that nothing else says. CBC's own test writes Gildebloon's file (`WebDataTest`, with `CBC_WEB_DATA`) and checks that
-  the committed file is what the mod gives. `BossWebData` is public (#375): a boss mod's own test calls `BossWebData.Of(boss)`
+  things the file has that nothing else says. Gildebloon's file is written by its own mod's test
+  (`GildebloonWebDataTest`, with `CBC_WEB_DATA`), which otherwise checks that the committed file here is what the mod gives.
+  `BossWebData` is public (#375): a boss mod's own test calls `BossWebData.Of(boss)`
   to compare with its committed file, or `BossWebData.WriteTo(folder, boss)` to write it.
 - **The site lists the bosses it has a file for**: `web/src/data/modbosses/<name>.json`, merged into `GAME.bosses` and registered
   with the package (`registerModBoss`) so the difficulty rating uses the boss's own numbers; a boss nobody registered rates as
