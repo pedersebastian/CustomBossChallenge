@@ -1,8 +1,9 @@
 # Boss API (#363): design notes and findings
 
 How other mods add bosses to Custom Boss Challenge (CBC). The work is split into the sub-issues of #363 and goes into the
-branch `boss-api` (CONTRIBUTING.md, "The boss API branch"). This file grows with each of them: it ends as the guide for
-boss mod authors. For now it holds what the spike (#367) found, and the decisions that follow from it.
+branch `boss-api` (CONTRIBUTING.md, "The boss API branch"). This file is for boss mod authors, with the notes of how the
+API came to be: first what the spike (#367) found and decided, then one section per part of the API. To start a boss mod,
+copy `TestBoss/`, the smallest one there is.
 
 ## Findings (spike #367)
 
@@ -361,8 +362,8 @@ the API grew.
   game's lives and cash), `CbcApi.BossSkinMutator`, `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
   `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
   `PlaceStrongTower` and `FrameTicks`.
-- **Installed is the switch.** The experimental flag and the *Include Gildebloon* setting are gone; there is no generic
-  per-boss switch.
+- **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. Open
+  for the owner: whether CBC gets a per-boss *Include* setting, as #376 foresaw, and what it is by default.
 - **The website's data file stays here** (`web/src/data/modbosses/gildebloon.json`); the mod's `GildebloonWebDataTest`
   writes it with `CBC_WEB_DATA`.
 
