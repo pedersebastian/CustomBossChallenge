@@ -41,6 +41,7 @@ Generated\ Files/
 !/TestResults/
 /TestResults/*
 !/TestResults/ingame.json
+!/TestResults/ingame-testboss.json
 [Bb]uild[Ll]og.*
 
 # NUNIT
