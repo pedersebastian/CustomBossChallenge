@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import fixtures from "../src/data/fixtures.json";
 import generatedFile from "./generated-codes.json";
 import { decode, filterChallenge } from "@cbc/share-code";
-import { deepEqual, diff, encode, prefixFor } from "@cbc/share-code";
+import { deepEqual, diff, encode, pack, prefixFor } from "@cbc/share-code";
 import { defaultOptions, newSetupOptions } from "@cbc/share-code";
 import { EXAMPLES, GAME, type Json, type JsonObject } from "../src/data/types";
 
@@ -68,6 +68,18 @@ describe("codes the website makes", () => {
 
   it("makes an empty payload for a new setup", async () => {
     expect(await contents(await encode(defaultOptions()))).toEqual({ o: {}, c: {} });
+  });
+
+  // Base64 ends in no, one or two "=", by the number of bytes, and chat apps and links change them (#381)
+  it("writes no +, / or = whatever the length of the packed bytes", async () => {
+    const remainders = new Set<number>();
+    for (let n = 0; n < 12; n++) {
+      const code = await pack(JSON.stringify("abcdefghijkl".slice(0, n)));
+      expect(code).toMatch(/^CBC1:[A-Za-z0-9_-]+$/);
+      // 4 characters hold 3 bytes, so this is the number of bytes modulo 3
+      remainders.add(Math.floor(((code.length - 5) * 3) / 4) % 3);
+    }
+    expect(remainders).toEqual(new Set([0, 1, 2]));
   });
 
   it("brings options into range before writing them", async () => {
