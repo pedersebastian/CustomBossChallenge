@@ -20,7 +20,7 @@ is the way it is, is in [boss-api.md](boss-api.md).
 3. Start the game. The Boss Creator has `MyBoss` next to the game's bosses.
 
 Then rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
-`ModHelperData.cs`, the namespace, the boss class and its `BossName`, and the test class.
+`ModHelperData.cs`, the namespace, the boss class and its `BossName`, and the test class. `Run-Tests.ps1` needs no changes.
 
 What matters in the project:
 
@@ -210,14 +210,18 @@ var warning = CbcText.Shape(ModContent.Localize<ModMain>("MyBossWarning", "The b
 A test extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
 main menu, never touches the player's saved files, and has helpers such as `StartBossGame`, `ToMainMenu` and `WaitFor`.
 To play your own rounds (`RoundSetJson`) in a test, set `BossEventRounds = true` on its `BossTestSetup`.
-Run your mod's tests with a Debug build and the game closed:
 
-```
-BloonsTD6.exe moddingDev -batchmode --modhelper.offline "--modhelper.only=CustomBossChallenge;MyBossMod;" --modhelper.noaudio --modhelper.run -q test mod MyBossMod
+Close the game and run the template's [`Run-Tests.ps1`](../templates/MyBossMod/Run-Tests.ps1) in your mod's folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Run-Tests.ps1
 ```
 
-The game quits when they are done, and `MelonLoader/Latest.log` says which succeeded and failed. The log also says that no
-receipt was written, which only matters if you set one up (see [boss-api.md](boss-api.md#testing-a-boss-mod-in-the-game-375)).
+It builds the mod (Debug, which has the tests), starts the game without a window, and says which tests passed and failed.
+The exit code is 0 only when tests ran and none failed. `-Tests <class names>` runs only those, and `-Game <folder>` says
+where the game is when the `btd6.targets` above the mod's folder doesn't. The script reads the mod's name and
+`<Dependencies>` from the `.csproj`, so there is nothing to change in it, and only those mods are loaded. The log also says
+that no receipt was written, which you can ignore.
 
 ## What you can rely on
 
