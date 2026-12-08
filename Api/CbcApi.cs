@@ -15,12 +15,25 @@ public static class CbcApi
     public static int MaxBossStateLength => 4096;
 
     /// <summary>
-    /// The version of the boss API. It goes up when a boss written for the one before could break, and a boss that
-    /// asks for a higher one than this CBC has is refused. A <c>const</c> on purpose: a boss that uses it as its
-    /// <c>ApiVersion</c> gets the version it was built against copied into it, which is what the check wants to know.
-    /// What a boss mod reads about CBC while it runs (CBC's own version) must be read at runtime instead.
+    /// The version of the boss API. It goes up only for a change that can break a boss built against the one before:
+    /// something public removed or its signature changed, or a hook that means something else. Adding to the API leaves
+    /// it as it is. A boss that asks for a higher one than this CBC has is refused. A <c>const</c> on purpose: a boss
+    /// that uses it as its <c>ApiVersion</c> gets the version it was built against copied into it, which is what the
+    /// check wants to know. What a boss mod reads about CBC while it runs must be a property, like
+    /// <see cref="CbcVersion"/>.
     /// </summary>
     public const int Version = 1;
+
+    /// <summary>
+    /// The oldest <see cref="Version"/> whose bosses this CBC still runs. It goes up with <see cref="Version"/>, unless
+    /// CBC keeps what the older bosses use working.
+    /// </summary>
+    internal const int OldestVersion = 1;
+
+    /// <summary>
+    /// The version of the running Custom Boss Challenge, like "2.17.0": what <c>MinCbcVersion</c> is compared with
+    /// </summary>
+    public static string CbcVersion => ModHelperData.Version;
 
     /// <summary>
     /// What is wrong with the versions a boss asks for, or null when this CBC can run it
@@ -28,10 +41,14 @@ public static class CbcApi
     /// <param name="apiVersion">The API version the boss was written for</param>
     /// <param name="minCbcVersion">The lowest version of CBC itself it works with, like "2.17.0"; empty for any</param>
     /// <param name="cbcVersion">The version of this CBC</param>
-    internal static string? Problem(int apiVersion, string? minCbcVersion, string cbcVersion)
+    /// <param name="oldest">The oldest API version run; only a test gives another</param>
+    /// <param name="newest">The newest API version run; only a test gives another</param>
+    internal static string? Problem(int apiVersion, string? minCbcVersion, string cbcVersion,
+        int oldest = OldestVersion, int newest = Version)
     {
         if (apiVersion < 1) return $"its API version {apiVersion} is not a version of the boss API";
-        if (apiVersion > Version) return $"it was written for boss API version {apiVersion}, and this Custom Boss Challenge has {Version}: update it";
+        if (apiVersion > newest) return $"it was written for boss API version {apiVersion}, and this Custom Boss Challenge has {newest}: update it";
+        if (apiVersion < oldest) return $"it was written for boss API version {apiVersion}, and this Custom Boss Challenge only runs {oldest} to {newest}: the boss mod needs an update";
         if (string.IsNullOrWhiteSpace(minCbcVersion)) return null;
 
         if (!System.Version.TryParse(minCbcVersion.Trim(), out var wanted)) return $"its lowest version of Custom Boss Challenge, {minCbcVersion}, is not a version";

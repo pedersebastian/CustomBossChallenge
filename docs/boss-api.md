@@ -77,9 +77,8 @@ title screen.
   every CBC release has `CustomBossChallenge.dll` as an asset.
 - **The API version is a `const` on purpose** (`CbcApi.Version`). A `const` is copied into the boss mod when it is built,
   so a boss that returns it as its `ApiVersion` carries the version it was *built against*, which is what CBC wants to
-  check. What a boss mod reads about CBC *while it runs* (CBC's own version, say) must not be a `const`, or it would be
-  frozen at build time too: CBC reads its own through `ModHelperData.Version`. The lowest CBC a boss needs is the boss's own
-  `MinCbcVersion`.
+  check. What a boss mod reads about CBC *while it runs* must not be a `const`, or it would be frozen at build time too:
+  CBC's own version is `CbcApi.CbcVersion` (not `ModHelperData.Version`, which is a `const`). See [Versions](#versions).
 
 ### 6. Ids
 
@@ -90,6 +89,22 @@ title screen.
   game's seven (0-6), for example at 1000, and test that no file or code holds a number (#368).
 - Where the game or CBC meets a number it doesn't know, `BossHud.HudIcon` falls back to `MissingSprite`: every `switch` on
   `BossType` in CBC needs a look when the registry is introduced (`DifficultyRating`, `BossHud`, `BossEditorSection`).
+
+## Versions
+
+What CBC refuses, and what a boss mod has to say about itself (#399):
+
+- **`ApiVersion`**: a boss writes `=> CbcApi.Version` in its own code. CBC runs the versions from `CbcApi.OldestVersion`
+  to `CbcApi.Version`, and refuses a boss outside them with a message in the log.
+- **`Version` goes up** only for a change that can break a boss built against the version before: something public removed
+  or its signature changed, or a hook that means something else. `OldestVersion` goes up with it, unless CBC keeps what
+  the older bosses use working. Adding to the API changes neither.
+- **`MinCbcVersion`**: a boss that overrides or uses anything added after 2.17.0 sets it to the release that added it. An
+  older CBC would otherwise load the boss and never call the new hook, or fail where the boss uses what is not there.
+- **For CBC**: a member added after 2.17.0 says "since CBC x.y.z" in its XML doc. `ApiVersion` stays abstract (a default
+  in CBC would report CBC's version for every boss). Add to the context objects rather than put new types in the signature
+  of a virtual member: both checks are read from the boss itself, so they only work while an older CBC can still create it.
+- **CBC's running version** is `CbcApi.CbcVersion`.
 
 ## Decisions
 
