@@ -219,10 +219,10 @@ plays its host's. Details:
   host's rounds (text that has become unreadable since is not guarded).
 - A name that is the name of one of CBC's own round sets (the CHIMPS events') is refused as a boss name.
 
-**Problems.** `SetupProblem(BossOptions)` says what is wrong with a setup that has the boss, as text for the player. It is
+**Problems.** `SetupProblem(BossSetup)` says what is wrong with a setup that has the boss, as text for the player. It is
 asked whether or not the boss is available. A boss that isn't available stops the setup from being played, loaded or
-pasted: with the boss's own text when `SetupProblem` has one (Gildebloon says it is off in Mod Settings, or that the code
-is from a newer version), otherwise with CBC's general text that the boss isn't available and its mod may be missing or
+pasted: with the boss's own text when `SetupProblem` has one,
+otherwise with CBC's general text that the boss isn't available and its mod may be missing or
 switched off. A check that throws blocks the setup too, and is logged. Every place that starts or loads a setup (Play,
 pasting a code, loading a saved setup, the unfinished game) goes through `BossApi.ProblemOf`.
 
@@ -339,7 +339,7 @@ A boss mod tests itself with CBC's tools, and its tests are not part of CBC's su
 - **Write the tests** as `ModTest` subclasses that inherit `CustomBossChallenge.Api.Testing.BossModTest` instead of `ModTest`.
   It gives each test what CBC's own have: temporary stores for the player's files, the language and speed switches, the
   `CBC_SUITE` / `CBC_TESTS` selection, and helpers (`LoadIntoGame`, `ToMainMenu`, `WaitFor`, `WaitForPopup`, `Skip`, ...).
-  `StartBossGame(options, change)` starts a match with the setup you give it, e.g. `new BossOptions { Boss = boss, Tiers = 2 }`.
+  `StartBossGame(setup, change)` starts a match with the setup you give it, e.g. `new BossTestSetup(boss.Boss) { Tiers = 2 }`.
   `TestBoss/TestBossGameTest.cs` is the smallest example.
 - **Mod Helper runs one mod's tests per game start** (`test mod <ModName>`), so a boss mod's tests are never inside CBC's run.
   `.github/scripts/Run-InGameTests.ps1 -Mod <ModName>` starts the game for that mod; without `-Mod` it runs CBC and the test
@@ -369,9 +369,10 @@ these two namespaces. Gildebloon checks its own with `tools/check-cbc-surface.ps
 - **The match** comes with the hooks: `BossMatchContext`, `BossTickContext` (with `HighestDefeatedTier` and `IsChimps`)
   and `BossFrameContext` (`InMatch`). A boss only gets them in a match whose setup uses it, so it need not ask.
 - **The boss itself:** `ModCustomBoss.Boss`, `IsRegistered`, `TryParseModelId` (is this bloon one of my tiers, Elite,
-  which tier), `HostModelId` and `SkullsOf`.
-- **`BossOptions`** is handed out by the contexts and `SetupProblem`, so the type is part of the API; of its members only
-  `Uses(boss)` is meant for a boss mod.
+  which tier), `ModelId`, `HostModelId` and `SkullsOf`.
+- **The setup** is a `BossSetup` (#397), from `SetupProblem` and the match's contexts (`Setup`): `Tiers`, `IsChimps`,
+  `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)` and `IsRandom(tier)`. CBC's own `BossOptions` is not part of the API. A boss
+  that Random draws is not asked `SetupProblem` first.
 - **Don't use CBC's `const`s outside the two namespaces**: they are copied into the boss mod when it is built, and leave
   no reference a check could find.
 - **A boss mod's tests** may need more of CBC than `Api.Testing` (Gildebloon's do), which nothing promises to keep. Leave

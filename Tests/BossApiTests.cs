@@ -286,7 +286,7 @@ public class BossApiMissingTest : CustomBossTest
 
             // Play says which boss is missing
             AssertEquals(Menus.BossEditorSection.PlayProblem(dcm, options), Menus.Texts.T(Menus.Texts.ModBossMissing, "Mistbloon"), "Why it can't be played");
-            Assert(Menus.BossEditorSection.ModBossProblem(new BossOptions {Boss = BossType.Lych}) == null, "A game boss has no problem");
+            Assert(Menus.BossEditorSection.ModBossProblem(new BossOptions {Boss = BossType.Lych}, null) == null, "A game boss has no problem");
 
             // A code keeps the name and reads back to the same code
             var code = SetupCode.Encode(options, dcm);
@@ -406,8 +406,13 @@ internal sealed class StubBoss : IBossDefinition
     public string WebsiteLink { get; set; } = "";
     public IReadOnlyList<string> WebsitePortraits { get; set; } = [];
 
-    public string? SetupProblem(BossOptions options) =>
-        ThrowOnSetup ? throw new InvalidOperationException("This boss can't check a setup") : Problem;
+    public BossSetup? Asked { get; private set; }
+
+    public string? SetupProblem(BossSetup setup)
+    {
+        Asked = setup;
+        return ThrowOnSetup ? throw new InvalidOperationException("This boss can't check a setup") : Problem;
+    }
 
     public BossType? Registered { get; private set; }
     public int ModelsToAdd { get; set; }
@@ -555,6 +560,21 @@ public class BossApiRegistrationTest : CustomBossTest
         Assert(checkApi.Problem(With(off))?.Contains("Offline") == true, "A boss that is off gets the general text with its name");
         AssertEquals(checkApi.Problem(With(offOwn)), "Offown is switched off", "A boss that is off says so in its own words");
         Assert(checkApi.Problem(With(thrower)) != null, "A check that throws blocks the setup");
+
+        // What a boss is told about the setup (#397): its own view of it, the mode too
+        var mixed = With(plain) with {Elite = true, Tiers = 3, TierBosses = "Lych,,RandomElite"};
+        checkApi.Problem(mixed, BossOptions.ChimpsMode);
+        var asked = AssertNotNull(plain.Asked, "The boss was asked")!;
+        AssertEquals(asked.Tiers, 3, "The tiers");
+        Assert(asked.IsChimps, "Played in CHIMPS");
+        Assert(asked.Uses(plain.Registered!.Value), "It uses the boss");
+        AssertEquals(asked.BossOf(1), BossType.Lych, "A tier with a boss of its own");
+        Assert(!asked.IsElite(1) && !asked.IsRandom(1), "Chosen, and not Elite");
+        AssertEquals(asked.BossOf(2), plain.Registered!.Value, "A tier that follows the setup");
+        Assert(asked.IsElite(2), "Follows the setup's Elite");
+        Assert(asked.IsRandom(3) && asked.IsElite(3), "A Random Elite tier");
+        checkApi.Problem(With(plain));
+        Assert(!plain.Asked!.IsChimps, "Not CHIMPS without the mode");
         yield break;
     }
 

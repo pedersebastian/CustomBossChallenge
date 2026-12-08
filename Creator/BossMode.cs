@@ -62,7 +62,7 @@ public static class BossMode
     {
         // A last setup with a mod's boss that isn't available starts from the defaults. The editor writes the last setup
         // again at the first change, so the setup is kept among the saved ones first (#25, #373).
-        if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.ModBossProblem(options) != null)
+        if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.ModBossProblem(options, dcm.mode) != null)
         {
             if (dcm != null) KeepUnplayable(options, dcm);
             options = BossOptions.NewSetup;

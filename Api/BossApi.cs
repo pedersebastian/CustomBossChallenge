@@ -135,10 +135,11 @@ internal sealed class BossApi
     /// (with the boss's own text when it has one), and so does a problem the boss gives with its own check. One whose check
     /// throws stops it too, and is logged.
     /// </summary>
-    internal static string? ProblemOf(BossOptions options) => Default.Problem(options);
+    internal static string? ProblemOf(BossOptions options, string? mode) => Default.Problem(options, mode);
 
-    internal string? Problem(BossOptions options)
+    internal string? Problem(BossOptions options, string? mode = null)
     {
+        var setup = new BossSetup(options, mode);
         foreach (var boss in registry.Ids)
         {
             if (!registry.IsMod(boss) || !options.Uses(boss)) continue;
@@ -147,7 +148,7 @@ internal sealed class BossApi
             string? own;
             try
             {
-                own = Find(boss)?.SetupProblem(options);
+                own = Find(boss)?.SetupProblem(setup);
             }
             catch (Exception e)
             {

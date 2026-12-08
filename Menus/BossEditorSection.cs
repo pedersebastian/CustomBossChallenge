@@ -884,7 +884,7 @@ public sealed class BossEditorSection
             return;
         }
 
-        if (ModBossProblem(options) is { } off)
+        if (ModBossProblem(options, dcm.mode) is { } off)
         {
             ModHelper.Msg<CustomBossChallenge>("Pasted a share code with a mod boss that isn't available");
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
@@ -1097,7 +1097,7 @@ public sealed class BossEditorSection
             return;
         }
 
-        if (ModBossProblem(options) is { } off)
+        if (ModBossProblem(options, dcm.mode) is { } off)
         {
             ModHelper.Msg<CustomBossChallenge>($"The saved setup '{name}' has a mod boss that isn't available");
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
@@ -1995,7 +1995,7 @@ public sealed class BossEditorSection
     /// <param name="unsupportedModes">The modes Play refuses, <see cref="UnsupportedModes"/> unless a test gives its own</param>
     public static string? PlayProblem(DailyChallengeModel dcm, BossOptions options, string[]? unsupportedModes = null)
     {
-        if (ModBossProblem(options) is { } off) return off;
+        if (ModBossProblem(options, dcm.mode) is { } off) return off;
         if ((unsupportedModes ?? UnsupportedModes).Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
 
         // Starting after the first tier's round skips it; starting on it is fine (#232)
@@ -2062,7 +2062,7 @@ public sealed class BossEditorSection
     /// available, which the boss says in its own words when it has some (a boss that is off in Mod Settings, or one that this
     /// version doesn't have it), or its own check of the setup finds a problem
     /// </summary>
-    public static string? ModBossProblem(BossOptions options) => Api.BossApi.ProblemOf(options);
+    public static string? ModBossProblem(BossOptions options, string? mode) => Api.BossApi.ProblemOf(options, mode);
 
     public static string Portrait(BossType boss, bool elite) => (boss, elite) switch
     {

@@ -29,7 +29,7 @@ internal interface IBossDefinition : IBossHooks, IBossPresentation
     string? RoundSetJson => null;
 
     /// <summary>What is wrong with the setup, or null; asked for every setup that has the boss, also while it isn't available</summary>
-    string? SetupProblem(Config.BossOptions options) => null;
+    string? SetupProblem(BossSetup setup) => null;
 
     /// <summary>How often Random picks it next to a game boss (1): 0 keeps it out of Random</summary>
     int RandomWeight => 1;
