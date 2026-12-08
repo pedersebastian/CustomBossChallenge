@@ -439,8 +439,8 @@ public class BossApiWebDataTest : CustomBossTest
     {
         var boss = new StubBoss {BossName = "Webbloon", OwnSkulls = 3, EliteOwnSkulls = 2, WebsiteHidden = true, WebsiteColour = "#112233",
             WebsiteLink = "https://example.test/webbloon", WebsitePortraits = ["Webbloon.webp"]};
-        var json = BossWebData.Of(boss);
-        Assert(BossWebData.FileName("Webbloon") == "modbosses/webbloon.json", "The file is named for the boss, in lower case");
+        var json = Api.Testing.BossWebData.Data(boss);
+        Assert(Api.Testing.BossWebData.FileName("Webbloon") == "modbosses/webbloon.json", "The file is named for the boss, in lower case");
         Assert((string?) json["name"] == "Webbloon" && (string?) json["host"] == "Bloonarius" && (string?) json["mod"] == "Stub Mod",
             "The file has the name, host and mod");
         Assert((bool) json["hidden"]! && (string?) json["colour"] == "#112233", "The file says it is hidden and has its colour");

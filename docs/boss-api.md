@@ -317,12 +317,12 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
   seven is a `CBC8:` code (`usesModBoss`, like `BossOptions.UsesModBoss`), and the Studio shows the boss by its name with a
   "Needs a boss mod" warning and no numbers. `web/test/option-cases.json` holds the cases both sides must read the same (digits
   in a name, 32 and 33 letters, `Random`, a CHIMPS round set's name, ...).
-- **A boss mod writes a data file.** `BossWebData.Of(definition)` makes the JSON the website reads (name, host, mod, minimum CBC
+- **A boss mod writes a data file.** `Api.Testing.BossWebData.Of(boss)` makes the JSON the website reads (name, host, mod, minimum CBC
   version, `hidden`, badge colour, display name, link, portraits, rating, and health, speed and skulls for the five tiers, normal and Elite); a boss's skulls
   are evenly spaced, as many as `OwnSkulls`. `WebsiteHidden`, `WebsiteColour`, `WebsiteDisplayName`, `WebsiteLink` and `WebsitePortraits` on `ModCustomBoss` are the
   things the file has that nothing else says. Gildebloon's file is written by its own mod's test
   (`GildebloonWebDataTest`, with `CBC_WEB_DATA`), which otherwise checks that the committed file here is what the mod gives.
-  `BossWebData` is public (#375): a boss mod's own test calls `BossWebData.Of(boss)`
+  `BossWebData` is in `Api.Testing` (#375, #398): a boss mod's own test calls `BossWebData.Of(boss)`
   to compare with its committed file, or `BossWebData.WriteTo(folder, boss)` to write it.
 - **The site lists the bosses it has a file for**: `web/src/data/modbosses/<name>.json`, merged into `GAME.bosses` and registered
   with the package (`registerModBoss`) so the difficulty rating uses the boss's own numbers; a boss nobody registered rates as
@@ -388,7 +388,7 @@ the API grew.
 
 - **What the move needed made public:** `BossScreen` (the map's root, the Ambient Map Effects setting, the place under the
   game's lives and cash), `CbcApi.BossSkinMutator` (like `BossScreen.LeftHudPath` a property and not a `const`: the game controls the
-  value, so a boss mod must read it from the installed CBC), `ModHelperLeftovers`, and for tests `FullSuiteOnlyAttribute`,
+  value, so a boss mod must read it from the installed CBC), and for tests `FullSuiteOnlyAttribute`,
   `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
   `PlaceStrongTower` and `FrameTicks`.
 - **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. CBC has
