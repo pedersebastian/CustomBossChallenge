@@ -218,13 +218,9 @@ receipt was written, which only matters if you set one up (see [boss-api.md](bos
 
 ## Publishing
 
-So that players get CBC with your mod, add this line to the `[package.dependencies]` your `thunderstore.toml` already has,
-next to MelonLoader and Mod Helper:
-
-```toml
-[package.dependencies]
-pedersebastian-CustomBossChallenge = "2.17.0"
-```
+Custom Boss Challenge is released [on GitHub](https://github.com/pedersebastian/CustomBossChallenge/releases), not on
+Thunderstore, so nothing installs it for your players. Say in your mod's description that it needs Custom Boss Challenge,
+with that link.
 
 A setup or share code with your boss says that it needs your boss when a player doesn't have your mod. The website shows
 the boss by name; for it to show numbers and pictures, see

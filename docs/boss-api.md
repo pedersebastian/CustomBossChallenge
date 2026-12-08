@@ -110,6 +110,8 @@ What CBC refuses, and what a boss mod has to say about itself (#399):
 
 ## Decisions
 
+CBC is not published on Thunderstore (#400), so what is said below about a Thunderstore dependency does not apply to it.
+
 1. **The API types live in `CustomBossChallenge.dll`**, in the namespace `CustomBossChallenge.Api`. The spike shows no need
    for a separate DLL, and a boss mod can't run without CBC anyway. The pure parts (registry, names, ids) stay in the files
    `Shared/` builds, free of the game's types, for the unit tests.

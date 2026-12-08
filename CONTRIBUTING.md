@@ -447,8 +447,9 @@ its own version when there is no section for it.
 
 Only a commit on the default branch can be released, and an existing tag must be on the commit the run builds, so tag
 a merged commit on `master`. The **build** job makes the DLL with a read-only token, on every push and pull request.
-Only the **release** job can write to the repository: it packs that DLL and its XML documentation with `README.md`, `Icon.png`,
-`CHANGELOG.md` and `LICENSE` from the same tagged commit, and pushes the rotated `CHANGELOG.md` from a worktree of the default branch.
+Only the **release** job can write to the repository: it packs that DLL with `README.md`, `Icon.png`, `CHANGELOG.md`
+and `LICENSE` from the same tagged commit, and pushes the rotated `CHANGELOG.md` from a worktree of the default branch.
+The GitHub release also has `CustomBossChallenge.xml`, the API's documentation for the authors of boss mods.
 One release runs at a time. Without a `TCLI_AUTH_TOKEN` secret the package isn't published to Thunderstore; the run
 warns, and the package is in its artifacts to upload by hand.
 
