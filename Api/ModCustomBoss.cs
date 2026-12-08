@@ -91,7 +91,7 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// this has nothing. When the boss is available it is what makes a setup unplayable. A problem check that throws
     /// blocks the setup too.
     /// </summary>
-    public virtual string? SetupProblem(BossOptions options) => null;
+    public virtual string? SetupProblem(BossSetup setup) => null;
 
     /// <summary>
     /// How often Random picks this boss for a game or a tier, next to the game's bosses at 1. 0 keeps the boss out of
@@ -260,6 +260,9 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
         (elite, tier) = (false, 0);
         return false;
     }
+
+    /// <summary>The model id of this boss's tier, like "MyBossElite3"</summary>
+    public string ModelId(bool elite, int tier) => BossOptions.BossIdOf(Boss, elite, tier);
 
     /// <summary>
     /// The model id of the <see cref="Host"/>'s tier in the game, for a boss that makes its models from the host's

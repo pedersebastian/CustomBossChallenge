@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BTD_Mod_Helper;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -56,7 +57,7 @@ internal static class BossLooks
         // The new match's entry for a boss takes over from what the last match left of it
         foreach (var entry in inMatch)
         {
-            entry.Frame.Options = options;
+            entry.Frame.Setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
             Lingering.RemoveAll(old => old.Id == entry.Id);
         }
     }
@@ -70,7 +71,7 @@ internal static class BossLooks
         foreach (var entry in inMatch)
         {
             entry.Frame.InMatch = false;
-            entry.Frame.Options = null;
+            entry.Frame.Setup = null;
             Lingering.Add(entry);
         }
 

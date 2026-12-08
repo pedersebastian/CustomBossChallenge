@@ -1,4 +1,3 @@
-using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,8 +15,8 @@ public sealed class BossFrameContext
     /// <summary>Whether a match with this boss in it is on. False for the frames after it, while the boss still says it is busy.</summary>
     public bool InMatch { get; internal set; }
 
-    /// <summary>The setup of the match, null when <see cref="InMatch"/> is false</summary>
-    public BossOptions? Options { get; internal set; }
+    /// <summary>The setup of the match, or null when none is on</summary>
+    public BossSetup? Setup { get; internal set; }
 }
 
 /// <summary>The map the boss's look goes on</summary>

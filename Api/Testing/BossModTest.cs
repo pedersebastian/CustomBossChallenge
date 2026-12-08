@@ -103,15 +103,15 @@ public abstract class BossModTest : ModTest
     protected abstract IEnumerator Run();
 
     /// <summary>
-    /// Starts a custom boss game with <paramref name="options"/> on the Tutorial map and waits for it to load: what the Boss
+    /// Starts the custom boss game <paramref name="setup"/> describes on the Tutorial map and waits for it to load: what the Boss
     /// Creator's Play does, with the model the Boss Challenge screen makes. <paramref name="change"/> changes that model
     /// first (cash, lives, the bloons' speed).
     /// </summary>
-    protected IEnumerator StartBossGame(Config.BossOptions options, Action<Il2CppAssets.Scripts.Models.ServerEvents.DailyChallengeModel>? change = null)
+    protected IEnumerator StartBossGame(BossTestSetup setup, Action<Il2CppAssets.Scripts.Models.ServerEvents.DailyChallengeModel>? change = null)
     {
         var dcm = TestUtils.BaseDcm();
         change?.Invoke(dcm);
-        yield return LoadIntoGame(Creator.BossGameLauncher.BuildInGameData(dcm, options));
+        yield return LoadIntoGame(Creator.BossGameLauncher.BuildInGameData(dcm, setup.Options));
     }
 
     private IEnumerator SavedMapsUnchanged(string before)

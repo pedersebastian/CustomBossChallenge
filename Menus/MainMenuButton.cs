@@ -161,7 +161,7 @@ public static class MainMenuButton
         }
 
         // An unfinished game with a mod boss that isn't available waits until it is on again (#25)
-        if (BossEditorSection.ModBossProblem(game.Options) is { } off)
+        if (BossEditorSection.ModBossProblem(game.Options, game.Dcm.mode) is { } off)
         {
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, new System.Action(BossMode.Enter)));
             return;

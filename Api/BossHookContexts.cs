@@ -1,4 +1,3 @@
-using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
@@ -19,7 +18,7 @@ public sealed class BossMatchContext
     public BossBloonManager? Manager { get; internal set; }
 
     /// <summary>The setup the match is played with</summary>
-    public BossOptions Options { get; internal set; } = new();
+    public BossSetup Setup { get; internal set; } = null!;
 
     /// <summary>
     /// What <see cref="ModCustomBoss.SaveState"/> gave for the round a retry or a continued game starts from, in

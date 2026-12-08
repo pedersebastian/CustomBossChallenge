@@ -1,6 +1,6 @@
 using System.Collections;
 using CustomBossChallenge.Api.Testing;
-using CustomBossChallenge.Config;
+using BTD_Mod_Helper.Api;
 using Il2CppAssets.Scripts.Unity.UI_New.GameOver;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
@@ -22,15 +22,15 @@ public class TestBossGameTest : BossModTest
         System.Environment.SetEnvironmentVariable(Switch, "1");
         try
         {
-            Assert(BossList.TryParse("TestBoss", out var boss), "CBC knows the test boss");
-            Assert(BossList.IsAvailable(boss), "The test boss is available while the tests switch it on");
-            var options = new BossOptions {Boss = boss, Tiers = 2}.Sanitized();
+            var boss = ModContent.GetInstance<TestBossDefinition>();
+            Assert(boss.IsRegistered, "CBC knows the test boss");
+            Assert(boss.IsAvailable, "The test boss is available while the tests switch it on");
 
-            yield return StartBossGame(options, dcm => dcm.startRules.lives = dcm.startRules.maxLives = 1);
+            yield return StartBossGame(new BossTestSetup(boss.Boss) {Tiers = 2}, dcm => dcm.startRules.lives = dcm.startRules.maxLives = 1);
 
             var model = InGame.instance.bridge.Model;
-            Assert(model.GetBloon(options.BossId(1)) != null, "The game has the boss's model for tier 1");
-            Assert(model.GetBloon(options.BossId(2)) != null, "The game has the boss's model for tier 2");
+            Assert(model.GetBloon(boss.ModelId(false, 1)) != null, "The game has the boss's model for tier 1");
+            Assert(model.GetBloon(boss.ModelId(false, 2)) != null, "The game has the boss's model for tier 2");
             Assert(TestBossDefinition.LastResumed == null, "A new game has nothing to resume");
 
             // What the boss saves with a round is given back after a retry, from a mod of its own too

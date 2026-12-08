@@ -88,10 +88,11 @@ internal static class BossHooks
 
         active = found.ToArray();
         owned = new HashSet<string>(active.SelectMany(entry => entry.Owned));
+        var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
         foreach (var entry in active)
         {
             entry.Match.Manager = manager;
-            entry.Match.Options = options;
+            entry.Match.Setup = setup;
             entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
