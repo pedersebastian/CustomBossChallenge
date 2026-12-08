@@ -378,6 +378,11 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
 
 A boss mod tests itself with CBC's tools, and its tests are not part of CBC's suite.
 
+**What an outside author gets (#403):** `BossModTest`, which is in the released DLL, and `Run-Tests.ps1` in
+`templates/MyBossMod`, which they copy with the template ([boss-mods.md](boss-mods.md#testing-in-the-game)). It writes no
+receipt. `Run-InGameTests.ps1`, `tools/BossModTests.targets` and `Get-SourceHash.ps1` below are this repository's own: no
+release has them, and only a mod built next to a CBC source checkout, as Gildebloon is, can use them.
+
 - **Write the tests** as `ModTest` subclasses that inherit `CustomBossChallenge.Api.Testing.BossModTest` instead of `ModTest`.
   It gives each test what CBC's own have: temporary stores for the player's files, the language and speed switches, the
   `CBC_SUITE` / `CBC_TESTS` selection, and helpers (`LoadIntoGame`, `ToMainMenu`, `WaitFor`, `WaitForPopup`, `Skip`, ...).
