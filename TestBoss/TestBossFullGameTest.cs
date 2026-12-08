@@ -4,9 +4,6 @@ using BTD_Mod_Helper.Api;
 using BTD_Mod_Helper.Extensions;
 using CustomBossChallenge.Api;
 using CustomBossChallenge.Api.Testing;
-using CustomBossChallenge.Config;
-using CustomBossChallenge.Creator;
-using CustomBossChallenge.Tests;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.TestBoss;
@@ -30,13 +27,13 @@ public class TestBossFullGameTest : BossModTest
             Assert(TestBossFull.MainMenus > 0, "It was told the main menu is up");
             TestBossFull.Forget();
 
-            // BossTestSetup has no way to ask for the boss's own rounds, so this setup is CBC's own
-            var dcm = TestUtils.BaseDcm();
-            dcm.startRules.round = 39;
-            dcm.startRules.lives = dcm.startRules.maxLives = 5000;
-            dcm.disableMK = true;
-            var options = new BossOptions {Boss = boss.Boss, Tiers = 1, SpawnRounds = "40", BossEventRounds = true};
-            yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
+            var setup = new BossTestSetup(boss.Boss) {Tiers = 1, SpawnRounds = [40], BossEventRounds = true};
+            yield return StartBossGame(setup, dcm =>
+            {
+                dcm.startRules.round = 39;
+                dcm.startRules.lives = dcm.startRules.maxLives = 5000;
+                dcm.disableMK = true;
+            });
 
             var bridge = InGame.instance.bridge;
             var model = bridge.Model;

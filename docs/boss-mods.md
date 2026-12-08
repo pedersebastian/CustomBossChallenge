@@ -192,6 +192,7 @@ var warning = CbcText.Shape(ModContent.Localize<ModMain>("MyBossWarning", "The b
 
 A test extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
 main menu, never touches the player's saved files, and has helpers such as `StartBossGame`, `ToMainMenu` and `WaitFor`.
+To play your own rounds (`RoundSetJson`) in a test, set `BossEventRounds = true` on its `BossTestSetup`.
 Run your mod's tests with a Debug build and the game closed:
 
 ```

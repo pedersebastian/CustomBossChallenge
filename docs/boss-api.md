@@ -363,6 +363,7 @@ A boss mod tests itself with CBC's tools, and its tests are not part of CBC's su
   It gives each test what CBC's own have: temporary stores for the player's files, the language and speed switches, the
   `CBC_SUITE` / `CBC_TESTS` selection, and helpers (`LoadIntoGame`, `ToMainMenu`, `WaitFor`, `WaitForPopup`, `Skip`, ...).
   `StartBossGame(setup, change)` starts a match with the setup you give it, e.g. `new BossTestSetup(boss.Boss) { Tiers = 2 }`.
+  `BossEventRounds = true` plays the boss's own rounds (`RoundSetJson`), or its host's when it brings none (#410).
   `TestBoss/TestBossGameTest.cs` is the smallest example.
 - **Mod Helper runs one mod's tests per game start** (`test mod <ModName>`), so a boss mod's tests are never inside CBC's run.
   `.github/scripts/Run-InGameTests.ps1 -Mod <ModName>` starts the game for that mod; without `-Mod` it runs CBC and the test
