@@ -1979,14 +1979,11 @@ public sealed class BossEditorSection
         Editor.ApplyUiSettingsToDCM();
 
         var dcm = Editor.dcm;
-        var problem = PlayProblem(dcm, options);
+        var problem = PlayProblem(dcm, options) ?? BossGameLauncher.Launch(dcm, options, setup);
         if (problem != null)
         {
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(LanguageText.ForGameText(problem), null));
-            return;
         }
-
-        BossGameLauncher.Launch(dcm, options, setup);
     }
 
     /// <summary>

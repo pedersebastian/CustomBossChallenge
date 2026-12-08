@@ -93,6 +93,11 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// available: when it isn't, what this says is what the player is told, and CBC says that the boss isn't available if
     /// this has nothing. When the boss is available it is what makes a setup unplayable. A problem check that throws
     /// blocks the setup too.
+    /// <para>
+    /// Random asks it too, before it draws this boss into a setup, and leaves the boss out of the draw when it has a problem.
+    /// It can be asked many times in a row, with setups that are never played and where other tiers are still Random
+    /// (<see cref="BossSetup.IsRandom"/>), so keep it quick and change nothing in it.
+    /// </para>
     /// </summary>
     public virtual string? SetupProblem(BossSetup setup) => null;
 

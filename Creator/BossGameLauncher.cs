@@ -37,10 +37,12 @@ public static class BossGameLauncher
     /// The options a new game is played with: Random tiers get their boss here, once, so a restart, a retry and
     /// continuing the game later all have the same bosses
     /// </summary>
-    public static BossOptions Resolve(BossOptions options)
+    /// <param name="mode">The game mode, which a boss mod may refuse: Random leaves out one that does (#405)</param>
+    public static BossOptions Resolve(BossOptions options, string? mode = null)
     {
         if (!options.Mixed) return options;
-        var resolved = options.ResolveRandom(new System.Random());
+        var resolved = options.ResolveRandom(new System.Random(),
+            candidate => Api.BossApi.ProblemOf(candidate, mode) == null);
         ModHelper.Msg<CustomBossChallenge>(
             $"Bosses per tier: {string.Join(", ", Enumerable.Range(1, resolved.Tiers).Select(resolved.BossId))}");
         return resolved;
@@ -53,13 +55,18 @@ public static class BossGameLauncher
     /// The Boss Creator's setup the game is played from, when <paramref name="options"/> are the bosses an earlier game
     /// picked for it (#270)
     /// </param>
-    public static void Launch(DailyChallengeModel editorDcm, BossOptions options, BossOptions? setup = null)
+    /// <returns>
+    /// Why the game wasn't started, or null: a boss mod's problem with the bosses Random picked, when no draw avoids it
+    /// </returns>
+    public static string? Launch(DailyChallengeModel editorDcm, BossOptions options, BossOptions? setup = null)
     {
-        var resolved = Resolve(options);
+        var resolved = Resolve(options, editorDcm.mode);
+        if (Api.BossApi.ProblemOf(resolved, editorDcm.mode) is { } problem) return problem;
         LastGame.Remember(setup ?? options, resolved, editorDcm);
         BossMode.Exit();
         BuildInGameData(editorDcm, resolved);
         UI.instance.LoadGame(null, null, null, false, false);
+        return null;
     }
 
     /// <summary>

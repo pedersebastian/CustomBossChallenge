@@ -21,7 +21,21 @@ public static partial class BossRandomizer
     /// <param name="advanced">Whether the setup is in Advanced Mode, which random setups then are too</param>
     public static BossOptions Randomize(DailyChallengeModel dcm, string[] unsupportedModes, bool advanced = false)
     {
-        var bosses = BossList.RandomPool;
+        // A setup a boss mod refuses is drawn again, and after a few of those from the game's bosses only, which have no
+        // check of their own (#405)
+        for (var draw = 0; draw < DrawsWithModBosses; draw++)
+        {
+            var options = Draw(dcm, unsupportedModes, advanced, BossList.RandomPool);
+            if (Api.BossApi.ProblemOf(options, dcm.mode) == null) return options;
+        }
+
+        return Draw(dcm, unsupportedModes, advanced, BossList.RandomPool.Where(boss => !BossList.IsModBoss(boss)).ToArray());
+    }
+
+    private const int DrawsWithModBosses = 10;
+
+    private static BossOptions Draw(DailyChallengeModel dcm, string[] unsupportedModes, bool advanced, BossType[] bosses)
+    {
         // Like a new setup, with Boss Event Rounds on (#251)
         var options = BossOptions.NewSetup with
         {
@@ -30,7 +44,7 @@ public static partial class BossRandomizer
             Tiers = WeightedTiers()
         };
 
-        if (advanced) options = options with {TierBosses = RandomTierBosses()};
+        if (advanced) options = options with {TierBosses = RandomTierBosses(bosses.Select(BossList.Name).ToArray())};
 
         if (Chance(SpeedPerTierChance))
         {

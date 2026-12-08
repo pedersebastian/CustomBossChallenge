@@ -261,20 +261,51 @@ public static class TierBossMath
     /// an index), keeping their own Elite. Every tier keeps its speed, health and skulls; tiers without an entry get
     /// those of <paramref name="standard"/>.
     /// </summary>
+    /// <param name="accepts">
+    /// Whether the tiers can be played as the list given has them, asked about each boss a Random tier could get, with the
+    /// tiers before it already picked (#405). One it turns down is left out of that tier's draw. Null accepts all.
+    /// </param>
     public static string Resolve(string? list, string setupBoss, bool setupElite, int tiers, Func<int, int> pick,
-        TierBoss? standard = null)
+        TierBoss? standard = null, Func<string, bool>? accepts = null)
     {
         var parsed = Parse(list);
         var missing = (standard ?? TierBoss.Follows) with {Boss = null, Elite = false};
-        var resolved = Enumerable.Range(1, TierMath.ClampTiers(tiers)).Select(tier =>
+        var resolved = Enumerable.Range(1, TierMath.ClampTiers(tiers))
+            .Select(tier => tier <= parsed.Length ? parsed[tier - 1] : missing)
+            .Select(entry => entry.FollowsSetup ? entry with {Boss = setupBoss, Elite = setupElite} : entry)
+            .ToArray();
+
+        for (var i = 0; i < resolved.Length; i++)
         {
-            var entry = tier <= parsed.Length ? parsed[tier - 1] : missing;
-            if (entry.FollowsSetup) return entry with {Boss = setupBoss, Elite = setupElite};
-            if (!entry.IsRandom) return entry;
+            if (!resolved[i].IsRandom) continue;
+
             var bosses = RandomBosses;
-            return entry with {Boss = bosses[Math.Clamp(pick(bosses.Length), 0, bosses.Length - 1)]};
-        });
-        return string.Join(",", resolved.Select(tier => tier.ToString()));
+            if (accepts != null)
+            {
+                bosses = Accepted(bosses, boss =>
+                {
+                    var candidate = (TierBoss[]) resolved.Clone();
+                    candidate[i] = candidate[i] with {Boss = boss};
+                    return accepts(Join(candidate));
+                });
+            }
+
+            resolved[i] = resolved[i] with {Boss = bosses[Math.Clamp(pick(bosses.Length), 0, bosses.Length - 1)]};
+        }
+
+        return Join(resolved);
+
+        static string Join(TierBoss[] entries) => string.Join(",", entries.Select(entry => entry.ToString()));
+    }
+
+    /// <summary>
+    /// The names in <paramref name="pool"/> that are accepted, as often as the pool has them, each asked about once. The
+    /// whole pool when none is, so there is always a boss to draw: the game's bosses have no check of their own.
+    /// </summary>
+    public static string[] Accepted(string[] pool, Func<string, bool> accepts)
+    {
+        var accepted = pool.Distinct().Where(accepts).ToHashSet();
+        return accepted.Count == 0 ? pool : pool.Where(accepted.Contains).ToArray();
     }
 
     /// <summary>

@@ -377,6 +377,58 @@ public class BossApiSetupTest : BossApiTest
 }
 
 /// <summary>
+/// Random leaves out a boss that refuses the setup it would be drawn into (#405): here the test boss refuses CHIMPS. The
+/// tiers picked when a game starts and the Challenge Editor's Random button never give it there, and do elsewhere. A setup
+/// no draw can satisfy doesn't start.
+/// </summary>
+public class BossApiRandomTest : BossApiTest
+{
+    /// <summary>Enough that a boss with one ticket in 8 is drawn at least once, in all but about 1 run in 10^11</summary>
+    private const int Draws = 200;
+
+    protected override IEnumerator RunOn()
+    {
+        var boss = TestBoss;
+        var fussy = new StubBoss
+        {
+            BossName = TestBossName, OnSetup = setup => setup.IsChimps && setup.Uses(boss) ? "Not in CHIMPS" : null
+        };
+        var options = new BossOptions {Tiers = 2, TierBosses = "Lych,Random"}.Sanitized();
+        BossApi.Default.DefinitionOverride = asked => asked == boss ? fussy : null;
+        try
+        {
+            bool Drawn(string mode) => Enumerable.Range(0, Draws)
+                .Any(_ => BossGameLauncher.Resolve(options, mode).BossOf(2).Item1 == boss);
+            Assert(!Drawn(BossOptions.ChimpsMode), "Never in CHIMPS");
+            Assert(Drawn("Standard"), "But in a mode it takes");
+
+            bool Randomized(string mode) => Enumerable.Range(0, Draws).Any(_ =>
+            {
+                var dcm = BaseDcm();
+                dcm.mode = mode;
+                var random = BossRandomizer.Randomize(dcm, [], advanced: true);
+                var problem = BossApi.ProblemOf(random, dcm.mode);
+                Assert(problem == null, $"A random setup can be played: {problem}");
+                return random.Uses(boss);
+            });
+            Assert(!Randomized(BossOptions.ChimpsMode), "The Random button never gives it in CHIMPS");
+            Assert(Randomized("Standard"), "And does in a mode it takes");
+
+            // A boss that refuses what no draw changes: the game isn't started, and its words are why
+            fussy.OnSetup = setup => Enumerable.Range(1, setup.Tiers).Any(setup.IsRandom) ? null : "Not once Random has picked";
+            var refused = new BossOptions {Boss = boss, Tiers = 2, TierBosses = ",Random"}.Sanitized();
+            AssertEquals(BossGameLauncher.Launch(BaseDcm(), refused), "Not once Random has picked", "Why it didn't start");
+        }
+        finally
+        {
+            BossApi.Default.DefinitionOverride = null;
+        }
+
+        yield break;
+    }
+}
+
+/// <summary>
 /// A boss for the tests of <see cref="BossApi"/>: it implements the interface and not <see cref="ModCustomBoss"/>, so Mod
 /// Helper doesn't find it and the real list never gets it. What it says, and whether it throws, is set by each test.
 /// </summary>
@@ -399,6 +451,7 @@ internal sealed class StubBoss : IBossDefinition
     public string? RoundSetJson { get; set; }
     public string? Problem { get; set; }
     public bool ThrowOnSetup { get; set; }
+    public Func<BossSetup, string?>? OnSetup { get; set; }
     public int RandomWeight { get; set; } = 1;
     public bool WebsiteHidden { get; set; }
     public string WebsiteColour { get; set; } = "";
@@ -411,7 +464,8 @@ internal sealed class StubBoss : IBossDefinition
     public string? SetupProblem(BossSetup setup)
     {
         Asked = setup;
-        return ThrowOnSetup ? throw new InvalidOperationException("This boss can't check a setup") : Problem;
+        if (ThrowOnSetup) throw new InvalidOperationException("This boss can't check a setup");
+        return OnSetup != null ? OnSetup(setup) : Problem;
     }
 
     public BossType? Registered { get; private set; }
