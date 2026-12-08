@@ -198,6 +198,7 @@ boss costs one empty-list check.
 
 | Hook | When |
 |---|---|
+| `ChangeMatchModel(BossModelContext)` | The game has made the model of a match with the boss, and CBC its own changes: towers or rules for this match only (#401). |
 | `OnMatchStart(BossMatchContext)` | A match with the boss starts or restarts. Forget what the last one left. |
 | `OnTick(BossTickContext)` | Every simulation frame of the match, **whichever boss is on the map**, so a boss that was beaten still gets frames to wrap up (Gildebloon pays out its Vault then). `OwnBoss`, `Tier` and `HealthLastFrame` say whether and how its own boss is on the map; `HighestDefeatedTier` and `IsChimps` tell about the match. |
 | `OnSpawn(BossTierContext)` | A tier of the boss spawned. Not for a game continued from a save with the boss already on the map: start what the boss needs from `OnTick` when it first sees `OwnBoss`. |
@@ -207,6 +208,10 @@ boss costs one empty-list check.
 | `SaveState(BossMatchContext)` | Each time CBC saves the round, for retries and continuing. What it returns comes back as `ResumedState` (below). |
 | `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss), or the player is back at the main menu. |
 
+- **Changing a match (#401).** `ChangeMatchModel` is called from `OnNewGameModel`, after CBC's own changes, with the
+  match's own copy of the game model, and only for the bosses the setup uses. A restart and Retry Last Round keep that
+  model, so the change is there without a new call; a continued game makes a new model. `AddToGameModel` is for adding
+  models: it runs on the game's own model and in every custom match.
 - **What a boss remembers (retries and continued games).** The game's map save has the bloons and towers, not a boss
   mod's own fields. `SaveState` gives CBC a short string (at most `CbcApi.MaxBossStateLength` characters) which is kept
   with the round, also in `Continue.json`; after Retry Last Round, Retry From Checkpoint or Continue it is

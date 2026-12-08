@@ -4,6 +4,8 @@ using BTD_Mod_Helper.Api;
 using BTD_Mod_Helper.Extensions;
 using CustomBossChallenge.Api;
 using CustomBossChallenge.Api.Testing;
+using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.TestBoss;
@@ -15,6 +17,8 @@ namespace CustomBossChallenge.TestBoss;
 /// </summary>
 public class TestBossFullGameTest : BossModTest
 {
+    private static float DartRange(GameModel model) => model.GetTowerFromId("DartMonkey").range;
+
     protected override IEnumerator Run()
     {
         var before = System.Environment.GetEnvironmentVariable(TestBossFull.SwitchVariable);
@@ -26,6 +30,7 @@ public class TestBossFullGameTest : BossModTest
             Assert(boss.IsAvailable, "It is available while the test switches it on");
             Assert(TestBossFull.MainMenus > 0, "It was told the main menu is up");
             TestBossFull.Forget();
+            var gameRange = DartRange(Game.instance.model);
 
             var setup = new BossTestSetup(boss.Boss) {Tiers = 1, SpawnRounds = [40], BossEventRounds = true};
             yield return StartBossGame(setup, dcm =>
@@ -37,6 +42,9 @@ public class TestBossFullGameTest : BossModTest
 
             var bridge = InGame.instance.bridge;
             var model = bridge.Model;
+            AssertEquals(TestBossFull.ModelChanges, 1, "It changed the match's model once");
+            AssertEquals(DartRange(model), gameRange + TestBossFull.RangeBonus, "The match has its change");
+            AssertEquals(DartRange(Game.instance.model), gameRange, "The game's own model doesn't");
             foreach (var elite in new[] {false, true})
             {
                 for (var tier = 1; tier <= CbcApi.Tiers; tier++)
@@ -73,6 +81,7 @@ public class TestBossFullGameTest : BossModTest
             AssertEquals(TestBossFull.FramesAfterMatch, 0, "None after it, while it goes on");
 
             yield return ToMainMenu();
+            AssertEquals(DartRange(Game.instance.model), gameRange, "Nor after the match");
             yield return WaitFor(() => TestBossFull.FramesAfterMatch > TestBossFull.LingerFrames, "Frames after the match", 20);
             yield return new UnityEngine.WaitForSecondsRealtime(1);
             AssertEquals(TestBossFull.FramesAfterMatch, TestBossFull.LingerFrames + 1, "And no more once it says it is done");

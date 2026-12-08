@@ -1,4 +1,5 @@
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
 
@@ -7,6 +8,19 @@ namespace CustomBossChallenge.Api;
 // What a boss's hooks are given (#370). Each hook gets one object, not separate parameters, so a later version can add a
 // field without changing the signature a compiled boss mod overrides. The objects are CBC's own and reused from call to
 // call: read what is needed during the call, and don't keep them.
+
+/// <summary>The game model of a match that has this boss in it, in <see cref="ModCustomBoss.ChangeMatchModel"/></summary>
+public sealed class BossModelContext
+{
+    /// <summary>The boss the hook is for</summary>
+    public BossType Boss { get; internal set; }
+
+    /// <summary>The match's own copy of the game model: towers, upgrades, rounds, bloons</summary>
+    public GameModel GameModel { get; internal set; } = null!;
+
+    /// <summary>The setup the match is played with</summary>
+    public BossSetup Setup { get; internal set; } = null!;
+}
 
 /// <summary>The match a boss is in, at its start and end</summary>
 public sealed class BossMatchContext
