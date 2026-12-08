@@ -1,6 +1,7 @@
 using System.Collections;
 using CustomBossChallenge.Api.Testing;
 using CustomBossChallenge.Config;
+using Il2CppAssets.Scripts.Unity.UI_New.GameOver;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.TestBoss;
@@ -25,11 +26,18 @@ public class TestBossGameTest : BossModTest
             Assert(BossList.IsAvailable(boss), "The test boss is available while the tests switch it on");
             var options = new BossOptions {Boss = boss, Tiers = 2}.Sanitized();
 
-            yield return StartBossGame(options);
+            yield return StartBossGame(options, dcm => dcm.startRules.lives = dcm.startRules.maxLives = 1);
 
             var model = InGame.instance.bridge.Model;
             Assert(model.GetBloon(options.BossId(1)) != null, "The game has the boss's model for tier 1");
             Assert(model.GetBloon(options.BossId(2)) != null, "The game has the boss's model for tier 2");
+            Assert(TestBossDefinition.LastResumed == null, "A new game has nothing to resume");
+
+            // What the boss saves with a round is given back after a retry, from a mod of its own too
+            BossDefeatScreen? screen = null;
+            yield return LoseAndOpenDefeatScreen(found => screen = found);
+            screen!.retryButton.onClick.Invoke();
+            yield return WaitFor(() => TestBossDefinition.LastResumed == TestBossDefinition.SavedText, "The saved state coming back", 30);
             yield return ToMainMenu();
         }
         finally

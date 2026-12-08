@@ -74,7 +74,8 @@ public static class CustomBossRetries
             ModHelper.Warning<CustomBossChallenge>($"Could not save round {save.round} of the custom game: {e.Message}");
             json = "";
         }
-        Saves[save.round] = (save, new RoundSnapshot(save.round, CustomBossState.HighestDefeatedTier, json));
+        Saves[save.round] = (save, new RoundSnapshot(save.round, CustomBossState.HighestDefeatedTier, json,
+            Api.BossHooks.SaveStates()));
 
         var spawnRounds = options.EffectiveSpawnRounds;
         foreach (var round in Saves.Keys.Where(r => !TierMath.KeepSnapshot(spawnRounds, save.round, r)).ToList())
@@ -145,7 +146,7 @@ public static class CustomBossRetries
         if (!Saves.TryGetValue(round, out var entry) || InGame.instance?.bridge == null) return;
 
         ModHelper.Msg<CustomBossChallenge>($"Retrying from round {round} for free");
-        CustomBossState.ResumeWith(entry.Snapshot.DefeatedTiers);
+        CustomBossState.ResumeWith(entry.Snapshot.DefeatedTiers, entry.Snapshot.BossStates);
         InGame.instance.bridge.ContinueFromCheckpoint(entry.Save, new KonFuze(0), isRetryLastRound, false);
     }
 

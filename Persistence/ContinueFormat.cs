@@ -12,7 +12,12 @@ namespace CustomBossChallenge.Persistence;
 /// <param name="Round">The round it resumes on, as the player counts rounds</param>
 /// <param name="DefeatedTiers">The boss tiers defeated by then</param>
 /// <param name="Json">The map save as JSON, see <see cref="MapSaveJson"/></param>
-public sealed record RoundSnapshot(int Round, int DefeatedTiers, string Json);
+/// <param name="BossStates">
+/// What mod bosses saved with the round, by boss name. Left out of the file when there is none, and a version of the mod
+/// that doesn't know it reads the rest, so it needs no new file version.
+/// </param>
+public sealed record RoundSnapshot(int Round, int DefeatedTiers, string Json,
+    [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)] Dictionary<string, string>? BossStates = null);
 
 /// <summary>
 /// Continue.json as it is on disk, read and checked: the challenge and the map saves are still JSON text, which

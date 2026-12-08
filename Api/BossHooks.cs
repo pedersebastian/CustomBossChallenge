@@ -92,6 +92,7 @@ internal static class BossHooks
         {
             entry.Match.Manager = manager;
             entry.Match.Options = options;
+            entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
     }
@@ -108,6 +109,33 @@ internal static class BossHooks
             entry.Match.Manager ??= manager;
             Call(entry, nameof(IBossHooks.OnMatchEnd), () => entry.Hooks.OnMatchEnd(entry.Match));
         }
+    }
+
+    /// <summary>
+    /// What the bosses in the match want saved with the round, by boss name, or null when none of them does. A boss that
+    /// fails or gives too much is left out; the round is saved all the same.
+    /// </summary>
+    internal static Dictionary<string, string>? SaveStates()
+    {
+        Dictionary<string, string>? states = null;
+        foreach (var entry in active)
+        {
+            string? state = null;
+            Call(entry, nameof(IBossHooks.SaveState), () => state = entry.Hooks.SaveState(entry.Match));
+            if (state == null) continue;
+            if (state.Length > CbcApi.MaxBossStateLength)
+            {
+                if (Told.Add($"{entry.Name}/{nameof(IBossHooks.SaveState)}"))
+                {
+                    ModHelper.Warning<CustomBossChallenge>(
+                        $"The boss {entry.Name} gave {state.Length} characters to save, more than {CbcApi.MaxBossStateLength}: not saved");
+                }
+                continue;
+            }
+            (states ??= new Dictionary<string, string>())[entry.Name] = state;
+        }
+
+        return states;
     }
 
     /// <summary>One simulation frame: every boss in the match gets it, the one on the map or not</summary>

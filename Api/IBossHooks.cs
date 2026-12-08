@@ -10,6 +10,7 @@ internal interface IBossHooks
 {
     void OnMatchStart(BossMatchContext context) { }
     void OnMatchEnd(BossMatchContext context) { }
+    string? SaveState(BossMatchContext context) => null;
     void OnTick(BossTickContext context) { }
     void OnSpawn(BossTierContext context) { }
     void OnTierDefeated(BossTierContext context) { }

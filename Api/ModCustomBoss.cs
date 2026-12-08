@@ -133,6 +133,15 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     {
     }
 
+    /// <summary>
+    /// What the boss has to remember of the match, to get it back after a retry or in a continued game: the game saves the
+    /// bloons and towers, not what a boss mod keeps in its own fields. Asked each time CBC saves the round; the answer
+    /// comes back as <see cref="BossMatchContext.ResumedState"/> in <see cref="OnMatchStart"/>. Keep it short (at most
+    /// <see cref="CbcApi.MaxBossStateLength"/> characters, a longer one is not saved) and readable by later versions of
+    /// the boss mod. Null, as here, saves nothing.
+    /// </summary>
+    public virtual string? SaveState(BossMatchContext context) => null;
+
     /// <summary>The match is over, or the next one is starting, or the player left for the main menu</summary>
     public virtual void OnMatchEnd(BossMatchContext context)
     {
