@@ -11,9 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- For mod makers: a boss mod can test itself in the game with the same test tools as this mod.
-- For mod makers: more of what a boss needs for its screen and its tests is public.
-- For mod makers: what a boss reads about its match and its own models is part of the API.
+- **Bosses from other mods** (#363): another mod can now add its own boss to the Boss Creator, next to the game's. Nothing
+  changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
+  missing, and plays again when it is back.
+- **For mod makers** (#376, #389, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
+  on, and a boss mod can test itself in the game with the same test tools as this mod.
 
 ### Changed
 
