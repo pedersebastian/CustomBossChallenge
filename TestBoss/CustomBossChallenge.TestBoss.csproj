@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!--
-        A small boss mod (#369): one boss, from outside CustomBossChallenge.dll, which CBC's in-game tests of the boss API
+        A small boss mod (#369): bosses from outside CustomBossChallenge.dll, a plain one and one that uses more (#391), which CBC's in-game tests of the boss API
         run against. To start a boss mod of your own, copy templates/MyBossMod instead (docs/boss-mods.md).
         Not part of CBC's DLL or the Thunderstore package, and a Release build doesn't put it in Mods.
     -->
@@ -40,7 +40,7 @@
         <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFiles="$(BloonsTD6)\$(OutputFolder)\$(ProjectName).dll"
               Retries="3" RetryDelayMilliseconds="250"/>
     </Target>
-    <!-- Its test uses more of CBC than the boss API, so a Release build leaves it out, as docs/boss-api.md says -->
+    <!-- Its tests use more of CBC than the boss API, so a Release build leaves it out, as docs/boss-api.md says -->
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
         <Compile Remove="*Test.cs" />
     </ItemGroup>
