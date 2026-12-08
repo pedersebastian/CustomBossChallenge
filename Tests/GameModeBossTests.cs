@@ -190,11 +190,23 @@ public class MissedTierTest : GameModeBossTest
             "Tier 1 is alive as round 42 starts");
         var round = spawner.spawnedRound;
 
-        // Its round back, then tier 1 beaten
-        manager.spawnRounds[1] = tier2;
-        Hit(manager.CurrentBoss!);
+        // Hit until it is beaten. Its round is back for the hit that does it only: with the round back and tier 1 still
+        // alive, as after a hit that didn't land, the game ends the match
+        var misses = 0;
+        yield return WaitUntil(() =>
+        {
+            if (manager.CurrentBoss is not { } boss || boss.health <= 0) return true;
+            manager.spawnRounds[1] = tier2;
+            round = spawner.spawnedRound;
+            Hit(boss);
+            if (boss.health <= 0) return true;
+            manager.spawnRounds[1] = HiddenRound;
+            misses++;
+            return false;
+        }, "Tier 1 was not beaten", watch: true);
+        Log($"tier 1 beaten on round {round + 1}, after {misses} hits that didn't");
         yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came", watch: true);
-        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: still its own");
+        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: the one tier 1 was beaten in");
         yield return OneBoss();
     }
 
@@ -225,11 +237,14 @@ public class MissedTierTest : GameModeBossTest
         yield return OneBoss();
     }
 
+    /// <summary>A round the match doesn't get to</summary>
+    private const int HiddenRound = 98;
+
     /// <summary>Hides tier 2's round from the game; returns it, as the game counts rounds</summary>
     private static int HideRound(Il2CppAssets.Scripts.Simulation.Track.BossBloonManager manager)
     {
         var round = manager.spawnRounds[1];
-        manager.spawnRounds[1] = 98;
+        manager.spawnRounds[1] = HiddenRound;
         return round;
     }
 
@@ -248,19 +263,36 @@ public class MissedTierTest : GameModeBossTest
     {
         var bridge = InGame.instance.bridge;
         var start = Time.realtimeSinceStartup;
+        // The match as of the look before, which still has what it was lost to
+        var before = "nothing yet";
         while (!done())
         {
-            if (bridge.Simulation.GameOver) Fail($"{failure}: lost on round {bridge.GetCurrentRound() + 1}");
+            if (bridge.Simulation.GameOver)
+                Fail($"{failure}: lost on round {bridge.GetCurrentRound() + 1}. Before: {before}. After: {State()}");
             if (Time.realtimeSinceStartup - start > TimeoutSeconds)
                 Fail($"{failure}: round {bridge.Simulation.map.spawner.spawnedRound + 1}, tiers {CustomBossState.HighestDefeatedTier}");
             if (!watch && !bridge.AreRoundsActive()) bridge.StartRound();
             NoAutoPlay();
+            before = State();
             foreach (var bloon in InGame.instance.GetBloons().ToArray())
             {
                 if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
             }
             yield return watch ? null : new WaitForSecondsRealtime(0.1f);
         }
+    }
+
+    /// <summary>What a lost match is explained with: lives, rounds, tiers and the bloons on the map</summary>
+    private static string State()
+    {
+        var spawner = InGame.instance.bridge.Simulation.map.spawner;
+        var bloons = InGame.instance.GetBloons().ToArray()
+            .GroupBy(bloon => bloon.bloonModel.isBoss
+                ? $"{bloon.bloonModel.id} with {bloon.health} health at {bloon.distanceTraveled:0}"
+                : bloon.bloonModel.id)
+            .Select(group => $"{group.Count()} {group.Key}");
+        return $"{InGame.instance.GetHealth()} lives, round {spawner.spawnedRound + 1} sent, " +
+               $"{CustomBossState.HighestDefeatedTier} tiers beaten, on the map: {string.Join(", ", bloons)}";
     }
 
     private static void Hit(Il2CppAssets.Scripts.Simulation.Bloons.Bloon boss)
