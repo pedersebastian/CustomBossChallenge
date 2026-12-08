@@ -1,0 +1,227 @@
+# Making a boss mod
+
+How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.17.0 or newer. Why the API
+is the way it is, is in [boss-api.md](boss-api.md).
+
+## What you need
+
+- BTD6 with MelonLoader and [Mod Helper](https://github.com/gurrenm3/BTD-Mod-Helper), set up for making mods: Mod Helper
+  puts a `btd6.targets` file in your `BTD6 Mod Sources` folder.
+- A .NET SDK (8 or newer).
+- `CustomBossChallenge.dll` in the game's `Mods` folder, from CBC's
+  [releases](https://github.com/pedersebastian/CustomBossChallenge/releases). Put `CustomBossChallenge.xml` from the same
+  release next to it, and your editor shows what each member of the API does.
+
+## Start from the template
+
+1. Copy [`templates/MyBossMod`](../templates/MyBossMod) into your `BTD6 Mod Sources` folder, so that `btd6.targets` is one
+   level above the `.csproj`.
+2. Run `dotnet build` in the copied folder. The DLL goes to the game's `Mods` folder.
+3. Start the game. The Boss Creator has `MyBoss` next to the game's bosses.
+
+Then rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
+`ModHelperData.cs`, the namespace, the boss class and its `BossName`, and the test class.
+
+What matters in the project:
+
+- `<Dependencies>CustomBossChallenge</Dependencies>` in the `.csproj` references CBC's DLL from `Mods`.
+- `[assembly: MelonAdditionalDependencies("CustomBossChallenge")]` loads your mod after CBC.
+- There is nothing to register: Mod Helper finds every class that extends `ModCustomBoss`.
+
+## The smallest boss
+
+[`MyBoss.cs`](../templates/MyBossMod/MyBoss.cs) is all of it:
+
+| Member | What it is |
+|---|---|
+| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random`, and not a name another boss has. |
+| `Host` | The game boss it is made from, and plays as wherever the game needs one of its own. Bloonarius is the simplest. |
+| `ApiVersion` | Write `=> CbcApi.Version`. See [Versions](#versions). |
+| `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
+| `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
+
+A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why.
+
+`BossName` is not Mod Helper's `Name` (which is your class's name) or `DisplayName`: CBC uses only `BossName`.
+
+Other things a boss can say, all optional: `IsAvailable` (whether it can be picked now), `RandomWeight` (how often Random
+picks it, 0 to 10, 1 as default), `DifficultyWeight`, `SkullWeight`, `OwnSkulls` and `EliteOwnSkulls` (for the
+difficulty rating), `RoundSetJson` (its own rounds, in the game's round set JSON) and `SetupProblem` (why a setup can't
+be played, as text for the player). `SetupProblem` is not asked before Random draws your boss.
+
+`RoundSetJson` is first asked when the boss is added, before the main menu, and again whenever the rounds are needed.
+Read it from your embedded file each time (see [Pictures, assets and texts](#pictures-assets-and-texts)); don't give
+something you only load later, because a round set that can't be read leaves the whole boss out.
+
+## The `using` lines
+
+The examples below need these, besides what the template has:
+
+```cs
+using BTD_Mod_Helper.Api;                    // ModContent
+using BTD_Mod_Helper.Extensions;             // DoesBloonExist, SpawnBloons, AddCash, Localize
+using Il2CppAssets.Scripts.Models;           // GameModel
+using Il2CppAssets.Scripts.Models.Bloons;    // BloonModel
+using Il2CppAssets.Scripts.Unity.UI_New.InGame;
+```
+
+## Your own models
+
+By default CBC makes ten models from the host's, with your health and speed: `MyBoss1` to `MyBoss5` and `MyBossElite1` to
+`MyBossElite5`. To change them, override `CreateModels` and change what the base gives:
+
+```csharp
+protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
+{
+    foreach (var model in base.CreateModels(gameModel))
+    {
+        model.leakDamage = 1000;
+        yield return model;
+    }
+}
+```
+
+You can also override `AddToGameModel` and make the models yourself, adding each with `AddModel`. Then you must make all
+ten: tiers 6 to 10 of a long game are copies of your tier 5 (normal or Elite) with more health, and a missing model cuts
+the game short. `HostModelId(elite, tier)` is the id of the host's model to copy from, `ModelId(elite, tier)` yours.
+
+The models are made when a game model is, for every boss CBC has added, not only in games with your boss. The setup's own
+changes (health, speed, skulls) come on top. If `AddToGameModel` throws, your boss can't be played until it works.
+
+## Minions
+
+A bloon of your own is a model with an id of its own. Add it in `AddToGameModel`, send it in from a hook, and list its id
+in `OwnedBloonIds`:
+
+```csharp
+private const string Minion = "MyBossMinion";
+
+public override int AddToGameModel(GameModel gameModel)
+{
+    var added = base.AddToGameModel(gameModel);
+    if (gameModel.DoesBloonExist(Minion)) return added;
+
+    var minion = gameModel.GetBloon("Ceramic").Clone().Cast<BloonModel>();
+    minion.id = minion.name = minion._name = Minion;
+    minion.maxHealth = 50;
+    return added + AddModel(gameModel, minion);
+}
+
+public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
+
+public override void OnSpawn(BossTierContext context) => InGame.instance.SpawnBloons(Minion, 5, 20);
+
+public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
+{
+    InGame.instance.AddCash(-100);
+    return true;
+}
+```
+
+- CBC doesn't dress an owned bloon in the host's boss skin.
+- When one leaks, `OnOwnedBloonLeaked` is called. Return true when you dealt with it: the player then loses no lives.
+- `OwnedBloonIds` is read once, when the match starts. List every id the boss may ever send in.
+- Start the ids with your boss's name, so no other mod has the same one.
+
+## Hooks
+
+All are optional. They are called only in a match whose setup has your boss, except where the table says otherwise. Each
+gets one context object, which CBC reuses: read it during the call, and don't keep it. An exception is logged once and
+stops neither the match nor other bosses. You need no Harmony patch, and **don't patch the game's damage: it crashes**.
+
+| Hook | When |
+|---|---|
+| `OnMatchStart(BossMatchContext)` | A match starts or restarts. Forget what the last one left, then read `ResumedState`. |
+| `OnTick(BossTickContext)` | Every simulation frame, whichever boss is on the map. `OwnBoss` and `Tier` say whether yours is; `HealthLost` is what it lost since the last frame. |
+| `OnSpawn(BossTierContext)` | A tier of your boss arrived. Not for a continued game with the boss already on the map: let `OnTick` handle that. |
+| `OnTierDefeated(BossTierContext)` | A tier was beaten. |
+| `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
+| `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
+| `SaveState(BossMatchContext)` | CBC saves the round. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. |
+| `OnMatchEnd(BossMatchContext)` | The match is over, or the next one is starting. |
+| `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false. |
+| `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called now and then, so check what is already there. |
+| `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. |
+| `OnMainMenu()` | The main menu is up, for every added boss. |
+| `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss. |
+
+`context.Setup` tells you about the game: `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)` and
+`IsRandom(tier)`. Custom games are never co-op, and never ranked.
+
+## Pictures, assets and texts
+
+**Load bundles, meshes and textures in `OnMainMenu`, never in a match: loading one during a match crashes the game.**
+Keep what you loaded. Reading the text of an embedded file is safe at any time.
+
+A file of your own is built into the DLL with a line in the `.csproj` (pictures and `Localization/` files need none), and
+is found by the project's `RootNamespace` and the file's name:
+
+```xml
+<ItemGroup>
+    <EmbeddedResource Include="data.txt" />
+</ItemGroup>
+```
+
+```csharp
+private string data = "";
+
+public override void OnMainMenu()
+{
+    using var stream = GetType().Assembly.GetManifestResourceStream("MyBossMod.data.txt");
+    if (stream == null) return;
+    using var reader = new System.IO.StreamReader(stream);
+    data = reader.ReadToEnd();
+}
+```
+
+A picture is a `.png` in your project, which `btd6.targets` embeds. Give CBC its texture GUID; without one the boss has
+its host's picture. `HudIconSprite()` does the same for the small icon on the boss panel.
+
+```csharp
+public override string? PortraitSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
+```
+
+Your texts are Mod Helper localization keys of your own mod, with your own `Localization/<Language>.json` files. Pass a
+text through `CbcText.Shape` before it goes on screen, or Arabic comes out backwards:
+
+```csharp
+var warning = CbcText.Shape(ModContent.Localize<ModMain>("MyBossWarning", "The boss is angry").Localize());
+```
+
+## Testing in the game
+
+A test extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
+main menu, never touches the player's saved files, and has helpers such as `StartBossGame`, `ToMainMenu` and `WaitFor`.
+Run your mod's tests with a Debug build and the game closed:
+
+```
+BloonsTD6.exe moddingDev -batchmode --modhelper.offline "--modhelper.only=CustomBossChallenge;MyBossMod;" --modhelper.noaudio --modhelper.run -q test mod MyBossMod
+```
+
+The game quits when they are done, and `MelonLoader/Latest.log` says which succeeded and failed. The log also says that no
+receipt was written, which only matters if you set one up (see [boss-api.md](boss-api.md#testing-a-boss-mod-in-the-game-375)).
+
+## What you can rely on
+
+- **`CustomBossChallenge.Api` and `CustomBossChallenge.Api.Testing` are the API.** Everything else in CBC, public or not,
+  can change in any release. Use only these two in what you release.
+- Don't use CBC's `const`s from outside them: they are copied into your DLL when you build.
+- `Api.Testing` is for your tests. Leave the tests out of Release builds, as the template does.
+
+## Versions
+
+- `ApiVersion => CbcApi.Version` records the API you built against. CBC refuses a boss built for a newer API than it has,
+  or for one so old that it no longer runs it. The version only goes up for changes that can break a built mod.
+- If you override or use something added after 2.17.0, set `MinCbcVersion` to the release that added it (its
+  documentation says "since CBC x.y.z").
+- `CbcApi.CbcVersion` is the version of the running CBC.
+
+## Publishing
+
+Custom Boss Challenge is released [on GitHub](https://github.com/pedersebastian/CustomBossChallenge/releases), not on
+Thunderstore, so nothing installs it for your players. Say in your mod's description that it needs Custom Boss Challenge,
+with that link.
+
+A setup or share code with your boss says that it needs your boss when a player doesn't have your mod. The website shows
+the boss by name; for it to show numbers and pictures, see
+[the website](boss-api.md#the-website-and-the-share-code-package-374).

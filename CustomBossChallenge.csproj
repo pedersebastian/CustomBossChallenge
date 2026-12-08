@@ -9,6 +9,11 @@
         <!-- Off in Release too, on purpose: the released IL stays like the Debug build the tests ran on (CONTRIBUTING.md) -->
         <Optimize>False</Optimize>
         <DebugType>embedded</DebugType>
+        <!-- CustomBossChallenge.xml, released next to the DLL, shows a boss mod's author what the API's members do (#400).
+             1591 is every member without a comment, which most of the mod's insides are, and 1573 a comment that tells of
+             some of the parameters -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
         <!-- build.yml is our own (it checks before it releases, see CONTRIBUTING.md), so Mod Helper must not write it again -->
         <GenerateActionsWorkflow>false</GenerateActionsWorkflow>
     </PropertyGroup>
@@ -30,6 +35,13 @@
         <Compile Remove="TestBoss\**" />
         <EmbeddedResource Remove="TestBoss\**" />
         <None Remove="TestBoss\**" />
+    </ItemGroup>
+
+    <!-- The boss mod to start from (#400) is copied out of the repository: nothing of it is part of this mod -->
+    <ItemGroup>
+        <Compile Remove="templates\**" />
+        <EmbeddedResource Remove="templates\**" />
+        <None Remove="templates\**" />
     </ItemGroup>
 
     <!-- README screenshots are not mod resources; the README itself is, so the tests can check its example codes -->
