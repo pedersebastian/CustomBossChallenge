@@ -48,7 +48,22 @@ internal sealed class CountingHooks : IBossHooks
     private int saves;
     public readonly List<string?> ResumedStates = [];
 
+    /// <summary>The models ChangeMatchModel was given, and what it saw of the setup and of CBC's own changes</summary>
+    public readonly List<IntPtr> ChangedModels = [];
+    public bool SetupUsesBoss = true;
+    public readonly List<int> FirstSpawnRounds = [];
+    public const int RangeBonus = 10;
+
     public IReadOnlyCollection<string> OwnedBloonIds => Owns;
+
+    public void ChangeMatchModel(BossModelContext context)
+    {
+        ChangedModels.Add(context.GameModel.Pointer);
+        SetupUsesBoss &= context.Setup.Uses(context.Boss);
+        FirstSpawnRounds.Add(context.GameModel.bossSpawnRounds[0]);
+        context.GameModel.GetTowerFromId("DartMonkey").range += RangeBonus;
+        Enter(nameof(ChangeMatchModel));
+    }
 
     private void Enter(string hook)
     {
@@ -182,7 +197,7 @@ public class BossHooksGameTest : BossHooksTest
     protected override IEnumerator RunWithHooks()
     {
         var options = new BossOptions {Boss = TestBoss, Tiers = 2, SpawnRounds = "40,42"};
-        foreach (var hook in new[] {"OnMatchStart", "OnMatchEnd", "OnTick", "OnSpawn", "OnTierDefeated"}) Hooks.Throwing.Add(hook);
+        foreach (var hook in new[] {"ChangeMatchModel", "OnMatchStart", "OnMatchEnd", "OnTick", "OnSpawn", "OnTierDefeated"}) Hooks.Throwing.Add(hook);
         Hooks.Owns.Add("Moab");
         Hooks.HandleOwnedLeaks = true;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), options));
@@ -232,7 +247,7 @@ public class BossHooksGameTest : BossHooksTest
         AssertEquals(BossHooks.ActiveBosses.Count, 0, "No boss is in a match after it");
         Assert(CustomBossChallenge.UpdateTicks.ContainsKey("Boss TestBoss"), "The boss's frame time is counted");
         var told = BossHooks.ToldKeys.Where(key => key.StartsWith("TestBoss/")).OrderBy(key => key).ToArray();
-        AssertEquals(string.Join(",", told), "TestBoss/OnMatchEnd,TestBoss/OnMatchStart,TestBoss/OnSpawn,TestBoss/OnTick,TestBoss/OnTierDefeated",
+        AssertEquals(string.Join(",", told), "TestBoss/ChangeMatchModel,TestBoss/OnMatchEnd,TestBoss/OnMatchStart,TestBoss/OnSpawn,TestBoss/OnTick,TestBoss/OnTierDefeated",
             "Each hook that threw was logged, once");
     }
 }
@@ -261,6 +276,72 @@ public class BossHooksLeakTest : BossHooksTest
         AssertEquals(Hooks.DefeatedTiers.Count, 0, "A leak is not a defeat");
         AssertEquals(CustomBossState.HighestDefeatedTier, 0, "The tier isn't beaten");
         Assert(!bridge.Simulation.gameWon, "A boss that leaked doesn't win the game");
+        yield return ToMainMenu();
+    }
+}
+
+/// <summary>
+/// A boss changes the model of a match it is in (#401): after CBC's own changes, once for each model, so the change is
+/// there once after a restart, a retry and in a continued game. The game's own model never gets it, and neither does the
+/// next match, which doesn't have the boss.
+/// </summary>
+public class BossModelHookTest : BossHooksTest
+{
+    private static float DartRange(Il2CppAssets.Scripts.Models.GameModel model) => model.GetTowerFromId("DartMonkey").range;
+
+    private float gameRange;
+
+    private void ChangedOnce(string when)
+    {
+        Log($"{when}: {Hooks.ChangedModels.Count} model(s) changed");
+        AssertEquals(DartRange(InGame.instance.GetGameModel()), gameRange + CountingHooks.RangeBonus, $"{when}: the change is there once");
+        AssertEquals(Hooks.ChangedModels.Distinct().Count(), Hooks.ChangedModels.Count, $"{when}: no model was changed twice");
+        AssertEquals(DartRange(Game.instance.model), gameRange, $"{when}: the game's own model is as it was");
+    }
+
+    protected override IEnumerator RunWithHooks()
+    {
+        gameRange = DartRange(Game.instance.model);
+        var options = new BossOptions {Boss = TestBoss, Tiers = 1, SpawnRounds = "41"};
+        var dcm = WeakDcm();
+        dcm.bloonModifiers.healthMultipliers.boss = 1;
+        dcm.startRules.lives = dcm.startRules.maxLives = 1;
+        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
+        AssertEquals(Hooks.ChangedModels.Count, 1, "A new game's model is changed once");
+        Assert(Hooks.SetupUsesBoss, "The setup it is given uses the boss");
+        AssertEquals(Hooks.FirstSpawnRounds[0], options.GameSpawnRounds[0], "CBC's own changes were made already");
+        Assert(Hooks.Calls.IndexOf("ChangeMatchModel") < Hooks.Calls.IndexOf("OnMatchStart"), "Before the match starts");
+        ChangedOnce("New game");
+
+        BossDefeatScreen? screen = null;
+        yield return LoseAndOpenDefeatScreen(found => screen = found);
+        screen!.retryButton.onClick.Invoke();
+        yield return WaitForResume();
+        ChangedOnce("Retry Last Round");
+
+        var starts = Hooks.MatchStarts;
+        InGame.instance.RunRestart();
+        yield return WaitFor(() => Hooks.MatchStarts > starts, "A restart", 30);
+        yield return new WaitForSecondsRealtime(2);
+        ChangedOnce("Restart");
+
+        yield return LoseAndOpenDefeatScreen(found => screen = found);
+        var game = AssertNotNull(CustomBossRetries.Store.TryLoad(), "The lost game")!;
+        yield return ToMainMenu();
+        CustomBossState.Clear();
+        starts = Hooks.MatchStarts;
+        var changes = Hooks.ChangedModels.Count;
+        BossGameLauncher.Continue(game);
+        yield return WaitFor(() => Hooks.MatchStarts > starts && InGame.instance?.bridge?.Simulation != null, "The continued game", 60);
+        yield return new WaitForSecondsRealtime(2);
+        Assert(Hooks.ChangedModels.Count > changes, "A continued game has a model of its own, which is changed");
+        ChangedOnce("Continue");
+
+        yield return ToMainMenu();
+        changes = Hooks.ChangedModels.Count;
+        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), new BossOptions {Boss = BossType.Bloonarius, Tiers = 1}));
+        AssertEquals(Hooks.ChangedModels.Count, changes, "A match without the boss doesn't call it");
+        AssertEquals(DartRange(InGame.instance.GetGameModel()), gameRange, "And has nothing of the last match's change");
         yield return ToMainMenu();
     }
 }

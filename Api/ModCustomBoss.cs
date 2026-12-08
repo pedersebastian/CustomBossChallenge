@@ -136,6 +136,23 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     // OnTick's context gives. OnSpawn doesn't come for a game that is continued from a save with the boss already on the
     // map: let OnTick start what the boss needs when it first sees its boss. ----
 
+    /// <summary>
+    /// Changes the game model of a match that has this boss in it, such as its towers or rules. Called after Custom Boss
+    /// Challenge has made its own changes and before <see cref="OnMatchStart"/>, once for each model the game makes for such
+    /// a match. A restart and Retry Last Round keep the model, so it isn't called again; a continued game makes a new one and calls it
+    /// on that.
+    /// So make the same changes every time, from the setup and the model alone.
+    /// <para>
+    /// Change only <see cref="BossModelContext.GameModel"/>, which is the match's own copy: never the game's model, and keep
+    /// neither the model nor the context. Bloon models of your own belong in <see cref="AddToGameModel"/>, which the Boss
+    /// Creator reads and the challenge's All Camo, All Regrow and All Fortified come after. The game may apply the challenge's
+    /// own rules, such as Boss Health, after this. If it throws, the match goes on with what was changed until then.
+    /// </para>
+    /// </summary>
+    public virtual void ChangeMatchModel(BossModelContext context)
+    {
+    }
+
     /// <summary>A match with this boss in it starts, or restarts. Forget what the last match left.</summary>
     public virtual void OnMatchStart(BossMatchContext context)
     {
@@ -293,7 +310,9 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// <summary>
     /// Adds the boss's models to a game model, once. By default each tier is the host's model of the same tier with the
     /// tables' health and speed (<see cref="CreateModels"/>); a boss that makes its own models, with their own
-    /// behaviours, overrides this and adds them with <see cref="AddModel"/>.
+    /// behaviours, overrides this and adds them with <see cref="AddModel"/>. It runs on the game's own model and in every
+    /// custom match, whether or not the boss is in it, so it adds models and changes nothing else: what a match with the boss
+    /// is to change goes in <see cref="ChangeMatchModel"/>.
     /// </summary>
     /// <returns>How many models were added</returns>
     public virtual int AddToGameModel(GameModel gameModel)

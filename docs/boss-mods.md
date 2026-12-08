@@ -88,6 +88,13 @@ the game short. `HostModelId(elite, tier)` is the id of the host's model to copy
 
 The models are made when a game model is, for every boss CBC has added, not only in games with your boss. The setup's own
 changes (health, speed, skulls) come on top. If `AddToGameModel` throws, your boss can't be played until it works.
+Because it runs on the game's own model, only add models there. What a match with your boss is to change, such as a
+tower or a rule, goes in `ChangeMatchModel`, which gets that match's own copy:
+
+```csharp
+public override void ChangeMatchModel(BossModelContext context) =>
+    context.GameModel.GetTowerFromId("DartMonkey").range += 10;
+```
 
 ## Minions
 
@@ -132,6 +139,7 @@ stops neither the match nor other bosses. You need no Harmony patch, and **don't
 
 | Hook | When |
 |---|---|
+| `ChangeMatchModel(BossModelContext)` | The match's game model is made: change towers or rules for this match only. Not again on a restart. |
 | `OnMatchStart(BossMatchContext)` | A match starts or restarts. Forget what the last one left, then read `ResumedState`. |
 | `OnTick(BossTickContext)` | Every simulation frame, whichever boss is on the map. `OwnBoss` and `Tier` say whether yours is; `HealthLost` is what it lost since the last frame. |
 | `OnSpawn(BossTierContext)` | A tier of your boss arrived. Not for a continued game with the boss already on the map: let `OnTick` handle that. |

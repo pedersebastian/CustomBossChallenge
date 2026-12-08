@@ -4,6 +4,7 @@ using System.Linq;
 using BTD_Mod_Helper;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
@@ -55,6 +56,33 @@ internal static class BossHooks
 
     private static IBossHooks? HooksOf(BossType boss) =>
         Override?.Invoke(boss) ?? BossApi.Default.Find(boss) as IBossHooks;
+
+    /// <summary>The model the bosses changed last; kept, so a new model can't be made at its address</summary>
+    private static GameModel? changed;
+
+    /// <summary>
+    /// The game has made a match's model and CBC has made its changes to it (#401): the bosses the setup uses change it,
+    /// in the order of the boss list, and never the same model twice
+    /// </summary>
+    internal static void ChangeMatchModel(GameModel model, BossOptions options)
+    {
+        if (changed?.Pointer == model.Pointer) return;
+        changed = model;
+
+        var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
+        foreach (var boss in BossList.All)
+        {
+            if (!BossList.IsModBoss(boss) || !options.Uses(boss) || HooksOf(boss) is not { } hooks) continue;
+            try
+            {
+                hooks.ChangeMatchModel(new BossModelContext {Boss = boss, GameModel = model, Setup = setup});
+            }
+            catch (Exception e)
+            {
+                Tell(BossList.Name(boss), nameof(IBossHooks.ChangeMatchModel), e);
+            }
+        }
+    }
 
     /// <summary>
     /// A match starts or restarts (the boss manager's Init, which a restart reaches too): the last match's bosses are told it

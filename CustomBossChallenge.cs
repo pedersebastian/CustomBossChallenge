@@ -161,6 +161,8 @@ public class CustomBossChallenge : BloonsTD6Mod
         Patches.MixedBosses.SetType(result, options, 1);
         var bossData = InGameData.CurrentGame?.bossData;
         if (bossData != null) bossData.spawnRounds = new Il2CppStructArray<int>(options.GameSpawnRounds);
+        // Last, so nothing of this mod's is written over what a boss changes
+        Api.BossHooks.ChangeMatchModel(result, options);
 
         ModHelper.Msg<CustomBossChallenge>(
             $"Custom {options.BossId(options.Tiers)}: added {tiers} extra tiers, scaled {scaled} tiers " +

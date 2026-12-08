@@ -10,7 +10,7 @@ using UnityEngine;
 namespace CustomBossChallenge.TestBoss;
 
 /// <summary>
-/// A boss that goes beyond the defaults (#391): its own models and a minion, its own rounds, a look on the map, frames
+/// A boss that goes beyond the defaults (#391): its own models and a minion, its own rounds, a change to the match, a look on the map, frames
 /// after the match and a leak it deals with. These are the paths another author's boss takes, which the plain
 /// <see cref="TestBossDefinition"/> doesn't. What it was asked is counted for <see cref="TestBossFullGameTest"/>.
 /// </summary>
@@ -21,6 +21,9 @@ public sealed class TestBossFull : ModCustomBoss
 
     public const string Minion = "TestBossFullMinion";
     public const int LeakDamage = 777;
+
+    /// <summary>What a match with this boss adds to the Dart Monkey's range</summary>
+    public const int RangeBonus = 10;
     public const string LookName = "TestBossFullLook";
 
     /// <summary>A round before the first boss, with a bloon and a count the host's rounds don't have there</summary>
@@ -34,6 +37,7 @@ public sealed class TestBossFull : ModCustomBoss
 
     public static int MainMenus { get; private set; }
     public static int Leaks { get; private set; }
+    public static int ModelChanges { get; private set; }
     public static int FramesInMatch { get; private set; }
     public static int FramesAfterMatch { get; private set; }
 
@@ -41,7 +45,7 @@ public sealed class TestBossFull : ModCustomBoss
 
     public static bool LookShown => look != null && look.activeSelf;
 
-    public static void Forget() => Leaks = FramesInMatch = FramesAfterMatch = 0;
+    public static void Forget() => Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = 0;
 
     public override string BossName => "TestBossFull";
 
@@ -81,6 +85,12 @@ public sealed class TestBossFull : ModCustomBoss
         minion.speed = 300;
         minion.speedFrames = minion.speed / 60f;
         return added + AddModel(gameModel, minion);
+    }
+
+    public override void ChangeMatchModel(BossModelContext context)
+    {
+        ModelChanges++;
+        context.GameModel.GetTowerFromId("DartMonkey").range += RangeBonus;
     }
 
     public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
