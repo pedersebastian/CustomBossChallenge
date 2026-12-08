@@ -20,9 +20,15 @@ public sealed class BossTestSetup
     /// <summary>The round each tier arrives on, or null for the usual ones (40, 60, 80, ...)</summary>
     public IReadOnlyList<int>? SpawnRounds { get; init; }
 
+    /// <summary>
+    /// Whether the match plays Boss Event Rounds: the boss's own (<see cref="ModCustomBoss.RoundSetJson"/>), or its host's
+    /// when it brings none. Off, as before, the match has the usual rounds.
+    /// </summary>
+    public bool BossEventRounds { get; init; }
+
     internal BossOptions Options => new BossOptions
     {
-        Boss = Boss, Elite = Elite, Tiers = Tiers,
+        Boss = Boss, Elite = Elite, Tiers = Tiers, BossEventRounds = BossEventRounds,
         SpawnRounds = SpawnRounds == null ? null : string.Join(",", SpawnRounds)
     }.Sanitized();
 }
