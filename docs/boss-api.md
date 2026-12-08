@@ -175,7 +175,7 @@ boss costs one empty-list check.
 | Hook | When |
 |---|---|
 | `OnMatchStart(BossMatchContext)` | A match with the boss starts or restarts. Forget what the last one left. |
-| `OnTick(BossTickContext)` | Every simulation frame of the match, **whichever boss is on the map**, so a boss that was beaten still gets frames to wrap up (Gildebloon pays out its Vault then). `OwnBoss`, `Tier` and `HealthLastFrame` say whether and how its own boss is on the map. |
+| `OnTick(BossTickContext)` | Every simulation frame of the match, **whichever boss is on the map**, so a boss that was beaten still gets frames to wrap up (Gildebloon pays out its Vault then). `OwnBoss`, `Tier` and `HealthLastFrame` say whether and how its own boss is on the map; `HighestDefeatedTier` and `IsChimps` tell about the match. |
 | `OnSpawn(BossTierContext)` | A tier of the boss spawned. Not for a game continued from a save with the boss already on the map: start what the boss needs from `OnTick` when it first sees `OwnBoss`. |
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, **not a defeat**. It doesn't count for the victory. This rule is for mod bosses only; the game's own are as they were. |
@@ -352,6 +352,24 @@ A boss mod tests itself with CBC's tools, and its tests are not part of CBC's su
   targets import) ran with `Run-InGameTests.ps1 -Mod ThrowawayBoss -Tests ThrowawayBossTest`: one test passed and the
   receipt was written to the throwaway mod's own `TestResults/ingame.json`.
 - Moving Gildebloon's own tests out of CBC, and measuring the suite's time again, is #376.
+
+## What a boss mod can rely on (#389)
+
+**`CustomBossChallenge.Api` and `CustomBossChallenge.Api.Testing` are the API.** Everything else in CBC, public or not,
+can be renamed or removed in any release without the API version saying so. A boss mod's released DLL should use only
+these two namespaces. Gildebloon checks its own with `tools/check-cbc-surface.ps1`.
+
+- **The match** comes with the hooks: `BossMatchContext`, `BossTickContext` (with `HighestDefeatedTier` and `IsChimps`)
+  and `BossFrameContext` (`InMatch`). A boss only gets them in a match whose setup uses it, so it need not ask.
+- **The boss itself:** `ModCustomBoss.Boss`, `IsRegistered`, `TryParseModelId` (is this bloon one of my tiers, Elite,
+  which tier), `HostModelId` and `SkullsOf`.
+- **`BossOptions`** is handed out by the contexts and `SetupProblem`, so the type is part of the API; of its members only
+  `Uses(boss)` is meant for a boss mod.
+- **Don't use CBC's `const`s outside the two namespaces**: they are copied into the boss mod when it is built, and leave
+  no reference a check could find.
+- **A boss mod's tests** may need more of CBC than `Api.Testing` (Gildebloon's do), which nothing promises to keep. Leave
+  the tests out of the Release build, so a change inside CBC can't break a released mod:
+  `<Compile Remove="Tests\**" />` when `Configuration` is `Release`.
 
 ## Gildebloon is its own mod (#376)
 

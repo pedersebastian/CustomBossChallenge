@@ -1,6 +1,7 @@
 using BTD_Mod_Helper;
 using BTD_Mod_Helper.Api.Components;
 using BTD_Mod_Helper.Api.Enums;
+using CustomBossChallenge.Api;
 using CustomBossChallenge.Creator;
 using CustomBossChallenge.Menus;
 using Il2CppTMPro;

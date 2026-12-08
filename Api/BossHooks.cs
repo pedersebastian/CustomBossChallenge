@@ -6,6 +6,7 @@ using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
+using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.Api;
 
@@ -118,6 +119,7 @@ internal static class BossHooks
         var current = manager.CurrentBoss;
         var currentOwner = current?.bloonModel?.id is { } id ? BossRegistry.Default.ParseModelId(id)?.Boss.Id : null;
         var frame = (long) manager.sim.time.elapsed;
+        var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)
         {
             var own = currentOwner == entry.Id ? current : null;
@@ -128,6 +130,8 @@ internal static class BossHooks
             context.OwnBoss = own;
             context.Tier = own != null ? manager.CurrentBossTier : 0;
             context.HealthLastFrame = entry.LastHealth;
+            context.HighestDefeatedTier = CustomBossState.HighestDefeatedTier;
+            context.IsChimps = chimps;
 
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
             Call(entry, nameof(IBossHooks.OnTick), () => entry.Hooks.OnTick(context));

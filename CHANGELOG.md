@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - For mod makers: a boss mod can test itself in the game with the same test tools as this mod.
 - For mod makers: more of what a boss needs for its screen and its tests is public.
+- For mod makers: what a boss reads about its match and its own models is part of the API.
 
 ### Changed
 
