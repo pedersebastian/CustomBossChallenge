@@ -190,14 +190,23 @@ public class MissedTierTest : GameModeBossTest
             "Tier 1 is alive as round 42 starts");
         var round = spawner.spawnedRound;
 
-        // Its round back, then tier 1 beaten
-        manager.spawnRounds[1] = tier2;
-        var hit = manager.CurrentBoss!;
-        var health = hit.health;
-        Hit(hit);
-        Log($"hit tier 1 on round {round + 1}: health {health} -> {hit.health}, destroyed {hit.IsDestroyed}");
+        // Hit until it is beaten. Its round is back for the hit that does it only: with the round back and tier 1 still
+        // alive, as after a hit that didn't land, the game ends the match
+        var misses = 0;
+        yield return WaitUntil(() =>
+        {
+            if (manager.CurrentBoss is not { } boss || boss.health <= 0) return true;
+            manager.spawnRounds[1] = tier2;
+            round = spawner.spawnedRound;
+            Hit(boss);
+            if (boss.health <= 0) return true;
+            manager.spawnRounds[1] = HiddenRound;
+            misses++;
+            return false;
+        }, "Tier 1 was not beaten", watch: true);
+        Log($"tier 1 beaten on round {round + 1}, after {misses} hits that didn't");
         yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came", watch: true);
-        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: still its own");
+        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: the one tier 1 was beaten in");
         yield return OneBoss();
     }
 
@@ -228,11 +237,14 @@ public class MissedTierTest : GameModeBossTest
         yield return OneBoss();
     }
 
+    /// <summary>A round the match doesn't get to</summary>
+    private const int HiddenRound = 98;
+
     /// <summary>Hides tier 2's round from the game; returns it, as the game counts rounds</summary>
     private static int HideRound(Il2CppAssets.Scripts.Simulation.Track.BossBloonManager manager)
     {
         var round = manager.spawnRounds[1];
-        manager.spawnRounds[1] = 98;
+        manager.spawnRounds[1] = HiddenRound;
         return round;
     }
 
