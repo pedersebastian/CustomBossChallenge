@@ -20,6 +20,13 @@ public sealed class BossMatchContext
 
     /// <summary>The setup the match is played with</summary>
     public BossOptions Options { get; internal set; } = new();
+
+    /// <summary>
+    /// What <see cref="ModCustomBoss.SaveState"/> gave for the round a retry or a continued game starts from, in
+    /// <see cref="ModCustomBoss.OnMatchStart"/>. Null in a new or restarted match, and when nothing was saved. It is text
+    /// from a file, so it may come from another version of the boss mod: ignore what can't be read.
+    /// </summary>
+    public string? ResumedState { get; internal set; }
 }
 
 /// <summary>One simulation frame of a match that has this boss in it, whether or not it is the boss on the map now</summary>

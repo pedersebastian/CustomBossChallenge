@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
   missing, and plays again when it is back.
 - **For mod makers** (#376, #389, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
-  on, and a boss mod can test itself in the game with the same test tools as this mod.
+  on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
+  game with the same test tools as this mod.
 
 ### Changed
 

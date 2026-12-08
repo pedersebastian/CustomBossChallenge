@@ -23,6 +23,7 @@
     "BossGameLauncherTest": 5,
     "BossHealthLimitTest": 37,
     "BossHooksGameTest": 15,
+    "BossStateTest": 60,
     "BossHooksLeakTest": 10,
     "BossNotDefeatedTest": 14,
     "BossPortraitsTest": 0,

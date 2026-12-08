@@ -8,6 +8,7 @@ using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Unity;
+using Il2CppAssets.Scripts.Unity.UI_New.GameOver;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using UnityEngine;
 using static CustomBossChallenge.Tests.TestUtils;
@@ -42,6 +43,11 @@ internal sealed class CountingHooks : IBossHooks
     public HashSet<string> Throwing { get; } = [];
     public HashSet<string> Owns { get; } = [];
 
+    /// <summary>What SaveState gives, followed by a number that goes up; null saves nothing</summary>
+    public string? State;
+    private int saves;
+    public readonly List<string?> ResumedStates = [];
+
     public IReadOnlyCollection<string> OwnedBloonIds => Owns;
 
     private void Enter(string hook)
@@ -53,6 +59,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnMatchStart(BossMatchContext context)
     {
         MatchStarts++;
+        ResumedStates.Add(context.ResumedState);
         Enter(nameof(OnMatchStart));
     }
 
@@ -60,6 +67,12 @@ internal sealed class CountingHooks : IBossHooks
     {
         MatchEnds++;
         Enter(nameof(OnMatchEnd));
+    }
+
+    public string? SaveState(BossMatchContext context)
+    {
+        Enter(nameof(SaveState));
+        return State == null ? null : $"{State} {++saves}";
     }
 
     public void OnTick(BossTickContext context)
@@ -248,6 +261,56 @@ public class BossHooksLeakTest : BossHooksTest
         AssertEquals(Hooks.DefeatedTiers.Count, 0, "A leak is not a defeat");
         AssertEquals(CustomBossState.HighestDefeatedTier, 0, "The tier isn't beaten");
         Assert(!bridge.Simulation.gameWon, "A boss that leaked doesn't win the game");
+        yield return ToMainMenu();
+    }
+}
+
+/// <summary>
+/// What a boss saves with a round comes back after a free retry and in a continued game, and not after a restart. One
+/// that is too long, or a SaveState that throws, saves nothing and stops nothing.
+/// </summary>
+public class BossStateTest : BossHooksTest
+{
+    protected override IEnumerator RunWithHooks()
+    {
+        var options = new BossOptions {Boss = TestBoss, Tiers = 1, SpawnRounds = "40"};
+        var dcm = WeakDcm();
+        dcm.bloonModifiers.healthMultipliers.boss = 1;
+        dcm.startRules.lives = dcm.startRules.maxLives = 1;
+        Hooks.State = "state";
+        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
+        AssertEquals(Hooks.ResumedStates.Last(), null, "Nothing to resume in a new game");
+
+        BossDefeatScreen? screen = null;
+        yield return LoseAndOpenDefeatScreen(found => screen = found);
+        var kept = AssertNotNull(CustomBossRetries.Store.TryLoad(), "The lost game")!;
+        var saved = AssertNotNull(kept.Latest.Snapshot.BossStates?.GetValueOrDefault(TestBossName), "The state in the file")!;
+
+        screen!.retryButton.onClick.Invoke();
+        yield return WaitForResume();
+        AssertEquals(Hooks.ResumedStates.Last(), saved, "Retry Last Round gives the state of the round back");
+
+        InGame.instance.RunRestart();
+        yield return WaitFor(() => Hooks.ResumedStates.Last() == null, "A restart with nothing to resume", 30);
+        yield return new WaitForSecondsRealtime(2);
+        AssertEquals(Hooks.ResumedStates.Last(), null, "A restart gives nothing back");
+
+        yield return LoseAndOpenDefeatScreen(found => screen = found);
+        var game = AssertNotNull(CustomBossRetries.Store.TryLoad(), "The game lost again")!;
+        var kept2 = AssertNotNull(game.Latest.Snapshot.BossStates?.GetValueOrDefault(TestBossName), "The state in the file")!;
+        yield return ToMainMenu();
+        CustomBossState.Clear();
+        var starts = Hooks.MatchStarts;
+        BossGameLauncher.Continue(game);
+        yield return WaitFor(() => Hooks.MatchStarts > starts && InGame.instance?.bridge?.Simulation != null, "The continued game", 60);
+        yield return new WaitForSecondsRealtime(2);
+        AssertEquals(Hooks.ResumedStates.Last(), kept2, "A continued game gives the state back");
+
+        Hooks.State = new string('x', CbcApi.MaxBossStateLength);
+        AssertEquals(BossHooks.SaveStates(), null, "A state that is too long is not saved");
+        Hooks.State = "state";
+        Hooks.Throwing.Add(nameof(IBossHooks.SaveState));
+        AssertEquals(BossHooks.SaveStates(), null, "A SaveState that throws saves nothing");
         yield return ToMainMenu();
     }
 }

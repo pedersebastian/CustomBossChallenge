@@ -180,8 +180,14 @@ boss costs one empty-list check.
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, **not a defeat**. It doesn't count for the victory. This rule is for mod bosses only; the game's own are as they were. |
 | `OwnedBloonIds` + `OnOwnedBloonLeaked(OwnedBloonContext)` | The ids of the bloons the boss sends in besides its tiers. CBC leaves the host's boss skin off them, and asks the boss when one leaks. Return true when the boss dealt with it (took cash, say): the lives are held up while the game processes the leak and put back, so it can't end the game. (Tested: the lives are put back and the boss is asked; that a real leak costs nothing is Gildebloon's own finding, docs/gildebloon.md.) |
+| `SaveState(BossMatchContext)` | Each time CBC saves the round, for retries and continuing. What it returns comes back as `ResumedState` (below). |
 | `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss), or the player is back at the main menu. |
 
+- **What a boss remembers (retries and continued games).** The game's map save has the bloons and towers, not a boss
+  mod's own fields. `SaveState` gives CBC a short string (at most `CbcApi.MaxBossStateLength` characters) which is kept
+  with the round, also in `Continue.json`; after Retry Last Round, Retry From Checkpoint or Continue it is
+  `BossMatchContext.ResumedState` in `OnMatchStart`, which is null in a new or restarted match. The boss reads it after
+  forgetting the last match. Save amounts, not frame numbers or bloon ids, and ignore what can't be read.
 - **One context object per hook**, not separate parameters, so a later version can add a field without changing the
   signature a compiled boss mod overrides. New virtual members are binary compatible, so adding hooks doesn't change
   `CbcApi.Version`. The context objects are reused from call to call: don't keep them.

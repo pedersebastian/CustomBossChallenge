@@ -56,6 +56,19 @@ public class SaveFormatTests
     }
 
     [Fact]
+    public void Continue_keeps_what_a_boss_saved_with_a_round_and_needs_no_new_version()
+    {
+        var old = Read(ContinueFormat.Read(Fixture("continue-v3-2.10.0.json")));
+        Assert.All(old.Snapshots, snapshot => Assert.Null(snapshot.BossStates));
+        Assert.DoesNotContain("BossStates", ContinueFormat.Write(old.Options, old.Challenge, old.Snapshots));
+
+        var first = old.Snapshots[0] with {BossStates = new() {["SomeBoss"] = "v1|2|350"}};
+        var file = Read(ContinueFormat.Read(ContinueFormat.Write(old.Options, old.Challenge, [first])));
+        Assert.Equal(old.Version, file.Version);
+        Assert.Equal("v1|2|350", file.Snapshots[0].BossStates!["SomeBoss"]);
+    }
+
+    [Fact]
     public void Continue_v2_from_2_9_has_a_boss_per_tier()
     {
         var file = Read(ContinueFormat.Read(Fixture("continue-v2-2.9.0.json")));

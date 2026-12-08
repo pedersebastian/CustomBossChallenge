@@ -76,7 +76,7 @@ public static class BossGameLauncher
         // Setting up the game forgets the retries and defeated tiers, so they come back after it
         var (latest, save) = game.Latest;
         CustomBossRetries.Restore(game);
-        CustomBossState.ResumeWith(latest.DefeatedTiers);
+        CustomBossState.ResumeWith(latest.DefeatedTiers, latest.BossStates);
         ModHelper.Msg<CustomBossChallenge>($"Continuing the custom game on round {latest.Round}");
         UI.instance.LoadGame(null, null, save, false, false);
     }
