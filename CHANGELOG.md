@@ -14,9 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bosses from other mods** (#363): another mod can now add its own boss to the Boss Creator, next to the game's. Nothing
   changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
   missing, and plays again when it is back.
-- **For mod makers** (#376, #389, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
+- **For mod makers** (#376, #389, #390, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
   on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
-  game with the same test tools as this mod.
+  game with the same test tools as this mod. A boss whose models can't be added can't be picked or played.
 
 ### Changed
 

@@ -126,7 +126,8 @@ What exists after the first slice (`Api/`, `Config/BossRegistry.cs`):
   a boss with a bad name, tables, API version or a taken name is logged with its mod's name and left out, and the rest
   load as before. The same boss registered twice does nothing and logs once.
 - **Models** are added at the main menu and in each new game model for every registered boss, whether or not it can be
-  picked now. One boss that throws doesn't stop the others.
+  picked now. One boss that throws doesn't stop the others, and is not available (not in the lists or Random, its setups
+  can't be played) until its models can be added (#390).
 - **Gildebloon** registers as `GildebloonBoss` through the same path. The unit tests can't load the game, so they register
   a stand-in (`UnitTests/GildebloonStub.cs`) with the same name and rating.
 - **`UnitTests/GildebloonGuardTests.cs`** is the ratchet of the epic: the files that still name Gildebloon outside its own

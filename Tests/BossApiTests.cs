@@ -604,13 +604,15 @@ public class BossApiRegistrationTest : CustomBossTest
 
 /// <summary>
 /// The models of the bosses on a list: each boss is asked in name order, a boss that is off still gets its models (the
-/// Boss Creator reads them), and one that throws is skipped without stopping the others
+/// Boss Creator reads them), and one that throws is skipped without stopping the others and can't be played until its
+/// models can be added
 /// </summary>
 public class BossApiModelsTest : CustomBossTest
 {
     protected override IEnumerator Run()
     {
-        var api = new BossApi(new BossRegistry());
+        var registry = new BossRegistry();
+        var api = new BossApi(registry);
         var asked = new List<string>();
         var bravo = new StubBoss {BossName = "Bravo", ModelsToAdd = 4, IsAvailable = false, OnModels = boss => asked.Add(boss.BossName)};
         var broken = new StubBoss {BossName = "Charlie", ThrowOnModels = true, OnModels = boss => asked.Add(boss.BossName)};
@@ -620,6 +622,19 @@ public class BossApiModelsTest : CustomBossTest
         var added = api.AddModelsTo(Il2CppAssets.Scripts.Unity.Game.instance.model);
         AssertEquals(string.Join(",", asked), "Alpha,Bravo,Charlie", "Asked in name order, whatever the registration order");
         AssertEquals(added, 7, "A boss that throws doesn't stop the others, and one that is off still gets its models");
+
+        // Without its models the boss can't be picked or played, so no match starts without its boss (#390)
+        var charlie = broken.Registered!.Value;
+        var setup = new BossOptions {Boss = charlie};
+        Assert(!registry.IsAvailable(charlie), "A boss whose models failed is not available");
+        Assert(!registry.Available().Contains(charlie) && !registry.RandomPool().Contains(charlie), "Not listed, and not in Random");
+        Assert(api.Problem(setup)?.Contains("Charlie") == true, "A setup with it can't be played");
+        Assert(registry.IsAvailable(alpha.Registered!.Value), "The others are as they were");
+
+        broken.ThrowOnModels = false;
+        api.AddModelsTo(Il2CppAssets.Scripts.Unity.Game.instance.model);
+        Assert(registry.IsAvailable(charlie), "Available again when its models can be added");
+        AssertEquals(api.Problem(setup), null, "And its setup can be played");
         yield break;
     }
 }

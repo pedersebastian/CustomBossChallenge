@@ -24,6 +24,9 @@ internal sealed class BossApi
     private readonly Dictionary<BossType, IBossDefinition> definitions = new();
     private readonly HashSet<IBossDefinition> seen = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>The bosses whose models couldn't be added the last time: not available until they can (#390)</summary>
+    private readonly HashSet<BossType> withoutModels = [];
+
     public BossApi(BossRegistry registry) => this.registry = registry;
 
     /// <summary>
@@ -85,7 +88,7 @@ internal sealed class BossApi
                 if (problem == null)
                 {
                     var id = default(BossType);
-                    (info, problem) = registry.Register(name, boss.Host, () => Ask(id, boss).IsAvailable, source, rating, boss,
+                    (info, problem) = registry.Register(name, boss.Host, () => !withoutModels.Contains(id) && Ask(id, boss).IsAvailable, source, rating, boss,
                         () => Ask(id, boss).RoundSetJson, boss.RandomWeight);
                     if (info != null) id = info.Id;
                 }
@@ -161,7 +164,9 @@ internal sealed class BossApi
 
     /// <summary>
     /// Adds the models of every boss to a game model, whether or not it can be picked now: the Boss Creator reads the
-    /// models, and a boss switched on at the main menu has to have them. One that throws is logged and skipped.
+    /// models, and a boss switched on at the main menu has to have them. One that throws is logged and skipped, and is not
+    /// available (not in the lists or Random, and a setup with it can't be played) until adding its models works, so no
+    /// match starts without its boss (#390).
     /// </summary>
     /// <returns>How many models were added</returns>
     internal int AddModelsTo(GameModel gameModel)
@@ -172,10 +177,13 @@ internal sealed class BossApi
             try
             {
                 added += boss.AddToGameModel(gameModel);
+                withoutModels.Remove(id);
             }
             catch (Exception e)
             {
-                ModHelper.Warning<CustomBossChallenge>($"Couldn't add the models of the boss {registry.Name(id)}: {e}");
+                withoutModels.Add(id);
+                ModHelper.Warning<CustomBossChallenge>(
+                    $"Couldn't add the models of the boss {registry.Name(id)}, so it can't be played: {e}");
             }
         }
 
