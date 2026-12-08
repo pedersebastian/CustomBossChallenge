@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
@@ -13,6 +14,41 @@ namespace CustomBossChallenge.UnitTests;
 /// </summary>
 public sealed class BossRegistryTests
 {
+    [Fact]
+    public void Owned_ids_that_could_take_another_ones_bloons_are_told_about()
+    {
+        var registry = new BossRegistry();
+        registry.Register("Alpha", BossType.Vortex);
+        registry.Register("Beta", BossType.Lych);
+        string[] Keys(params (string Boss, string[] Ids)[] bosses) => registry
+            .OwnedIdProblems(bosses.Select(boss => (boss.Boss, (IReadOnlyCollection<string>) boss.Ids)).ToArray())
+            .Select(problem => problem.Key).ToArray();
+
+        Assert.Empty(Keys(("Alpha", ["AlphaMinion", "AlphaCollectorZomg", "AlphaCollectorZomgFortified"]), ("Beta", ["BetaMinion"])));
+        Assert.Equal(["Alpha/OwnedBloonIds/Moab"], Keys(("Alpha", ["Moab"])));
+        Assert.Equal(["Alpha/OwnedBloonIds/"], Keys(("Alpha", [""])));
+        Assert.Equal(["Alpha/OwnedBloonIds/Alpha3", "Alpha/OwnedBloonIds/BetaElite2", "Alpha/OwnedBloonIds/Bloonarius1"],
+            Keys(("Alpha", ["Alpha3", "BetaElite2", "Bloonarius1"])));
+        // Shared by two: told once, naming both, even when each one's prefix rule can't see it
+        Assert.Equal(["AlphaTwo/OwnedBloonIds/AlphaTwoMinion/Alpha"],
+            Keys(("Alpha", ["AlphaTwoMinion"]), ("AlphaTwo", ["AlphaTwoMinion"])));
+    }
+
+    [Fact]
+    public void A_frame_hook_stops_after_enough_failures_in_a_row()
+    {
+        var failures = new HookFailures();
+        for (var i = 1; i < HookFailures.Limit; i++) Assert.False(failures.Failed());
+        failures.Succeeded();
+        for (var i = 1; i < HookFailures.Limit; i++) Assert.False(failures.Failed());
+        Assert.False(failures.Stopped);
+        Assert.True(failures.Failed());
+        Assert.True(failures.Stopped);
+        Assert.False(failures.Failed());
+        failures.Succeeded();
+        Assert.True(failures.Stopped);
+    }
+
     [Fact]
     public void A_new_registry_has_only_the_games_bosses()
     {

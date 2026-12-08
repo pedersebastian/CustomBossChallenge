@@ -174,7 +174,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     /// <summary>
     /// Once per simulation frame, for as long as the match lasts, whichever boss is on the map: a boss that has been
-    /// beaten still gets its frames, to wrap up. Keep it cheap: the time it takes is counted per boss.
+    /// beaten still gets its frames, to wrap up. Keep it cheap: the time it takes is counted per boss. One that throws 60
+    /// frames in a row isn't called again in that match; the other hooks still are.
     /// </summary>
     public virtual void OnTick(BossTickContext context)
     {
@@ -201,6 +202,13 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// <summary>
     /// The ids of the bloons this boss sends in besides its own tiers (helpers, minions). CBC doesn't dress
     /// them in the host's boss skin, and tells <see cref="OnOwnedBloonLeaked"/> when one leaks.
+    /// <para>
+    /// An id is matched exactly, for every bloon that has it, the rounds' included: never list a bloon of the game's, and
+    /// start your own ids with <see cref="BossName"/>. CBC doesn't change the id of a bloon you spawn from code. With All Camo,
+    /// All Regrow or All Fortified, what your boss models' spawn behaviours send becomes the variant (such as
+    /// <c>MyBossMinionFortified</c>) when your mod added that model, so list those too. If two bosses of a match list the
+    /// same id, only the one on the map is asked, or the last of them that was.
+    /// </para>
     /// </summary>
     public virtual IReadOnlyCollection<string> OwnedBloonIds => System.Array.Empty<string>();
 
@@ -240,7 +248,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// <summary>
     /// Once per frame of the game's update while a match has this boss in it, for visuals that don't belong to the
     /// simulation. Return true while the boss still has something on screen to put away: it then gets frames after the match
-    /// too, with <c>InMatch</c> false, until it returns false. Keep it cheap and don't allocate: it is timed per boss.
+    /// too, with <c>InMatch</c> false, until it returns false. Keep it cheap and don't allocate: it is timed per boss. One
+    /// that throws 60 frames in a row isn't called again in that match.
     /// </summary>
     public virtual bool OnUpdate(BossFrameContext context) => false;
 

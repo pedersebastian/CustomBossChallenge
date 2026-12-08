@@ -23,6 +23,7 @@ internal static class BossLooks
         public readonly IBossPresentation Looks = looks;
         public readonly string Key = "Look " + name;
         public readonly BossFrameContext Frame = new() {Boss = id};
+        public readonly HookFailures Failures = new();
     }
 
     private static Entry[] inMatch = [];
@@ -72,6 +73,8 @@ internal static class BossLooks
         {
             entry.Frame.InMatch = false;
             entry.Frame.Setup = null;
+            entry.Frame.Tier = 0;
+            entry.Frame.Elite = false;
             Lingering.Add(entry);
         }
 
@@ -90,7 +93,10 @@ internal static class BossLooks
         var bosses = inMatch;
         for (var i = 0; i < bosses.Length; i++)
         {
+            var own = BossHooks.OnMap is { } there && there.Boss == bosses[i].Id ? there : default;
             bosses[i].Frame.InMatch = true;
+            bosses[i].Frame.Tier = own.Tier;
+            bosses[i].Frame.Elite = own.Elite;
             Frame(bosses[i]);
         }
 
@@ -104,15 +110,22 @@ internal static class BossLooks
     /// <summary>Whether the boss says it is busy; one that throws is not</summary>
     private static bool Frame(Entry entry)
     {
+        if (entry.Failures.Stopped) return false;
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
         var busy = false;
         try
         {
             busy = entry.Looks.OnUpdate(entry.Frame);
+            entry.Failures.Succeeded();
         }
         catch (Exception e)
         {
             Tell(entry.Name, nameof(IBossPresentation.OnUpdate), e);
+            if (entry.Failures.Failed())
+            {
+                ModHelper.Warning<CustomBossChallenge>(
+                    $"The boss {entry.Name} failed in OnUpdate {HookFailures.Limit} frames in a row: not called again in this match");
+            }
         }
 
         CustomBossChallenge.UpdateTicks[entry.Key] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.Key, out var ticks) ? ticks : 0) +

@@ -278,4 +278,51 @@ public sealed class BossRegistry
         if (elite) name = name[..^"Elite".Length];
         return byName.TryGetValue(name, out var info) && info.Name == name ? (info, elite, tier) : null;
     }
+
+    /// <summary>
+    /// What is wrong with the bloons the bosses of a match say are theirs (#402), as messages for the log, each with a key
+    /// so it is logged once: an id is matched exactly for every bloon that has it, so one that doesn't start with the boss's
+    /// name may be a bloon of the game's, one that is a boss's tier takes that boss's leaks, and one that two bosses list is
+    /// asked of one of them only
+    /// </summary>
+    public IReadOnlyList<(string Key, string Message)> OwnedIdProblems(
+        IReadOnlyList<(string Boss, IReadOnlyCollection<string> Ids)> bosses)
+    {
+        var problems = new List<(string, string)>();
+        var owners = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (boss, ids) in bosses)
+        {
+            foreach (var id in ids)
+            {
+                var key = $"{boss}/OwnedBloonIds/{id}";
+                if (string.IsNullOrEmpty(id))
+                {
+                    problems.Add((key, $"The boss {boss} lists an empty id in OwnedBloonIds"));
+                    continue;
+                }
+
+                if (ParseModelId(id) != null)
+                {
+                    problems.Add((key, $"The boss {boss} lists {id} in OwnedBloonIds, which is a tier of a boss"));
+                }
+                else if (!id.StartsWith(boss, StringComparison.Ordinal))
+                {
+                    problems.Add((key, $"The boss {boss} lists {id} in OwnedBloonIds: it takes every bloon with that id, " +
+                                       "also one that isn't its own. Start the ids of your bloons with the boss's name."));
+                }
+
+                if (owners.TryGetValue(id, out var other))
+                {
+                    problems.Add(($"{key}/{other}", $"The bosses {other} and {boss} both list {id} in OwnedBloonIds: " +
+                                                    "only the one on the map, or the last there, is asked when it leaks"));
+                }
+                else
+                {
+                    owners[id] = boss;
+                }
+            }
+        }
+
+        return problems;
+    }
 }

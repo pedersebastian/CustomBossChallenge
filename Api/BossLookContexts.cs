@@ -17,6 +17,15 @@ public sealed class BossFrameContext
 
     /// <summary>The setup of the match, or null when none is on</summary>
     public BossSetup? Setup { get; internal set; }
+
+    /// <summary>
+    /// The tier of this boss on the map as of the last simulation frame, or 0 when it isn't there: another boss's tier,
+    /// between tiers, before the first frame of a match, and after it
+    /// </summary>
+    public int Tier { get; internal set; }
+
+    /// <summary>Whether that tier is Elite; false when <see cref="Tier"/> is 0</summary>
+    public bool Elite { get; internal set; }
 }
 
 /// <summary>The map the boss's look goes on</summary>
