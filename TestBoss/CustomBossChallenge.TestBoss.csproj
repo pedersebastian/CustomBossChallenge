@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!--
-        The smallest boss mod there is (#369): one boss, from outside CustomBossChallenge.dll. Copy this folder to start a
-        boss mod of your own (docs/boss-api.md). Here it is also what CBC's in-game tests of the boss API run against.
+        A small boss mod (#369): one boss, from outside CustomBossChallenge.dll, which CBC's in-game tests of the boss API
+        run against. To start a boss mod of your own, copy templates/MyBossMod instead (docs/boss-mods.md).
         Not part of CBC's DLL or the Thunderstore package, and a Release build doesn't put it in Mods.
     -->
     <PropertyGroup>

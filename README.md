@@ -375,7 +375,7 @@ a daily check opens an issue for it the day the update comes out.
 ## For mod authors
 
 Another mod can add its own boss to the Boss Creator:
-[the boss API](https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-api.md).
+[making a boss mod](https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-mods.md).
 
 ## AI disclaimer
 

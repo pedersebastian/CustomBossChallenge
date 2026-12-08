@@ -19,6 +19,10 @@ outdir = "bin"
 source = "./bin/Release/CustomBossChallenge.dll"
 target = "CustomBossChallenge.dll"
 
+[[build.copy]] # What the boss API's members do, for the authors of boss mods
+source = "./bin/Release/CustomBossChallenge.xml"
+target = "CustomBossChallenge.xml"
+
 [[build.copy]]
 source = "./CHANGELOG.md"
 target = "./CHANGELOG.md"

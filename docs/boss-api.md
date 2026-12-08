@@ -1,5 +1,7 @@
 # Boss API (#363): design notes and findings
 
+**To make a boss mod, read [boss-mods.md](boss-mods.md).** This page is about why the API is the way it is.
+
 How other mods add bosses to Custom Boss Challenge (CBC). The work is split into the sub-issues of #363 and goes into the
 branch `boss-api` (CONTRIBUTING.md, "The boss API branch"). This file is for boss mod authors, with the notes of how the
 API came to be: first what the spike (#367) found and decided, then one section per part of the API. To start a boss mod,
@@ -155,8 +157,8 @@ a setup whose boss mod is missing (#373).
 ## The test boss (#369)
 
 `TestBoss/` is the smallest boss mod: `CustomBossChallenge.TestBoss.csproj`, a Melon mod class that does nothing
-(`TestBossMod.cs`) and the boss (`TestBossDefinition.cs`: a name, a host, two health tables and two speed tables). **To
-start a boss mod, copy this folder**, rename the project, the namespace and the boss, and change the numbers.
+(`TestBossMod.cs`) and the boss (`TestBossDefinition.cs`: a name, a host, two health tables and two speed tables). It only
+builds inside this repository: a boss mod of your own starts from `templates/MyBossMod` ([boss-mods.md](boss-mods.md)).
 
 - It is a mod of its own, built from its own project, which references `CustomBossChallenge.dll` through
   `<Dependencies>CustomBossChallenge</Dependencies>`. `CustomBossChallenge.csproj` removes `TestBoss\**` from its own build, so

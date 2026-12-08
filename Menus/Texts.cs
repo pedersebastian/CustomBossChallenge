@@ -4,7 +4,7 @@ using BTD_Mod_Helper.Api;
 namespace CustomBossChallenge.Menus;
 
 /// <summary>
-/// Every text the mod shows, registered as Mod Helper localization keys. Use <see cref="T"/> to get the text in the
+/// Every text the mod shows, registered as Mod Helper localization keys. Use <see cref="T(string)"/> to get the text in the
 /// player's language; translations live in Localization/[Language].json.
 /// </summary>
 public static class Texts

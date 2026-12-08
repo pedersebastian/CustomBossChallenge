@@ -17,7 +17,7 @@ $Root = (Resolve-Path $Root).Path.TrimEnd('\', '/')
 
 # Never looked into: build output and tools anywhere, and the folders at the top that aren't the mod
 $skipAnywhere = @("bin", "obj", ".git", ".vs", ".idea", "node_modules")
-$skipAtTop = @("UnitTests", "PropertyTests", "web", "UnityProject", "docs", "tools", ".github", ".claude")
+$skipAtTop = @("UnitTests", "PropertyTests", "web", "UnityProject", "docs", "tools", "templates", ".github", ".claude")
 
 # Every file the csproj builds into the DLL by name, like the CHIMPS round sets in Config/RoundSets (#169), so a new
 # embedded file counts without a rule of its own. Wildcards (the website's data, only in Debug builds) are left to the

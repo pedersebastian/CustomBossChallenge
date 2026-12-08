@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        A boss mod to start from (docs/boss-mods.md in CustomBossChallenge). Copy this folder into your
+        "BTD6 Mod Sources" folder, next to the btd6.targets Mod Helper puts there, and rename what says MyBoss.
+        It needs CustomBossChallenge.dll in the game's Mods folder to build and to run.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <RootNamespace>MyBossMod</RootNamespace>
+        <AssemblyName>MyBossMod</AssemblyName>
+        <Nullable>enable</Nullable>
+        <LangVersion>preview</LangVersion>
+        <Configurations>Debug;Release</Configurations>
+        <!-- None of Mod Helper's generators are needed to make a boss; turn them on if you want what they do -->
+        <ModHelperSourceGenerators>false</ModHelperSourceGenerators>
+        <ModHelperMSBuildTasks>false</ModHelperMSBuildTasks>
+        <GenerateModResources>false</GenerateModResources>
+        <GenerateActionsWorkflow>false</GenerateActionsWorkflow>
+        <!-- The DLLs of the mods this one is built against, found in the game's Mods folder -->
+        <Dependencies>CustomBossChallenge</Dependencies>
+    </PropertyGroup>
+
+    <Import Project="..\btd6.targets" />
+
+    <!-- The tests are for your own Debug builds: a released mod should only use CustomBossChallenge.Api -->
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <Compile Remove="Tests\**" />
+    </ItemGroup>
+</Project>

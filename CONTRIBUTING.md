@@ -447,8 +447,8 @@ its own version when there is no section for it.
 
 Only a commit on the default branch can be released, and an existing tag must be on the commit the run builds, so tag
 a merged commit on `master`. The **build** job makes the DLL with a read-only token, on every push and pull request.
-Only the **release** job can write to the repository: it packs that DLL with `README.md`, `Icon.png`, `CHANGELOG.md`
-and `LICENSE` from the same tagged commit, and pushes the rotated `CHANGELOG.md` from a worktree of the default branch.
+Only the **release** job can write to the repository: it packs that DLL and its XML documentation with `README.md`, `Icon.png`,
+`CHANGELOG.md` and `LICENSE` from the same tagged commit, and pushes the rotated `CHANGELOG.md` from a worktree of the default branch.
 One release runs at a time. Without a `TCLI_AUTH_TOKEN` secret the package isn't published to Thunderstore; the run
 warns, and the package is in its artifacts to upload by hand.
 
@@ -526,7 +526,8 @@ The issue lists the steps below as tasks; the script reads them from this list, 
    `PatchCheck`: which patches are missing?
 2. If the Boss Creator button says a part is missing, find the renamed or moved method and fix the patch.
 3. Run the unit tests and the in-game tests (see [In-game tests](#in-game-tests)).
-4. Set `WorksOnVersion` in `ModHelperData.cs` to the new version (`VersionTest` checks that it matches the game).
+4. Set `WorksOnVersion` in `ModHelperData.cs` and `templates/MyBossMod/ModHelperData.cs` to the new version
+   (`VersionTest` checks that the mod's own matches the game).
 5. Write the website's game data again (see [Website](#website)), since `WebDataTest` fails on the old version and new
    towers or maps change the codes' data: run the in-game tests with `CBC_WEB_DATA` set to `web\src\data` (game in
    English), then `npm run sync-data` in `web/`, then the fixtures that follow from it:
