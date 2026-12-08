@@ -49,6 +49,10 @@ picks it, 0 to 10, 1 as default), `DifficultyWeight`, `SkullWeight`, `OwnSkulls`
 difficulty rating), `RoundSetJson` (its own rounds, in the game's round set JSON) and `SetupProblem` (why a setup can't
 be played, as text for the player). `SetupProblem` is not asked before Random draws your boss.
 
+`RoundSetJson` is first asked when the boss is added, before the main menu, and again whenever the rounds are needed.
+Read it from your embedded file each time (see [Pictures, assets and texts](#pictures-assets-and-texts)); don't give
+something you only load later, because a round set that can't be read leaves the whole boss out.
+
 ## The `using` lines
 
 The examples below need these, besides what the template has:
@@ -146,26 +150,27 @@ stops neither the match nor other bosses. You need no Harmony patch, and **don't
 
 ## Pictures, assets and texts
 
-**Load assets in `OnMainMenu`, never in a match: loading one during a match crashes the game.** Keep what you loaded.
+**Load bundles, meshes and textures in `OnMainMenu`, never in a match: loading one during a match crashes the game.**
+Keep what you loaded. Reading the text of an embedded file is safe at any time.
 
 A file of your own is built into the DLL with a line in the `.csproj` (pictures and `Localization/` files need none), and
 is found by the project's `RootNamespace` and the file's name:
 
 ```xml
 <ItemGroup>
-    <EmbeddedResource Include="rounds.json" />
+    <EmbeddedResource Include="data.txt" />
 </ItemGroup>
 ```
 
 ```csharp
-private string rounds = "";
+private string data = "";
 
 public override void OnMainMenu()
 {
-    using var stream = GetType().Assembly.GetManifestResourceStream("MyBossMod.rounds.json");
+    using var stream = GetType().Assembly.GetManifestResourceStream("MyBossMod.data.txt");
     if (stream == null) return;
     using var reader = new System.IO.StreamReader(stream);
-    rounds = reader.ReadToEnd();
+    data = reader.ReadToEnd();
 }
 ```
 
@@ -213,7 +218,8 @@ receipt was written, which only matters if you set one up (see [boss-api.md](bos
 
 ## Publishing
 
-In your `thunderstore.toml`, depend on CBC so that players get it with your mod:
+So that players get CBC with your mod, add this line to the `[package.dependencies]` your `thunderstore.toml` already has,
+next to MelonLoader and Mod Helper:
 
 ```toml
 [package.dependencies]
