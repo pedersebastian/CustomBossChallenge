@@ -369,7 +369,8 @@ these two namespaces. Gildebloon checks its own with `tools/check-cbc-surface.ps
   no reference a check could find.
 - **A boss mod's tests** may need more of CBC than `Api.Testing` (Gildebloon's do), which nothing promises to keep. Leave
   the tests out of the Release build, so a change inside CBC can't break a released mod:
-  `<Compile Remove="Tests\**" />` when `Configuration` is `Release`.
+  `<Compile Remove="Tests\**" />` when `Configuration` is `Release`. The released DLL is then not the very one the tests
+  ran on, so try a Release build in the game before releasing it.
 
 ## Gildebloon is its own mod (#376)
 
