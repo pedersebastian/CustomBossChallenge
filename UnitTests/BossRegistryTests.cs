@@ -186,6 +186,19 @@ public sealed class CbcApiTests
     }
 
     [Fact]
+    public void A_boss_older_than_the_oldest_api_run_is_refused()
+    {
+        Assert.Contains("needs an update", CbcApi.Problem(1, null, "2.17.0", oldest: 2, newest: 3));
+        Assert.Null(CbcApi.Problem(2, null, "2.17.0", oldest: 2, newest: 3));
+        Assert.Null(CbcApi.Problem(3, null, "2.17.0", oldest: 2, newest: 3));
+        Assert.NotNull(CbcApi.Problem(4, null, "2.17.0", oldest: 2, newest: 3));
+        Assert.InRange(CbcApi.OldestVersion, 1, CbcApi.Version);
+    }
+
+    [Fact]
+    public void The_running_cbc_version_is_the_mods() => Assert.Equal(ModHelperData.Version, CbcApi.CbcVersion);
+
+    [Fact]
     public void Tables_need_five_good_numbers_each()
     {
         int[] health = [100, 200, 300, 400, 500];

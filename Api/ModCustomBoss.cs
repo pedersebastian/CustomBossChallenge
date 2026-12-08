@@ -33,7 +33,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     /// <summary>
     /// The version of the boss API the boss was written for: return <see cref="CbcApi.Version"/>, which is copied into
-    /// the boss when it is built. A boss written for a newer API than the installed Custom Boss Challenge has is refused.
+    /// the boss when it is built. A boss written for a newer API than the installed Custom Boss Challenge has is refused,
+    /// and so is one written for an API so old that Custom Boss Challenge no longer runs it.
     /// </summary>
     public abstract int ApiVersion { get; }
 
@@ -53,7 +54,9 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     /// <summary>
     /// The lowest version of Custom Boss Challenge itself the boss works with, like "2.17.0"; empty for any. A boss is
-    /// refused with a message when CBC is older.
+    /// refused with a message when CBC is older. Set it when the boss overrides or uses anything added after 2.17.0, to
+    /// the release that added it: an older CBC would otherwise load the boss and never call the new hook, or fail where
+    /// the boss uses what is not there.
     /// </summary>
     public virtual string MinCbcVersion => "";
 
