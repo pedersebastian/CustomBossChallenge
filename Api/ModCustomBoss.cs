@@ -236,6 +236,33 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     private BossType? registered;
 
+    /// <summary>
+    /// Whether a bloon's model id is one of this boss's tiers, like "MyBossElite3", and which one. False for other bosses'
+    /// models, for bloons this boss owns, and when the boss isn't registered.
+    /// </summary>
+    public bool TryParseModelId(string? id, out bool elite, out int tier)
+    {
+        if (registered is { } own && BossRegistry.Default.ParseModelId(id) is { } parsed && parsed.Boss.Id == own)
+        {
+            (elite, tier) = (parsed.Elite, parsed.Tier);
+            return true;
+        }
+
+        (elite, tier) = (false, 0);
+        return false;
+    }
+
+    /// <summary>
+    /// The model id of the <see cref="Host"/>'s tier in the game, for a boss that makes its models from the host's
+    /// </summary>
+    public string HostModelId(bool elite, int tier) => BossOptions.BossIdOf(Host, elite, tier);
+
+    /// <summary>
+    /// The skull thresholds of a boss model as shares of its health, as it is in the match (the setup may change how many
+    /// there are), or null when it has none
+    /// </summary>
+    public static float[]? SkullsOf(BloonModel model) => SkullModifier.GetSkulls(model);
+
     void IBossDefinition.SetRegistered(BossType boss) => registered = boss;
 
     string IBossDefinition.SourceName => mod?.Info?.Name ?? GetType().Assembly.GetName().Name ?? "another mod";

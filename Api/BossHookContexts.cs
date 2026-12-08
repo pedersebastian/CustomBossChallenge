@@ -42,6 +42,16 @@ public sealed class BossTickContext
     public int Tier { get; internal set; }
 
     /// <summary>
+    /// The highest tier beaten in the match, whichever boss it was, or 0. CBC keeps it right through a retry and a continued
+    /// game, which a boss counting its own defeats would not: a boss that was on the map and is gone was beaten when this
+    /// has reached its tier.
+    /// </summary>
+    public int HighestDefeatedTier { get; internal set; }
+
+    /// <summary>Whether the match is played in CHIMPS</summary>
+    public bool IsChimps { get; internal set; }
+
+    /// <summary>
     /// The health <see cref="OwnBoss"/> had at the last frame, or -1 when this boss wasn't on the map then. There is no
     /// damage hook (a Harmony patch on the game's damage crashes it), so a hit is what <see cref="OwnBoss"/>'s health
     /// lost since this: <see cref="HealthLost"/>.

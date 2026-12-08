@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace CustomBossChallenge.Menus;
+namespace CustomBossChallenge.Api;
 
 /// <summary>
 /// Mod Helper makes an empty, nameless <see cref="TextAsset"/> for every component it creates (a panel, text, image,
