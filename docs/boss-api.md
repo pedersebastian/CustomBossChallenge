@@ -159,7 +159,11 @@ a setup whose boss mod is missing (#373).
 ## The test boss (#369)
 
 `TestBoss/` is the smallest boss mod: `CustomBossChallenge.TestBoss.csproj`, a Melon mod class that does nothing
-(`TestBossMod.cs`) and the boss (`TestBossDefinition.cs`: a name, a host, two health tables and two speed tables). It only
+(`TestBossMod.cs`) and the boss (`TestBossDefinition.cs`: a name, a host, two health tables and two speed tables).
+A second boss, `TestBossFull.cs` (#391), uses more of the API: its own models and a minion, its own rounds, a look on the
+map, frames after the match and a leak it deals with. `TestBossFullGameTest` plays a match with it, so a change that
+breaks these paths fails CBC's quick suite. It has a switch of its own, `CBC_TESTBOSS_FULL`, so other tests' lists don't
+have it. It only
 builds inside this repository: a boss mod of your own starts from `templates/MyBossMod` ([boss-mods.md](boss-mods.md)).
 
 - It is a mod of its own, built from its own project, which references `CustomBossChallenge.dll` through

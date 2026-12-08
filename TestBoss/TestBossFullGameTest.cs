@@ -1,0 +1,88 @@
+using System.Collections;
+using System.Linq;
+using BTD_Mod_Helper.Api;
+using BTD_Mod_Helper.Extensions;
+using CustomBossChallenge.Api;
+using CustomBossChallenge.Api.Testing;
+using CustomBossChallenge.Config;
+using CustomBossChallenge.Creator;
+using CustomBossChallenge.Tests;
+using Il2CppAssets.Scripts.Unity.UI_New.InGame;
+
+namespace CustomBossChallenge.TestBoss;
+
+/// <summary>
+/// A played match with a boss of another mod that uses more than the defaults (#391): <see cref="TestBossFull"/>'s models
+/// and rounds are the match's, its look is on the map, a minion that crosses the map and leaks is its to deal with and
+/// costs no lives, and it gets frames in the match and after it, until it says it is done.
+/// </summary>
+public class TestBossFullGameTest : BossModTest
+{
+    protected override IEnumerator Run()
+    {
+        var before = System.Environment.GetEnvironmentVariable(TestBossFull.SwitchVariable);
+        System.Environment.SetEnvironmentVariable(TestBossFull.SwitchVariable, "1");
+        try
+        {
+            var boss = ModContent.GetInstance<TestBossFull>();
+            Assert(boss.IsRegistered, "CBC knows the boss");
+            Assert(boss.IsAvailable, "It is available while the test switches it on");
+            Assert(TestBossFull.MainMenus > 0, "It was told the main menu is up");
+            TestBossFull.Forget();
+
+            // BossTestSetup has no way to ask for the boss's own rounds, so this setup is CBC's own
+            var dcm = TestUtils.BaseDcm();
+            dcm.startRules.round = 39;
+            dcm.startRules.lives = dcm.startRules.maxLives = 5000;
+            dcm.disableMK = true;
+            var options = new BossOptions {Boss = boss.Boss, Tiers = 1, SpawnRounds = "40", BossEventRounds = true};
+            yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
+
+            var bridge = InGame.instance.bridge;
+            var model = bridge.Model;
+            foreach (var elite in new[] {false, true})
+            {
+                for (var tier = 1; tier <= CbcApi.Tiers; tier++)
+                {
+                    var id = boss.ModelId(elite, tier);
+                    Assert(model.GetBloon(id)?.leakDamage == TestBossFull.LeakDamage, $"{id} is the boss's own model");
+                }
+            }
+
+            Assert(model.GetBloon(TestBossFull.Minion) != null, "The game has the minion's model");
+
+            var round = model.roundSet.rounds[TestBossFull.OwnRound - 1];
+            Assert(round.groups.Length == 1 && round.groups[0].bloon == TestBossFull.OwnRoundBloon &&
+                   round.groups[0].count == TestBossFull.OwnRoundCount,
+                $"Round {TestBossFull.OwnRound} is the boss's own: " +
+                string.Join(", ", round.groups.Select(group => $"{group.count} {group.bloon}")));
+
+            yield return WaitFor(() => TestBossFull.LookShown, "The boss's look on the map", 15);
+            Assert(BossScreen.MapRoot()?.Find(TestBossFull.LookName) != null, "It is on the map's root");
+
+            // Before any round, so the minions are all that can cost lives
+            var lives = InGame.instance.GetHealth();
+            bridge.SetFastForward(true);
+            InGame.instance.SpawnBloons(TestBossFull.Minion, 3, 5);
+            yield return WaitFor(() => TestBossFull.Leaks >= 3, "The minions crossing the map and leaking", 90);
+            yield return new UnityEngine.WaitForSecondsRealtime(1);
+            AssertEquals(InGame.instance.GetHealth(), lives, "Leaks the boss dealt with cost no lives");
+
+            bridge.StartRound();
+            var manager = bridge.Simulation.map.spawner.bossBloonManager;
+            yield return WaitFor(() => manager.CurrentBoss != null, "The boss arriving", 90);
+            Assert(manager.CurrentBoss!.bloonModel.id == boss.ModelId(false, 1), "Its tier 1 is on the map");
+            Assert(TestBossFull.FramesInMatch > 0, "It had frames in the match");
+            AssertEquals(TestBossFull.FramesAfterMatch, 0, "None after it, while it goes on");
+
+            yield return ToMainMenu();
+            yield return WaitFor(() => TestBossFull.FramesAfterMatch > TestBossFull.LingerFrames, "Frames after the match", 20);
+            yield return new UnityEngine.WaitForSecondsRealtime(1);
+            AssertEquals(TestBossFull.FramesAfterMatch, TestBossFull.LingerFrames + 1, "And no more once it says it is done");
+        }
+        finally
+        {
+            System.Environment.SetEnvironmentVariable(TestBossFull.SwitchVariable, before);
+        }
+    }
+}
