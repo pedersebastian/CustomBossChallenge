@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace CustomBossChallenge.Api;
+namespace CustomBossChallenge;
 
 /// <summary>
 /// Mod Helper makes an empty, nameless <see cref="TextAsset"/> for every component it creates (a panel, text, image,
@@ -13,7 +13,7 @@ namespace CustomBossChallenge.Api;
 /// in a <c>using</c> of this: at the end the empty text assets made meanwhile are destroyed. Text assets that were
 /// there before, or have a name or text, are left alone.
 /// </summary>
-public sealed class ModHelperLeftovers : IDisposable
+internal sealed class ModHelperLeftovers : IDisposable
 {
     private readonly HashSet<IntPtr> before;
 

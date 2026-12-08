@@ -28,7 +28,7 @@ public static class CbcApi
     /// <param name="apiVersion">The API version the boss was written for</param>
     /// <param name="minCbcVersion">The lowest version of CBC itself it works with, like "2.17.0"; empty for any</param>
     /// <param name="cbcVersion">The version of this CBC</param>
-    public static string? Problem(int apiVersion, string? minCbcVersion, string cbcVersion)
+    internal static string? Problem(int apiVersion, string? minCbcVersion, string cbcVersion)
     {
         if (apiVersion < 1) return $"its API version {apiVersion} is not a version of the boss API";
         if (apiVersion > Version) return $"it was written for boss API version {apiVersion}, and this Custom Boss Challenge has {Version}: update it";
@@ -41,13 +41,13 @@ public static class CbcApi
     }
 
     /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
-    public const int Tiers = 5;
+    public static int Tiers => 5;
 
     /// <summary>
     /// What is wrong with a boss's health and speed tables, or null: each has a number for each of the five tiers, health
     /// a whole number above zero and speed above zero
     /// </summary>
-    public static string? TablesProblem(System.Collections.Generic.IReadOnlyList<int>? health,
+    internal static string? TablesProblem(System.Collections.Generic.IReadOnlyList<int>? health,
         System.Collections.Generic.IReadOnlyList<int>? eliteHealth, System.Collections.Generic.IReadOnlyList<float>? speed,
         System.Collections.Generic.IReadOnlyList<float>? eliteSpeed)
     {

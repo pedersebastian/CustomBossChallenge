@@ -3,7 +3,7 @@ using System.Linq;
 using CustomBossChallenge.Config;
 using Newtonsoft.Json.Linq;
 
-namespace CustomBossChallenge.Api;
+namespace CustomBossChallenge.Api.Testing;
 
 /// <summary>
 /// What the website knows about a boss a mod adds (#374): the file <c>web/src/data/modbosses/&lt;name&gt;.json</c>, written from
@@ -16,8 +16,8 @@ public static class BossWebData
     /// <summary>The file's name for a boss, in the folder the website reads: lower case, like its round set</summary>
     public static string FileName(string bossName) => "modbosses/" + bossName.ToLowerInvariant() + ".json";
 
-    /// <summary>The website's file for a boss mod's boss, as JSON: what <c>web/src/data/modbosses/&lt;name&gt;.json</c> holds</summary>
-    public static JObject Of(ModCustomBoss boss) => Of((IBossDefinition) boss);
+    /// <summary>The website's file for a boss mod's boss, as text: what <c>web/src/data/modbosses/&lt;name&gt;.json</c> holds</summary>
+    public static string Of(ModCustomBoss boss) => Data(boss).ToString(Newtonsoft.Json.Formatting.Indented).ReplaceLineEndings("\n") + "\n";
 
     /// <summary>
     /// Writes the file into the website's data folder (<c>web/src/data</c>, as the folder <c>CBC_WEB_DATA</c> names) and
@@ -28,11 +28,11 @@ public static class BossWebData
     {
         var path = System.IO.Path.Combine(webDataFolder, FileName(boss.BossName));
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
-        System.IO.File.WriteAllText(path, Of(boss).ToString(Newtonsoft.Json.Formatting.Indented).ReplaceLineEndings("\n") + "\n");
+        System.IO.File.WriteAllText(path, Of(boss));
         return path;
     }
 
-    internal static JObject Of(IBossDefinition boss)
+    internal static JObject Data(IBossDefinition boss)
     {
         var json = new JObject
         {

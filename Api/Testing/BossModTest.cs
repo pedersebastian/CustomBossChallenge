@@ -25,7 +25,7 @@ namespace CustomBossChallenge.Api.Testing;
 /// </summary>
 public abstract class BossModTest : ModTest
 {
-    public const float MenuTimeout = 60;
+    internal const float MenuTimeout = 60;
 
     public sealed override IEnumerator Test()
     {
@@ -133,7 +133,7 @@ public abstract class BossModTest : ModTest
     /// How long loading a game may take. Mod Helper allows 10 seconds, which the 14th 10-tier game of TierLookTest
     /// went over late in a full run, when loading has become slower after many games (#231, #235).
     /// </summary>
-    public const float LoadTimeout = 60;
+    internal const float LoadTimeout = 60;
 
     private static readonly System.Reflection.MethodInfo SetupBridge =
         HarmonyLib.AccessTools.Method(typeof(ModTest), "SetupBridge") ??
@@ -307,7 +307,7 @@ public abstract class BossModTest : ModTest
     }
 
     /// <summary>How long <see cref="LoseAndOpenDefeatScreen"/> gives a game to end</summary>
-    public const float DefeatTimeoutSeconds = 240;
+    internal const float DefeatTimeoutSeconds = 240;
 
     /// <summary>
     /// Plays rounds until the game is lost, then waits for the defeat screen
@@ -369,9 +369,14 @@ public abstract class BossModTest : ModTest
     }
 
     /// <summary>
-    /// The time CBC has spent so far in a part of its frame update, in Stopwatch ticks; a boss's own hooks are counted
-    /// under "Boss &lt;name&gt;"
+    /// How long CBC's calls into the boss have taken since the game started, its tick and its look together, in
+    /// <see cref="System.Diagnostics.Stopwatch"/> ticks: two readings some frames apart tell what the boss costs a frame
     /// </summary>
-    protected static long FrameTicks(string part) =>
-        CustomBossChallenge.UpdateTicks.TryGetValue(part, out var ticks) ? ticks : 0;
+    protected static long FrameTicks(ModCustomBoss boss)
+    {
+        var name = Config.BossList.Name(boss.Boss);
+        return Ticks("Boss " + name) + Ticks("Look " + name);
+    }
+
+    private static long Ticks(string part) => CustomBossChallenge.UpdateTicks.TryGetValue(part, out var ticks) ? ticks : 0;
 }
