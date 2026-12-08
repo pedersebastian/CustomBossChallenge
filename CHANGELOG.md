@@ -14,9 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bosses from other mods** (#363): another mod can now add its own boss to the Boss Creator, next to the game's. Nothing
   changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
   missing, and plays again when it is back.
-- **For mod makers** (#376, #389, #390, #391, #397, #398, #399, #400, #410, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
+- **For mod makers** (#376, #389, #390, #391, #397, #398, #399, #400, #405, #410, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
   on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
-  game with the same test tools as this mod. A boss whose models can't be added can't be picked or played. The document also says which versions of the API are
+  game with the same test tools as this mod. A boss whose models can't be added can't be picked or played, and Random leaves out a boss that says it can't play the setup. The document also says which versions of the API are
   run and when a boss must name the lowest Custom Boss Challenge it needs. `docs/boss-mods.md` shows how to make a boss
   mod from the project in `templates/MyBossMod`, and the release has the API's documentation, `CustomBossChallenge.xml`.
 

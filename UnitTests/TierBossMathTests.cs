@@ -63,6 +63,36 @@ public class TierBossMathTests
         string expected) =>
         Assert.Equal(expected, TierBossMath.Resolve(list, boss, elite, tiers, _ => pick, TierOf(standard)));
 
+    [Fact]
+    public void Random_leaves_out_the_bosses_a_setup_is_refused_with()
+    {
+        var asked = new List<string>();
+        for (var pick = 0; pick < 10; pick++)
+        {
+            var resolved = TierBossMath.Resolve("Random,Lych,RandomElite", "Vortex", false, 3, _ => pick, accepts: list =>
+            {
+                asked.Add(list);
+                return !list.Contains("Phayze");
+            });
+            Assert.DoesNotContain("Phayze", resolved);
+            Assert.DoesNotContain("Random", resolved);
+        }
+
+        // Each boss is asked about once a tier, with the tiers before it picked and the ones after it still Random
+        Assert.Contains("Phayze,Lych,RandomElite", asked);
+        Assert.Contains(asked, list => list.StartsWith("Diamondback,Lych,") && list.EndsWith("PhayzeElite"));
+        Assert.Equal(10 * 2 * TierBossMath.VanillaBosses.Length, asked.Count);
+    }
+
+    [Fact]
+    public void Random_still_has_a_boss_when_every_one_is_refused() =>
+        Assert.Equal("Bloonarius", TierBossMath.Resolve("Random", "Vortex", false, 1, _ => 0, accepts: _ => false));
+
+    [Fact]
+    public void A_boss_with_more_tickets_keeps_them_when_it_is_accepted() =>
+        Assert.Equal(["Lych", "Mist", "Mist"],
+            TierBossMath.Accepted(["Lych", "Vortex", "Mist", "Mist"], boss => boss != "Vortex"));
+
     [Theory]
     [InlineData("Lych,,RandomElite,VortexElite", "Lych,,RandomElite,VortexElite")]
     [InlineData(" lych , VORTEXelite ", "Lych,VortexElite")]

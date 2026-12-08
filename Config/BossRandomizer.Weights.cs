@@ -112,7 +112,10 @@ public static partial class BossRandomizer
     /// speed, health and skulls change as often as Boss Speed, Boss Health and Skulls do in Standard, with values near
     /// 100 % the most likely.
     /// </summary>
-    public static string RandomTierBosses()
+    public static string RandomTierBosses() => RandomTierBosses(TierBossMath.RandomBosses);
+
+    /// <param name="pool">The names to draw from</param>
+    public static string RandomTierBosses(string[] pool)
     {
         var tiers = new List<TierBoss>();
         string? previous = null;
@@ -130,7 +133,7 @@ public static partial class BossRandomizer
                 continue;
             }
 
-            var others = TierBossMath.RandomBosses.Where(boss => boss != previous).ToArray();
+            var others = pool.Where(boss => boss != previous).ToArray();
             var boss = previous != null && Chance(SameBossChance) ? previous : others[Random.Next(others.Length)];
             tiers.Add(values with {Boss = boss});
             previous = boss;

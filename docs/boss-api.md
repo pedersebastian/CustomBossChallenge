@@ -253,6 +253,12 @@ pasting a code, loading a saved setup, the unfinished game) goes through `BossAp
 game bosses' one. Only the draw uses the weights (`BossList.RandomPool`); the pickers list a boss once. Gildebloon stays
 in Random. The website never picks mod bosses.
 
+Random doesn't draw a boss into a setup it refuses (#405). When a game starts, each Random tier asks `SetupProblem` with
+the setup as it would be with each boss it could draw there, tiers before it picked and tiers after it still Random. The
+Challenge Editor's Random button draws a refused setup again, and after a few tries from the game's bosses only. The game's
+bosses have no check, so there is always a boss left. A setup that is still refused once Random has picked (a boss that
+objects to something no draw changes) doesn't start, and the player gets the boss's text.
+
 **Difficulty rating** was done in #368 (`DifficultyWeight`, `SkullWeight`, own skulls); a boss that says nothing counts as
 an average boss.
 
@@ -395,8 +401,8 @@ these two namespaces. Gildebloon checks its own with `tools/check-cbc-surface.ps
 - **The boss itself:** `ModCustomBoss.Boss`, `IsRegistered`, `TryParseModelId` (is this bloon one of my tiers, Elite,
   which tier), `ModelId`, `HostModelId` and `SkullsOf`.
 - **The setup** is a `BossSetup` (#397), from `SetupProblem` and the match's contexts (`Setup`): `Tiers`, `IsChimps`,
-  `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)` and `IsRandom(tier)`. CBC's own `BossOptions` is not part of the API. A boss
-  that Random draws is not asked `SetupProblem` first.
+  `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)` and `IsRandom(tier)`. CBC's own `BossOptions` is not part of the API.
+  Random asks `SetupProblem` before it draws a boss (#405), so it is asked about setups that are never played.
 - **Don't use CBC's `const`s outside the two namespaces**: they are copied into the boss mod when it is built, and leave
   no reference a check could find.
 - **A boss mod's tests** may need more of CBC than `Api.Testing` (Gildebloon's do), which nothing promises to keep. Leave

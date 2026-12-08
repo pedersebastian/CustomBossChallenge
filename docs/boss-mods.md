@@ -47,7 +47,8 @@ A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` 
 Other things a boss can say, all optional: `IsAvailable` (whether it can be picked now), `RandomWeight` (how often Random
 picks it, 0 to 10, 1 as default), `DifficultyWeight`, `SkullWeight`, `OwnSkulls` and `EliteOwnSkulls` (for the
 difficulty rating), `RoundSetJson` (its own rounds, in the game's round set JSON) and `SetupProblem` (why a setup can't
-be played, as text for the player). `SetupProblem` is not asked before Random draws your boss.
+be played, as text for the player). Random asks `SetupProblem` before
+it draws your boss, so it can be asked often and about setups that are never played: keep it quick and change nothing in it.
 
 `RoundSetJson` is first asked when the boss is added, before the main menu, and again whenever the rounds are needed.
 Read it from your embedded file each time (see [Pictures, assets and texts](#pictures-assets-and-texts)); don't give

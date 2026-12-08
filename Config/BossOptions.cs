@@ -316,10 +316,12 @@ public sealed record BossOptions
     /// and <see cref="RandomTiers"/> remembers which they were, along with the tiers it already had: bosses a code kept
     /// from an earlier game (#270). Options without different bosses per tier come back as they are.
     /// </summary>
-    public BossOptions ResolveRandom(System.Random random) => Mixed
+    /// <param name="accepts">Whether a setup can be played: a boss it turns down is left out of the draw (#405)</param>
+    public BossOptions ResolveRandom(System.Random random, System.Func<BossOptions, bool>? accepts = null) => Mixed
         ? this with
         {
-            TierBosses = TierBossMath.Resolve(TierBosses, BossList.Name(Boss), Elite, Tiers, random.Next),
+            TierBosses = TierBossMath.Resolve(TierBosses, BossList.Name(Boss), Elite, Tiers, random.Next,
+                accepts: accepts == null ? null : list => accepts(this with {TierBosses = list})),
             RandomTiers = TierBossMath.MergeTierLists(RandomTiers, TierBossMath.RandomTiers(TierBosses, Tiers))
         }
         : this;
