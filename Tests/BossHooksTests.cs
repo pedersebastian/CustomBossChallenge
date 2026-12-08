@@ -31,6 +31,8 @@ internal sealed class CountingHooks : IBossHooks
     public readonly List<int> DefeatedTiers = [];
     public readonly List<int> LeakedTiers = [];
     public int Ticks;
+    public readonly List<bool> SpawnElite = [];
+    public bool TickElite;
     public int TicksWithBoss;
     public float MostHealthLost;
     public long LastFrame = -1;
@@ -96,6 +98,7 @@ internal sealed class CountingHooks : IBossHooks
         if (context.OwnBoss != null)
         {
             TicksWithBoss++;
+            TickElite = context.Elite;
             MostHealthLost = Math.Max(MostHealthLost, context.HealthLost);
             OwnBossWasCurrent &= context.CurrentBoss != null && context.CurrentBoss.Pointer == context.OwnBoss.Pointer && context.Tier > 0;
         }
@@ -108,6 +111,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnSpawn(BossTierContext context)
     {
         SpawnTiers.Add(context.Tier);
+        SpawnElite.Add(context.Elite);
         SpawnIds.Add(context.Bloon.bloonModel.id);
         SpawnBossTypes.Add(InGame.instance.bridge.Simulation.model.bossBloonType);
         SpawnBossData.Add(InGameData.CurrentGame.bossData.bossBloon);
@@ -197,7 +201,7 @@ public class BossHooksGameTest : BossHooksTest
     protected override IEnumerator RunWithHooks()
     {
         var options = new BossOptions {Boss = TestBoss, Tiers = 2, SpawnRounds = "40,42"};
-        foreach (var hook in new[] {"ChangeMatchModel", "OnMatchStart", "OnMatchEnd", "OnTick", "OnSpawn", "OnTierDefeated"}) Hooks.Throwing.Add(hook);
+        foreach (var hook in new[] {"ChangeMatchModel", "OnMatchStart", "OnMatchEnd", "OnSpawn", "OnTierDefeated"}) Hooks.Throwing.Add(hook);
         Hooks.Owns.Add("Moab");
         Hooks.HandleOwnedLeaks = true;
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), options));
@@ -246,8 +250,10 @@ public class BossHooksGameTest : BossHooksTest
         AssertEquals(Hooks.MatchEnds, 1, "Back at the main menu the match is over");
         AssertEquals(BossHooks.ActiveBosses.Count, 0, "No boss is in a match after it");
         Assert(CustomBossChallenge.UpdateTicks.ContainsKey("Boss TestBoss"), "The boss's frame time is counted");
-        var told = BossHooks.ToldKeys.Where(key => key.StartsWith("TestBoss/")).OrderBy(key => key).ToArray();
-        AssertEquals(string.Join(",", told), "TestBoss/ChangeMatchModel,TestBoss/OnMatchEnd,TestBoss/OnMatchStart,TestBoss/OnSpawn,TestBoss/OnTick,TestBoss/OnTierDefeated",
+        Assert(BossHooks.ToldKeys.Contains("TestBoss/OwnedBloonIds/Moab"), "A game bloon among the owned ids is warned about");
+        var told = BossHooks.ToldKeys.Where(key => key.StartsWith("TestBoss/") && !key.Contains("OwnedBloonIds"))
+            .OrderBy(key => key).ToArray();
+        AssertEquals(string.Join(",", told), "TestBoss/ChangeMatchModel,TestBoss/OnMatchEnd,TestBoss/OnMatchStart,TestBoss/OnSpawn,TestBoss/OnTierDefeated",
             "Each hook that threw was logged, once");
     }
 }
@@ -277,6 +283,109 @@ public class BossHooksLeakTest : BossHooksTest
         AssertEquals(CustomBossState.HighestDefeatedTier, 0, "The tier isn't beaten");
         Assert(!bridge.Simulation.gameWon, "A boss that leaked doesn't win the game");
         yield return ToMainMenu();
+    }
+}
+
+/// <summary>
+/// Two mod bosses in one match (#402). Both own "Moab": only the first of the boss list is asked before either has been on
+/// the map, and then only the one there. The contexts say which boss is there and whether it is Elite. A per-frame hook that
+/// keeps throwing is called 60 times and no more, until the next match.
+/// </summary>
+public class BossSeveralTest : BossApiTest
+{
+    private sealed class Frames : IBossPresentation
+    {
+        public int Calls;
+        public int Tier;
+        public bool Elite;
+        public bool Throw;
+
+        public bool OnUpdate(BossFrameContext context)
+        {
+            Calls++;
+            (Tier, Elite) = (context.Tier, context.Elite);
+            if (Throw) throw new InvalidOperationException("OnUpdate throws");
+            return false;
+        }
+    }
+
+    protected override IEnumerator RunOn()
+    {
+        var first = TestBoss;
+        Assert(BossList.TryParse("TestBossFull", out var second), "The second test boss is registered");
+        var order = BossList.All.Where(boss => boss == first || boss == second).ToArray();
+        AssertEquals(order[0], first, "TestBoss comes first in the boss list");
+
+        var hooks = new Dictionary<BossType, CountingHooks> {[first] = new(), [second] = new()};
+        foreach (var counting in hooks.Values)
+        {
+            counting.Owns.Add("Moab");
+            counting.HandleOwnedLeaks = true;
+        }
+
+        var frames = new Frames();
+        BossHooks.Override = asked => hooks.GetValueOrDefault(asked);
+        BossLooks.Override = asked => asked == second ? frames : null;
+        BossHooks.ForgetTold();
+        try
+        {
+            var options = new BossOptions {Boss = first, Tiers = 2, SpawnRounds = "40,60", TierBosses = "TestBossFullElite,TestBoss"}
+                .Sanitized();
+            var dcm = BaseDcm();
+            dcm.startRules.round = 39;
+            dcm.startRules.lives = dcm.startRules.maxLives = 5000;
+            dcm.disableMK = true;
+            yield return LoadIntoGame(BossGameLauncher.BuildInGameData(dcm, options));
+            Assert(BossHooks.ToldKeys.Contains("TestBossFull/OwnedBloonIds/Moab/TestBoss"), "The shared id is warned about");
+
+            yield return LeakMoab();
+            AssertEquals((hooks[first].OwnedLeaks, hooks[second].OwnedLeaks), (1, 0), "Before either arrives, the first is asked");
+
+            var bridge = InGame.instance.bridge;
+            var manager = bridge.Simulation.map.spawner.bossBloonManager;
+            bridge.StartRound();
+            yield return WaitFor(() => manager.CurrentBoss != null && hooks[second].TicksWithBoss > 0, "The second boss arriving", 90);
+            yield return new WaitForSecondsRealtime(0.5f);
+            AssertEquals(string.Join(",", hooks[second].SpawnElite), "True", "Its tier spawned as Elite");
+            Assert(hooks[second].TickElite, "And is Elite in its ticks");
+            AssertEquals((frames.Tier, frames.Elite), (1, true), "The frame context has it on the map");
+            AssertEquals(hooks[first].TicksWithBoss, 0, "The other boss isn't on the map");
+
+            yield return LeakMoab();
+            AssertEquals((hooks[first].OwnedLeaks, hooks[second].OwnedLeaks), (1, 1), "Then the one on the map is asked, and only it");
+
+            var ticks = hooks[second].Ticks;
+            var calls = frames.Calls;
+            hooks[second].Throwing.Add(nameof(IBossHooks.OnTick));
+            frames.Throw = true;
+            yield return new WaitForSecondsRealtime(5);
+            AssertEquals(hooks[second].Ticks - ticks, HookFailures.Limit, "OnTick stops after that many failures in a row");
+            AssertEquals(frames.Calls - calls, HookFailures.Limit, "So does OnUpdate");
+            Assert(BossHooks.ToldKeys.Contains("TestBossFull/OnTick/stopped"), "And the log says so");
+            var others = hooks[first].Ticks;
+            yield return new WaitForSecondsRealtime(1);
+            Assert(hooks[first].Ticks > others, "The other boss is still ticked");
+
+            hooks[second].Throwing.Clear();
+            ticks = hooks[second].Ticks;
+            InGame.instance.RunRestart();
+            yield return WaitFor(() => hooks[second].Ticks > ticks, "The next match calling it again", 30);
+            yield return ToMainMenu();
+            AssertEquals(frames.Tier, 0, "No tier after the match");
+        }
+        finally
+        {
+            BossHooks.Override = null;
+            BossLooks.Override = null;
+        }
+    }
+
+    private IEnumerator LeakMoab()
+    {
+        InGame.instance.SpawnBloons("Moab", 1, 0);
+        yield return WaitFor(() => InGame.instance.GetBloons().Any(bloon => bloon.bloonModel.id == "Moab"), "A Moab", 5);
+        InGame.instance.GetBloons().First(bloon => bloon.bloonModel.id == "Moab").Leaked();
+        yield return null;
     }
 }
 

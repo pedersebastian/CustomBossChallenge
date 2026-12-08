@@ -223,6 +223,14 @@ boss costs one empty-list check.
 - **No damage hook**, and there never will be: a Harmony patch on the game's damage crashes it natively at the first hit
   (docs/gildebloon.md). `BossTickContext.HealthLastFrame` and `HealthLost` give what the boss lost since the last frame,
   which is how Gildebloon's Skittish and the look's hit animation work.
+- **Several mod bosses in a match (#402).** Only one boss tier is on the map at a time, but every boss of the setup is in
+  the match from start to end: its hooks run, and the bloons it owns are its to deal with also after it is beaten.
+  `BossTickContext` (`OwnBoss`, `Tier`, `Elite`) and `BossFrameContext` (`Tier`, `Elite`) say whether and how this boss is
+  on the map. CBC doesn't lay out the bosses' panels: show one only while your boss is there. When two bosses list the same
+  owned id, only the one on the map is asked about a leak, or the last of them that was (the first of the boss list before
+  that). The log says so, and warns about an owned id that is a boss's tier or doesn't start with the boss's name.
+- **A per-frame hook that keeps failing.** `OnTick` or `OnUpdate` that throws 60 frames in a row isn't called again in
+  that match. The other hooks still are.
 - **Every call is guarded.** An exception is logged once, with the boss's name and the hook, and stops neither the match nor
   the other bosses. Each boss's time per frame is kept in `UpdateTicks` under `Boss <name>`.
 - Gildebloon is ported: `Patches/GildebloonPatches.cs` is gone, its brain runs from `GildebloonBoss`'s hooks (the screens' patches, `ChallengePatches` and `RankedVictoryPatches`, wait for #372), and a guard

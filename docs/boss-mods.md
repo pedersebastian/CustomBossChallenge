@@ -129,13 +129,17 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
 - CBC doesn't dress an owned bloon in the host's boss skin.
 - When one leaks, `OnOwnedBloonLeaked` is called. Return true when you dealt with it: the player then loses no lives.
 - `OwnedBloonIds` is read once, when the match starts. List every id the boss may ever send in.
+- An owned id takes every bloon that has it, the rounds' too: never list a game bloon, and start your ids with your boss's
+  name. With All Camo, All Regrow or All Fortified your boss models' spawn behaviours send the variant (such as
+  `MyBossMinionFortified`) if your mod added it, so list that too.
 - Start the ids with your boss's name, so no other mod has the same one.
 
 ## Hooks
 
 All are optional. They are called only in a match whose setup has your boss, except where the table says otherwise. Each
 gets one context object, which CBC reuses: read it during the call, and don't keep it. An exception is logged once and
-stops neither the match nor other bosses. You need no Harmony patch, and **don't patch the game's damage: it crashes**.
+stops neither the match nor other bosses. `OnTick` or `OnUpdate` that throws 60 frames in a row isn't called again in
+that match. You need no Harmony patch, and **don't patch the game's damage: it crashes**.
 
 | Hook | When |
 |---|---|
@@ -153,6 +157,10 @@ stops neither the match nor other bosses. You need no Harmony patch, and **don't
 | `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. |
 | `OnMainMenu()` | The main menu is up, for every added boss. |
 | `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss. |
+
+A match can have several mod bosses, one tier at a time on the map. `OwnBoss`, `Tier` and `Elite` in `OnTick`, and
+`Tier` and `Elite` in `OnUpdate`, say whether yours is there. Show a panel of your own only then, so it doesn't cover
+another boss's.
 
 `context.Setup` tells you about the game: `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)` and
 `IsRandom(tier)`. Custom games are never co-op, and never ranked.

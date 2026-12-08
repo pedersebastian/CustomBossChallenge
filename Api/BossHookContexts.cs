@@ -61,6 +61,9 @@ public sealed class BossTickContext
     /// <summary>The tier of <see cref="OwnBoss"/>, or 0 without one</summary>
     public int Tier { get; internal set; }
 
+    /// <summary>Whether <see cref="OwnBoss"/> is an Elite tier; false without it</summary>
+    public bool Elite { get; internal set; }
+
     /// <summary>
     /// The highest tier beaten in the match, whichever boss it was, or 0. CBC keeps it right through a retry and a continued
     /// game, which a boss counting its own defeats would not: a boss that was on the map and is gone was beaten when this
@@ -90,6 +93,9 @@ public sealed class BossTierContext
     public BossBloonManager? Manager { get; internal set; }
 
     public int Tier { get; internal set; }
+
+    /// <summary>Whether the tier is the Elite boss</summary>
+    public bool Elite { get; internal set; }
 
     /// <summary>The boss of the tier</summary>
     public Bloon Bloon { get; internal set; } = null!;

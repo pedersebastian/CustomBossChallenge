@@ -30,6 +30,9 @@ internal static class BossHooks
         public readonly string TickKey = "Boss " + name;
         public readonly HashSet<string> Owned = new(hooks.OwnedBloonIds ?? Array.Empty<string>());
         public float LastHealth = -1;
+        /// <summary>The frame this boss was last on the map, counted from 1, or 0 when it hasn't been</summary>
+        public long LastOnMap;
+        public readonly HookFailures TickFailures = new();
         public readonly BossMatchContext Match = new() {Boss = id};
         public readonly BossTickContext Tick = new() {Boss = id};
         public readonly BossTierContext Tier = new() {Boss = id};
@@ -39,6 +42,9 @@ internal static class BossHooks
     private static Entry[] active = [];
     private static HashSet<string> owned = new();
     private static readonly HashSet<string> Told = new();
+
+    /// <summary>The boss tier on the map as of the last simulation frame, for the per-frame visuals (#402)</summary>
+    internal static (BossType Boss, int Tier, bool Elite)? OnMap { get; private set; }
 
     /// <summary>
     /// Tests only: hooks to call for a boss in place of its own, so a counting stub can play a real boss's game without
@@ -116,6 +122,12 @@ internal static class BossHooks
 
         active = found.ToArray();
         owned = new HashSet<string>(active.SelectMany(entry => entry.Owned));
+        foreach (var (key, message) in BossRegistry.Default.OwnedIdProblems(
+                     active.Select(entry => (entry.Name, (IReadOnlyCollection<string>) entry.Owned)).ToArray()))
+        {
+            if (Told.Add(key)) ModHelper.Warning<CustomBossChallenge>(message);
+        }
+
         var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
         foreach (var entry in active)
         {
@@ -133,6 +145,7 @@ internal static class BossHooks
         var ending = active;
         active = [];
         owned = new HashSet<string>();
+        OnMap = null;
         foreach (var entry in ending)
         {
             entry.Match.Manager ??= manager;
@@ -174,7 +187,9 @@ internal static class BossHooks
         if (bosses.Length == 0 || manager.sim == null) return;
 
         var current = manager.CurrentBoss;
-        var currentOwner = current?.bloonModel?.id is { } id ? BossRegistry.Default.ParseModelId(id)?.Boss.Id : null;
+        var parsed = current?.bloonModel?.id is { } id ? BossRegistry.Default.ParseModelId(id) : null;
+        var currentOwner = parsed?.Boss.Id;
+        OnMap = parsed is { } there ? (there.Boss.Id, manager.CurrentBossTier, there.Elite) : null;
         var frame = (long) manager.sim.time.elapsed;
         var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)
@@ -186,12 +201,14 @@ internal static class BossHooks
             context.CurrentBoss = current;
             context.OwnBoss = own;
             context.Tier = own != null ? manager.CurrentBossTier : 0;
+            context.Elite = own != null && parsed!.Value.Elite;
+            if (own != null) entry.LastOnMap = frame + 1;
             context.HealthLastFrame = entry.LastHealth;
             context.HighestDefeatedTier = CustomBossState.HighestDefeatedTier;
             context.IsChimps = chimps;
 
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
-            Call(entry, nameof(IBossHooks.OnTick), () => entry.Hooks.OnTick(context));
+            CallEachFrame(entry, nameof(IBossHooks.OnTick), entry.TickFailures, () => entry.Hooks.OnTick(context));
             CustomBossChallenge.UpdateTicks[entry.TickKey] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.TickKey, out var ticks) ? ticks : 0) +
                                                              System.Diagnostics.Stopwatch.GetTimestamp() - start;
             entry.LastHealth = own != null ? (float) own.health : -1;
@@ -221,6 +238,7 @@ internal static class BossHooks
             context.Manager = manager;
             context.Bloon = boss;
             context.Tier = tier;
+            context.Elite = parsed.Elite;
             Call(entry, hook, () => call(entry.Hooks, context));
         }
     }
@@ -232,7 +250,8 @@ internal static class BossHooks
     internal static bool IsModBossModel(string? id) => BossRegistry.Default.ParseModelId(id) is {Boss.IsMod: true};
 
     /// <summary>
-    /// An owned bloon leaked: the boss that owns it is asked
+    /// An owned bloon leaked: the boss that owns it is asked. When several list its id, only the one on the map is, or the
+    /// last of them that was, and the first of the boss list before any of them has been (#402).
     /// </summary>
     /// <returns>Whether the boss dealt with it, so the player loses no lives for it</returns>
     internal static bool OwnedLeaked(Bloon bloon)
@@ -240,27 +259,42 @@ internal static class BossHooks
         var id = bloon.bloonModel?.id;
         if (id == null || !owned.Contains(id)) return false;
 
-        var handled = false;
-        foreach (var entry in active)
-        {
-            if (!entry.Owned.Contains(id)) continue;
-            entry.OwnedLeak.Bloon = bloon;
-            Call(entry, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled |= entry.Hooks.OnOwnedBloonLeaked(entry.OwnedLeak));
-        }
+        // MaxBy gives the first of equals, so the list's order decides before any of them has been on the map
+        if (active.Where(entry => entry.Owned.Contains(id)).MaxBy(entry => entry.LastOnMap) is not { } owner) return false;
 
+        var handled = false;
+        owner.OwnedLeak.Bloon = bloon;
+        Call(owner, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled = owner.Hooks.OnOwnedBloonLeaked(owner.OwnedLeak));
         return handled;
     }
 
-    private static void Call(Entry entry, string hook, Action call)
+    private static bool Call(Entry entry, string hook, Action call)
     {
         try
         {
             call();
+            return true;
         }
         catch (Exception e)
         {
             Tell(entry.Name, hook, e);
+            return false;
         }
+    }
+
+    /// <summary>A hook called every frame: one that keeps failing is left alone for the rest of the match (#402)</summary>
+    private static void CallEachFrame(Entry entry, string hook, HookFailures failures, Action call)
+    {
+        if (failures.Stopped) return;
+        if (Call(entry, hook, call)) failures.Succeeded();
+        else if (failures.Failed()) TellStopped(entry.Name, hook);
+    }
+
+    private static void TellStopped(string boss, string hook)
+    {
+        Told.Add($"{boss}/{hook}/stopped");
+        ModHelper.Warning<CustomBossChallenge>(
+            $"The boss {boss} failed in {hook} {HookFailures.Limit} frames in a row: not called again in this match");
     }
 
     private static void Tell(string boss, string hook, Exception e)
