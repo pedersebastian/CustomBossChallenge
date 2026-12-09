@@ -33,6 +33,17 @@ public sealed class BossTestSetup
     /// </summary>
     public bool BossEventRounds { get; init; }
 
+    /// <summary>
+    /// The round the game starts on, or null for the challenge's own: 39 with the first tier on 40 gets to the boss at once
+    /// </summary>
+    public int? FirstRound { get; init; }
+
+    /// <summary>
+    /// The lives the game starts with, or null for the challenge's own. A game started near the boss's round has no towers,
+    /// so the rounds' bloons take the lives: give it plenty (5000, say) when the test waits for a tier.
+    /// </summary>
+    public int? Lives { get; init; }
+
     /// <summary>Whether the match is played in CHIMPS (<see cref="BossSetup.IsChimps"/>)</summary>
     public bool Chimps { get; init; }
 

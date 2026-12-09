@@ -173,13 +173,13 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
-| `SaveState(BossMatchContext)` | CBC saves the round. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. |
+| `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then. |
 | `OnMatchEnd(BossMatchContext)` | The match is over, or the next one is starting. |
 | `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false. |
 | `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called now and then, so check what is already there. |
 | `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. |
 | `OnMainMenu()` | The main menu is up, for every added boss. |
-| `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss. |
+| `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss, with its name and portrait on it already. The context has `Screen` (the screen's object), `Icon` (the boss's picture on it) and `Elite`. |
 
 A match can have several mod bosses, one tier at a time on the map. `OwnBoss`, `Tier` and `Elite` in `OnTick`, and
 `Tier` and `Elite` in `OnUpdate`, say whether yours is there. Show a panel of your own only then, so it doesn't cover
@@ -247,7 +247,8 @@ The other languages go in `Localization/<Language>.json` (for example `Norwegian
 }
 ```
 
-The template has a `Localization/English.json` like it to start from.
+The English text in the code is the one used when no file has the key, so `Localization/English.json` is optional; the
+template has one to copy from for the other languages. If you keep it, keep it the same as the code.
 
 ## Testing in the game
 
@@ -256,7 +257,7 @@ main menu and never touches the player's saved files. What it has:
 
 | Helper | What it does |
 |---|---|
-| `StartBossGame(setup, change)` | Starts a custom game with the boss and waits for it. `change` changes the challenge first, such as `dcm.startRules.round = 39` to start next to the boss's round. A setup Play would refuse fails the test, unless `IgnoreProblem` is set. |
+| `StartBossGame(setup, change)` | Starts a custom game with the boss and waits for it. `change` changes the challenge first (cash, the bloons' health). A setup Play would refuse fails the test, unless `IgnoreProblem` is set. |
 | `SetupProblemOf(setup)` | What Play would say about the setup, from your `SetupProblem` too, or null. |
 | `StartRound()`, `WaitForTier(tier)` | Start the next round; play rounds at fast forward until that tier is on the map. |
 | `BossOnMap`, `TierOnMap` | The boss on the map and its tier. |
@@ -265,8 +266,16 @@ main menu and never touches the player's saved files. What it has:
 | `HookCalls(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test. |
 | `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. |
 
-`BossTestSetup` says what is played: `Tiers`, `Elite`, `SpawnRounds`, `BossEventRounds` (your `RoundSetJson`), `Chimps`, and
-`TierBosses` for a different boss per tier. The template's
+`BossTestSetup` says what is played: `Tiers`, `Elite`, `SpawnRounds`, `BossEventRounds` (your `RoundSetJson`), `Chimps`,
+`TierBosses` for a different boss per tier, and `FirstRound` and `Lives`. A test that waits for a tier starts next to it
+with lives to spare, as the game has no towers: `new BossTestSetup(boss.Boss) {SpawnRounds = [40], FirstRound = 39,
+Lives = 5000}`.
+
+Mod Helper's extensions on `InGame.instance` (`using BTD_Mod_Helper.Extensions;`) do the rest of what a test needs:
+`GetBloons()`, `SpawnBloons(id, count, spacing)`, `GetCash()`, `AddCash(amount)`, `GetHealth()` and `SetHealth(lives)`.
+
+`CBC_LANGUAGE=Norwegian` (any of the game's languages, by its English name) runs every test in that language and back:
+set it in the same PowerShell before `Run-Tests.ps1`. Your `Localization/<Language>.json` texts are then the ones shown. The template's
 [`MyBossModSetupTest`](../templates/MyBossMod/Tests/MyBossModSetupTest.cs) uses most of them.
 
 Close the game and run the template's [`Run-Tests.ps1`](../templates/MyBossMod/Run-Tests.ps1) in your mod's folder:

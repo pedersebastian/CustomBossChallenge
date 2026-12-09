@@ -115,6 +115,8 @@ public abstract class BossModTest : ModTest
 
         var dcm = TestUtils.BaseDcm();
         if (setup.Mode is { } mode) dcm.mode = mode;
+        if (setup.FirstRound is { } round) dcm.startRules.round = round;
+        if (setup.Lives is { } lives) dcm.startRules.lives = dcm.startRules.maxLives = lives;
         change?.Invoke(dcm);
         yield return LoadIntoGame(Creator.BossGameLauncher.BuildInGameData(dcm, setup.Options));
     }
@@ -142,7 +144,8 @@ public abstract class BossModTest : ModTest
 
     /// <summary>
     /// Plays rounds at fast forward until <paramref name="tier"/> of the boss is on the map. Start the game near its round to
-    /// keep the test short: <c>StartBossGame(setup, dcm =&gt; dcm.startRules.round = 39)</c> with the tier on round 40.
+    /// keep the test short, with lives to spare: <c>new BossTestSetup(boss.Boss) {SpawnRounds = [40], FirstRound = 39,
+    /// Lives = 5000}</c>.
     /// </summary>
     protected IEnumerator WaitForTier(int tier, float seconds = 90)
     {
@@ -151,7 +154,10 @@ public abstract class BossModTest : ModTest
         var start = Time.realtimeSinceStartup;
         while (TierOnMap < tier)
         {
-            if (bridge.Simulation.GameOver) Fail($"The game was lost before tier {tier} arrived");
+            if (bridge.Simulation.GameOver)
+            {
+                Fail($"The game was lost before tier {tier} arrived: the lives ran out (give the setup more Lives, or place a tower)");
+            }
             if (Time.realtimeSinceStartup - start > seconds) Fail($"Tier {tier} didn't arrive in {seconds}s");
             StartRound();
             yield return null;
