@@ -77,6 +77,11 @@ public static class CbcApi
     /// </summary>
     public static string NameOf(BossType boss) => Config.BossRegistry.Default.Name(boss);
 
+    /// <summary>
+    /// The game boss a boss plays as (a mod boss's <c>Host</c>), or the boss itself for one of the game's
+    /// </summary>
+    public static BossType HostOf(BossType boss) => Config.BossRegistry.Default.Host(boss);
+
     /// <summary>Whether the boss is one a mod added, rather than one of the game's.</summary>
     public static bool IsModBoss(BossType boss) => Config.BossRegistry.Default.IsMod(boss);
 

@@ -453,8 +453,8 @@ problems were fixed before the API is released. As nothing was released yet, the
 
 - **Every hook's context has `Setup`** (it was only on the match and model contexts, while boss-mods.md promised it in all).
   The contexts' members all have documentation now.
-- **Nothing in the API's documentation points out of it.** `CbcApi.MaxRandomWeight`, `CbcApi.NameProblem`, `CbcApi.NameOf`
-  and `CbcApi.IsModBoss` replace what was only in `Config` (a mixed setup's `BossOf(tier)` could not be named), and the
+- **Nothing in the API's documentation points out of it.** `CbcApi.MaxRandomWeight`, `CbcApi.NameProblem`, `CbcApi.NameOf`,
+  `CbcApi.HostOf` and `CbcApi.IsModBoss` replace what was only in `Config` (a mixed setup's `BossOf(tier)` could not be named), and the
   rating's scale is written out with the game's bosses' numbers.
 - **`ModCustomBoss.RegistrationProblem`** says why a boss wasn't added, so a test can show it instead of "see the log".
 - **The released `CustomBossChallenge.xml` has only the API.** `tools/Filter-ApiDocs.fsx` keeps the public and protected

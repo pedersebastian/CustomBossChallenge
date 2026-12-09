@@ -207,9 +207,9 @@ public abstract class BossModTest : ModTest
     /// </summary>
     protected IEnumerator ContinueSavedGame()
     {
+        yield return ToMainMenu();
         var game = CustomBossRetries.Store.TryLoad();
         if (game == null) Fail("CBC has no game saved to continue: play a round of a custom game first");
-        yield return ToMainMenu();
         CustomBossState.Clear();
         Creator.BossGameLauncher.Continue(game!);
         yield return WaitForPlaying("The continued game", 60);
@@ -238,10 +238,13 @@ public abstract class BossModTest : ModTest
     /// </summary>
     protected static IEnumerator Screenshot(string name)
     {
-        var folder = System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable);
-        if (string.IsNullOrWhiteSpace(folder)) yield break;
-        yield return ScreenshotTour.Capture(folder, name);
+        if (!TakesScreenshots) yield break;
+        yield return ScreenshotTour.Capture(System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable)!, name);
     }
+
+    /// <summary>Whether <see cref="Screenshot"/> takes pictures in this run: for a test that waits for a better moment only then</summary>
+    protected static bool TakesScreenshots =>
+        !string.IsNullOrWhiteSpace(System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable));
 
     private IEnumerator SavedMapsUnchanged(string before)
     {

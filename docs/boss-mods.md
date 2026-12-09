@@ -186,7 +186,7 @@ A match can have several mod bosses, one tier at a time on the map. `OwnBoss`, `
 another boss's.
 
 `context.Setup` tells you about the game in every hook: `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)`
-and `IsRandom(tier)`. `CbcApi.NameOf(boss)` and `CbcApi.IsModBoss(boss)` tell the bosses of a mixed setup apart. Custom
+and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcApi.HostOf(boss)` tell the bosses of a mixed setup apart. Custom
 games are never co-op, and never ranked.
 
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame

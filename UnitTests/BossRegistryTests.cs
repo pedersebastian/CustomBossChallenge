@@ -223,6 +223,8 @@ public sealed class CbcApiTests
         Assert.False(CbcApi.IsModBoss(BossType.Lych));
         Assert.Equal(StandInBoss.Name, CbcApi.NameOf(StandInBoss.Boss));
         Assert.True(CbcApi.IsModBoss(StandInBoss.Boss));
+        Assert.Equal(BossType.Bloonarius, CbcApi.HostOf(StandInBoss.Boss));
+        Assert.Equal(BossType.Lych, CbcApi.HostOf(BossType.Lych));
     }
 
     [Fact]
