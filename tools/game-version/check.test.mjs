@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apply, buildMarker, compareVersions, decide, gitHub, issueBody, label, listIssues, markers, newsVersion,
-    publicBuild, readChecklist, readWorksOnVersion, versionMarker } from './check.mjs';
+import { appStoreVersion, apply, buildMarker, compareVersions, decide, gitHub, highestStoreVersion, issueBody, label,
+    listIssues, markers, newsVersion, publicBuild, readChecklist, readWorksOnVersion, versionMarker } from './check.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -42,6 +42,33 @@ test('publicBuild reads the public branch and nothing else', () => {
     assert.equal(publicBuild(answer('1\n<!-- btd6-version: 99.0 -->')), null);
     assert.equal(publicBuild(answer(123)), null);
     assert.equal(publicBuild({ status: 'success', data: {} }), null);
+});
+
+test('appStoreVersion reads the saved lookup', () => {
+    assert.deepEqual(appStoreVersion(fixture('app-store-lookup.json')), { version: '58.2', time: Date.parse('2026-12-09T01:40:31Z') });
+});
+
+test('appStoreVersion reads only BTD6 and only a version made of digits', () => {
+    const lookup = (version, trackId = 1118115766, date = '2026-12-09T01:40:31Z') =>
+        ({ results: [{ trackId, version, currentVersionReleaseDate: date }] });
+    assert.equal(appStoreVersion(lookup('58.2.12441')).version, '58.2');
+    assert.equal(appStoreVersion(lookup('058.10')).version, '58.10');
+    assert.deepEqual(appStoreVersion(lookup('58.2', 1118115766, 'not a date')), { version: '58.2', time: null });
+    assert.equal(appStoreVersion(lookup('58.2', 1584423325)), null, 'BTD6+ is another app');
+    assert.equal(appStoreVersion(lookup('58')), null);
+    assert.equal(appStoreVersion(lookup('58.2 <!-- btd6-version: 99.0 -->')), null);
+    assert.equal(appStoreVersion(lookup(58.2)), null);
+    assert.equal(appStoreVersion({ resultCount: 0, results: [] }), null);
+    assert.equal(appStoreVersion({}), null);
+    assert.equal(appStoreVersion(null), null);
+});
+
+test('highestStoreVersion takes the highest store and skips the ones that did not answer', () => {
+    const us = { version: '58.1', time: 1 };
+    const nz = { version: '58.2', time: 2 };
+    assert.equal(highestStoreVersion([us, null, nz, us]), nz);
+    assert.equal(highestStoreVersion([null, null]), null);
+    assert.equal(highestStoreVersion([]), null);
 });
 
 test('compareVersions compares each part as a number', () => {
@@ -92,7 +119,8 @@ test('decide: the first run makes a closed baseline issue', () => {
 
 test('decide: a newer version on the first run opens its issue, not a baseline', () => {
     const action = decide({ news: '58.0', build, worksOn: '57.4', issues: [] });
-    assert.deepEqual(action, { type: 'create', title: 'BTD6 58.0 is out', kind: 'version', version: '58.0', builds: [build.id] });
+    assert.deepEqual(action, { type: 'create', title: 'BTD6 58.0 is out', kind: 'version', version: '58.0',
+        source: 'news', builds: [build.id] });
 });
 
 test('decide: nothing new', () => {
@@ -151,6 +179,52 @@ test('decide: a hotfix while an update is open goes into that issue', () => {
     assert.deepEqual(decide({ news: '58.0', build: hotfix, worksOn: '57.4', issues: after }), { type: 'none' });
 });
 
+test('decide: a hotfix in the App Store opens its version issue with the new build (BTD6 58.1)', () => {
+    const issues = [issue(5, 'closed', versionMarker('58.0'), buildMarker(build.id))];
+    const store = { version: '58.1', time: null };
+    const action = decide({ news: '58.0', store, build: newBuild, worksOn: '58.0', issues });
+    assert.deepEqual(action, { type: 'create', title: 'BTD6 58.1 is out', kind: 'version', version: '58.1',
+        source: 'store', builds: [newBuild.id] });
+});
+
+test('decide: the App Store before Steam opens the version issue, and the Steam build joins it later', () => {
+    const issues = [issue(5, 'closed', buildMarker(build.id))];
+    const store = { version: '58.2', time: null };
+    const action = decide({ news: '58.0', store, build, worksOn: '58.1', issues });
+    assert.equal(action.title, 'BTD6 58.2 is out');
+    assert.deepEqual(action.builds, []);
+    const later = [issue(9, 'open', versionMarker('58.2')), ...issues];
+    const steam = decide({ news: '58.0', store, build: newBuild, worksOn: '58.1', issues: later });
+    assert.equal(steam.type, 'update');
+    assert.equal(steam.number, 9);
+    assert.ok(steam.append.includes(buildMarker(newBuild.id)));
+});
+
+test('decide: Steam before the App Store opens a build issue, which the App Store version renames', () => {
+    const issues = [issue(5, 'closed', buildMarker(build.id))];
+    const old = { version: '58.1', time: null };
+    const first = decide({ news: '58.0', store: old, build: newBuild, worksOn: '58.1', issues });
+    assert.equal(first.kind, 'build');
+    const later = [issue(7, 'open', buildMarker(newBuild.id)), ...issues];
+    const action = decide({ news: '58.0', store: { version: '58.2', time: null }, build: newBuild, worksOn: '58.1', issues: later });
+    assert.equal(action.type, 'update');
+    assert.equal(action.number, 7);
+    assert.equal(action.title, 'BTD6 58.2 is out');
+    assert.match(action.append, /^The App Store now says it is \*\*BTD6 58\.2\*\*/);
+});
+
+test('decide: the higher of Steam news and the App Store counts, the news on a tie', () => {
+    const issues = [issue(5, 'closed', buildMarker(build.id))];
+    const behind = decide({ news: '59.0', store: { version: '58.2', time: null }, build: newBuild, worksOn: '58.1', issues });
+    assert.equal(behind.version, '59.0');
+    assert.equal(behind.source, 'news');
+    const tie = decide({ news: '59.0', store: { version: '59.0', time: null }, build: newBuild, worksOn: '58.1', issues });
+    assert.equal(tie.source, 'news');
+    const seen = [issue(6, 'closed', versionMarker('58.2'), buildMarker(newBuild.id)), ...issues];
+    assert.deepEqual(decide({ news: '58.0', store: { version: '58.2', time: null }, build: newBuild, worksOn: '58.1',
+        issues: seen }), { type: 'none' });
+});
+
 test('issueBody has the checklist and the markers', () => {
     const checklist = '- [ ] One\n- [ ] Two';
     const context = { worksOn: '57.4', news: '58.0', build: newBuild, checklist, contributingUrl: url };
@@ -161,6 +235,14 @@ test('issueBody has the checklist and the markers', () => {
     const buildBody = issueBody({ kind: 'build', version: null, builds: [newBuild.id] }, { ...context, news: '57.0' });
     assert.ok(buildBody.includes('probably a hotfix'));
     assert.ok(buildBody.includes(checklist));
+    assert.ok(body.includes('App Store](https://apps.apple.com/app/id1118115766) (not found)'));
+    const store = { version: '58.2', time: Date.parse('2026-12-09T01:40:31Z') };
+    const storeBody = issueBody({ kind: 'version', version: '58.2', source: 'store', builds: [] },
+        { ...context, worksOn: '58.1', store });
+    assert.ok(storeBody.startsWith('The App Store has **BTD6 58.2** for iOS, out 2026-12-09.'));
+    assert.ok(storeBody.includes('the Steam build has not changed yet'));
+    assert.ok(storeBody.includes('(58.2, out 2026-12-09)'));
+    assert.deepEqual(markers(storeBody), { versions: ['58.2'], builds: [] });
     const baseline = issueBody({ kind: 'baseline', version: null, builds: [build.id] }, { ...context, build });
     assert.ok(!baseline.includes(checklist));
     assert.deepEqual(markers(baseline), { versions: [], builds: [build.id] });

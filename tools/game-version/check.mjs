@@ -1,14 +1,17 @@
 // The game version check (#272): opens an issue with the update checklist when BTD6 gets a new version, so an update
-// is noticed the same day and not when players report that the mod broke. Runs every day in
+// is noticed the same day and not when players report that the mod broke. Runs every three hours in
 // .github/workflows/game-version.yml, and locally too:
 //
 //   node tools/game-version/check.mjs --dry-run    print what it would do, without a token
 //
-// Two public sources, neither needs a login or a key:
+// Three public sources, none needs a login or a key:
 // - Steam's news for the game: Ninja Kiwi posts "Update 57.0!" for every major update, compared with WorksOnVersion in
 //   ModHelperData.cs. Hotfixes (57.1, 57.2, ...) get no post.
+// - The App Store's version of the iOS game, hotfixes included. iOS and Steam often update the same hour, but either
+//   can be a day or two first, and Apple rolls an update out country by country: the highest of a few stores counts.
 // - The public branch's build id from steamcmd.net, which changes with every update, hotfixes included, but says
 //   nothing about the version.
+// Epic has no public source, and Google Play no API.
 // What has been seen is kept in the issues themselves (hidden markers, label game-update), so the workflow needs no
 // write access to the repository, and a version or build never opens a second issue, also after it was closed.
 import { readFile } from 'node:fs/promises';
@@ -20,12 +23,17 @@ export const appId = '960090';
 export const newsUrl = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appId}&count=20&maxlength=1`
     + '&feeds=steam_community_announcements';
 export const buildUrl = `https://api.steamcmd.net/v1/info/${appId}`;
+// Bloons TD 6 on the App Store, not BTD6+ (Apple Arcade) or the Netflix edition, which can lag behind
+export const appStoreId = 1118115766;
+export const appStoreCountries = ['nz', 'us', 'gb', 'no', 'au', 'ca'];
+export const appStoreUrl = country => `https://itunes.apple.com/lookup?id=${appStoreId}&country=${country}`;
+export const appStorePage = `https://apps.apple.com/app/id${appStoreId}`;
 export const label = 'game-update';
 export const checklistHeading = '## Updating for a new BTD6 version';
 export const checklistAnchor = 'updating-for-a-new-btd6-version';
 
 const versionTitle = /\bUpdate\s+v?(\d{1,4})\.(\d{1,4})\b/i;
-const versionText = /^\d{1,4}\.\d{1,4}$/;
+const storeVersionText = /^(\d{1,4})\.(\d{1,4})(?:\.\d{1,6})?$/;
 const buildText = /^\d{1,12}$/;
 
 /** The highest version named in a title like "Update 57.0!" in Steam's news, or null. */
@@ -38,6 +46,26 @@ export function newsVersion(json) {
         if (!match) continue;
         const version = `${Number(match[1])}.${Number(match[2])}`;
         if (!best || compareVersions(version, best) > 0) best = version;
+    }
+    return best;
+}
+
+/** The version and release time (ms) of BTD6 in an App Store lookup, like { version: '58.2', time }, or null. */
+export function appStoreVersion(json) {
+    const results = json?.results;
+    if (!Array.isArray(results)) return null;
+    const app = results.find(result => result?.trackId === appStoreId);
+    const match = typeof app?.version === 'string' && storeVersionText.exec(app.version);
+    if (!match) return null;
+    const time = Date.parse(app.currentVersionReleaseDate);
+    return { version: `${Number(match[1])}.${Number(match[2])}`, time: Number.isFinite(time) ? time : null };
+}
+
+/** The highest of the App Store answers (null for a store that didn't answer), or null. */
+export function highestStoreVersion(answers) {
+    let best = null;
+    for (const answer of answers) {
+        if (answer && (!best || compareVersions(answer.version, best.version) > 0)) best = answer;
     }
     return best;
 }
@@ -103,38 +131,46 @@ export const buildMarker = build => `<!-- steam-build: ${build} -->`;
 export const versionIssueTitle = version => `BTD6 ${version} is out`;
 export const buildIssueTitle = build => `New BTD6 build on Steam (${build})`;
 
+const sourceName = source => source === 'store' ? 'The App Store' : "Steam's news";
+
 const day = time => time ? new Date(time).toISOString().slice(0, 10) : 'an unknown day';
 
 /**
  * What to do, from what the sources say and the issues with the label (state all, newest first, as the API lists
  * them). One action at most, so an update opens exactly one issue:
- * - news: the version in Steam's news, or null; build: { id, time } of the public branch
+ * - news: the version in Steam's news, or null; store: { version, time } from the App Store, or null;
+ *   build: { id, time } of the public branch
  * - returns { type: 'none' | 'create' | 'update', ... }; 'create' with close: true is the baseline of the first run.
  */
-export function decide({ news, build, worksOn, issues }) {
+export function decide({ news, store = null, build, worksOn, issues }) {
     const seen = issues.map(issue => ({ issue, ...markers(issue.body) }));
     const seenVersion = version => seen.some(entry => entry.versions.includes(version));
     const seenBuild = id => seen.some(entry => entry.builds.includes(id));
     const open = seen.filter(entry => entry.issue.state === 'open');
+    // The newest version either source names; Steam's news wins a tie, as it is about Steam itself
+    const latest = store?.version && (!news || compareVersions(store.version, news) > 0)
+        ? { version: store.version, source: 'store' }
+        : news ? { version: news, source: 'news' } : null;
+    const version = latest?.version;
 
-    if (news && compareVersions(news, worksOn) > 0 && !seenVersion(news)) {
+    if (version && compareVersions(version, worksOn) > 0 && !seenVersion(version)) {
         // The new build usually comes before the news post: its issue becomes this version's
         const buildIssue = open.find(entry => !entry.versions.length && entry.builds.includes(build.id));
         if (buildIssue) {
             return {
-                type: 'update', number: buildIssue.issue.number, title: versionIssueTitle(news),
-                append: `Steam's news now says it is **BTD6 ${news}**.\n\n${versionMarker(news)}`,
+                type: 'update', number: buildIssue.issue.number, title: versionIssueTitle(version),
+                append: `${sourceName(latest.source)} now says it is **BTD6 ${version}**.\n\n${versionMarker(version)}`,
             };
         }
         return {
-            type: 'create', title: versionIssueTitle(news), kind: 'version', version: news,
+            type: 'create', title: versionIssueTitle(version), kind: 'version', version, source: latest.source,
             builds: seenBuild(build.id) ? [] : [build.id],
         };
     }
     if (!issues.length) {
         // First run: what is live now is what the mod was checked on, nothing to do
         return { type: 'create', title: `BTD6 version check started (build ${build.id})`, kind: 'baseline', close: true,
-            version: news && !seenVersion(news) ? news : null, builds: [build.id] };
+            version: version ?? null, builds: [build.id] };
     }
     if (seenBuild(build.id)) return { type: 'none' };
     // A hotfix while an update's issue is still open goes into that issue
@@ -149,10 +185,11 @@ export function decide({ news, build, worksOn, issues }) {
 }
 
 /** The body of a new issue. */
-export function issueBody(action, { worksOn, news, build, checklist, contributingUrl }) {
+export function issueBody(action, { worksOn, news, store = null, build, checklist, contributingUrl }) {
+    const storeText = store ? `${store.version}, out ${day(store.time)}` : 'not found';
     const sources = `Sources: [Steam news](https://store.steampowered.com/news/app/${appId}) (newest update `
-        + `${news ?? 'not found'}) and the public branch on [SteamDB](https://steamdb.info/app/${appId}/depots/) `
-        + `(build ${build.id}, built ${day(build.time)}).`;
+        + `${news ?? 'not found'}), the [App Store](${appStorePage}) (${storeText}) and the public branch on `
+        + `[SteamDB](https://steamdb.info/app/${appId}/depots/) (build ${build.id}, built ${day(build.time)}).`;
     const markerLines = [action.version ? versionMarker(action.version) : null, ...action.builds.map(buildMarker)]
         .filter(Boolean).join('\n');
     const footer = `\n\nOpened by \`.github/workflows/game-version.yml\` (#272).\n\n${markerLines}\n`;
@@ -161,12 +198,18 @@ export function issueBody(action, { worksOn, news, build, checklist, contributin
             + `supports BTD6 ${worksOn} (\`WorksOnVersion\`), so there is nothing to do. Later builds and versions are `
             + `compared with this one.\n\n${sources}${footer}`;
     }
-    const intro = action.kind === 'version'
-        ? `Steam's news says **BTD6 ${action.version}** is out. \`WorksOnVersion\` in \`ModHelperData.cs\` is `
-            + `${worksOn}.`
-        : `The public Steam branch has a new build, **${build.id}**, built ${day(build.time)}. Steam's news has no new `
-            + `update (newest ${news ?? 'not found'}, \`WorksOnVersion\` ${worksOn}), so it is probably a hotfix. Check `
-            + `the version on the game's title screen: if it is still ${worksOn}, close this.`;
+    const intro = action.kind !== 'version'
+        ? `The public Steam branch has a new build, **${build.id}**, built ${day(build.time)}. Neither Steam's news `
+            + `nor the App Store names a version newer than \`WorksOnVersion\` ${worksOn}, so it is probably a hotfix `
+            + `the App Store doesn't have yet, or the same version built again. Check the version on the game's title `
+            + `screen: if it is still ${worksOn}, close this.`
+        : action.source === 'store'
+            ? `The App Store has **BTD6 ${action.version}** for iOS, out ${day(store?.time)}. \`WorksOnVersion\` in `
+                + `\`ModHelperData.cs\` is ${worksOn}. Steam and Epic usually get the same version within a day or `
+                + `two${action.builds.length ? '' : ' (the Steam build has not changed yet)'}: check the version on the `
+                + `game's title screen before you start.`
+            : `Steam's news says **BTD6 ${action.version}** is out. \`WorksOnVersion\` in \`ModHelperData.cs\` is `
+                + `${worksOn}.`;
     return `${intro}\n\n${sources}\n\n## Checklist\n\nFrom [Updating for a new BTD6 version](${contributingUrl}#`
         + `${checklistAnchor}) in CONTRIBUTING.md:\n\n${checklist}${footer}`;
 }
@@ -246,25 +289,35 @@ async function main(args) {
         }
     };
     const news = newsVersion(parse(await fetchText(newsUrl, 'application/json'), newsUrl));
+    // A store that doesn't answer is left out; if none does, the check goes on with Steam alone
+    const store = highestStoreVersion(await Promise.all(appStoreCountries.map(async country => {
+        const url = appStoreUrl(country);
+        try {
+            return appStoreVersion(parse(await fetchText(url, 'application/json'), url));
+        } catch (error) {
+            console.log(`::warning::${error.message}`);
+            return null;
+        }
+    })));
     const build = publicBuild(parse(await fetchText(buildUrl, 'application/json'), buildUrl));
     if (!build) throw new Error(`${buildUrl} has no build id for the public branch`);
-    console.log(`WorksOnVersion ${worksOn}, Steam news ${news ?? 'has no update'}, public build ${build.id} `
-        + `(${day(build.time)})`);
+    console.log(`WorksOnVersion ${worksOn}, Steam news ${news ?? 'has no update'}, App Store `
+        + `${store ? `${store.version} (${day(store.time)})` : 'not found'}, public build ${build.id} (${day(build.time)})`);
 
     const token = process.env.GITHUB_TOKEN;
     if (dryRun && !token) {
-        const action = decide({ news, build, worksOn, issues: [] });
+        const action = decide({ news, store, build, worksOn, issues: [] });
         console.log(`Dry run without a token, as if no issue had the label yet: ${JSON.stringify(action)}`);
         return;
     }
     if (!token) throw new Error('GITHUB_TOKEN is needed (or pass --dry-run)');
     const call = gitHub({ token, repo });
-    const action = decide({ news, build, worksOn, issues: await listIssues(call) });
+    const action = decide({ news, store, build, worksOn, issues: await listIssues(call) });
     if (dryRun) {
         console.log(`Dry run: ${JSON.stringify(action)}`);
         return;
     }
-    const body = action.type === 'create' ? issueBody(action, { worksOn, news, build, checklist, contributingUrl }) : null;
+    const body = action.type === 'create' ? issueBody(action, { worksOn, news, store, build, checklist, contributingUrl }) : null;
     console.log(await apply(call, action, body));
 }
 
