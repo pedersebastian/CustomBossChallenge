@@ -8,6 +8,14 @@ import { isBossName, modBossRating } from "@cbc/share-code";
 import { MOD_BOSSES, modBossData } from "../src/data/modBosses";
 import { GAME } from "../src/data/types";
 
+describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
+  it("takes a boss's name", () => expect(isBossName("Moonbloon")).toBe(true));
+  // #420: a boss named Default would take the game's own round set, "default"
+  for (const name of ["Random", "Default", "default", "ChimpsBoss", "SpikeElite", "Spike2", ""]) {
+    it(`refuses "${name}"`, () => expect(isBossName(name)).toBe(false));
+  }
+});
+
 describe("the mod bosses' data files", () => {
   it("has at least the mod's own", () => expect(MOD_BOSSES.length).toBeGreaterThan(0));
 

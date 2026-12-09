@@ -14,8 +14,8 @@ const isDigit = (c: string): boolean => c >= "0" && c <= "9";
 
 /**
  * Whether the text, trimmed, can be a boss's name: letters and digits, starting with a letter, not ending with a digit (the
- * tier follows the name in model ids) or with "Elite" (a tier token's Elite), at most 32 long, and not "Random" or the
- * name of a CHIMPS event's round set.
+ * tier follows the name in model ids) or with "Elite" (a tier token's Elite), at most 32 long, and not "Random", "Default"
+ * (the game's own round set, #420) or the name of a CHIMPS event's round set.
  */
 export function isBossName(text: string | null | undefined): boolean {
   if (text == null) return false;
@@ -24,5 +24,5 @@ export function isBossName(text: string | null | undefined): boolean {
   if (!isLetter(name[0]) || ![...name].every((c) => isLetter(c) || isDigit(c))) return false;
   if (isDigit(name[name.length - 1])) return false;
   const lower = toLowerAscii(name);
-  return !lower.endsWith("elite") && lower !== "random" && !CHIMPS_EVENT_ROUND_SETS.includes(lower);
+  return !lower.endsWith("elite") && lower !== "random" && lower !== "default" && !CHIMPS_EVENT_ROUND_SETS.includes(lower);
 }

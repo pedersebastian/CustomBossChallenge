@@ -52,10 +52,48 @@ public static class CbcApi
         if (apiVersion < oldest) return $"it was written for boss API version {apiVersion}, and this Custom Boss Challenge only runs {oldest} to {newest}: the boss mod needs an update";
         if (string.IsNullOrWhiteSpace(minCbcVersion)) return null;
 
-        if (!System.Version.TryParse(minCbcVersion.Trim(), out var wanted)) return $"its lowest version of Custom Boss Challenge, {minCbcVersion}, is not a version";
-        return System.Version.TryParse(cbcVersion, out var have) && have < wanted
+        if (ParseVersion(minCbcVersion) is not { } wanted) return $"its lowest version of Custom Boss Challenge, {minCbcVersion}, is not a version";
+        return ParseVersion(cbcVersion) is { } have && have < wanted
             ? $"it needs Custom Boss Challenge {minCbcVersion} or newer, and this is {cbcVersion}: update it"
             : null;
+    }
+
+    /// <summary>
+    /// A version like "2.17.0", without what comes after a "-" or "+" ("2.17.0-beta" is 2.17.0), or null (#420)
+    /// </summary>
+    private static System.Version? ParseVersion(string text)
+    {
+        var plain = text.Trim().Split('-', '+')[0];
+        return System.Version.TryParse(plain, out var version) ? version : null;
+    }
+
+    /// <summary>The highest <c>DifficultyWeight</c> a boss can have: twice Phayze's</summary>
+    public static double MaxDifficultyWeight => 2;
+
+    /// <summary>The highest <c>SkullWeight</c> a boss can have</summary>
+    public static double MaxSkullWeight => 1;
+
+    /// <summary>The most skulls a boss's tiers can have in the game, <c>OwnSkulls</c> and <c>EliteOwnSkulls</c></summary>
+    public static int MaxOwnSkulls => Config.SkullMath.MaxSkulls;
+
+    /// <summary>
+    /// What is wrong with a boss's numbers for the difficulty rating, or null (#420): a weight from 0 to
+    /// <see cref="MaxDifficultyWeight"/>, a skull weight from 0 to <see cref="MaxSkullWeight"/>, and skulls from 0 to
+    /// <see cref="MaxOwnSkulls"/>. Anything else would put any setup with the boss at 1 or 10 stars.
+    /// </summary>
+    internal static string? RatingProblem(double difficultyWeight, double skullWeight, int ownSkulls, int eliteOwnSkulls)
+    {
+        if (!(difficultyWeight >= 0 && difficultyWeight <= MaxDifficultyWeight))
+        {
+            return $"its DifficultyWeight {difficultyWeight} is not from 0 to {MaxDifficultyWeight}";
+        }
+        if (!(skullWeight >= 0 && skullWeight <= MaxSkullWeight)) return $"its SkullWeight {skullWeight} is not from 0 to {MaxSkullWeight}";
+        foreach (var (name, skulls) in new[] {("OwnSkulls", ownSkulls), ("EliteOwnSkulls", eliteOwnSkulls)})
+        {
+            if (skulls < 0 || skulls > MaxOwnSkulls) return $"its {name} {skulls} is not from 0 to {MaxOwnSkulls}";
+        }
+
+        return null;
     }
 
     /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
@@ -66,7 +104,8 @@ public static class CbcApi
 
     /// <summary>
     /// What is wrong with a name for a boss, or null when a boss can have it: letters and digits, starting with a letter,
-    /// at most 32 long, not ending with a digit or with "Elite", and not "Random" or the name of one of CBC's round sets.
+    /// at most 32 long, not ending with a digit or with "Elite", and not "Random", "Default" or the name of one of CBC's
+    /// round sets.
     /// Whether another boss has the name already is not checked here.
     /// </summary>
     public static string? NameProblem(string? name) => Config.BossRegistry.NameProblem(name);

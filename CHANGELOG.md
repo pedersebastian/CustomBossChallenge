@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Bosses from other mods** (#363): another mod can now add its own boss to the Boss Creator, next to the game's. Nothing
   changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
-  missing, and plays again when it is back. An unfinished game or a last setup with such a boss is saved in a new file
+  missing, and plays again when it is back. A boss mod whose numbers for the difficulty rating are out of range, whose name has
+  spaces around it or is "Default", is not added, with the reason in the log; a lowest version like "2.17.0-beta" now
+  counts as 2.17.0 (#420). An unfinished game or a last setup with such a boss is saved in a new file
   version, so going back to an older version of this mod leaves it alone instead of moving it aside or writing over it
   (#418).
   In a setup that mixes such a boss with its host, the host's map effects come back after the mod boss's tier, and a
