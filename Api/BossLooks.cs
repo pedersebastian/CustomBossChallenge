@@ -24,7 +24,16 @@ internal static class BossLooks
         public readonly string Key = "Look " + name;
         public readonly BossFrameContext Frame = new() {Boss = id};
         public readonly HookFailures Failures = new();
+
+        /// <summary>When its match ended, as a <see cref="System.Diagnostics.Stopwatch"/> timestamp</summary>
+        public long EndedAt;
     }
+
+    /// <summary>
+    /// How long a boss gets frames after its match at most (#419). One that still says it is busy then is let go, and its
+    /// look is taken away.
+    /// </summary>
+    internal static TimeSpan LingerLimit { get; set; } = TimeSpan.FromSeconds(30);
 
     private static Entry[] inMatch = [];
     private static readonly List<Entry> Lingering = new();
@@ -75,6 +84,7 @@ internal static class BossLooks
             entry.Frame.Setup = null;
             entry.Frame.Tier = 0;
             entry.Frame.Elite = false;
+            entry.EndedAt = System.Diagnostics.Stopwatch.GetTimestamp();
             Lingering.Add(entry);
         }
 
@@ -103,6 +113,14 @@ internal static class BossLooks
         for (var i = Lingering.Count - 1; i >= 0; i--)
         {
             var entry = Lingering[i];
+            if (TimeSpan.FromSeconds((System.Diagnostics.Stopwatch.GetTimestamp() - entry.EndedAt) / (double) System.Diagnostics.Stopwatch.Frequency) > LingerLimit)
+            {
+                Lingering.RemoveAt(i);
+                ModHelper.Warning<CustomBossChallenge>(
+                    $"The boss {entry.Name} was still busy {LingerLimit.TotalSeconds:0}s after its match: its look is taken away and it gets no more frames");
+                Hide(entry.Name, entry.Looks);
+                continue;
+            }
             if (!Frame(entry)) Lingering.RemoveAt(i);
         }
     }
@@ -217,16 +235,27 @@ internal static class BossLooks
         foreach (var boss in BossList.All)
         {
             if (!BossList.IsModBoss(boss) || boss == except || LooksOf(boss) is not { } looks) continue;
-            try
-            {
-                looks.HideMapLook();
-            }
-            catch (Exception e)
-            {
-                Tell(BossList.Name(boss), nameof(IBossPresentation.HideMapLook), e);
-            }
+            Hide(BossList.Name(boss), looks);
         }
     }
+
+    private static void Hide(string name, IBossPresentation looks)
+    {
+        try
+        {
+            looks.HideMapLook();
+        }
+        catch (Exception e)
+        {
+            Tell(name, nameof(IBossPresentation.HideMapLook), e);
+        }
+    }
+
+    /// <summary>
+    /// Back at the main menu: the match's map is gone, and with it every look on it, so the bosses are told to put theirs
+    /// away (#419). A look that waited for that keeps no frames after its match.
+    /// </summary>
+    internal static void LeaveMatch() => HideMapLooks();
 
     /// <summary>The defeat or victory screen opened with this boss on it</summary>
     internal static void Screen(BossType boss, bool elite, bool victory, GameObject screen, Image? icon)

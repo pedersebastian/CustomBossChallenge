@@ -247,6 +247,32 @@ public class BossApiLooksTest : BossApiTest
             AssertEquals(looks.OutOfMatch, 3, "They say the match is over");
             AssertEquals(BossLooks.LingeringCount, 0, "Then it is let go");
 
+            // One that never says it is done is let go after a while, and its look is taken away (#419)
+            var limit = BossLooks.LingerLimit;
+            try
+            {
+                BossLooks.BeginMatch(new BossOptions {Boss = boss});
+                looks.BusyFrames = int.MaxValue;
+                BossLooks.EndMatch();
+                looks.Hidden = 0;
+                BossLooks.Update();
+                AssertEquals(BossLooks.LingeringCount, 1, "A busy boss lingers");
+                BossLooks.LingerLimit = TimeSpan.Zero;
+                BossLooks.Update();
+                AssertEquals(BossLooks.LingeringCount, 0, "Not past the limit");
+                AssertEquals(looks.Hidden, 1, "Its look is taken away then");
+            }
+            finally
+            {
+                BossLooks.LingerLimit = limit;
+                looks.BusyFrames = 0;
+            }
+
+            // Back at the main menu every boss is told to take its look away
+            looks.Hidden = 0;
+            BossLooks.LeaveMatch();
+            AssertEquals(looks.Hidden, 1, "Its look is taken away at the main menu");
+
             // The map: a boss without a look gives the host's effects, and the others' looks are put away first
             looks.Hidden = 0;
             Assert(!BossLooks.ShowMapLook(BossType.Lych, null!, [], "Track"), "A game boss has no mod look");

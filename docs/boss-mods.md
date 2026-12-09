@@ -175,9 +175,9 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
 | `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then. |
 | `OnMatchEnd(BossMatchContext)` | The match is over, or the next one is starting. |
-| `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false. |
-| `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called now and then, so check what is already there. |
-| `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. |
+| `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false, for at most 30 seconds. |
+| `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called about twice a second while your boss is shown, so check what is already there. You don't need to switch the effects back on: CBC does that when a game boss is shown again. |
+| `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. Also called at the main menu, when the map is gone, and when your boss is still busy 30 seconds after its match. |
 | `OnMainMenu()` | The main menu is up, for every added boss. |
 | `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss, with its name and portrait on it already. The context has `Screen` (the screen's object), `Icon` (the boss's picture on it) and `Elite`. |
 
