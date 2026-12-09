@@ -24,7 +24,10 @@ public sealed class BossSetup
     /// <summary>Whether it is played in CHIMPS</summary>
     public bool IsChimps { get; }
 
-    /// <summary>Whether the boss is the setup's boss or the boss of one of its tiers</summary>
+    /// <summary>
+    /// Whether the boss plays one of the tiers, as a tier's boss or as the setup's boss for a tier that follows it or is
+    /// Random. The setup's boss is not counted when every tier has another.
+    /// </summary>
     public bool Uses(BossType boss) => options.Uses(boss);
 
     /// <summary>

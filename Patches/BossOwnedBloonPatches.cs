@@ -31,8 +31,9 @@ internal static class Bloon_Leaked
         InGame.instance.SetHealth(__state + Cushion);
     }
 
-    [HarmonyPostfix]
-    internal static void Postfix(double __state)
+    /// <summary>A finalizer, not a postfix: it runs also when the leak throws, so the cushion never stays (#423)</summary>
+    [HarmonyFinalizer]
+    internal static void Finalizer(double __state)
     {
         if (__state >= 0 && InGame.instance != null) InGame.instance.SetHealth(__state);
     }

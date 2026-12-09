@@ -303,9 +303,11 @@ public sealed record BossOptions
     public bool UsesModBoss =>
         BossList.IsModBoss(Boss) || Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossList.IsModBoss(BossOf(tier).Boss));
 
-    /// <summary>Whether the boss is the setup's boss or the boss of one of the tiers it plays</summary>
-    public bool Uses(BossType boss) =>
-        Boss == boss || Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossOf(tier).Boss == boss);
+    /// <summary>
+    /// Whether the boss plays a tier: as the boss of a tier, or as the setup's boss for a tier that follows it or is
+    /// Random. A setup's boss that every tier replaces plays nothing, and its hooks aren't called (#423).
+    /// </summary>
+    public bool Uses(BossType boss) => Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossOf(tier).Boss == boss);
 
     /// <summary>Whether a tier will get a random boss when the game starts</summary>
     [JsonIgnore]

@@ -43,6 +43,8 @@ internal static class BossBloonManager_Init
         BossDeathPatches.Clear();
         MissedTiers.Reset();
 
+        // The last match ends before anything of the new one starts, so its bosses' OnMatchEnd sees nothing of it (#423)
+        Api.BossHooks.EndMatch(__instance);
         // A restart makes a new simulation but reuses the game model, so this is where every match starts
         if (CustomBossState.IsActive) CustomBossState.OnMatchStart();
         Api.BossHooks.BeginMatch(__instance);

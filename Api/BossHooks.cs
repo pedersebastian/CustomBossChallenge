@@ -74,6 +74,9 @@ internal static class BossHooks
     {
         if (changed?.Pointer == model.Pointer) return;
         changed = model;
+        // A match still going is over before the new one's model is changed, so a boss that sets something up here
+        // and puts it away in OnMatchEnd keeps it (#423)
+        if (active.Length > 0) EndMatch();
 
         var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
         foreach (var boss in BossList.All)

@@ -192,7 +192,8 @@ test covers the lists; the games are Gildebloon's tests, #376).
 ## Behaviour hooks (#370)
 
 A boss runs its own behaviour by overriding hooks on `ModCustomBoss`. All are optional, and called only in a match that has
-the boss in it (the setup's boss, or one of its tiers' bosses). `Api/BossHooks.cs` is the one place that calls them, from the
+the boss in it: the boss of one of its tiers, or the setup's boss for a tier that follows it or is Random. A setup's boss
+that every tier replaces is not in the match (#423). `Api/BossHooks.cs` is the one place that calls them, from the
 game's boss manager patches that were already there: **no boss needs a Harmony patch of its own**, and a match without a mod
 boss costs one empty-list check.
 
@@ -206,7 +207,7 @@ boss costs one empty-list check.
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, **not a defeat**. It doesn't count for the victory. This rule is for mod bosses only; the game's own are as they were. |
 | `OwnedBloonIds` + `OnOwnedBloonLeaked(OwnedBloonContext)` | The ids of the bloons the boss sends in besides its tiers. CBC leaves the host's boss skin off them, and asks the boss when one leaks. Return true when the boss dealt with it (took cash, say): the lives are held up while the game processes the leak and put back, so it can't end the game. (Tested: the lives are put back and the boss is asked; that a real leak costs nothing is Gildebloon's own finding, docs/gildebloon.md.) |
 | `SaveState(BossMatchContext)` | Each time CBC saves the round, for retries and continuing. What it returns comes back as `ResumedState` (below). |
-| `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss, a restart or a retry; before its `OnMatchStart`), or the player is back at the main menu. After a defeat it waits for one of those, and closing the game doesn't call it. |
+| `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss, a restart or a retry; before its `ChangeMatchModel` and `OnMatchStart`), or the player is back at the main menu. After a defeat it waits for one of those, and closing the game doesn't call it. |
 
 - **Changing a match (#401).** `ChangeMatchModel` is called from `OnNewGameModel`, after CBC's own changes, with the
   match's own copy of the game model, and only for the bosses the setup uses. A restart and Retry Last Round keep that

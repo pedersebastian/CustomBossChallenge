@@ -178,7 +178,7 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
 | `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round but the one that wins the game, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters: a longer one isn't saved, the log says so once, and `ResumedState` is null after it. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then; restarting from the checkpoint goes back to the save of the round the tier on the map arrived on. |
-| `OnMatchEnd(BossMatchContext)` | The match is over: called as the next match starts, just before its `OnMatchStart` (also on a restart or a retry), or at the main menu. After a defeat it waits for one of those, and it never comes when the game is closed. |
+| `OnMatchEnd(BossMatchContext)` | The match is over: called as the next match starts, before its `ChangeMatchModel` and `OnMatchStart` (also on a restart or a retry), or at the main menu. After a defeat it waits for one of those, and it never comes when the game is closed. |
 | `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false, for at most 30 seconds. |
 | `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called about twice a second while your boss is shown, so check what is already there. You don't need to switch the effects back on: CBC does that when a game boss is shown again. |
 | `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. Also called at the main menu, when the map is gone, and when your boss is still busy 30 seconds after its match. |
@@ -189,7 +189,8 @@ A match can have several mod bosses, one tier at a time on the map. `OwnBoss`, `
 `Tier` and `Elite` in `OnUpdate`, say whether yours is there. Show a panel of your own only then, so it doesn't cover
 another boss's.
 
-`context.Setup` tells you about the game in every hook from `ChangeMatchModel` to `OnMatchEnd`, and in `OnUpdate` while
+The hooks are called for the bosses that play a tier of the match: a setup's boss that every tier replaces with another
+gets none. `context.Setup` tells you about the game in every hook from `ChangeMatchModel` to `OnMatchEnd`, and in `OnUpdate` while
 `InMatch` is true (it is null after the match); `ShowMapLook` and the end screens have none. It has `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)`
 and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcApi.HostOf(boss)` tell the bosses of a mixed setup apart. Custom
 games are never co-op, and never ranked.
