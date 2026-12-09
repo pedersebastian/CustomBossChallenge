@@ -2,7 +2,7 @@
 
 import { GAME } from "../data/types";
 import type { Challenge } from "@cbc/share-code";
-import { bossOf, effectiveSpawnRounds, entryOf, isMixed, skullPercents, tierSkullPercents, type BossOptions } from "@cbc/share-code";
+import { bossOf, byBossName, effectiveSpawnRounds, entryOf, isMixed, skullPercents, tierSkullPercents, type BossOptions } from "@cbc/share-code";
 import { float } from "@cbc/share-code/dotnet";
 import { clampTiers, extraTierFactor, formatHealth, healthFactor, maxModelHealth, speedFactor, VANILLA_TIERS } from "@cbc/share-code/tiers";
 import { NORMAL, formatTierBosses, parseTierBosses } from "@cbc/share-code/tier-bosses";
@@ -103,7 +103,7 @@ export function tierSkulls(options: BossOptions, tier: number): number[] | null 
 /** The game's model of tier `modelTier` (1-5) of the boss `tier` has, like BossOptions.SourceId */
 export function modelOf(options: BossOptions, modelTier: number, tier: number) {
   const { boss, elite } = bossOf(options, tier);
-  return GAME.bosses[boss]?.[elite ? "elite" : "normal"]?.[modelTier - 1];
+  return byBossName(GAME.bosses, boss)?.[elite ? "elite" : "normal"]?.[modelTier - 1];
 }
 
 /**

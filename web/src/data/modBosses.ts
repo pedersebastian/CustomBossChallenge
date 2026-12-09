@@ -30,10 +30,25 @@ export interface ModBossData {
 
 const files = import.meta.glob<ModBossData>("./modbosses/*.json", { eager: true, import: "default" });
 
-/** Every boss the site has a file for, by name */
-export const MOD_BOSSES: readonly ModBossData[] = Object.values(files).sort((a, b) => a.name.localeCompare(b.name));
+/**
+ * The bosses whose files can be read, registered with the share-code package. A file it refuses (a name no boss can have,
+ * a rating out of range) is left out with a warning, so one bad file doesn't stop the whole site (#424).
+ */
+export function loadModBosses(found: Record<string, ModBossData>): ModBossData[] {
+  const loaded: ModBossData[] = [];
+  for (const [file, boss] of Object.entries(found)) {
+    try {
+      registerModBoss(boss.name, boss.rating);
+      loaded.push(boss);
+    } catch (error) {
+      console.warn(`Left out the mod boss in ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return loaded.sort((a, b) => a.name.localeCompare(b.name));
+}
 
-for (const boss of MOD_BOSSES) registerModBoss(boss.name, boss.rating);
+/** Every boss the site has a file for, by name */
+export const MOD_BOSSES: readonly ModBossData[] = loadModBosses(files);
 
 /** The data of the mod boss with the name, in any case, or undefined */
 export const modBossData = (name: string): ModBossData | undefined =>

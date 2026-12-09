@@ -3,9 +3,9 @@
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { isBossName, modBossRating } from "@cbc/share-code";
-import { MOD_BOSSES, modBossData } from "../src/data/modBosses";
+import { describe, expect, it, vi } from "vitest";
+import { byBossName, isBossName, modBossRating } from "@cbc/share-code";
+import { loadModBosses, MOD_BOSSES, modBossData, type ModBossData } from "../src/data/modBosses";
 import { GAME } from "../src/data/types";
 
 describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
@@ -14,6 +14,33 @@ describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
   for (const name of ["Random", "Default", "default", "ChimpsBoss", "SpikeElite", "Spike2", ""]) {
     it(`refuses "${name}"`, () => expect(isBossName(name)).toBe(false));
   }
+});
+
+describe("byBossName (#424)", () => {
+  const table: Record<string, number> = { Lych: 0.75 };
+  it("finds a boss the table has", () => expect(byBossName(table, "Lych")).toBe(0.75));
+  // Names a mod's boss can have that a plain lookup finds on every object
+  for (const name of ["constructor", "toString", "hasOwnProperty", "valueOf"]) {
+    it(`finds nothing for "${name}"`, () => {
+      expect(isBossName(name)).toBe(true);
+      expect(byBossName(table, name)).toBeUndefined();
+    });
+  }
+});
+
+describe("loadModBosses (#424)", () => {
+  const boss = (name: string): ModBossData => ({ ...MOD_BOSSES[0], name });
+  it("leaves out a file the package refuses, with a warning, and keeps the rest", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const loaded = loadModBosses({ "./modbosses/bad.json": boss("Random"), "./modbosses/good.json": boss("Sunbloon") });
+      expect(loaded.map((entry) => entry.name)).toEqual(["Sunbloon"]);
+      expect(warn).toHaveBeenCalledOnce();
+      expect(String(warn.mock.calls[0][0])).toContain("bad.json");
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });
 
 describe("the mod bosses' data files", () => {

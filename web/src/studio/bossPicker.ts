@@ -8,6 +8,7 @@ import { h } from "../dom";
 import { studioBosses } from "./experimental";
 import { modBossData } from "../data/modBosses";
 import { TIER_LOOK } from "../data/types";
+import { byBossName } from "@cbc/share-code";
 import { icon } from "./icons";
 import { breakable } from "../preview/render";
 import { portrait, setPortrait } from "../preview/portrait";
@@ -17,7 +18,7 @@ import type { StudioSetup } from "./state";
 
 /** The colour of a boss's badge, around its portrait: the first of its tier colours */
 export const bossColour = (boss: string): string =>
-  TIER_LOOK.themes[boss]?.[0] ?? (modBossData(boss)?.colour || TIER_LOOK.defaultTheme[0]);
+  byBossName(TIER_LOOK.themes, boss)?.[0] ?? (modBossData(boss)?.colour || TIER_LOOK.defaultTheme[0]);
 
 export function setUpBossPicker(
   change: (update: (current: StudioSetup) => StudioSetup) => void,
