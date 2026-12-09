@@ -91,6 +91,10 @@ public class TestBossFullGameTest : BossModTest
             AssertNotNull(saved, "Its state is saved with the round");
             AssertEquals(TestBossFull.Resumed, saved, "The retried round gives it back");
             AssertEquals(TestBossFull.FramesAfterMatch, 0, "A retry is no end of its frames");
+            // A version that knows no mod bosses leaves a game with one alone (#418)
+            Assert(System.IO.File.ReadAllText(CustomBossRetries.Store.FilePath)
+                    .Contains($"\"Version\": {Persistence.ContinueStore.ModBossVersion}"),
+                "A game with a mod boss is saved as version 4");
 
             yield return ToMainMenu();
             AssertEquals(DartRange(Game.instance.model), gameRange, "Nor after the match");

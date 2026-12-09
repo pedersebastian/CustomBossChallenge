@@ -68,6 +68,10 @@ public sealed class ContinueStore
     /// <inheritdoc cref="ContinueFormat.Version"/>
     public const int Version = ContinueFormat.Version;
 
+    public const int ModBossVersion = ContinueFormat.ModBossVersion;
+
+    public const int BossEventRoundsVersion = ContinueFormat.BossEventRoundsVersion;
+
     public const int MixedVersion = ContinueFormat.MixedVersion;
 
     public const int SingleBossVersion = ContinueFormat.SingleBossVersion;

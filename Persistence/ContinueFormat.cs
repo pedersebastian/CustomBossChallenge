@@ -36,18 +36,26 @@ public sealed record ContinueFile(int Version, BossOptions Options, string Chall
 public static class ContinueFormat
 {
     /// <summary>
-    /// The newest file version this reads. Games with a different boss per tier are written as version 2 and games
-    /// with Boss Event Rounds as version 3, so older versions of the mod, which would play them with one boss or the
-    /// default rounds, leave them alone; other games stay version 1.
+    /// The newest file version this reads. Games with a different boss per tier are written as version 2, games with
+    /// Boss Event Rounds as version 3 and games with a boss a mod added as version 4, so older versions of the mod, which
+    /// would play them with one boss or the default rounds, or can't read the mod boss's name, leave them alone (#418);
+    /// other games stay version 1.
     /// </summary>
-    public const int Version = 3;
+    public const int Version = ModBossVersion;
+
+    public const int ModBossVersion = 4;
+
+    public const int BossEventRoundsVersion = 3;
 
     public const int MixedVersion = 2;
 
     public const int SingleBossVersion = 1;
 
     public static int VersionFor(BossOptions options) =>
-        options.UsesBossEventRounds ? Version : options.Mixed ? MixedVersion : SingleBossVersion;
+        options.UsesModBoss ? ModBossVersion
+        : options.UsesBossEventRounds ? BossEventRoundsVersion
+        : options.Mixed ? MixedVersion
+        : SingleBossVersion;
 
     private sealed class FileJson
     {
