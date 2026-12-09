@@ -21,8 +21,9 @@ public static class ModBossScreens
     {
         if (CustomBossState.ActiveOptions is not { } options || !CustomBossState.IsActive) return;
         var (boss, elite) = options.BossOf(Math.Max(1, CustomBossState.HighestDefeatedTier));
-        Show(screen.gameObject, screen.bossIcon, boss, elite, true);
-        if (BossList.IsModBoss(boss) && screen.defeatedBossTxt != null) FillName(screen.defeatedBossTxt, BossList.Name(boss));
+        // The name fills the Arabic line before the boss's OnVictoryScreen, so it sees the screen as the player does (#422)
+        Show(screen.gameObject, screen.bossIcon, boss, elite, true,
+            () => { if (screen.defeatedBossTxt != null) FillName(screen.defeatedBossTxt, BossList.Name(boss)); });
     }
 
     /// <summary>The defeat screen shows the boss that was alive, or else the next one</summary>
@@ -35,7 +36,8 @@ public static class ModBossScreens
         Show(screen.gameObject, screen.bossIcon, boss, elite, false);
     }
 
-    private static void Show(GameObject screen, Image? icon, Il2CppAssets.Scripts.Data.Boss.BossType boss, bool elite, bool victory)
+    private static void Show(GameObject screen, Image? icon, Il2CppAssets.Scripts.Data.Boss.BossType boss, bool elite, bool victory,
+        Action? fill = null)
     {
         if (!BossList.IsModBoss(boss)) return;
         try
@@ -46,6 +48,9 @@ public static class ModBossScreens
                 if (text.text == null || text.text.IndexOf(host, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 text.text = ReplaceName(text.text, host, BossList.Name(boss));
             }
+
+            // After the host's name is replaced, so a name that has the host's in it isn't replaced again
+            fill?.Invoke();
 
             if (icon != null) icon.SetSprite(Menus.BossEditorSection.Portrait(boss, elite));
             Api.BossLooks.Screen(boss, elite, victory, screen, icon);
