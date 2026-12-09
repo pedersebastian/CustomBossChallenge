@@ -592,6 +592,13 @@ public class BossApiRegistrationTest : CustomBossTest
             ("a game boss's name", new StubBoss {BossName = "lych"}),
             ("a taken name", new StubBoss {BossName = "ALPHA"}),
             ("a host the game doesn't have", new StubBoss {BossName = "Hosted", Host = (BossType) 77}),
+            // Numbers that would put every setup with it at 1 or 10 stars, and names the models or round sets can't have (#420)
+            ("a difficulty weight that is no number", new StubBoss {BossName = "Unrated", DifficultyWeight = double.NaN}),
+            ("an endless difficulty weight", new StubBoss {BossName = "Endless", DifficultyWeight = double.PositiveInfinity}),
+            ("a skull weight below 0", new StubBoss {BossName = "Skulless", SkullWeight = -0.1}),
+            ("Elite skulls past the limit", new StubBoss {BossName = "Skullful", EliteOwnSkulls = CbcApi.MaxOwnSkulls + 1}),
+            ("spaces around its name", new StubBoss {BossName = " Padded "}),
+            ("the game's round set's name", new StubBoss {BossName = "Default"}),
         };
         foreach (var (what, boss) in broken)
         {

@@ -34,7 +34,7 @@ What matters in the project:
 
 | Member | What it is |
 |---|---|
-| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random`, and not a name another boss has. |
+| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random` or `Default`, without spaces around it, and not a name another boss has. |
 | `Host` | The game boss it is made from, and plays as wherever the game needs one of its own. Bloonarius is the simplest. |
 | `ApiVersion` | Write `=> CbcApi.Version`. See [Versions](#versions). |
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
@@ -62,6 +62,10 @@ The difficulty rating counts a boss by how much harder it is than Bloonarius. Pl
 | Lych | 0.75 | 0.2 | 5 (5) |
 | Phayze | 1 | 0.3 | 3 (5) |
 | A boss that says nothing | 0.5 | 0.15 | 4 (6) |
+
+A boss whose numbers are outside these ranges is not added, and `RegistrationProblem` says which: `DifficultyWeight`
+from 0 to `CbcApi.MaxDifficultyWeight` (2), `SkullWeight` from 0 to `CbcApi.MaxSkullWeight` (1), and skulls from 0 to
+`CbcApi.MaxOwnSkulls` (10).
 
  Random asks `SetupProblem` before
 it draws your boss, so it can be asked often and about setups that are never played: keep it quick and change nothing in it.

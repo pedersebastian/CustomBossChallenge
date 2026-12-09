@@ -87,6 +87,8 @@ public sealed class BossRegistryTests
     [InlineData("spikeelite")]
     [InlineData("Random")]
     [InlineData("random")]
+    [InlineData("Default")]
+    [InlineData("default")]
     [InlineData("AVeryLongNameThatGoesOnAndOnAndOn")]
     public void Names_that_would_break_ids_tokens_or_codes_are_refused(string? name)
     {
@@ -243,6 +245,36 @@ public sealed class CbcApiTests
         Assert.NotNull(CbcApi.Problem(0, null, "2.17.0"));
         Assert.Contains("2.18.0", CbcApi.Problem(CbcApi.Version, "2.18.0", "2.17.0"));
         Assert.NotNull(CbcApi.Problem(CbcApi.Version, "not a version", "2.17.0"));
+    }
+
+    [Fact]
+    public void Versions_compare_without_what_follows_a_dash()
+    {
+        // #420: a lowest version with a suffix was no version, and a running version with one let every boss through
+        Assert.Null(CbcApi.Problem(CbcApi.Version, "2.17.0-beta", "2.17.0"));
+        Assert.Null(CbcApi.Problem(CbcApi.Version, "2.17.0-beta", "2.17.0-beta"));
+        Assert.Null(CbcApi.Problem(CbcApi.Version, "2.17.0", "2.17.0+abc123"));
+        Assert.NotNull(CbcApi.Problem(CbcApi.Version, "2.17.0", "2.16.1-beta"));
+        Assert.NotNull(CbcApi.Problem(CbcApi.Version, "2.18.0-rc1", "2.17.0"));
+    }
+
+    [Fact]
+    public void Rating_numbers_must_be_in_range()
+    {
+        Assert.Null(CbcApi.RatingProblem(0.5, 0.15, 4, 6));
+        Assert.Null(CbcApi.RatingProblem(0, 0, 0, 0));
+        Assert.Null(CbcApi.RatingProblem(CbcApi.MaxDifficultyWeight, CbcApi.MaxSkullWeight, CbcApi.MaxOwnSkulls, CbcApi.MaxOwnSkulls));
+        Assert.Contains("DifficultyWeight", CbcApi.RatingProblem(double.NaN, 0.15, 4, 6));
+        Assert.NotNull(CbcApi.RatingProblem(double.PositiveInfinity, 0.15, 4, 6));
+        Assert.NotNull(CbcApi.RatingProblem(-0.1, 0.15, 4, 6));
+        Assert.NotNull(CbcApi.RatingProblem(CbcApi.MaxDifficultyWeight + 0.1, 0.15, 4, 6));
+        Assert.Contains("SkullWeight", CbcApi.RatingProblem(0.5, double.NaN, 4, 6));
+        Assert.NotNull(CbcApi.RatingProblem(0.5, -0.01, 4, 6));
+        Assert.Contains("OwnSkulls", CbcApi.RatingProblem(0.5, 0.15, -1, 6));
+        Assert.Contains("EliteOwnSkulls", CbcApi.RatingProblem(0.5, 0.15, 4, CbcApi.MaxOwnSkulls + 1));
+        // A boss that says nothing is fine
+        var average = BossRating.Average;
+        Assert.Null(CbcApi.RatingProblem(average.Weight, average.SkullWeight, average.Skulls, average.EliteSkulls));
     }
 
     [Fact]

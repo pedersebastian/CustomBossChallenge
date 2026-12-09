@@ -185,10 +185,15 @@ public sealed class BossRegistry
         if (IsAsciiDigit(name[^1])) return $"the name {name} must not end with a digit, the tier goes there";
         if (name.EndsWith("Elite", StringComparison.OrdinalIgnoreCase)) return $"the name {name} must not end with Elite";
         if (string.Equals(name, TierBossMath.Random, StringComparison.OrdinalIgnoreCase)) return $"{name} is not a name for a boss";
+        // Its round set would be "default", the game's own round set (#420)
+        if (string.Equals(name, DefaultRoundSet, StringComparison.OrdinalIgnoreCase)) return $"{name} is the name of the game's own round set";
         // The name in lower case is the name of the boss's round set, and the CHIMPS events' sets have theirs
         if (BossOptions.IsChimpsEventRoundSet(name.ToLowerInvariant())) return $"{name} is the name of a round set of CBC's own";
         return null;
     }
+
+    /// <summary>The name of the game's own round set, which a boss's round set (its name in lower case) must not take</summary>
+    public const string DefaultRoundSet = "default";
 
     // The mod targets a framework without char.IsAscii...
     private static bool IsAsciiLetter(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z';

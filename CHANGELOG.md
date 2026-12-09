@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#418).
   In a setup that mixes such a boss with its host, the host's map effects come back after the mod boss's tier, and a
   mod boss's look on the map is taken away when you leave the match (#419).
+  A boss mod whose numbers for the difficulty rating are out of range, or whose name has spaces around it or is
+  "Default", is not added, with the reason in the log; a lowest version like "2.17.0-beta" now counts as 2.17.0 (#420).
 - **For mod makers** (#376, #389, #390, #391, #401, #402, #397, #398, #399, #400, #403, #405, #410, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
   on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
   game with the same test tools as this mod. A boss whose models can't be added can't be picked or played, and Random leaves out a boss that says it can't play the setup. A boss can change towers or rules for a match it is in, and several mod bosses in one match keep their bloons apart. The document also says which versions of the API are

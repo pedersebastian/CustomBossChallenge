@@ -78,7 +78,10 @@ internal sealed class BossApi
             source = boss.SourceName;
             name = boss.BossName;
             var problem = CbcApi.Problem(boss.ApiVersion, boss.MinCbcVersion, cbcVersion)
-                          ?? CbcApi.TablesProblem(boss.TierHealth, boss.EliteTierHealth, boss.TierSpeed, boss.EliteTierSpeed);
+                          ?? CbcApi.TablesProblem(boss.TierHealth, boss.EliteTierHealth, boss.TierSpeed, boss.EliteTierSpeed)
+                          ?? CbcApi.RatingProblem(boss.DifficultyWeight, boss.SkullWeight, boss.OwnSkulls, boss.EliteOwnSkulls)
+                          // The registry would trim it, but the models are named with BossName as it is (#420)
+                          ?? (name != name?.Trim() ? $"the name \"{name}\" has spaces around it" : null);
             BossInfo? info = null;
             if (problem == null)
             {
