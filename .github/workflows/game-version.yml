@@ -1,11 +1,14 @@
 # Opens an issue with the update checklist when BTD6 gets a new version or a new Steam build (#272), so a game update
-# is noticed the same day. See "Updating for a new BTD6 version" in CONTRIBUTING.md. A run that fails (a source that
-# doesn't answer) sends the normal Actions e-mail and is caught up by the next day's run.
+# is noticed the same day. See "Updating for a new BTD6 version" in CONTRIBUTING.md. A run that fails (a Steam source
+# that doesn't answer) sends the normal Actions e-mail and is caught up by the next run. An App Store that doesn't
+# answer is only a warning.
 name: Game version
 
 on:
   schedule:
-    - cron: '41 7 * * *'
+    # Every three hours: GitHub starts scheduled runs late, often by many hours, and now and then skips one, so a daily
+    # run could notice an update a day late
+    - cron: '41 */3 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -21,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     # A run takes seconds; each request gives up after 30 s and is tried three times
     timeout-minutes: 10
-    # Only issues can be written. The answers from Steam and steamcmd.net are read as data: only digits from them
-    # reach an issue.
+    # Only issues can be written. The answers from Steam, steamcmd.net and the App Store are read as data: only digits
+    # from them reach an issue.
     permissions:
       contents: read
       issues: write

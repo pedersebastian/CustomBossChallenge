@@ -401,7 +401,7 @@ guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
 - **Mutation tests** are not here: `mutation.yml` runs them weekly and by hand, see above.
 - **Boss events**: `node --test "tools/boss-events/*.test.mjs"`, the tests of the boss events backfill and archiver,
   see below.
-- **Game version**: `node --test "tools/game-version/*.test.mjs"`, the tests of the daily check for a new BTD6 version,
+- **Game version**: `node --test "tools/game-version/*.test.mjs"`, the tests of the check for a new BTD6 version,
   see [Updating for a new BTD6 version](#updating-for-a-new-btd6-version).
 
 The first two are PowerShell scripts that also run locally in Windows PowerShell:
@@ -490,15 +490,21 @@ MelonLoader's assemblies.
 
 ## Updating for a new BTD6 version
 
-`.github/workflows/game-version.yml` runs every day (and by hand) and opens an issue with the label `game-update` when
-the game changes, so an update is noticed the same day:
+`.github/workflows/game-version.yml` runs every three hours (and by hand) and opens an issue with the label
+`game-update` when the game changes, so an update is noticed the same day. GitHub starts scheduled runs late, often by
+hours, and skips one now and then, which is why it runs that often.
 
 - **A new version.** When Steam's news for the game names an update newer than `WorksOnVersion` in
-  `ModHelperData.cs` (Ninja Kiwi posts one for every major update, like "Update 57.0!"), it opens "BTD6 58.0 is out".
-- **A new build.** Hotfixes (57.1, 57.2, ...) get no news post, so it also watches the build id of Steam's public
-  branch (from [steamcmd.net](https://www.steamcmd.net/)). A new build opens "New BTD6 build on Steam (…)": check the
-  version on the title screen, and close the issue if nothing changed. A new build while an update's issue is still
-  open is added to that issue, and a build issue becomes the version's issue when the news post comes a day later.
+  `ModHelperData.cs` (Ninja Kiwi posts one for every major update, like "Update 57.0!"), or the
+  [App Store](https://apps.apple.com/app/id1118115766) has a newer version of the iOS game, it opens "BTD6 58.0 is
+  out". Hotfixes (58.1, 58.2, ...) get no news post, but the App Store has them. Apple rolls an update out country by
+  country, so a few stores are asked and the highest version counts. iOS and Steam usually update within the same day,
+  either one first; Epic has no public source, so check the version on the title screen before you start.
+- **A new build.** It also watches the build id of Steam's public branch (from
+  [steamcmd.net](https://www.steamcmd.net/)). A new build that no version explains yet opens "New BTD6 build on Steam
+  (…)": check the version on the title screen, and close the issue if nothing changed. A new build while an update's
+  issue is still open is added to that issue, and a build issue becomes the version's issue when the news post or the
+  App Store version comes later.
 
 The issues keep what was seen in hidden markers, so a version or build never opens a second issue, also after it was
 closed. The very first run opens and closes one issue for the build that was live then, which later ones are

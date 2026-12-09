@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The BTD6 update check knows hotfixes** (#272, for contributors): besides Steam's news and build, it reads the
+  version of the iOS game from the App Store, so a hotfix like 58.1 opens "BTD6 58.1 is out" and not just a new
+  Steam build. It runs every three hours, since GitHub starts daily runs many hours late.
+
 ## [2.16.1] - 2026-12-07
 
 ### Fixed
