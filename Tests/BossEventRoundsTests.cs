@@ -355,7 +355,7 @@ public class BossEventRoundsContinueTest : ContinueTestBase
         yield return StartCustomGame(options, Challenge(28).Build());
         var rounds = BossEventRoundsGameTest.Rounds(InGame.instance.GetGameModel().roundSet);
         yield return PlayRound();
-        Assert(System.IO.File.ReadAllText(Store.FilePath).Contains($"\"Version\": {ContinueStore.Version}"),
+        Assert(System.IO.File.ReadAllText(Store.FilePath).Contains($"\"Version\": {ContinueStore.BossEventRoundsVersion}"),
             "A game with Boss Event Rounds is saved as version 3");
 
         var game = AssertNotNull(Store.TryLoad(), "Round 29 was not saved")!;

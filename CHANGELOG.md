@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Bosses from other mods** (#363): another mod can now add its own boss to the Boss Creator, next to the game's. Nothing
   changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
-  missing, and plays again when it is back.
+  missing, and plays again when it is back. An unfinished game or a last setup with such a boss is saved in a new file
+  version, so going back to an older version of this mod leaves it alone instead of moving it aside or writing over it
+  (#418).
 - **For mod makers** (#376, #389, #390, #391, #401, #402, #397, #398, #399, #400, #403, #405, #410, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
   on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
   game with the same test tools as this mod. A boss whose models can't be added can't be picked or played, and Random leaves out a boss that says it can't play the setup. A boss can change towers or rules for a match it is in, and several mod bosses in one match keep their bloons apart. The document also says which versions of the API are
