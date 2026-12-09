@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Tests MyBossModGameTest,MyBossModSetupTest   # only these tests
 #   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Game "D:\Games\BloonsTD6"    # the game somewhere else
 #
-# Works in Windows PowerShell 5.1 and PowerShell 7. The exit code is 0 only when tests ran and none failed.
+# Works in Windows PowerShell 5.1 and PowerShell 7. The exit code is 0 only when tests ran and none failed or was skipped.
 param(
     # Test class names to run; all of the mod's without
     [string[]] $Tests = @(),
@@ -27,6 +27,15 @@ function Get-Property([xml] $document, [string] $name) {
 
 $mod = Get-Property $xml "AssemblyName"
 if (-not $mod) { $mod = $project[0].BaseName }
+# Mod Helper knows the mod by both its DLL's name and the name in ModHelperData.cs: when they differ, the tests aren't found
+# or are counted under the other name
+$data = Join-Path $PSScriptRoot "ModHelperData.cs"
+if (Test-Path $data) {
+    $match = [regex]::Match((Get-Content -Raw $data), 'const\s+string\s+Name\s*=\s*"([^"]*)"')
+    if ($match.Success -and $match.Groups[1].Value -ne $mod) {
+        throw "The csproj's AssemblyName is '$mod' but ModHelperData.Name is '$($match.Groups[1].Value)': give them the same name"
+    }
+}
 
 # The build puts the DLL in the folder its BloonsTD6 property names, so the tests have to run there: a folder given here
 # goes to the build too, and without one the build is asked for its own
@@ -54,13 +63,22 @@ $arguments = @("moddingDev", "-batchmode", "--modhelper.offline", "--modhelper.o
 
 $log = Join-Path $Game "MelonLoader\Latest.log"
 $started = Get-Date
-$env:CBC_TESTS = if ($Tests) { $Tests -join "," } else { $null }
+# CBC's own test settings left in this shell from a run of its suite would change what runs (CBC_SUITE leaves tests out):
+# they are cleared for the run and put back after it. CBC_LANGUAGE is kept, as it is how a run in another language is asked for.
+$settings = @("CBC_TESTS", "CBC_SUITE", "CBC_FAST_FORWARD")
+$before = @{}
+foreach ($setting in $settings) {
+    $before[$setting] = [Environment]::GetEnvironmentVariable($setting)
+    [Environment]::SetEnvironmentVariable($setting, $null)
+}
+if ($Tests) { $env:CBC_TESTS = $Tests -join "," }
 try {
     Write-Host "Running the tests of $mod. The game starts without a window; this takes a minute or more."
+    if ($env:CBC_LANGUAGE) { Write-Host "In $($env:CBC_LANGUAGE), as CBC_LANGUAGE says." }
     Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $Game -Wait
 }
 finally {
-    Remove-Item Env:CBC_TESTS -ErrorAction SilentlyContinue
+    foreach ($setting in $settings) { [Environment]::SetEnvironmentVariable($setting, $before[$setting]) }
 }
 
 if (-not (Test-Path $log) -or (Get-Item $log).LastWriteTime -lt $started) { throw "The game wrote no log: $log" }
@@ -68,17 +86,22 @@ $lines = Get-Content $log -Encoding UTF8
 $name = [regex]::Escape($mod)
 # A test left out by -Tests is reported as succeeded too: only those that started count
 $ran = @($lines | Select-String '\[CustomBossChallenge\] (\w+): starting$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+# A test that called Skip is reported as succeeded by Mod Helper, but didn't check what it normally checks
+$skipped = @($lines | Select-String '\[CustomBossChallenge\] (\w+): skipped: ' | ForEach-Object { $_.Matches[0].Groups[1].Value } |
+    Select-Object -Unique)
 $passed = @($lines | Select-String "\] $name-(\w+) succeeded$" | ForEach-Object { $_.Matches[0].Groups[1].Value } |
-    Where-Object { $ran -contains $_ })
+    Where-Object { $ran -contains $_ -and $skipped -notcontains $_ })
 $failed = @($lines | Select-String "\] $name-(\w+) failed$" | ForEach-Object { $_.Matches[0].Groups[1].Value })
 $finished = @($lines | Select-String 'Ran \d+ test\(s\)').Count -gt 0
 
 Write-Host ""
 foreach ($test in $passed) { Write-Host "  passed  $test" }
+foreach ($test in $skipped) { Write-Host "  skipped $test" }
 foreach ($test in $failed) { Write-Host "  FAILED  $test" }
-Write-Host "$($passed.Count) passed, $($failed.Count) failed. The log: $log"
+Write-Host "$($passed.Count) passed, $($skipped.Count) skipped, $($failed.Count) failed. The log: $log"
 
 if (-not $finished) { Write-Host "The run didn't finish: look in the log for why."; exit 1 }
-if ($passed.Count + $failed.Count -eq 0) { Write-Host "No test ran: check the names given with -Tests, and the log."; exit 1 }
+if ($passed.Count + $skipped.Count + $failed.Count -eq 0) { Write-Host "No test ran: check the names given with -Tests, and the log."; exit 1 }
 if ($failed.Count -gt 0) { exit 1 }
+if ($skipped.Count -gt 0) { Write-Host "Skipped tests checked nothing: the log says why."; exit 1 }
 exit 0

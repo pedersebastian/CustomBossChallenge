@@ -45,6 +45,8 @@
     "ExtraTierGameTest": 36,
     "ExtraTierModelTest": 0,
     "FailedSnapshotTest": 14,
+    "FailedTestCleanupATest": 0,
+    "FailedTestCleanupBTest": 0,
     "HarmonyBehaviourTest": 0,
     "KeyboardTest": 32,
     "LanguageLayoutTest": 108,

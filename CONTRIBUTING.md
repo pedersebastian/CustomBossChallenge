@@ -299,14 +299,17 @@ run. A test is skipped when it passes without
 checking what it normally checks (`Skip`), e.g. tests left out by `CBC_SUITE=quick` or `CBC_TESTS`, or `WebDataTest`
 writing its files. `suite` says which kind of run it was: `full`, `quick` or `selected`; a release needs `full`.
 `ContinueAfterCrashTest` needs two starts of the game (`CBC_CRASH_PHASE`, `CBC_CRASH_FOLDER`), so a normal run lists it
-under `onRequest` instead: not passed, but not keeping the run from counting for a release.
+under `onRequest` instead: not passed, but not keeping the run from counting for a release. So are
+`FailedTestCleanupATest` and `FailedTestCleanupBTest`, as the first fails on purpose: with `CBC_FAILURE_CLEANUP=1` and
+`-Tests FailedTestCleanupATest,FailedTestCleanupBTest`, the first fails with a popup open, and the second passes only
+when the failed test's popup and temporary folder are gone (#421).
 
 The test boss's mod (`TestBoss/`) has its own tests and its own receipt, `TestResults/ingame-testboss.json`, because Mod
 Helper runs one mod's tests per game start. `Run-InGameTests.ps1` starts the game for each (`-Mod` picks which), and
 `Check-Release.ps1` checks both receipts. How a boss mod tests itself is in `docs/boss-api.md` (#375).
 
 Tests never touch the player's own files: `CustomBossTest` (on `Api/Testing/BossModTest`) gives every test temporary stores for the unfinished
-game, the last setup and the saved setups, and puts the player's back afterwards.
+game, the last setup and the saved setups, and puts the player's back afterwards, also when the test fails.
 
 Some failures can't be made to happen on purpose, so the mod has test hooks for them: `CustomBossChallenge.FailNextUpdate`
 (a frame update that throws) and `CustomBossRetries.FailNextSnapshot` (a round whose map save can't be written). They
