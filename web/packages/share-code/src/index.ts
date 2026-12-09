@@ -40,7 +40,7 @@ export * from "./options";
 
 // The bosses other mods add (#363, #374): what the difficulty rating knows of them
 export { registerModBoss, registeredModBosses, canonicalBossName, modBossRating, type ModBossRating } from "./modBosses";
-export { isBossName, MAX_NAME_LENGTH } from "./bossName";
+export { isBossName, byBossName, MAX_NAME_LENGTH } from "./bossName";
 
 // The official boss events of the Past Events list (#146, #213), mapped onto setups like the mod does
 export * from "./pastEvents";

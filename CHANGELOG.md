@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged.
+- The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged. A boss named like "constructor" is rated like any boss the site doesn't know, not with one star, and a mod boss's file the site can't read is left out instead of stopping the whole site (#424).
 - The in-game test of a skipped tier keeps hitting until the boss is beaten, and says what was on the map when its match is lost (for contributors).
 
 ## [2.16.1] - 2026-12-07

@@ -3,6 +3,13 @@
 
 import { netTrim, toLowerAscii } from "./math/dotnet";
 
+/**
+ * The value a table has for a boss, or undefined: only the table's own entries count, as a boss a mod adds can have a
+ * name like "constructor" or "toString", which a plain lookup finds on every object (#424)
+ */
+export const byBossName = <T>(table: Readonly<Record<string, T>>, name: string): T | undefined =>
+  Object.hasOwn(table, name) ? table[name] : undefined;
+
 /** The longest name a boss can have (BossRegistry.MaxNameLength) */
 export const MAX_NAME_LENGTH = 32;
 

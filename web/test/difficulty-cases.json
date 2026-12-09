@@ -76,6 +76,7 @@
     {"name":"Advanced Mode: a Random Elite tier","facts":{"Options":{"TierBosses":",RandomElite"}},"points":0.4667,"stars":1},
     {"name":"Advanced Mode: a tier's own speed and health","facts":{"Options":{"TierBosses":",,,,Lych@200/300"}},"points":1.1117,"stars":2},
     {"name":"Advanced Mode: a tier's own skulls","facts":{"Options":{"TierBosses":"Lych#0,Lych#0,Lych#0,Lych#0,Lych#0"}},"points":1.25,"stars":2},
+    {"name":"Mod bosses named constructor and toString, which every object has a property of (#424)","facts":{"Options":{"Boss":"constructor","Tiers":2,"TierBosses":"constructor,toString","SkullMode":"EvenlySpaced","SkullCount":8}},"points":0.35,"stars":1},
     {"name":"Everything at once","facts":{"Mode":"Clicks","Difficulty":"Hard","Lives":1,"Cash":300,"MaxTowers":3,"MaxParagons":0,"NoSelling":true,"AllFortified":true,"BossHealth":3,"Options":{"Boss":"Phayze","Elite":true,"Tiers":10,"HealthPerTier":200,"SpeedPerTier":50,"BossEventRounds":true,"SpawnRounds":"20, 25, 30, 35, 40, 45, 50, 55, 60, 65","SkullMode":"EvenlySpaced","SkullCount":0},"MapDifficulty":"Expert"},"points":27.7782,"stars":10}
   ]
 }

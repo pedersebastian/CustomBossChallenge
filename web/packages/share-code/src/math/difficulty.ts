@@ -6,6 +6,7 @@
 // five Bloonarius tiers on Medium score about 0. Twice the boss's health and speed, or twice the bloons' health, adds
 // about 1 point, and so does a rule that takes a big tool away. STAR_STEPS turns the points into stars.
 
+import { byBossName } from "../bossName";
 import { modBossRating } from "../modBosses";
 import { bossOf, CHIMPS_MODE, chimpsEventRoundSet, effectiveSpawnRounds, entryOf, tierSkullPercents, usesBossEventRounds } from "../options";
 import { clampTiers, extraTierFactor, FIRST_SPAWN_ROUND, healthFactor, ROUNDS_BETWEEN_TIERS, speedFactor, VANILLA_TIERS } from "./tiers";
@@ -113,7 +114,7 @@ export function bossPoints(facts: SetupFacts): number {
       Math.max(facts.bossSpeed, 0.01);
     const random = entry.boss === "Random";
     const { boss, elite } = bossOf(options, tier);
-    const bossWeight = random ? RANDOM_BOSS_WEIGHT : (BOSS_WEIGHTS[boss] ?? modBossRating(boss)?.weight ?? RANDOM_BOSS_WEIGHT);
+    const bossWeight = random ? RANDOM_BOSS_WEIGHT : (byBossName(BOSS_WEIGHTS, boss) ?? modBossRating(boss)?.weight ?? RANDOM_BOSS_WEIGHT);
     const isElite = random ? entry.elite : elite;
     sum += tier * (log(strength) + bossWeight + (isElite ? ELITE_WEIGHT : 0));
     weights += tier;
@@ -140,11 +141,11 @@ export function roundPoints(facts: SetupFacts): number {
       const entry = entryOf(options, tier);
       const { boss, elite } = bossOf(options, tier);
       const rating = modBossRating(boss);
-      const own = OWN_SKULLS[boss] ?? (rating === undefined ? undefined : { normal: rating.skulls, elite: rating.eliteSkulls });
+      const own = byBossName(OWN_SKULLS, boss) ?? (rating === undefined ? undefined : { normal: rating.skulls, elite: rating.eliteSkulls });
       skulls +=
         entry.boss === "Random" || own === undefined
           ? skullPoints(percents.length, randomOwnSkulls(entry.boss === "Random" ? entry.elite : elite), RANDOM_SKULL_WEIGHT)
-          : skullPoints(percents.length, elite ? own.elite : own.normal, SKULL_WEIGHTS[boss] ?? rating?.skullWeight ?? RANDOM_SKULL_WEIGHT);
+          : skullPoints(percents.length, elite ? own.elite : own.normal, byBossName(SKULL_WEIGHTS, boss) ?? rating?.skullWeight ?? RANDOM_SKULL_WEIGHT);
     }
   }
 
