@@ -34,7 +34,7 @@ What matters in the project:
 
 | Member | What it is |
 |---|---|
-| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random` or `Default`, without spaces around it, and not a name another boss has. |
+| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random`, `Default`, `ChimpsBoss` or `ChimpsBloonarius` in any case (the last three are round sets' names, and your round set is your name in lower case), without spaces around it, and not a name another boss has. |
 | `Host` | The game boss it is made from, and plays as wherever the game needs one of its own. Bloonarius is the simplest. |
 | `ApiVersion` | Write `=> CbcApi.Version`. See [Versions](#versions). |
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
@@ -67,8 +67,8 @@ A boss whose numbers are outside these ranges is not added, and `RegistrationPro
 from 0 to `CbcApi.MaxDifficultyWeight` (2), `SkullWeight` from 0 to `CbcApi.MaxSkullWeight` (1), and skulls from 0 to
 `CbcApi.MaxOwnSkulls` (10).
 
- Random asks `SetupProblem` before
-it draws your boss, so it can be asked often and about setups that are never played: keep it quick and change nothing in it.
+`SetupProblem` is asked often, also about setups that are never played: Random asks it before it draws your boss. Keep
+it quick and change nothing in it.
 
 `RoundSetJson` is first asked when the boss is added, before the main menu, and again whenever the rounds are needed.
 Read it from your embedded file each time (see [Pictures, assets and texts](#pictures-assets-and-texts)); don't give
@@ -177,8 +177,8 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
-| `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then. |
-| `OnMatchEnd(BossMatchContext)` | The match is over, or the next one is starting. |
+| `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round but the one that wins the game, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters: a longer one isn't saved, the log says so once, and `ResumedState` is null after it. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then; restarting from the checkpoint goes back to the save of the round the tier on the map arrived on. |
+| `OnMatchEnd(BossMatchContext)` | The match is over: called as the next match starts, just before its `OnMatchStart` (also on a restart or a retry), or at the main menu. After a defeat it waits for one of those, and it never comes when the game is closed. |
 | `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false, for at most 30 seconds. |
 | `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called about twice a second while your boss is shown, so check what is already there. You don't need to switch the effects back on: CBC does that when a game boss is shown again. |
 | `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. Also called at the main menu, when the map is gone, and when your boss is still busy 30 seconds after its match. |
@@ -189,39 +189,42 @@ A match can have several mod bosses, one tier at a time on the map. `OwnBoss`, `
 `Tier` and `Elite` in `OnUpdate`, say whether yours is there. Show a panel of your own only then, so it doesn't cover
 another boss's.
 
-`context.Setup` tells you about the game in every hook: `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)`
+`context.Setup` tells you about the game in every hook from `ChangeMatchModel` to `OnMatchEnd`, and in `OnUpdate` while
+`InMatch` is true (it is null after the match); `ShowMapLook` and the end screens have none. It has `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)`
 and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcApi.HostOf(boss)` tell the bosses of a mixed setup apart. Custom
 games are never co-op, and never ranked.
 
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
 the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
-starts). `OnMatchEnd` comes last, also when the player restarts, retries or leaves. Set the environment variable
+starts). `OnMatchEnd` ends it as the next match starts, before that match's `OnMatchStart` (also when the player
+restarts or retries), or at the main menu; never when the game is closed, so don't keep anything for it. Set the environment variable
 `CBC_TRACE_HOOKS=1` and the log says when each hook of each boss is first called in a match.
 
 ## Pictures, assets and texts
 
 **Load bundles, meshes and textures in `OnMainMenu`, never in a match: loading one during a match crashes the game.**
-Keep what you loaded. Reading the text of an embedded file is safe at any time.
+Keep what you loaded. Reading the text of an embedded file is safe at any time, and `RoundSetJson` must read it itself, as
+it is asked for before the main menu.
 
 A file of your own is built into the DLL with a line in the `.csproj` (pictures and `Localization/` files need none), and
 is found by the project's `RootNamespace` and the file's name:
 
 ```xml
 <ItemGroup>
-    <EmbeddedResource Include="data.txt" />
+    <EmbeddedResource Include="rounds.json" />
 </ItemGroup>
 ```
 
 ```csharp
-private string data = "";
+public override string? RoundSetJson => ReadFile("MyBossMod.rounds.json");
 
-public override void OnMainMenu()
+private static string? ReadFile(string name)
 {
-    using var stream = GetType().Assembly.GetManifestResourceStream("MyBossMod.data.txt");
-    if (stream == null) return;
+    using var stream = typeof(MyBoss).Assembly.GetManifestResourceStream(name);
+    if (stream == null) return null;
     using var reader = new System.IO.StreamReader(stream);
-    data = reader.ReadToEnd();
+    return reader.ReadToEnd();
 }
 ```
 

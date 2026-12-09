@@ -206,7 +206,7 @@ boss costs one empty-list check.
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, **not a defeat**. It doesn't count for the victory. This rule is for mod bosses only; the game's own are as they were. |
 | `OwnedBloonIds` + `OnOwnedBloonLeaked(OwnedBloonContext)` | The ids of the bloons the boss sends in besides its tiers. CBC leaves the host's boss skin off them, and asks the boss when one leaks. Return true when the boss dealt with it (took cash, say): the lives are held up while the game processes the leak and put back, so it can't end the game. (Tested: the lives are put back and the boss is asked; that a real leak costs nothing is Gildebloon's own finding, docs/gildebloon.md.) |
 | `SaveState(BossMatchContext)` | Each time CBC saves the round, for retries and continuing. What it returns comes back as `ResumedState` (below). |
-| `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss), or the player is back at the main menu. |
+| `OnMatchEnd(BossMatchContext)` | The match is over: the next one is starting (also a match without the boss, a restart or a retry; before its `OnMatchStart`), or the player is back at the main menu. After a defeat it waits for one of those, and closing the game doesn't call it. |
 
 - **Changing a match (#401).** `ChangeMatchModel` is called from `OnNewGameModel`, after CBC's own changes, with the
   match's own copy of the game model, and only for the bosses the setup uses. A restart and Retry Last Round keep that
@@ -215,7 +215,9 @@ boss costs one empty-list check.
 - **What a boss remembers (retries and continued games).** The game's map save has the bloons and towers, not a boss
   mod's own fields. `SaveState` gives CBC a short string (at most `CbcApi.MaxBossStateLength` characters) which is kept
   with the round, also in `Continue.json`; after Retry Last Round, Retry From Checkpoint or Continue it is
-  `BossMatchContext.ResumedState` in `OnMatchStart`, which is null in a new or restarted match. The boss reads it after
+  `BossMatchContext.ResumedState` in `OnMatchStart`, which is null in a new or restarted match. Retry Last Round and
+  Continue take the last round saved, Retry From Checkpoint the round the tier on the map arrived on. The round that wins
+  the game isn't saved, and a longer string isn't either: the log says so once, and `ResumedState` is null after it. The boss reads it after
   forgetting the last match. Save amounts, not frame numbers or bloon ids, and ignore what can't be read.
 - **One context object per hook**, not separate parameters, so a later version can add a field without changing the
   signature a compiled boss mod overrides. New virtual members are binary compatible, so adding hooks doesn't change
@@ -437,7 +439,8 @@ the API grew.
 - **What the move needed made public:** `BossScreen` (the map's root, the Ambient Map Effects setting, the place under the
   game's lives and cash), `CbcApi.BossSkinMutator` (like `BossScreen.LeftHudPath` a property and not a `const`: the game controls the
   value, so a boss mod must read it from the installed CBC), and for tests `FullSuiteOnlyAttribute`,
-  `TestUtils`, `ScreenshotTour.Capture` and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
+  `TestUtils` and `ScreenshotTour.Capture` (both in `CustomBossChallenge.Tests`, outside the API: nothing promises to keep
+  them) and, on `BossModTest`, `LoseAndOpenDefeatScreen`, `MakeStrong`,
   `PlaceStrongTower` and `FrameTicks`.
 - **The experimental flag and the *Include Gildebloon* setting are gone**, so an installed boss mod's boss is offered. CBC has
   no per-boss *Include* setting (decided by the owner): removing the mod is how a boss is turned off.
@@ -451,7 +454,8 @@ A review of the API from an outside author's side (2026-12-09): a throwaway boss
 [boss-mods.md](boss-mods.md) alone, with a minion, a per-frame behaviour, a saved state, a setup check and a text, and its
 problems were fixed before the API is released. As nothing was released yet, the API version stayed 1.
 
-- **Every hook's context has `Setup`** (it was only on the match and model contexts, while boss-mods.md promised it in all).
+- **Every hook's context has `Setup`** (it was only on the match and model contexts, while boss-mods.md promised it in all),
+  from `ChangeMatchModel` to `OnMatchEnd`; `OnUpdate`'s is null outside a match, and the map look and end screens have none.
   The contexts' members all have documentation now.
 - **Nothing in the API's documentation points out of it.** `CbcApi.MaxRandomWeight`, `CbcApi.NameProblem`, `CbcApi.NameOf`,
   `CbcApi.HostOf` and `CbcApi.IsModBoss` replace what was only in `Config` (a mixed setup's `BossOf(tier)` could not be named), and the
