@@ -55,5 +55,8 @@ internal interface IBossDefinition : IBossHooks, IBossPresentation
     /// <summary>Told its value when it is added</summary>
     void SetRegistered(BossType boss);
 
+    /// <summary>Told why it was not added</summary>
+    void SetRefused(string problem) { }
+
     int AddToGameModel(GameModel gameModel);
 }

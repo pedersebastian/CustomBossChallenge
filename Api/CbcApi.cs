@@ -1,4 +1,5 @@
 using System.Linq;
+using Il2CppAssets.Scripts.Data.Boss;
 
 namespace CustomBossChallenge.Api;
 
@@ -59,6 +60,25 @@ public static class CbcApi
 
     /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
     public static int Tiers => 5;
+
+    /// <summary>The highest <c>RandomWeight</c> a boss can have; a higher one counts as this</summary>
+    public static int MaxRandomWeight => Config.BossRegistry.MaxRandomWeight;
+
+    /// <summary>
+    /// What is wrong with a name for a boss, or null when a boss can have it: letters and digits, starting with a letter,
+    /// at most 32 long, not ending with a digit or with "Elite", and not "Random" or the name of one of CBC's round sets.
+    /// Whether another boss has the name already is not checked here.
+    /// </summary>
+    public static string? NameProblem(string? name) => Config.BossRegistry.NameProblem(name);
+
+    /// <summary>
+    /// The name of a boss, the game's or a mod's, as setups and share codes store it: what a boss mod needs to tell the
+    /// bosses of a mixed setup apart (<see cref="BossSetup.BossOf"/>).
+    /// </summary>
+    public static string NameOf(BossType boss) => Config.BossRegistry.Default.Name(boss);
+
+    /// <summary>Whether the boss is one a mod added, rather than one of the game's.</summary>
+    public static bool IsModBoss(BossType boss) => Config.BossRegistry.Default.IsMod(boss);
 
     /// <summary>
     /// What is wrong with a boss's health and speed tables, or null: each has a number for each of the five tiers, health

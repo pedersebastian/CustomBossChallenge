@@ -45,7 +45,33 @@ public sealed class TestBossFull : ModCustomBoss
 
     public static bool LookShown => look != null && look.activeSelf;
 
-    public static void Forget() => Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = 0;
+    /// <summary>The most tiers it plays: more is a setup it refuses</summary>
+    public const int MaxTiers = 9;
+
+    /// <summary>The tiers of it that spawned in this match, which it saves with each round and gets back after a retry</summary>
+    public static int Spawned { get; private set; }
+
+    /// <summary>What the last match start gave back, or null</summary>
+    public static string? Resumed { get; private set; }
+
+    public static void Forget()
+    {
+        Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = 0;
+        Resumed = null;
+    }
+
+    public override string? SetupProblem(BossSetup setup) =>
+        setup.Tiers > MaxTiers ? $"{BossName} plays at most {MaxTiers} tiers" : null;
+
+    public override void OnMatchStart(BossMatchContext context)
+    {
+        Resumed = context.ResumedState;
+        Spawned = int.TryParse(context.ResumedState, out var spawned) ? spawned : 0;
+    }
+
+    public override void OnSpawn(BossTierContext context) => Spawned++;
+
+    public override string? SaveState(BossMatchContext context) => Spawned.ToString();
 
     public override string BossName => "TestBossFull";
 

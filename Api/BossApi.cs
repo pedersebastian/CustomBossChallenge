@@ -96,7 +96,9 @@ internal sealed class BossApi
 
             if (info == null)
             {
+                problem ??= "it couldn't be added";
                 ModHelper.Warning<CustomBossChallenge>($"The boss {name} of {source} is not added: {problem}");
+                Refuse(boss, problem);
                 return false;
             }
 
@@ -108,7 +110,21 @@ internal sealed class BossApi
         catch (Exception e)
         {
             ModHelper.Warning<CustomBossChallenge>($"The boss {name} of {source} is not added: {e}");
+            Refuse(boss, e.Message);
             return false;
+        }
+    }
+
+    /// <summary>Tells a boss that wasn't added why, for <see cref="ModCustomBoss.RegistrationProblem"/></summary>
+    private static void Refuse(IBossDefinition boss, string problem)
+    {
+        try
+        {
+            boss.SetRefused(problem);
+        }
+        catch (Exception)
+        {
+            // A boss that throws everywhere is told nothing
         }
     }
 

@@ -45,9 +45,14 @@ public sealed class BossMatchContext
 /// <summary>One simulation frame of a match that has this boss in it, whether or not it is the boss on the map now</summary>
 public sealed class BossTickContext
 {
+    /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
 
+    /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The setup the match is played with</summary>
+    public BossSetup Setup { get; internal set; } = null!;
 
     /// <summary>The simulation frame, counted from the start of the match</summary>
     public long Frame { get; internal set; }
@@ -88,10 +93,16 @@ public sealed class BossTickContext
 /// <summary>A tier of the boss: it spawned, was beaten, or leaked with health left</summary>
 public sealed class BossTierContext
 {
+    /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
 
+    /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager? Manager { get; internal set; }
 
+    /// <summary>The setup the match is played with</summary>
+    public BossSetup Setup { get; internal set; } = null!;
+
+    /// <summary>The tier, counted from 1; tiers above 5 are stronger copies of tier 5</summary>
     public int Tier { get; internal set; }
 
     /// <summary>Whether the tier is the Elite boss</summary>
@@ -104,7 +115,12 @@ public sealed class BossTierContext
 /// <summary>A bloon the boss owns (<see cref="ModCustomBoss.OwnedBloonIds"/>) that leaked</summary>
 public sealed class OwnedBloonContext
 {
+    /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
 
+    /// <summary>The setup the match is played with</summary>
+    public BossSetup Setup { get; internal set; } = null!;
+
+    /// <summary>The bloon that leaked; <c>Bloon.bloonModel.id</c> is one of <see cref="ModCustomBoss.OwnedBloonIds"/></summary>
     public Bloon Bloon { get; internal set; } = null!;
 }

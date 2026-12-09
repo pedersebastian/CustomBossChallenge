@@ -22,6 +22,8 @@
     </ItemGroup>
 
     <Import Project="..\btd6.targets" />
+    <!-- The XML only tells of the boss API: tools/ApiDocs.targets -->
+    <Import Project="tools/ApiDocs.targets" />
 
     <!-- Claude Code's worktrees are whole copies of the repository, Unity project included: never part of the build -->
     <ItemGroup>

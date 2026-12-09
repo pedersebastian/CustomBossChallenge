@@ -61,6 +61,7 @@ public abstract class BossModTest : ModTest
         System.Environment.SetEnvironmentVariable(BossApiTest.SwitchVariable, null);
         CustomBossChallenge.FailNextUpdate = null;
         Visuals.RankedHud.ShowRankedStatsOverride = null;
+        HookTrace.Reset();
 
         // Fast forward plays faster in tests than for players, so games that are played through take less time
         TestSpeed.Start(TestSuite.FastForward);
@@ -105,13 +106,141 @@ public abstract class BossModTest : ModTest
     /// <summary>
     /// Starts the custom boss game <paramref name="setup"/> describes on the Tutorial map and waits for it to load: what the Boss
     /// Creator's Play does, with the model the Boss Challenge screen makes. <paramref name="change"/> changes that model
-    /// first (cash, lives, the bloons' speed).
+    /// first (cash, lives, the starting round, the bloons' speed). Like Play, it refuses a setup with a problem
+    /// (<see cref="SetupProblemOf"/>): the test fails with it, unless <see cref="BossTestSetup.IgnoreProblem"/> is set.
     /// </summary>
     protected IEnumerator StartBossGame(BossTestSetup setup, Action<Il2CppAssets.Scripts.Models.ServerEvents.DailyChallengeModel>? change = null)
     {
+        if (!setup.IgnoreProblem && SetupProblemOf(setup) is { } problem) Fail($"Play would refuse the setup: {problem}");
+
         var dcm = TestUtils.BaseDcm();
+        if (setup.Mode is { } mode) dcm.mode = mode;
         change?.Invoke(dcm);
         yield return LoadIntoGame(Creator.BossGameLauncher.BuildInGameData(dcm, setup.Options));
+    }
+
+    /// <summary>
+    /// What stops the setup from being played, as the player would be told, or null: a boss that isn't available, or what a
+    /// boss's <see cref="ModCustomBoss.SetupProblem"/> says. The same check as the Boss Creator's Play.
+    /// </summary>
+    protected static string? SetupProblemOf(BossTestSetup setup) => BossApi.ProblemOf(setup.Options, setup.Mode);
+
+    /// <summary>The match's boss tier on the map, or null between tiers and outside a match</summary>
+    protected static Il2CppAssets.Scripts.Simulation.Bloons.Bloon? BossOnMap =>
+        InGame.instance?.bridge?.Simulation?.map?.spawner?.bossBloonManager?.CurrentBoss;
+
+    /// <summary>The tier of <see cref="BossOnMap"/>, or 0</summary>
+    protected static int TierOnMap =>
+        BossOnMap != null ? InGame.instance.bridge.Simulation.map.spawner.bossBloonManager.CurrentBossTier : 0;
+
+    /// <summary>Starts the next round, unless one is on already</summary>
+    protected static void StartRound()
+    {
+        var bridge = InGame.instance.bridge;
+        if (!bridge.AreRoundsActive()) bridge.StartRound();
+    }
+
+    /// <summary>
+    /// Plays rounds at fast forward until <paramref name="tier"/> of the boss is on the map. Start the game near its round to
+    /// keep the test short: <c>StartBossGame(setup, dcm =&gt; dcm.startRules.round = 39)</c> with the tier on round 40.
+    /// </summary>
+    protected IEnumerator WaitForTier(int tier, float seconds = 90)
+    {
+        var bridge = InGame.instance.bridge;
+        bridge.SetFastForward(true);
+        var start = Time.realtimeSinceStartup;
+        while (TierOnMap < tier)
+        {
+            if (bridge.Simulation.GameOver) Fail($"The game was lost before tier {tier} arrived");
+            if (Time.realtimeSinceStartup - start > seconds) Fail($"Tier {tier} didn't arrive in {seconds}s");
+            StartRound();
+            yield return null;
+        }
+    }
+
+    /// <summary>
+    /// Places a dart monkey that pops everything (<see cref="PlaceStrongTower"/>) and plays at fast forward until the game
+    /// is won. The test fails when it is lost or takes longer than <paramref name="seconds"/>.
+    /// </summary>
+    protected IEnumerator PlayToVictory(float seconds = 300)
+    {
+        var bridge = InGame.instance.bridge;
+        PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
+        bridge.SetFastForward(true);
+        var start = Time.realtimeSinceStartup;
+        while (!bridge.Simulation.gameWon)
+        {
+            if (bridge.Simulation.GameOver) Fail($"Lost on round {bridge.GetCurrentRound() + 1}");
+            if (Time.realtimeSinceStartup - start > seconds) Fail($"No victory after {seconds}s, on tier {TierOnMap}");
+            StartRound();
+            yield return null;
+        }
+        Log($"won on round {bridge.GetCurrentRound() + 1}");
+    }
+
+    /// <summary>
+    /// What <see cref="ModCustomBoss.SaveState"/> gave for the last round CBC saved, as it is in the file a retry or a
+    /// continued game reads, or null when that round has none
+    /// </summary>
+    protected static string? SavedBossState(ModCustomBoss boss) =>
+        CustomBossRetries.Store.TryLoad()?.Latest.Snapshot.BossStates?.GetValueOrDefault(boss.BossName);
+
+    /// <summary>
+    /// Loses the match (<see cref="LoseAndOpenDefeatScreen"/>) and clicks Retry Last Round on the defeat screen, then waits
+    /// for the round to be played again: the boss gets <see cref="BossMatchContext.ResumedState"/> back in
+    /// <see cref="ModCustomBoss.OnMatchStart"/>. <paramref name="onDefeatScreen"/> runs before the click, when
+    /// <see cref="SavedBossState"/> is what the retry gives back: rounds go on after the retry and save again.
+    /// </summary>
+    protected IEnumerator RetryLastRound(Action? onDefeatScreen = null)
+    {
+        InGame.instance.SetHealth(1);
+        Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen? screen = null;
+        yield return LoseAndOpenDefeatScreen(found => screen = found);
+        onDefeatScreen?.Invoke();
+        screen!.retryButton.onClick.Invoke();
+        yield return WaitForPlaying("The match after Retry Last Round", 30);
+    }
+
+    /// <summary>
+    /// Goes to the main menu and continues the custom game CBC saved, as the Boss Creator's Continue does: the boss gets the
+    /// last saved round's <see cref="BossMatchContext.ResumedState"/> back
+    /// </summary>
+    protected IEnumerator ContinueSavedGame()
+    {
+        var game = CustomBossRetries.Store.TryLoad();
+        if (game == null) Fail("CBC has no game saved to continue: play a round of a custom game first");
+        yield return ToMainMenu();
+        CustomBossState.Clear();
+        Creator.BossGameLauncher.Continue(game!);
+        yield return WaitForPlaying("The continued game", 60);
+    }
+
+    private IEnumerator WaitForPlaying(string what, float seconds)
+    {
+        // The old match is still there for a moment after the click
+        yield return new WaitForSecondsRealtime(1);
+        yield return WaitFor(() => InGame.instance?.bridge?.Simulation is {GameOver: false} &&
+                                   UnityEngine.Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen>() == null,
+            what, seconds);
+        yield return new WaitForSecondsRealtime(1);
+    }
+
+    /// <summary>
+    /// How many times CBC called the hook of the boss in this test, e.g. <c>HookCalls(boss, nameof(boss.OnSpawn))</c>. Every
+    /// hook and presentation call counts, the per-frame ones too. Set <c>CBC_TRACE_HOOKS=1</c> to have the log say when each
+    /// is first called in a match.
+    /// </summary>
+    protected static int HookCalls(ModCustomBoss boss, string hook) => HookTrace.CountOf(boss.BossName, hook);
+
+    /// <summary>
+    /// Saves a picture of the screen as <c>&lt;name&gt;.png</c> in the folder <c>CBC_SCREENSHOTS</c> names, and does nothing
+    /// without it. Headless runs (no window) can't take pictures: run the game windowed to have them.
+    /// </summary>
+    protected static IEnumerator Screenshot(string name)
+    {
+        var folder = System.Environment.GetEnvironmentVariable(ScreenshotTour.EnvironmentVariable);
+        if (string.IsNullOrWhiteSpace(folder)) yield break;
+        yield return ScreenshotTour.Capture(folder, name);
     }
 
     private IEnumerator SavedMapsUnchanged(string before)

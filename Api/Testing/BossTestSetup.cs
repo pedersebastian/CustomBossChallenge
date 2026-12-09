@@ -1,8 +1,14 @@
 using System.Collections.Generic;
+using System.Linq;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
 
 namespace CustomBossChallenge.Api.Testing;
+
+/// <summary>The boss of one tier of a <see cref="BossTestSetup"/> with a boss per tier</summary>
+/// <param name="Boss">The boss, the game's or a mod's (<see cref="ModCustomBoss.Boss"/>)</param>
+/// <param name="Elite">Whether the tier is its Elite</param>
+public readonly record struct BossTestTier(BossType Boss, bool Elite = false);
 
 /// <summary>The custom game a test of a boss mod plays, for <see cref="BossModTest.StartBossGame"/></summary>
 public sealed class BossTestSetup
@@ -12,6 +18,7 @@ public sealed class BossTestSetup
     /// <summary>The boss of every tier: <see cref="ModCustomBoss.Boss"/></summary>
     public BossType Boss { get; }
 
+    /// <summary>Whether the tiers are the Elite boss</summary>
     public bool Elite { get; init; }
 
     /// <summary>How many boss tiers, 1 to 10</summary>
@@ -26,9 +33,29 @@ public sealed class BossTestSetup
     /// </summary>
     public bool BossEventRounds { get; init; }
 
+    /// <summary>Whether the match is played in CHIMPS (<see cref="BossSetup.IsChimps"/>)</summary>
+    public bool Chimps { get; init; }
+
+    /// <summary>
+    /// The boss of each tier, from tier 1, for a setup with several bosses; null, the default, for <see cref="Boss"/> on
+    /// every tier. Tiers past the end of the list have <see cref="Boss"/>.
+    /// </summary>
+    public IReadOnlyList<BossTestTier>? TierBosses { get; init; }
+
+    /// <summary>
+    /// Whether the test means to start a setup the boss refuses (<see cref="ModCustomBoss.SetupProblem"/>). Without it,
+    /// <see cref="BossModTest.StartBossGame"/> fails the test with the problem, as the Boss Creator's Play would refuse it.
+    /// </summary>
+    public bool IgnoreProblem { get; init; }
+
+    internal string? Mode => Chimps ? BossOptions.ChimpsMode : null;
+
     internal BossOptions Options => new BossOptions
     {
         Boss = Boss, Elite = Elite, Tiers = Tiers, BossEventRounds = BossEventRounds,
-        SpawnRounds = SpawnRounds == null ? null : string.Join(",", SpawnRounds)
+        SpawnRounds = SpawnRounds == null ? null : string.Join(",", SpawnRounds),
+        TierBosses = TierBosses == null
+            ? null
+            : string.Join(",", TierBosses.Select(tier => BossList.Name(tier.Boss) + (tier.Elite ? "Elite" : "")))
     }.Sanitized();
 }

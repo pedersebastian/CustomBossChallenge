@@ -10,6 +10,7 @@ namespace CustomBossChallenge.Api;
 /// <summary>One frame of the game's update, for a boss that has a match or has something left to put away</summary>
 public sealed class BossFrameContext
 {
+    /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
 
     /// <summary>Whether a match with this boss in it is on. False for the frames after it, while the boss still says it is busy.</summary>
@@ -31,6 +32,7 @@ public sealed class BossFrameContext
 /// <summary>The map the boss's look goes on</summary>
 public sealed class BossMapContext
 {
+    /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
 
     /// <summary>The map's root</summary>
@@ -46,10 +48,13 @@ public sealed class BossMapContext
 /// <summary>The game's defeat or victory screen, which shows this boss</summary>
 public sealed class BossScreenContext
 {
+    /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
 
+    /// <summary>Whether the screen shows the boss's Elite</summary>
     public bool Elite { get; internal set; }
 
+    /// <summary>The screen's object, to find or add what the boss wants on it</summary>
     public GameObject Screen { get; internal set; } = null!;
 
     /// <summary>The boss's picture on the screen, which CBC has already given the boss's portrait</summary>

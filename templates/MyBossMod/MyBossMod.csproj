@@ -16,6 +16,8 @@
         <ModHelperMSBuildTasks>false</ModHelperMSBuildTasks>
         <GenerateModResources>false</GenerateModResources>
         <GenerateActionsWorkflow>false</GenerateActionsWorkflow>
+        <!-- Mod Helper's btd6.targets names a game DLL the reference check can't read: a warning on every build, and harmless -->
+        <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3106</MSBuildWarningsAsMessages>
         <!-- The DLLs of the mods this one is built against, found in the game's Mods folder -->
         <Dependencies>CustomBossChallenge</Dependencies>
     </PropertyGroup>

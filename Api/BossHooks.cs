@@ -81,6 +81,7 @@ internal static class BossHooks
             if (!BossList.IsModBoss(boss) || !options.Uses(boss) || HooksOf(boss) is not { } hooks) continue;
             try
             {
+                HookTrace.Count(BossList.Name(boss), nameof(IBossHooks.ChangeMatchModel));
                 hooks.ChangeMatchModel(new BossModelContext {Boss = boss, GameModel = model, Setup = setup});
             }
             catch (Exception e)
@@ -105,6 +106,7 @@ internal static class BossHooks
 
         // The bosses' per-frame visuals (#372) follow the same bosses
         BossLooks.BeginMatch(options);
+        HookTrace.NewMatch();
 
         var found = new List<Entry>();
         foreach (var boss in BossList.All)
@@ -133,6 +135,7 @@ internal static class BossHooks
         {
             entry.Match.Manager = manager;
             entry.Match.Setup = setup;
+            entry.Tick.Setup = entry.Tier.Setup = entry.OwnedLeak.Setup = setup;
             entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
@@ -239,7 +242,7 @@ internal static class BossHooks
             context.Bloon = boss;
             context.Tier = tier;
             context.Elite = parsed.Elite;
-            Call(entry, hook, () => call(entry.Hooks, context));
+            Call(entry, hook, () => call(entry.Hooks, context), tier);
         }
     }
 
@@ -268,8 +271,9 @@ internal static class BossHooks
         return handled;
     }
 
-    private static bool Call(Entry entry, string hook, Action call)
+    private static bool Call(Entry entry, string hook, Action call, int tier = 0)
     {
+        HookTrace.Count(entry.Name, hook, tier);
         try
         {
             call();
