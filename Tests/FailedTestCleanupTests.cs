@@ -9,7 +9,7 @@ namespace CustomBossChallenge.Tests;
 /// <c>CBC_TESTS=FailedTestCleanupATest,FailedTestCleanupBTest</c>, the first fails on purpose with a popup open and the second
 /// checks that the stores, the temporary folder and the popup are gone. A normal run doesn't run them: one fails on purpose.
 /// </summary>
-public class FailedTestCleanupATest : BossModTest
+public class FailedTestCleanupATest : CustomBossTest
 {
     public const string SwitchVariable = "CBC_FAILURE_CLEANUP";
 
@@ -34,7 +34,7 @@ public class FailedTestCleanupATest : BossModTest
 }
 
 /// <summary>Checks what <see cref="FailedTestCleanupATest"/> left, run right after it</summary>
-public class FailedTestCleanupBTest : BossModTest
+public class FailedTestCleanupBTest : CustomBossTest
 {
     protected override IEnumerator Run()
     {
