@@ -462,6 +462,19 @@ public class BossModelHookTest : BossHooksTest
         AssertEquals(Hooks.ChangedModels.Count, changes, "A match without the boss doesn't call it");
         AssertEquals(DartRange(InGame.instance.GetGameModel()), gameRange, "And has nothing of the last match's change");
         yield return ToMainMenu();
+
+        // The setup's boss with every tier another boss plays no tier, so it isn't in the match (#423)
+        var replaced = new BossOptions {Boss = TestBoss, Tiers = 2, SpawnRounds = "41,42", TierBosses = "Bloonarius,Lych"}.Sanitized();
+        Assert(!replaced.Uses(TestBoss), "A setup whose tiers all have other bosses doesn't use its own");
+        Assert(new BossOptions {Boss = TestBoss, Tiers = 2, TierBosses = "Bloonarius,Random"}.Sanitized().Uses(TestBoss),
+            "A Random tier may draw the setup's boss");
+        starts = Hooks.MatchStarts;
+        changes = Hooks.ChangedModels.Count;
+        yield return LoadIntoGame(BossGameLauncher.BuildInGameData(WeakDcm(), replaced));
+        AssertEquals(Hooks.ChangedModels.Count, changes, "Its model hook isn't called");
+        AssertEquals(Hooks.MatchStarts, starts, "Nor its match start");
+        AssertEquals(BossHooks.ActiveBosses.Count, 0, "No mod boss is in the match");
+        yield return ToMainMenu();
     }
 }
 
