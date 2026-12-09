@@ -40,14 +40,30 @@ What matters in the project:
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
 | `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
 
-A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why.
+A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why. So does the boss's
+`RegistrationProblem`, which the template's test shows when the boss isn't added. `CbcApi.NameProblem(name)` checks a name.
 
 `BossName` is not Mod Helper's `Name` (which is your class's name) or `DisplayName`: CBC uses only `BossName`.
 
 Other things a boss can say, all optional: `IsAvailable` (whether it can be picked now), `RandomWeight` (how often Random
 picks it, 0 to 10, 1 as default), `DifficultyWeight`, `SkullWeight`, `OwnSkulls` and `EliteOwnSkulls` (for the
 difficulty rating), `RoundSetJson` (its own rounds, in the game's round set JSON) and `SetupProblem` (why a setup can't
-be played, as text for the player). Random asks `SetupProblem` before
+be played, as text for the player).
+
+The difficulty rating counts a boss by how much harder it is than Bloonarius. Place yours among the game's bosses:
+
+| Boss | `DifficultyWeight` | `SkullWeight` | `OwnSkulls` (Elite) |
+|---|---|---|---|
+| Bloonarius | 0 | 0.05 | 3 (7) |
+| Vortex | 0.25 | 0.15 | 3 (7) |
+| Dreadbloon | 0.5 | 0.2 | 3 (7) |
+| Diamondback | 0.5 | 0.1 | 5 (7) |
+| Blastapopoulos | 0.5 | 0.15 | 4 (7) |
+| Lych | 0.75 | 0.2 | 5 (5) |
+| Phayze | 1 | 0.3 | 3 (5) |
+| A boss that says nothing | 0.5 | 0.15 | 4 (6) |
+
+ Random asks `SetupProblem` before
 it draws your boss, so it can be asked often and about setups that are never played: keep it quick and change nothing in it.
 
 `RoundSetJson` is first asked when the boss is added, before the main menu, and again whenever the rounds are needed.
@@ -59,12 +75,17 @@ something you only load later, because a round set that can't be read leaves the
 The examples below need these, besides what the template has:
 
 ```cs
+using BTD_Mod_Helper;                        // ModHelper.Msg, for your own log lines
 using BTD_Mod_Helper.Api;                    // ModContent
-using BTD_Mod_Helper.Extensions;             // DoesBloonExist, SpawnBloons, AddCash, Localize
+using BTD_Mod_Helper.Extensions;             // DoesBloonExist, SpawnBloons, AddCash, Localize, GetBloons
+using CustomBossChallenge.Api;               // ModCustomBoss, CbcApi, CbcText and the hooks' contexts
+using Il2CppAssets.Scripts.Data.Boss;        // BossType
 using Il2CppAssets.Scripts.Models;           // GameModel
 using Il2CppAssets.Scripts.Models.Bloons;    // BloonModel
-using Il2CppAssets.Scripts.Unity.UI_New.InGame;
+using Il2CppAssets.Scripts.Unity.UI_New.InGame; // InGame
 ```
+
+The tests also need `using CustomBossChallenge.Api.Testing;` (`BossModTest`, `BossTestSetup`).
 
 ## Your own models
 
@@ -130,9 +151,11 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
 - When one leaks, `OnOwnedBloonLeaked` is called. Return true when you dealt with it: the player then loses no lives.
 - `OwnedBloonIds` is read once, when the match starts. List every id the boss may ever send in.
 - An owned id takes every bloon that has it, the rounds' too: never list a game bloon, and start your ids with your boss's
-  name. With All Camo, All Regrow or All Fortified your boss models' spawn behaviours send the variant (such as
-  `MyBossMinionFortified`) if your mod added it, so list that too.
-- Start the ids with your boss's name, so no other mod has the same one.
+  name, so no other mod has the same one. With All Camo, All Regrow or All Fortified your boss models' spawn behaviours
+  send the variant (such as `MyBossMinionFortified`) if your mod added it, so list that too.
+- A model's id is in three fields the game reads in different places (`id`, `name` and `_name`): set all three, as above.
+- `SpawnBloons(id, count, spacing)` sends `count` bloons from the start of the track, `spacing` simulation frames apart
+  (60 frames a second).
 
 ## Hooks
 
@@ -150,20 +173,27 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
-| `SaveState(BossMatchContext)` | CBC saves the round. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. |
+| `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then. |
 | `OnMatchEnd(BossMatchContext)` | The match is over, or the next one is starting. |
 | `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false. |
 | `ShowMapLook(BossMapContext)` | Put your look on the map and switch off `context.Effects`, then return true. Called now and then, so check what is already there. |
 | `HideMapLook()` | Take your look away. Called for every boss that isn't the one the map shows, **also in matches without your boss**, so it must be safe when there is nothing to remove. |
 | `OnMainMenu()` | The main menu is up, for every added boss. |
-| `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss. |
+| `OnDefeatScreen`, `OnVictoryScreen` | The end screen shows your boss, with its name and portrait on it already. The context has `Screen` (the screen's object), `Icon` (the boss's picture on it) and `Elite`. |
 
 A match can have several mod bosses, one tier at a time on the map. `OwnBoss`, `Tier` and `Elite` in `OnTick`, and
 `Tier` and `Elite` in `OnUpdate`, say whether yours is there. Show a panel of your own only then, so it doesn't cover
 another boss's.
 
-`context.Setup` tells you about the game: `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)` and
-`IsRandom(tier)`. Custom games are never co-op, and never ranked.
+`context.Setup` tells you about the game in every hook: `Tiers`, `IsChimps`, `Uses(boss)`, `BossOf(tier)`, `IsElite(tier)`
+and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcApi.HostOf(boss)` tell the bosses of a mixed setup apart. Custom
+games are never co-op, and never ranked.
+
+**The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
+the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
+when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
+starts). `OnMatchEnd` comes last, also when the player restarts, retries or leaves. Set the environment variable
+`CBC_TRACE_HOOKS=1` and the log says when each hook of each boss is first called in a match.
 
 ## Pictures, assets and texts
 
@@ -198,18 +228,55 @@ its host's picture. `HudIconSprite()` does the same for the small icon on the bo
 public override string? PortraitSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
 ```
 
-Your texts are Mod Helper localization keys of your own mod, with your own `Localization/<Language>.json` files. Pass a
-text through `CbcText.Shape` before it goes on screen, or Arabic comes out backwards:
+Your texts are Mod Helper localization keys of your own mod. `ModContent.Localize<ModMain>(key, english)` registers the
+English text and returns the full key, which is your mod's name, a dash and the key (`MyBossMod-MyBossWarning`); the
+string extension `.Localize()` then gives the text in the player's language. Pass it through `CbcText.Shape` before it goes
+on screen, or Arabic comes out backwards:
 
 ```csharp
-var warning = CbcText.Shape(ModContent.Localize<ModMain>("MyBossWarning", "The boss is angry").Localize());
+private static readonly string Warning = ModContent.Localize<ModMain>("MyBossWarning", "The boss is angry");
+
+var shown = CbcText.Shape(Warning.Localize());
 ```
+
+The other languages go in `Localization/<Language>.json` (for example `Norwegian.json`, `Arabic.json`), with the full key:
+
+```json
+{
+  "MyBossMod-MyBossWarning": "Bossen er sint"
+}
+```
+
+The English text in the code is the one used when no file has the key, so `Localization/English.json` is optional; the
+template has one to copy from for the other languages. If you keep it, keep it the same as the code.
 
 ## Testing in the game
 
 A test extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
-main menu, never touches the player's saved files, and has helpers such as `StartBossGame`, `ToMainMenu` and `WaitFor`.
-To play your own rounds (`RoundSetJson`) in a test, set `BossEventRounds = true` on its `BossTestSetup`.
+main menu and never touches the player's saved files. What it has:
+
+| Helper | What it does |
+|---|---|
+| `StartBossGame(setup, change)` | Starts a custom game with the boss and waits for it. `change` changes the challenge first (cash, the bloons' health). A setup Play would refuse fails the test, unless `IgnoreProblem` is set. |
+| `SetupProblemOf(setup)` | What Play would say about the setup, from your `SetupProblem` too, or null. |
+| `StartRound()`, `WaitForTier(tier)` | Start the next round; play rounds at fast forward until that tier is on the map. |
+| `BossOnMap`, `TierOnMap` | The boss on the map and its tier. |
+| `PlayToVictory()` | Places a tower that pops everything and plays until the game is won. |
+| `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. |
+| `HookCalls(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test. |
+| `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. |
+
+`BossTestSetup` says what is played: `Tiers`, `Elite`, `SpawnRounds`, `BossEventRounds` (your `RoundSetJson`), `Chimps`,
+`TierBosses` for a different boss per tier, and `FirstRound` and `Lives`. A test that waits for a tier starts next to it
+with lives to spare, as the game has no towers: `new BossTestSetup(boss.Boss) {SpawnRounds = [40], FirstRound = 39,
+Lives = 5000}`.
+
+Mod Helper's extensions on `InGame.instance` (`using BTD_Mod_Helper.Extensions;`) do the rest of what a test needs:
+`GetBloons()`, `SpawnBloons(id, count, spacing)`, `GetCash()`, `AddCash(amount)`, `GetHealth()` and `SetHealth(lives)`.
+
+`CBC_LANGUAGE=Norwegian` (any of the game's languages, by its English name) runs every test in that language and back:
+set it in the same PowerShell before `Run-Tests.ps1`. Your `Localization/<Language>.json` texts are then the ones shown. The template's
+[`MyBossModSetupTest`](../templates/MyBossMod/Tests/MyBossModSetupTest.cs) uses most of them.
 
 Close the game and run the template's [`Run-Tests.ps1`](../templates/MyBossMod/Run-Tests.ps1) in your mod's folder:
 
@@ -222,6 +289,10 @@ The exit code is 0 only when tests ran and none failed. `-Tests <class names>` r
 where the game is when the `btd6.targets` above the mod's folder doesn't. The script reads the mod's name and
 `<Dependencies>` from the `.csproj`, so there is nothing to change in it, and only those mods are loaded. The log also says
 that no receipt was written, which you can ignore.
+
+A Debug build copies your DLL, tests and all, to the game's `Mods` folder, and it stays there: the game you play next has
+it. Build Release (`dotnet build -c Release`) before playing, or remove the DLL. The build may warn about
+`Il2CppFacepunch.Steamworks.Win64.dll` (MSB3106): that comes from Mod Helper's `btd6.targets` and does no harm.
 
 ## What you can rely on
 

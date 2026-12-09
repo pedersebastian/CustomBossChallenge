@@ -444,3 +444,28 @@ the API grew.
 - **The website's data file stays here** (`web/src/data/modbosses/gildebloon.json`); the mod's `GildebloonWebDataTest`
   writes it with `CBC_WEB_DATA`.
 
+
+## Usability review before 2.17.0
+
+A review of the API from an outside author's side (2026-12-09): a throwaway boss mod was made from the template and
+[boss-mods.md](boss-mods.md) alone, with a minion, a per-frame behaviour, a saved state, a setup check and a text, and its
+problems were fixed before the API is released. As nothing was released yet, the API version stayed 1.
+
+- **Every hook's context has `Setup`** (it was only on the match and model contexts, while boss-mods.md promised it in all).
+  The contexts' members all have documentation now.
+- **Nothing in the API's documentation points out of it.** `CbcApi.MaxRandomWeight`, `CbcApi.NameProblem`, `CbcApi.NameOf`,
+  `CbcApi.HostOf` and `CbcApi.IsModBoss` replace what was only in `Config` (a mixed setup's `BossOf(tier)` could not be named), and the
+  rating's scale is written out with the game's bosses' numbers.
+- **`ModCustomBoss.RegistrationProblem`** says why a boss wasn't added, so a test can show it instead of "see the log".
+- **The released `CustomBossChallenge.xml` has only the API.** `tools/Filter-ApiDocs.fsx` keeps the public and protected
+  members of `Api` and `Api.Testing`, read from the DLL's metadata; `tools/ApiDocs.targets` runs it on Release builds and
+  `build.yml` checks the file. Debug builds keep everything.
+- **`Api.Testing` grew what a boss mod's tests had to take from CBC's insides:** `StartBossGame` refuses a setup Play would
+  refuse (`SetupProblemOf`, `BossTestSetup.IgnoreProblem`); `Chimps` and `TierBosses` on `BossTestSetup`; `StartRound`,
+  `WaitForTier`, `BossOnMap`, `TierOnMap` and `PlayToVictory`; `RetryLastRound`, `ContinueSavedGame` and `SavedBossState`
+  for `SaveState`; `HookCalls` and `Screenshot`. `CBC_TRACE_HOOKS=1` logs each hook's first call in a match (`HookTrace`).
+- **Docs and template:** the full `using` lines, the difficulty table, the order of the hooks, localization keys with the
+  mod's name in front (`MyBossMod-Key` in `Localization/<Language>.json`), `SpawnBloons`' spacing, the Debug DLL that stays
+  in `Mods`, and the template's `Localization/English.json`, `SetupProblem` and `MyBossModSetupTest`.
+- **Left for the release:** Gildebloon's `MinCbcVersion` stays empty until CBC's own version is 2.17.0; set now, the build
+  of this branch (2.16.1) would refuse it.

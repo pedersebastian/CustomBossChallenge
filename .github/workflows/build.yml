@@ -149,6 +149,15 @@ jobs:
       - name: Build
         run: dotnet build -c Release -p:BloonsTD6="../$BLOONSTD6" "$PROJECT_NAME/$PROJECT_NAME.csproj"
 
+      # The released XML tells only of the boss API (tools/ApiDocs.targets): never of Config or the mod's insides
+      - name: Check the API documentation
+        run: |
+          xml="$PROJECT_NAME/bin/Release/$XML_NAME"
+          grep -q 'name="T:CustomBossChallenge.Api.ModCustomBoss"' "$xml" || { echo "::error::$XML_NAME has no ModCustomBoss"; exit 1; }
+          if grep -o 'name="[A-Z]:[^"]*"' "$xml" | grep -v 'name="[A-Z]:CustomBossChallenge\.Api\.'; then
+            echo "::error::$XML_NAME documents more than the boss API"; exit 1
+          fi
+
       - name: Say what the mod was built with
         id: built_with
         env:

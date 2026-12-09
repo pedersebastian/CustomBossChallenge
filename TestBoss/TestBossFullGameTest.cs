@@ -32,7 +32,11 @@ public class TestBossFullGameTest : BossModTest
             TestBossFull.Forget();
             var gameRange = DartRange(Game.instance.model);
 
+            // Play refuses a setup the boss says it can't play, and so does the tests' start
+            var tooMany = new BossTestSetup(boss.Boss) {Tiers = TestBossFull.MaxTiers + 1};
+            AssertEquals(SetupProblemOf(tooMany), $"{boss.BossName} plays at most {TestBossFull.MaxTiers} tiers", "The boss's own problem");
             var setup = new BossTestSetup(boss.Boss) {Tiers = 1, SpawnRounds = [40], BossEventRounds = true};
+            AssertEquals(SetupProblemOf(setup), null, "No problem with one tier");
             yield return StartBossGame(setup, dcm =>
             {
                 dcm.startRules.round = 39;
@@ -73,12 +77,20 @@ public class TestBossFullGameTest : BossModTest
             yield return new UnityEngine.WaitForSecondsRealtime(1);
             AssertEquals(InGame.instance.GetHealth(), lives, "Leaks the boss dealt with cost no lives");
 
-            bridge.StartRound();
-            var manager = bridge.Simulation.map.spawner.bossBloonManager;
-            yield return WaitFor(() => manager.CurrentBoss != null, "The boss arriving", 90);
-            Assert(manager.CurrentBoss!.bloonModel.id == boss.ModelId(false, 1), "Its tier 1 is on the map");
+            yield return WaitForTier(1);
+            Assert(BossOnMap!.bloonModel.id == boss.ModelId(false, 1), "Its tier 1 is on the map");
             Assert(TestBossFull.FramesInMatch > 0, "It had frames in the match");
             AssertEquals(TestBossFull.FramesAfterMatch, 0, "None after it, while it goes on");
+            AssertEquals(HookCalls(boss, nameof(boss.OnSpawn)), 1, "The hooks are counted");
+            Assert(HookCalls(boss, nameof(boss.OnUpdate)) >= TestBossFull.FramesInMatch, "Every frame too");
+            AssertEquals(TestBossFull.Spawned, 1, "Its tier spawned once");
+
+            // What it saves comes back after Retry Last Round
+            string? saved = null;
+            yield return RetryLastRound(() => saved = SavedBossState(boss));
+            AssertNotNull(saved, "Its state is saved with the round");
+            AssertEquals(TestBossFull.Resumed, saved, "The retried round gives it back");
+            AssertEquals(TestBossFull.FramesAfterMatch, 0, "A retry is no end of its frames");
 
             yield return ToMainMenu();
             AssertEquals(DartRange(Game.instance.model), gameRange, "Nor after the match");

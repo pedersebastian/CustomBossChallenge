@@ -14,7 +14,7 @@ public class MyBossModGameTest : BossModTest
     protected override IEnumerator Run()
     {
         var boss = ModContent.GetInstance<MyBoss>();
-        Assert(boss.IsRegistered, "Custom Boss Challenge added the boss (the log says why when it didn't)");
+        Assert(boss.IsRegistered, boss.RegistrationProblem ?? "Custom Boss Challenge added the boss");
 
         yield return StartBossGame(new BossTestSetup(boss.Boss) {Tiers = 1});
 

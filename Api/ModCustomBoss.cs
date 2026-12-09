@@ -21,7 +21,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 {
     /// <summary>
     /// The boss's name, used in saves, share codes and the website, so it can never change once the boss is out. Letters
-    /// and digits, starting with a letter, and not ending with a digit or with "Elite" (<see cref="BossRegistry.NameProblem"/>).
+    /// and digits, starting with a letter, at most 32 long, and not ending with a digit or with "Elite"
+    /// (<see cref="CbcApi.NameProblem"/> checks one). Not Mod Helper's <c>Name</c> or <c>DisplayName</c>: CBC uses only this.
     /// </summary>
     public abstract string BossName { get; }
 
@@ -66,15 +67,22 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// </summary>
     public virtual bool IsAvailable => true;
 
-    /// <summary>How much harder it is than Bloonarius, in the difficulty rating's points (0 to about 1)</summary>
+    /// <summary>
+    /// How much harder it is than Bloonarius, in the difficulty rating's points. The game's bosses: Bloonarius 0, Vortex
+    /// 0.25, Dreadbloon, Blastapopoulos and Diamondback 0.5, Lych 0.75, Phayze 1. The default, 0.5, is an average boss.
+    /// </summary>
     public virtual double DifficultyWeight => BossRating.Average.Weight;
 
-    /// <summary>What each skull more than its own adds to the difficulty rating</summary>
+    /// <summary>
+    /// What each skull more than its own adds to the difficulty rating: from 0.05 (Bloonarius) to 0.3 (Phayze), 0.15 by
+    /// default
+    /// </summary>
     public virtual double SkullWeight => BossRating.Average.SkullWeight;
 
-    /// <summary>How many skulls it has, and its Elite has, for the difficulty rating</summary>
+    /// <summary>How many skulls its tiers have in the game (the game's bosses 3 to 5, 4 by default), for the difficulty rating</summary>
     public virtual int OwnSkulls => BossRating.Average.Skulls;
 
+    /// <summary>How many skulls its Elite tiers have (the game's bosses 5 to 7, 6 by default), for the difficulty rating</summary>
     public virtual int EliteOwnSkulls => BossRating.Average.EliteSkulls;
 
     // ---- Rounds, problems and Random (#371) ----
@@ -103,7 +111,7 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     /// <summary>
     /// How often Random picks this boss for a game or a tier, next to the game's bosses at 1. 0 keeps the boss out of
-    /// Random; the most is <see cref="BossRegistry.MaxRandomWeight"/>. The pickers still list the boss once.
+    /// Random; the most is <see cref="CbcApi.MaxRandomWeight"/> (10). The pickers still list the boss once.
     /// </summary>
     public virtual int RandomWeight => 1;
 
@@ -163,7 +171,7 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// bloons and towers, not what a boss mod keeps in its own fields. Asked each time CBC saves the round; the answer
     /// comes back as <see cref="BossMatchContext.ResumedState"/> in <see cref="OnMatchStart"/>. Keep it short (at most
     /// <see cref="CbcApi.MaxBossStateLength"/> characters, a longer one is not saved) and readable by later versions of
-    /// the boss mod. Null, as here, saves nothing.
+    /// the boss mod. Null, the default, saves nothing.
     /// </summary>
     public virtual string? SaveState(BossMatchContext context) => null;
 
@@ -277,6 +285,11 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// <summary>Whether the boss was added: its name and tables were fine, and no other boss had the name</summary>
     public bool IsRegistered => registered != null;
 
+    /// <summary>
+    /// Why the boss was not added, as the log says it, or null: while it is added, and before CBC has looked at it
+    /// </summary>
+    public string? RegistrationProblem { get; private set; }
+
     private BossType? registered;
 
     /// <summary>
@@ -309,7 +322,13 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// </summary>
     public static float[]? SkullsOf(BloonModel model) => SkullModifier.GetSkulls(model);
 
-    void IBossDefinition.SetRegistered(BossType boss) => registered = boss;
+    void IBossDefinition.SetRegistered(BossType boss)
+    {
+        registered = boss;
+        RegistrationProblem = null;
+    }
+
+    void IBossDefinition.SetRefused(string problem) => RegistrationProblem = problem;
 
     string IBossDefinition.SourceName => mod?.Info?.Name ?? GetType().Assembly.GetName().Name ?? "another mod";
 

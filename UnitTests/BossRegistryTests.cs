@@ -204,6 +204,30 @@ public sealed class BossRegistryTests
 public sealed class CbcApiTests
 {
     [Fact]
+    public void Names_and_weights_are_the_registrys()
+    {
+        Assert.Equal(BossRegistry.MaxRandomWeight, CbcApi.MaxRandomWeight);
+        foreach (var name in new[] {"MyBoss", "Mk2Boss", "", "2Fast", "Boss3", "BossElite", "Random", "chimpsboss", new string('a', 33)})
+        {
+            Assert.Equal(BossRegistry.NameProblem(name), CbcApi.NameProblem(name));
+        }
+
+        Assert.Null(CbcApi.NameProblem("MyBoss"));
+        Assert.NotNull(CbcApi.NameProblem("Boss3"));
+    }
+
+    [Fact]
+    public void A_boss_is_named_and_told_apart_from_the_games()
+    {
+        Assert.Equal("Lych", CbcApi.NameOf(BossType.Lych));
+        Assert.False(CbcApi.IsModBoss(BossType.Lych));
+        Assert.Equal(StandInBoss.Name, CbcApi.NameOf(StandInBoss.Boss));
+        Assert.True(CbcApi.IsModBoss(StandInBoss.Boss));
+        Assert.Equal(BossType.Bloonarius, CbcApi.HostOf(StandInBoss.Boss));
+        Assert.Equal(BossType.Lych, CbcApi.HostOf(BossType.Lych));
+    }
+
+    [Fact]
     public void A_boss_for_the_same_or_an_older_api_is_fine()
     {
         Assert.Null(CbcApi.Problem(CbcApi.Version, null, "2.17.0"));

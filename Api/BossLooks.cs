@@ -113,6 +113,7 @@ internal static class BossLooks
         if (entry.Failures.Stopped) return false;
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
         var busy = false;
+        HookTrace.Count(entry.Name, nameof(IBossPresentation.OnUpdate), entry.Frame.Tier);
         try
         {
             busy = entry.Looks.OnUpdate(entry.Frame);
@@ -139,6 +140,7 @@ internal static class BossLooks
         foreach (var boss in BossList.All)
         {
             if (!BossList.IsModBoss(boss) || LooksOf(boss) is not { } looks) continue;
+            HookTrace.Count(BossList.Name(boss), nameof(IBossPresentation.OnMainMenu));
             try
             {
                 looks.OnMainMenu();
@@ -192,6 +194,7 @@ internal static class BossLooks
         MapContext.Map = map;
         MapContext.Effects = effects;
         MapContext.TrackSuffix = trackSuffix;
+        HookTrace.Count(BossList.Name(boss), nameof(IBossPresentation.ShowMapLook));
         try
         {
             return looks.ShowMapLook(MapContext);
@@ -234,6 +237,7 @@ internal static class BossLooks
         ScreenContext.Screen = screen;
         ScreenContext.Icon = icon;
         var hook = victory ? nameof(IBossPresentation.OnVictoryScreen) : nameof(IBossPresentation.OnDefeatScreen);
+        HookTrace.Count(BossList.Name(boss), hook);
         try
         {
             if (victory) looks.OnVictoryScreen(ScreenContext);

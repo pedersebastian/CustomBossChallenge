@@ -42,6 +42,11 @@ internal sealed class CountingHooks : IBossHooks
     public int MatchEnds;
     public int OwnedLeaks;
     public bool HandleOwnedLeaks;
+
+    /// <summary>Whether every tick, tier and owned leak context had the match's setup, which uses the boss</summary>
+    public bool SetupEverywhere = true;
+
+    private void SawSetup(BossSetup? setup, BossType boss) => SetupEverywhere &= setup != null && setup.Uses(boss);
     public HashSet<string> Throwing { get; } = [];
     public HashSet<string> Owns { get; } = [];
 
@@ -95,6 +100,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnTick(BossTickContext context)
     {
         Ticks++;
+        SawSetup(context.Setup, context.Boss);
         if (context.OwnBoss != null)
         {
             TicksWithBoss++;
@@ -111,6 +117,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnSpawn(BossTierContext context)
     {
         SpawnTiers.Add(context.Tier);
+        SawSetup(context.Setup, context.Boss);
         SpawnElite.Add(context.Elite);
         SpawnIds.Add(context.Bloon.bloonModel.id);
         SpawnBossTypes.Add(InGame.instance.bridge.Simulation.model.bossBloonType);
@@ -122,6 +129,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnTierDefeated(BossTierContext context)
     {
         DefeatedTiers.Add(context.Tier);
+        SawSetup(context.Setup, context.Boss);
         Enter(nameof(OnTierDefeated));
     }
 
@@ -134,6 +142,7 @@ internal sealed class CountingHooks : IBossHooks
     public bool OnOwnedBloonLeaked(OwnedBloonContext context)
     {
         OwnedLeaks++;
+        SawSetup(context.Setup, context.Boss);
         Enter(nameof(OnOwnedBloonLeaked));
         return HandleOwnedLeaks;
     }
@@ -244,6 +253,7 @@ public class BossHooksGameTest : BossHooksTest
         Assert(Hooks.FramesGoUp, "The frames never go back");
         Assert(Hooks.OwnBossWasCurrent, "OwnBoss is the current boss, with its tier");
         Assert(Hooks.MostHealthLost > 0, "A hit shows as health lost since the last frame");
+        Assert(Hooks.SetupEverywhere, "Every tick, tier and owned leak was told the match's setup");
         AssertEquals(Hooks.MatchEnds, 0, "The match isn't over yet");
 
         yield return ToMainMenu();

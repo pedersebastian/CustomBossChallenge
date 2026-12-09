@@ -2,7 +2,7 @@
 # quits. Close the game first. Needs CustomBossChallenge.dll and Btd6ModHelper.dll in the game's Mods folder.
 #
 #   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1
-#   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Tests MyBossModGameTest      # only these tests
+#   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Tests MyBossModGameTest,MyBossModSetupTest   # only these tests
 #   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Game "D:\Games\BloonsTD6"    # the game somewhere else
 #
 # Works in Windows PowerShell 5.1 and PowerShell 7. The exit code is 0 only when tests ran and none failed.

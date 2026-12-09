@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
   game with the same test tools as this mod. A boss whose models can't be added can't be picked or played, and Random leaves out a boss that says it can't play the setup. A boss can change towers or rules for a match it is in, and several mod bosses in one match keep their bloons apart. The document also says which versions of the API are
   run and when a boss must name the lowest Custom Boss Challenge it needs. `docs/boss-mods.md` shows how to make a boss
-  mod from the project in `templates/MyBossMod`, whose `Run-Tests.ps1` runs the mod's tests, and the release has the API's documentation, `CustomBossChallenge.xml`.
+  mod from the project in `templates/MyBossMod`, whose `Run-Tests.ps1` runs the mod's tests, and the release has the API's documentation, `CustomBossChallenge.xml`, which tells only of the API. A boss mod's tests can check its setup rules, play to a tier or a victory, retry and continue to test what it saves, and count its hooks; every hook is told the setup, and a boss that isn't added says why.
 
 ### Changed
 

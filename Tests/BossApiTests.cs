@@ -475,6 +475,11 @@ internal sealed class StubBoss : IBossDefinition
 
     public void SetRegistered(BossType boss) => Registered = boss;
 
+    /// <summary>Why it wasn't added, as <c>ModCustomBoss.RegistrationProblem</c> has it</summary>
+    public string? Refused { get; private set; }
+
+    public void SetRefused(string problem) => Refused = problem;
+
     public int AddToGameModel(Il2CppAssets.Scripts.Models.GameModel gameModel)
     {
         OnModels?.Invoke(this);
@@ -528,6 +533,7 @@ public class BossApiRegistrationTest : CustomBossTest
         var api = new BossApi(registry);
         var good = new StubBoss {BossName = "Alpha", Host = BossType.Vortex, SourceName = "Alpha Mod"};
         Assert(api.Register(good, CbcVersion), "A good boss is added");
+        AssertEquals(good.Refused, null, "It is told no problem");
         var info = registry.Info("Alpha");
         AssertNotNull(info, "It is on the list");
         AssertEquals(good.Registered, info!.Id, "It was told its value");
@@ -565,6 +571,7 @@ public class BossApiRegistrationTest : CustomBossTest
         {
             Assert(!api.Register(boss, CbcVersion), $"A boss with {what} is refused");
             AssertEquals(boss.Registered, null, $"A boss with {what} is not told a value");
+            Assert(!string.IsNullOrEmpty(boss.Refused), $"A boss with {what} is told why");
         }
 
         AssertEquals(registry.Ids.Length, count, "Nothing broken got on the list");
