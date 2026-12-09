@@ -69,21 +69,50 @@ public abstract class BossModTest : ModTest
         // The time each test takes is logged, to see which tests make the suite slow
         Log("starting");
         var started = UnityEngine.Time.realtimeSinceStartup;
-        yield return RunSafely(ToMainMenu());
-        // CBC_LANGUAGE=Arabic runs the test in that language: tests must pass in any language (TestLanguage)
-        yield return RunSafely(TestLanguage.Switch());
-        // The player's own map saves (their unfinished games) must come out of every test as they went in
-        var savedMaps = RetryTest.SavedMaps(true);
-        yield return RunSafely(Run());
-        yield return RunSafely(SavedMapsUnchanged(savedMaps));
-        if (TestLanguage.Switched)
+        // The test is stepped here rather than handed to Mod Helper, so a failure still puts everything back below (#421):
+        // Mod Helper drops a coroutine that throws, and the stores, the language and the speed would stay as the test left
+        // them for every test after it
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        var steps = RunSafely(Steps());
+        while (true)
         {
-            yield return RunSafely(ToMainMenu());
-            yield return RunSafely(TestLanguage.Restore());
+            try
+            {
+                if (!steps.MoveNext()) break;
+            }
+            catch (Exception e)
+            {
+                failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e);
+                break;
+            }
+            yield return steps.Current;
         }
-        Log($"done in {UnityEngine.Time.realtimeSinceStartup - started:0}s");
-        TestSpeed.Stop();
 
+        if (failure != null)
+        {
+            // Best effort, so the next test starts clean: popups the test left open, then back to the main menu and the
+            // player's language. What fails here is logged; the test fails with its own failure.
+            var cleanup = RunSafely(AfterFailure());
+            while (true)
+            {
+                try
+                {
+                    if (!cleanup.MoveNext()) break;
+                }
+                catch (Exception e)
+                {
+                    Log($"couldn't put everything back after the failure: {e.Message}");
+                    break;
+                }
+                yield return cleanup.Current;
+            }
+        }
+        else
+        {
+            Log($"done in {UnityEngine.Time.realtimeSinceStartup - started:0}s");
+        }
+
+        TestSpeed.Stop();
         Visuals.RankedHud.ShowRankedStatsOverride = null;
         CustomBossRetries.Store = store;
         Creator.BossMode.Store = lastSetup;
@@ -92,7 +121,58 @@ public abstract class BossModTest : ModTest
         Menus.WhatsNew.Store = whatsNew;
         Menus.WhatsNew.Suppressed = false;
         Menus.WhatsNew.EnabledOverride = null;
-        if (System.IO.Directory.Exists(TempFolder)) System.IO.Directory.Delete(TempFolder, true);
+        try
+        {
+            if (System.IO.Directory.Exists(TempFolder)) System.IO.Directory.Delete(TempFolder, true);
+        }
+        catch (Exception e)
+        {
+            Log($"couldn't delete {TempFolder}: {e.Message}");
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>The test between its setup and its cleanup</summary>
+    private IEnumerator Steps()
+    {
+        // A popup an earlier test left open would be found by this test's WaitForPopup (#421)
+        yield return CancelPopups();
+        yield return ToMainMenu();
+        // CBC_LANGUAGE=Arabic runs the test in that language: tests must pass in any language (TestLanguage)
+        yield return TestLanguage.Switch();
+        // The player's own map saves (their unfinished games) must come out of every test as they went in
+        var savedMaps = RetryTest.SavedMaps(true);
+        yield return Run();
+        yield return SavedMapsUnchanged(savedMaps);
+        if (TestLanguage.Switched)
+        {
+            yield return ToMainMenu();
+            yield return TestLanguage.Restore();
+        }
+    }
+
+    /// <summary>What a failed test leaves is put away: popups, the match, the test's language (#421)</summary>
+    private IEnumerator AfterFailure()
+    {
+        yield return CancelPopups();
+        yield return ToMainMenu();
+        yield return CancelPopups();
+        if (TestLanguage.Switched) yield return TestLanguage.Restore();
+    }
+
+    /// <summary>
+    /// Closes the popups that are open as the player's Esc does, with their cancel (#421). A popup a test opened and left is
+    /// otherwise still there in the next test, and <see cref="WaitForPopup"/> would find it.
+    /// </summary>
+    protected static IEnumerator CancelPopups()
+    {
+        for (var i = 0; i < 5 && Il2CppAssets.Scripts.Unity.UI_New.Popups.PopupScreen.instance?.GetFirstActivePopup() is { } popup; i++)
+        {
+            ModHelper.Msg<CustomBossChallenge>($"closing a popup left open: {popup.name}");
+            popup.CancelClicked();
+            yield return new WaitForSecondsRealtime(0.7f);
+        }
     }
 
     /// <summary>
@@ -152,13 +232,17 @@ public abstract class BossModTest : ModTest
         var bridge = InGame.instance.bridge;
         bridge.SetFastForward(true);
         var start = Time.realtimeSinceStartup;
-        while (TierOnMap < tier)
+        // A tier that came and was beaten while a frame went by arrived too (#421)
+        while (TierOnMap < tier && CustomBossState.HighestDefeatedTier < tier)
         {
             if (bridge.Simulation.GameOver)
             {
                 Fail($"The game was lost before tier {tier} arrived: the lives ran out (give the setup more Lives, or place a tower)");
             }
-            if (Time.realtimeSinceStartup - start > seconds) Fail($"Tier {tier} didn't arrive in {seconds}s");
+            if (Time.realtimeSinceStartup - start > seconds)
+            {
+                Fail($"Tier {tier} didn't arrive in {seconds}s: tier {TierOnMap} is on the map, round {bridge.GetCurrentRound() + 1}");
+            }
             StartRound();
             yield return null;
         }
@@ -186,10 +270,24 @@ public abstract class BossModTest : ModTest
 
     /// <summary>
     /// What <see cref="ModCustomBoss.SaveState"/> gave for the last round CBC saved, as it is in the file a retry or a
-    /// continued game reads, or null when that round has none
+    /// continued game reads, or null when that round has none. The test fails when no round is saved at all, so a test that
+    /// expects null checks something (#421): wait for <see cref="HasSavedGame"/> first when the first save is still to come.
     /// </summary>
-    protected static string? SavedBossState(ModCustomBoss boss) =>
-        CustomBossRetries.Store.TryLoad()?.Latest.Snapshot.BossStates?.GetValueOrDefault(boss.BossName);
+    protected static string? SavedBossState(ModCustomBoss boss)
+    {
+        var game = CustomBossRetries.Store.TryLoad();
+        if (game == null) throw new AssertException("CBC has no round saved yet: play a round of a custom game first, or wait for HasSavedGame");
+        return game!.Latest.Snapshot.BossStates?.GetValueOrDefault(boss.BossName);
+    }
+
+    /// <summary>
+    /// A failure thrown where <see cref="ModTest.Fail"/> can't be called, in a static helper: <see cref="RunSafely"/> fails the
+    /// test with its message, as it does with Mod Helper's own of the same name
+    /// </summary>
+    private sealed class AssertException(string message) : Exception(message);
+
+    /// <summary>Whether CBC has saved a round of this test's game, which <see cref="SavedBossState"/> reads</summary>
+    protected static bool HasSavedGame => CustomBossRetries.Store.TryLoad() != null;
 
     /// <summary>
     /// Loses the match (<see cref="LoseAndOpenDefeatScreen"/>) and clicks Retry Last Round on the defeat screen, then waits
@@ -403,9 +501,10 @@ public abstract class BossModTest : ModTest
         // Menus ignore requests to open while another menu is still opening or closing
         var start = Time.realtimeSinceStartup;
         while (MenuManager.instance != null &&
-               (MenuManager.instance.IsClosingOrOpeningMenu || MenuManager.instance.IsTransitioning) &&
-               Time.realtimeSinceStartup - start < 10)
+               (MenuManager.instance.IsClosingOrOpeningMenu || MenuManager.instance.IsTransitioning))
         {
+            // A menu still moving after this long is stuck, and the next step would be ignored (#421)
+            if (Time.realtimeSinceStartup - start > 10) Fail("The main menu was still opening after 10s");
             yield return new WaitForSecondsRealtime(0.25f);
         }
     }

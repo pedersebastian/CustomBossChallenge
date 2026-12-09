@@ -257,7 +257,8 @@ template has one to copy from for the other languages. If you keep it, keep it t
 ## Testing in the game
 
 A test extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
-main menu and never touches the player's saved files. What it has:
+main menu and never touches the player's saved files. When it fails, the player's files, the language and the speed are
+put back all the same, and the popups it left open are closed, so the next test starts clean. What it has:
 
 | Helper | What it does |
 |---|---|
@@ -266,9 +267,9 @@ main menu and never touches the player's saved files. What it has:
 | `StartRound()`, `WaitForTier(tier)` | Start the next round; play rounds at fast forward until that tier is on the map. |
 | `BossOnMap`, `TierOnMap` | The boss on the map and its tier. |
 | `PlayToVictory()` | Places a tower that pops everything and plays until the game is won. |
-| `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. |
+| `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)`, `HasSavedGame` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. `SavedBossState` fails the test while no round is saved: wait for `HasSavedGame` first. |
 | `HookCalls(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test. |
-| `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. |
+| `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `CancelPopups()`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. A skipped test isn't counted as passed. |
 
 `BossTestSetup` says what is played: `Tiers`, `Elite`, `SpawnRounds`, `BossEventRounds` (your `RoundSetJson`), `Chimps`,
 `TierBosses` for a different boss per tier, and `FirstRound` and `Lives`. A test that waits for a tier starts next to it
@@ -288,10 +289,11 @@ Close the game and run the template's [`Run-Tests.ps1`](../templates/MyBossMod/R
 powershell -ExecutionPolicy Bypass -File Run-Tests.ps1
 ```
 
-It builds the mod (Debug, which has the tests), starts the game without a window, and says which tests passed and failed.
-The exit code is 0 only when tests ran and none failed. `-Tests <class names>` runs only those, and `-Game <folder>` says
+It builds the mod (Debug, which has the tests), starts the game without a window, and says which tests passed, were
+skipped and failed. The exit code is 0 only when tests ran and none failed or was skipped. `-Tests <class names>` runs only those, and `-Game <folder>` says
 where the game is when the `btd6.targets` above the mod's folder doesn't. The script reads the mod's name and
-`<Dependencies>` from the `.csproj`, so there is nothing to change in it, and only those mods are loaded. The log also says
+`<Dependencies>` from the `.csproj`, so there is nothing to change in it, and only those mods are loaded. The `.csproj`'s
+`AssemblyName` and `ModHelperData.Name` must be the same: the script stops when they aren't. The log also says
 that no receipt was written, which you can ignore.
 
 A Debug build copies your DLL, tests and all, to the game's `Mods` folder, and it stays there: the game you play next has
