@@ -69,6 +69,23 @@ public class TestBossFullGameTest : BossModTest
             yield return WaitFor(() => TestBossFull.LookShown, "The boss's look on the map", 15);
             Assert(BossScreen.MapRoot()?.Find(TestBossFull.LookName) != null, "It is on the map's root");
 
+            // Its look switches the host's effects off; they come back in full when the host is shown again, as on a host's
+            // tier after its tier in a mixed setup (#419)
+            Log($"{Visuals.BossPresentation.MapEffectCount} boss effects on the map");
+            if (Visuals.BossPresentation.MapEffectCount > 0)
+            {
+                Visuals.BossPresentation.ShowMapEffects(boss.Host);
+                var hostEffects = Visuals.BossPresentation.MapEffects;
+                Assert(hostEffects.Length > 0 && !TestBossFull.LookShown, "The host shows its effects and no look");
+                Visuals.BossPresentation.ShowMapEffects(boss.Boss);
+                AssertEquals(Visuals.BossPresentation.MapEffects.Length, 0, "Its look switches them off");
+                Visuals.BossPresentation.ShowMapEffects(boss.Host);
+                AssertEquals(string.Join(", ", Visuals.BossPresentation.MapEffects), string.Join(", ", hostEffects),
+                    "The host's are back");
+                Visuals.BossPresentation.ShowMapEffects(boss.Boss);
+                yield return WaitFor(() => TestBossFull.LookShown, "Its look back on the map", 15);
+            }
+
             // Before any round, so the minions are all that can cost lives
             var lives = InGame.instance.GetHealth();
             bridge.SetFastForward(true);

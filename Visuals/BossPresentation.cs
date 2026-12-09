@@ -63,7 +63,11 @@ public static class BossPresentation
                 foreach (var effect in effects) effect.SetActive(!effect.name.EndsWith(AmbientSuffix) || AmbientEffectsEnabled);
                 shown = null;
             }
-            if (Api.BossLooks.ShowMapLook(boss, root, effects, TrackSuffix)) return;
+            var ownLook = Api.BossLooks.ShowMapLook(boss, root, effects, TrackSuffix);
+            // The look may have switched the game's effects off, also one that then threw: the host's are put back in full
+            // when they come again, also for the same map and boss as before (#419)
+            shown = null;
+            if (ownLook) return;
             boss = Config.BossList.Host(boss);
         }
         else
