@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#444): `Round` on a boss's match, tick, tier and skull contexts tells which round the match is on, so a boss needn't ask the game itself.
 - **For mod makers** (#451): `docs/boss-recipes.md` has short recipes to copy: minions at a skull, a portrait, rounds of its own, saving state over a retry, freezing towers near the boss, a timed attack and a test for a skull.
 - **For mod makers** (#449): `tools/New-BossMod.ps1 -Name Frostbite -Host Lych` copies the boss mod template and renames the folder, project, namespace, boss class, `BossName` and tests in one go, after checking the name against the rules for a boss's name.
 - **For mod makers** (#443): `ChangeMatchModel` has helpers for towers: `Towers(where)`, `DamagingProjectiles(tower)` and `AddDamageModifierForTag(...)`, which makes some towers do more or less damage to bloons with a tag, once.

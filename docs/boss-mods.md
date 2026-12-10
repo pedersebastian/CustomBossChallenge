@@ -283,6 +283,20 @@ if (context.DamageShareInLast(2) >= 0.10f) Dash(context.OwnBoss!);
 `Sim` and `CurrentBoss` on the leak context too, so you needn't go through `InGame.instance`. They are null when the
 match has no boss manager. Since CBC 2.17.0: set `MinCbcVersion`.
 
+**The round.** `Round` is on the match, tick, tier and skull contexts: the round as the game shows it, 1 for the first, or 0
+when it can't be told. There are no round hooks: a boss that does something when a round starts remembers the last round it
+saw in `OnTick` and acts when `Round` is a new one. Since CBC 2.17.0: set `MinCbcVersion`.
+
+```csharp
+private int lastRound;
+
+public override void OnTick(BossTickContext context)
+{
+    if (context.Round == lastRound) return;
+    lastRound = context.Round;                    // a new round has started
+}
+```
+
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
 the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
