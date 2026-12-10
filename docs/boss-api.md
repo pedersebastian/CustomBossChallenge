@@ -468,7 +468,7 @@ problems were fixed before the API is released. As nothing was released yet, the
 - **`Api.Testing` grew what a boss mod's tests had to take from CBC's insides:** `StartBossGame` refuses a setup Play would
   refuse (`SetupProblemOf`, `BossTestSetup.IgnoreProblem`); `Chimps` and `TierBosses` on `BossTestSetup`; `StartRound`,
   `WaitForTier`, `BossOnMap`, `TierOnMap` and `PlayToVictory`; `RetryLastRound`, `ContinueSavedGame` and `SavedBossState`
-  for `SaveState`; `HookCalls` and `Screenshot`. `CBC_TRACE_HOOKS=1` logs each hook's first call in a match (`HookTrace`).
+  for `SaveState`; `HookCalls` and `Screenshot`. `CBC_TRACE_HOOKS=1` logs each hook's first call in a match (`HookTrace`), `=2` also times them and logs a line per boss every 10 seconds.
 - **Docs and template:** the full `using` lines, the difficulty table, the order of the hooks, localization keys with the
   mod's name in front (`MyBossMod-Key` in `Localization/<Language>.json`), `SpawnBloons`' spacing, the Debug DLL that stays
   in `Mods`, and the template's `Localization/English.json`, `SetupProblem` and `MyBossModSetupTest`.

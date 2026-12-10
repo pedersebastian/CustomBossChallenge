@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#450): with the environment variable `CBC_TRACE_HOOKS=2` the log has, every 10 seconds of a match, a line per boss with its tier on the map, each hook's calls and average time, and the last state its `SaveState` gave.
 - **For mod makers** (#451): `docs/boss-recipes.md` has short recipes to copy: minions at a skull, a portrait, rounds of its own, saving state over a retry, freezing towers near the boss, a timed attack and a test for a skull.
 - **For mod makers** (#449): `tools/New-BossMod.ps1 -Name Frostbite -Host Lych` copies the boss mod template and renames the folder, project, namespace, boss class, `BossName` and tests in one go, after checking the name against the rules for a boss's name.
 - **For mod makers** (#443): `ChangeMatchModel` has helpers for towers: `Towers(where)`, `DamagingProjectiles(tower)` and `AddDamageModifierForTag(...)`, which makes some towers do more or less damage to bloons with a tag, once.
