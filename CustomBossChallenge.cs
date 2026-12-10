@@ -61,6 +61,7 @@ public class CustomBossChallenge : BloonsTD6Mod
         });
         Guarded("ranked timer", () => Visuals.RankedHud.Update());
         Guarded("boss looks", Api.BossLooks.Update);
+        Guarded("announcements", Visuals.Announcer.Update);
         Guarded("mystery map effects", Visuals.MysteryMapFx.Update);
         if (Time.realtimeSinceStartup >= nextPresentationCheck)
         {

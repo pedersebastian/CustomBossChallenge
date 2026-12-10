@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#446): `Announce(text, seconds)` on a boss's match, tick, tier and skull contexts shows a short message at the top of the screen, faded in and out and shaped for the player's language, one at a time.
 - **For mod makers** (#444): `Round` on a boss's match, tick, tier and skull contexts tells which round the match is on, so a boss needn't ask the game itself.
 - **For mod makers** (#450): with the environment variable `CBC_TRACE_HOOKS=2` the log has, every 10 seconds of a match, a line per boss with its tier on the map, each hook's calls and average time, and the last state its `SaveState` gave.
 - **For mod makers** (#451): `docs/boss-recipes.md` has short recipes to copy: minions at a skull, a portrait, rounds of its own, saving state over a retry, freezing towers near the boss, a timed attack and a test for a skull.

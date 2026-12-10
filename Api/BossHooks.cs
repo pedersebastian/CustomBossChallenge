@@ -163,6 +163,7 @@ internal static class BossHooks
     {
         BossLooks.EndMatch();
         BossTowerEffects.ReleaseAll();
+        Visuals.Announcer.Clear();
         var ending = active;
         active = [];
         matchManager = null;
