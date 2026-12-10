@@ -56,7 +56,7 @@ public sealed class TestBossFull : ModCustomBoss
 
     public static void Forget()
     {
-        Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = 0;
+        Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = PlacedAhead = 0;
         Resumed = null;
     }
 
@@ -69,7 +69,14 @@ public sealed class TestBossFull : ModCustomBoss
         Spawned = int.TryParse(context.ResumedState, out var spawned) ? spawned : 0;
     }
 
-    public override void OnSpawn(BossTierContext context) => Spawned++;
+    /// <summary>How many minions <see cref="OnSpawn"/> got onto the track ahead of the boss with <c>SpawnOwned</c> (#447)</summary>
+    public static int PlacedAhead { get; private set; }
+
+    public override void OnSpawn(BossTierContext context)
+    {
+        Spawned++;
+        PlacedAhead = context.SpawnOwned(Minion, 2, 20, 60);
+    }
 
     public override string? SaveState(BossMatchContext context) => Spawned.ToString();
 
