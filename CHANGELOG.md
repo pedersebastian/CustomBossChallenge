@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers**: `docs/boss-mods.md` says what each of the six hosts does in the game's own models (Lych heals itself every 9 seconds, makes tombstones and freezes towers; Vortex stuns towers and blocks selling), and `docs/boss-recipes.md` shows how to take away or change what a host does in `CreateModels`.
 - **For mod makers**: a boss mod's tests can open the Boss Creator with `OpenBossCreator()`, ask whether their boss has a button there with `CreatorShowsBoss(boss)`, and click it with `PickBossInCreator(boss)`.
 - **For mod makers**: a Debug build of CBC reads the environment variable `CBC_PRETEND_VERSION` (like `2.17.0`) as its own version when it checks a boss's `MinCbcVersion`, so a boss made for a release that is not out yet can run on a build of the branch. A release ignores it.
 - **For mod makers**: `Frame` on a boss's match, tier, skull and owned-bloon contexts is the simulation's frame, so a `BossTimer` can be read in `SaveState` and started in `OnSkull`, which had no frame before; `boss-mods.md` says how a timer is carried over a retry.

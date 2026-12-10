@@ -101,6 +101,31 @@ using Il2CppAssets.Scripts.Unity.UI_New.InGame; // InGame
 
 The tests also need `using CustomBossChallenge.Api.Testing;` (`BossModTest`, `BossTestSetup`).
 
+## What the host brings
+
+A boss made from a host has all of the host's behaviours too: the models CBC makes are copies of the host's, so its skull
+actions, timers and immunities come along unless you change them in `CreateModels` (see
+[Change or remove what the host does](boss-recipes.md#change-or-remove-what-the-host-does)). They are copies: changing
+them leaves the game's own boss alone. What each host does, from the game's own models (BTD6 58.1, tier 1; the numbers
+grow with the tier and are others for Elite, and `Diamondback` is not a host):
+
+| Host | What it does | Models to look at (`Il2CppAssets.Scripts.Models.Bloons.Behaviors`, some in `.Actions`) |
+|---|---|---|
+| Bloonarius | At its skulls it spews bloons ahead of itself and bleeds more around the track (30 Ceramic and 30 Green at tier 1; tier 5 has a Bad and 100 Rainbow). Nothing else: no healing, no immunity. Speed 1.25 to 1.5. | `HealthPercentTriggerModel`, `SpawnBloonsActionModel` |
+| Lych | `LychBossSuperScriptModel` runs three timers: every 12 s it drains the buffs of towers within 100 and freezes them for 5 s, **every 9 s it regrows** (`HealSelfActionModel`: `healPercent` 0.015, that is 1.5 % of its health, and `bossSkullIncreasePercent` 0.2) and every 18 s it makes a tombstone (1 120 health at tier 1). It also goes ethereal by the action ids (slows, drops mutators, three souls), sends `MiniLych` out, and its worth is cut (`WorthReductionModel`). Speed 2.0 to 2.9. | `LychBossSuperScriptModel` (`drainInterval`, `regrowInterval`, `tombstoneInterval` and their action ids), `AbsorbTowerBuffsActionModel`, `HealSelfActionModel`, `LychTombstoneSpawnActionModel`, `WorthReductionModel` |
+| Vortex | At a skull it turns invulnerable, stuns the towers within 60 for 16 s and blocks selling them, knocks back, and destroys and reflects projectiles. Every 5 s it destroys projectiles near it, and it has a speed buff for bloons (`speedBoost` 2.5). Speed 3.6 to 4.8. | `StunTowersInRadiusActionModel` (`stunDuration`, `blockTowerSelling`), `SetInvulnerableActionModel`, `ReflectProjectilesInRadiusActionModel`, `DestroyProjectilesInRadiusActionModel`, `BuffBloonSpeedModel`, `TimeTriggerModel` |
+| Dreadbloon | At a skull it puts on armour (3 750 at tier 1), gets immune to some towers and sends rock bloons (a first pack of 5, then every 4 s) until the armour breaks. Speed 1.25 to 1.6. | `GenerateArmourActionModel`, `ApplyTowerSetImmunityModel`, `SpawnBloonsUntilArmourBreaksActionModel`, `DamageReductionModel` |
+| Phayze | At a skull it turns invulnerable, redirects bloon spawns, puts on a camo shield (2 375 at tier 1) and dashes. Every 24 s it has timer effects for 12 s and throws camo bloons. Speed 0.8. | `RedirectBloonSpawnActionModel`, `GenerateShieldActionModel`, `DashForwardsActionModel`, `PhayzeBehaviorModel`, `ThrowBloonsActionModel`, `TimeTriggerModel`, `SetInvulnerableActionModel` |
+| Blastapopoulos | Passively it cuts the range of towers near it (`rangeMultiplier` -0.08) and their ability cooldowns (`multiplier` -0.1). It throws fireballs that stun a tower for 1.5 s and leave a magma pool for 15 s, circles itself with six rocks at a skull, overheats (`maxHeatLevel` 1 750) and clears damage over time every 2 s. Speed 1 to 1.25. | `RangeReductionZoneModel`, `AbilityCooldownZoneModel`, `FireballActionModel`, `CreatePropsOnBloonActionModel`, `OverheatTriggerModel`, `RemoveAllDotActionModel` |
+
+The skull actions are named in the host's `HealthPercentTriggerModel` (its `actionIds`) and the timed ones in a
+`TimeTriggerModel`: a model you set to do nothing should stay, since they name it. To see what a host has in your game's
+version, log it from a test:
+
+```csharp
+foreach (var behavior in Game.instance.model.GetBloon("Lych1").behaviors) Log(behavior.GetIl2CppType().Name);
+```
+
 ## Your own models
 
 By default CBC makes ten models from the host's, with your health and speed: `MyBoss1` to `MyBoss5` and `MyBossElite1` to
