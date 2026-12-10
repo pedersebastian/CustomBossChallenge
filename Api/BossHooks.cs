@@ -240,6 +240,8 @@ internal static class BossHooks
             context.Elite = own != null && parsed!.Value.Elite;
             if (own != null) entry.LastOnMap = frame + 1;
             context.HealthLastFrame = entry.LastHealth;
+            if (own != null) context.Hits.Record(frame, context.HealthLost);
+            else context.Hits.Clear();
             context.HighestDefeatedTier = CustomBossState.HighestDefeatedTier;
             context.IsChimps = chimps;
 

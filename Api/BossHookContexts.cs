@@ -149,6 +149,33 @@ public sealed class BossTickContext
 
     /// <summary>How much health <see cref="OwnBoss"/> lost since the last frame, 0 when none or it has just arrived</summary>
     public float HealthLost => OwnBoss != null && HealthLastFrame >= 0 ? System.Math.Max(0, HealthLastFrame - OwnBoss.health) : 0;
+
+    internal HitHistory Hits { get; } = new();
+
+    /// <summary>The most health <see cref="OwnBoss"/> can have, or 0 without it. Since CBC 2.17.0.</summary>
+    public float MaxHealth => OwnBoss?.bloonModel?.maxHealth ?? 0;
+
+    /// <summary><see cref="OwnBoss"/>'s health as a share of its most, from 0 to 1, or 0 without it. Since CBC 2.17.0.</summary>
+    public float HealthShare => MaxHealth > 0 ? (float) OwnBoss!.health / MaxHealth : 0;
+
+    /// <summary>What <see cref="HealthLost"/> is of the most health, like 0.05 for a hit of a twentieth. Since CBC 2.17.0.</summary>
+    public float HealthLostShare => MaxHealth > 0 ? HealthLost / MaxHealth : 0;
+
+    /// <summary>
+    /// The health <see cref="OwnBoss"/> lost in the last <paramref name="seconds"/> (at most 60), also this frame. CBC adds
+    /// it up from the health each frame, which is how a damage hook would have been used. Forgotten when the boss leaves the
+    /// map and after a retry. Since CBC 2.17.0.
+    /// </summary>
+    public float DamageInLast(float seconds) => Hits.Sum(Frame, seconds);
+
+    /// <summary>The same as a share of <see cref="MaxHealth"/>. Since CBC 2.17.0.</summary>
+    public float DamageShareInLast(float seconds) => MaxHealth > 0 ? DamageInLast(seconds) / MaxHealth : 0;
+
+    /// <summary>
+    /// The most health the boss lost in one frame in the last <paramref name="seconds"/> (at most 60): the biggest hit,
+    /// which a boss that reacts to a big hit looks at. Since CBC 2.17.0.
+    /// </summary>
+    public float BiggestHitInLast(float seconds) => Hits.Biggest(Frame, seconds);
 }
 
 /// <summary>A tier of the boss: it spawned, was beaten, or leaked with health left</summary>

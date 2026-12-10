@@ -244,6 +244,17 @@ left. A timer is a field of yours and isn't saved: after a retry it is as new. T
 `SecondsLeft` from `SaveState` and `Start` it with that in `OnMatchStart`. `BossTimer.Frames(seconds)` and
 `BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
 
+**Hits.** There is no damage hook, so CBC adds up the health your boss loses each frame for you. In `OnTick`:
+`HealthLost` (this frame), `HealthLostShare` (it as a share of `MaxHealth`, like 0.05), `HealthShare`,
+`DamageInLast(seconds)` (the health lost in the last few seconds, at most 60), `DamageShareInLast(seconds)` and
+`BiggestHitInLast(seconds)` (the most lost in one frame). They are for `OwnBoss` and forgotten when it leaves the map and
+after a retry. Since CBC 2.17.0: set `MinCbcVersion`.
+
+```csharp
+// "A big hit sends it ahead": 10% of its health within 2 seconds
+if (context.DamageShareInLast(2) >= 0.10f) Dash(context.OwnBoss!);
+```
+
 **The simulation, from any hook.** `Manager`, `Sim` (the match's simulation: towers, bloons, cash and lives) and
 `CurrentBoss` (the boss on the map, whichever boss it is) are on the match, tick, tier and skull contexts, and `Manager`,
 `Sim` and `CurrentBoss` on the leak context too, so you needn't go through `InGame.instance`. They are null when the
