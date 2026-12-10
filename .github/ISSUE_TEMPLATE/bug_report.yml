@@ -32,7 +32,7 @@ body:
     id: game-version
     attributes:
       label: Game version
-      placeholder: "58.1"
+      placeholder: "58.2"
     validations:
       required: true
 
