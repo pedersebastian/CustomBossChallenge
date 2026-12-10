@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **For mod makers**: a boss mod's test fails by itself when a hook of a boss threw. CBC catches what a hook throws and logs it, so a test that only asked `HookCalls(boss, ...) > 0` passed for a hook that threw in every call (CBC counts a call before it makes it). `HookErrors(boss, hook)` says how many calls threw, and a test that makes hooks throw on purpose sets `ExpectsHookFailures`.
+- **Tests for the boss API** (nothing for players): the test boss counts for itself what the docs promise (`OnSkull`, a frame that never goes back, a `BossTimer`, a `Freeze` and a `LockSelling` that the game's own tower shows and that run out, `OnMatchEnd` before the next `OnMatchStart` of a retry and a continued game, the same seed and draw in all of them) and `TestBossFullContractsTest` plays it through, so a change to the API that breaks one fails a test even when CBC's own hook counts look right.
 - **Tests and checks for the boss API** (nothing for players): a test that every hook of the interfaces CBC calls is a virtual member `ModCustomBoss` declares itself (a hook whose signature drifted would otherwise be called as its empty default and no test would see it); a unit test that only `CbcApi` reads the mod's version; `Check-Release.ps1` refuses a release whose docs, test boss or template say they need a CBC newer than the release; and `build.yml` builds the boss mod template together with every C# example of `docs/boss-mods.md` and `docs/boss-recipes.md` (`Check-DocSnippets.ps1`), so an example that no longer compiles fails the build.
 - **For mod makers**: `docs/boss-mods.md` says what each of the six hosts does in the game's own models (Lych heals itself every 9 seconds, makes tombstones and freezes towers; Vortex stuns towers and blocks selling), and `docs/boss-recipes.md` shows how to take away or change what a host does in `CreateModels`.
 - **For mod makers**: a boss mod's tests can open the Boss Creator with `OpenBossCreator()`, ask whether their boss has a button there with `CreatorShowsBoss(boss)`, and click it with `PickBossInCreator(boss)`.
@@ -56,6 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **For mod makers**: `LockSelling` and `Freeze` on the same tower for the same time (a boss that does both at a skull) left the tower unsellable until the match ended: CBC put the freeze back, forgot the tower, and never put the lock back. Found by a test of the boss API that plays a boss mod through retries and a continued game.
+- **For mod makers**: `HasDamageModifier` never said yes, and `AddDamageModifierForTag` added its modifier again each time it was called, so a boss that called it twice made the towers' damage change twice. The game puts the model's type in front of the name it is given, and the name was compared without it.
 - **For mod makers** (#449): `tools/New-BossMod.ps1` works in Windows PowerShell 5.1 too: it failed with an empty path when no `-Destination` was given.
 - **Arabic** (#432): the countdown to the next tier in a custom boss game reads the right way round. It showed backwards, with the numbers' digits turned around.
 - **Arabic** (#436): "tier 1 of 10" in the countdown between bosses no longer reads as 10 of 1.

@@ -37,7 +37,7 @@ internal static class BossTowerModels
         {
             foreach (var projectile in DamagingProjectiles(tower))
             {
-                if (projectile.GetBehaviors<DamageModifierForTagModel>().Any(modifier => modifier.name == name)) continue;
+                if (projectile.GetBehaviors<DamageModifierForTagModel>().Any(modifier => IsNamed(modifier, name))) continue;
                 projectile.AddBehavior(new DamageModifierForTagModel(name, tag, multiplier, 0, false, true, false));
                 changed++;
             }
@@ -48,5 +48,13 @@ internal static class BossTowerModels
 
     /// <summary>Whether a tower has a damage modifier of this name on a projectile</summary>
     internal static bool HasDamageModifier(TowerModel tower, string name) =>
-        tower.GetDescendants<DamageModifierForTagModel>().ToList().Any(modifier => modifier.name == name);
+        tower.GetDescendants<DamageModifierForTagModel>().ToList().Any(modifier => IsNamed(modifier, name));
+
+    /// <summary>
+    /// Whether the modifier was made with this name. The game puts the model's type in front of the name it is given
+    /// ("DamageModifierForTagModel_MyBossAcid" for "MyBossAcid"), so comparing with the name alone never found one: a second
+    /// call added the modifier again, and the damage was multiplied twice.
+    /// </summary>
+    private static bool IsNamed(DamageModifierForTagModel modifier, string name) =>
+        modifier.name == name || modifier.name == nameof(DamageModifierForTagModel) + "_" + name;
 }
