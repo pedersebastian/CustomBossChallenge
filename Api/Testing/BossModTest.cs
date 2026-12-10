@@ -207,6 +207,30 @@ public abstract class BossModTest : ModTest
     /// </summary>
     protected static string? SetupProblemOf(BossTestSetup setup) => BossApi.ProblemOf(setup.Options, setup.Mode);
 
+    /// <summary>
+    /// Opens the Boss Creator as the player does, with a setup of the test's own (the stores are in <see cref="TempFolder"/>),
+    /// and waits for it. <see cref="CreatorShowsBoss"/> and <see cref="PickBossInCreator"/> then ask about a boss. Since CBC 2.17.0.
+    /// </summary>
+    protected IEnumerator OpenBossCreator()
+    {
+        Creator.BossMode.Enter();
+        yield return WaitFor(() => UnityEngine.Object.FindObjectOfType<Il2CppAssets.Scripts.Unity.UI_New.ChallengeEditor.ChallengeEditor>() != null &&
+                                   Menus.BossEditorSection.Current != null, "Opening the Boss Creator", 30);
+        yield return new WaitForSecondsRealtime(1);
+    }
+
+    /// <summary>Whether the open Boss Creator has a button for the boss that is on screen. Since CBC 2.17.0.</summary>
+    protected static bool CreatorShowsBoss(ModCustomBoss boss) =>
+        Menus.BossEditorSection.Current?.BossButtons.TryGetValue(boss.Boss, out var button) == true && button.gameObject.activeInHierarchy;
+
+    /// <summary>Clicks the boss's button in the open Boss Creator and says whether the setup then has the boss. Since CBC 2.17.0.</summary>
+    protected static bool PickBossInCreator(ModCustomBoss boss)
+    {
+        if (Menus.BossEditorSection.Current?.BossButtons.TryGetValue(boss.Boss, out var button) != true) return false;
+        button.Button.onClick.Invoke();
+        return Creator.BossMode.Options.Boss == boss.Boss;
+    }
+
     /// <summary>The match's boss tier on the map, or null between tiers and outside a match</summary>
     protected static Il2CppAssets.Scripts.Simulation.Bloons.Bloon? BossOnMap =>
         InGame.instance?.bridge?.Simulation?.map?.spawner?.bossBloonManager?.CurrentBoss;
