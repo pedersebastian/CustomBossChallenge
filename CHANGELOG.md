@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#438): `BossTimer` counts seconds in simulation frames, for a boss that does something after some seconds or every few: the same at any speed, with `SecondsLeft` to carry a timer over a retry.
 - **For mod makers** (#445): `Seed` and `RandomAt(position, stream)` on a boss's hook contexts give random numbers that are the same after Retry Last Round and in a continued game, which a `System.Random` the boss keeps is not. Saved with each round, so no new file version.
 - **Bosses from other mods** (#363): another mod can now add its own boss to the Boss Creator, next to the game's. Nothing
   changes unless you install such a mod. A setup or share code with its boss says which boss it needs when that mod is
