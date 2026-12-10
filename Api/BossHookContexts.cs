@@ -57,6 +57,9 @@ public sealed class BossMatchContext
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager? Manager { get; internal set; }
 
+    /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
+    public int Round => BossRounds.Current;
+
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
@@ -94,6 +97,9 @@ public sealed class BossTickContext
 
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
+    public int Round => BossRounds.Current;
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;
@@ -211,6 +217,9 @@ public sealed class BossTierContext
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager? Manager { get; internal set; }
 
+    /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
+    public int Round => BossRounds.Current;
+
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
@@ -246,6 +255,9 @@ public sealed class BossSkullContext
 
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
+    public int Round => BossRounds.Current;
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;
