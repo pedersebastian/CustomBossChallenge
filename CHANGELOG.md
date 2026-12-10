@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers**: a Debug build of CBC reads the environment variable `CBC_PRETEND_VERSION` (like `2.17.0`) as its own version when it checks a boss's `MinCbcVersion`, so a boss made for a release that is not out yet can run on a build of the branch. A release ignores it.
+- **For mod makers**: `Frame` on a boss's match, tier, skull and owned-bloon contexts is the simulation's frame, so a `BossTimer` can be read in `SaveState` and started in `OnSkull`, which had no frame before; `boss-mods.md` says how a timer is carried over a retry.
 - **For mod makers** (#452): every page of the website links to how to make a boss mod in its footer.
 - **For mod makers** (#447): `SpawnOwned(id, count, spacing, offset)` on a boss's tick, tier and skull contexts puts the boss's own bloons on the track behind or ahead of the boss, not only from the start.
 - **For mod makers** (#446): `Announce(text, seconds)` on a boss's match, tick, tier and skull contexts shows a short message at the top of the screen, faded in and out and shaped for the player's language, one at a time.

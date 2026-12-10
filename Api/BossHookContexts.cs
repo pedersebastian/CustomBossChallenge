@@ -71,6 +71,12 @@ public sealed class BossMatchContext
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
+    /// <summary>
+    /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
+    /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.17.0.
+    /// </summary>
+    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
+
     /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.17.0.</summary>
     public Bloon? CurrentBoss => Manager?.CurrentBoss;
 
@@ -267,6 +273,12 @@ public sealed class BossTierContext
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
+    /// <summary>
+    /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
+    /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.17.0.
+    /// </summary>
+    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
+
     /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.17.0.</summary>
     public Bloon? CurrentBoss => Manager?.CurrentBoss;
 
@@ -323,6 +335,12 @@ public sealed class BossSkullContext
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;
+
+    /// <summary>
+    /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
+    /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.17.0.
+    /// </summary>
+    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
 
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
@@ -393,6 +411,12 @@ public sealed class OwnedBloonContext
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
+
+    /// <summary>
+    /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
+    /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.17.0.
+    /// </summary>
+    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
 
     /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.17.0.</summary>
     public Bloon? CurrentBoss => Manager?.CurrentBoss;

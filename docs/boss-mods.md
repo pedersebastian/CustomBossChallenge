@@ -274,8 +274,10 @@ public override void OnTick(BossTickContext context)
 `Start(frame, seconds)` and `Stop()`; `Fire(frame)` is true once when the time is up, `IsDue(frame)` stays true;
 `Every(frame, seconds)` goes off again and again (once, not a burst, after a pause); `SecondsLeft(frame)` says how long is
 left. A timer is a field of yours and isn't saved: after a retry it is as new. To carry one over, return its
-`SecondsLeft` from `SaveState` and `Start` it with that in `OnMatchStart`. `BossTimer.Frames(seconds)` and
-`BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
+`SecondsLeft(context.Frame)` from `SaveState`, and keep what `ResumedState` gave in `OnMatchStart` to `Start` the timer
+with it in the first `OnTick`, which has the frame in the simulation. The match, tier and skull contexts and the owned
+bloon's have `Frame` too (the simulation's frame, the same count), so a timer can be started or read from `OnSkull`,
+`SaveState` and the rest. `BossTimer.Frames(seconds)` and `BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
 
 **Hits.** There is no damage hook, so CBC adds up the health your boss loses each frame for you. In `OnTick`:
 `HealthLost` (this frame), `HealthLostShare` (it as a share of `MaxHealth`, like 0.05), `HealthShare`,

@@ -51,7 +51,7 @@ internal sealed class BossApi
         }
     }
 
-    internal static void Add(ModCustomBoss boss) => Default.Register(boss, ModHelperData.Version);
+    internal static void Add(ModCustomBoss boss) => Default.Register(boss, CbcApi.CbcVersion);
 
     internal static int AddModels(GameModel gameModel) => Default.AddModelsTo(gameModel);
 

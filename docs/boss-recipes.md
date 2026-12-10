@@ -93,7 +93,7 @@ public override void OnMatchStart(BossMatchContext context)
 
 For random numbers that come out the same the second time, use `context.RandomAt(position, stream)` instead of your own
 `System.Random`; see [Random that survives a retry](boss-mods.md#hooks). A timer carries over the same way: return its
-`SecondsLeft` from `SaveState`.
+`SecondsLeft(context.Frame)` from `SaveState`.
 
 ## Freeze the towers near the boss
 

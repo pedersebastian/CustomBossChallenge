@@ -34,7 +34,21 @@ public static class CbcApi
     /// <summary>
     /// The version of the running Custom Boss Challenge, like "2.17.0": what <c>MinCbcVersion</c> is compared with
     /// </summary>
-    public static string CbcVersion => ModHelperData.Version;
+    public static string CbcVersion => PretendVersion ?? ModHelperData.Version;
+
+    /// <summary>
+    /// The environment variable that makes a Debug build say it is another version, like "2.17.0": a boss mod made for the
+    /// release that comes next can then be run against a build of the branch, whose own version is the last release's until the
+    /// release is made. A Release build ignores it, so a player's CBC always tells its own version.
+    /// </summary>
+    public const string PretendVersionVariable = "CBC_PRETEND_VERSION";
+
+    private static string? PretendVersion =>
+#if DEBUG
+        System.Environment.GetEnvironmentVariable(PretendVersionVariable) is { Length: > 0 } pretend && ParseVersion(pretend) != null ? pretend : null;
+#else
+        null;
+#endif
 
     /// <summary>
     /// What is wrong with the versions a boss asks for, or null when this CBC can run it
