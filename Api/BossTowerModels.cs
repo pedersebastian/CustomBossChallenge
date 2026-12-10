@@ -11,8 +11,8 @@ namespace CustomBossChallenge.Api;
 
 /// <summary>
 /// Changing the towers of a match's game model from <see cref="ModCustomBoss.ChangeMatchModel"/> (#443): finding towers and
-/// the projectiles that do damage, and putting a damage modifier on them once. What Gildebloon wrote by hand for its
-/// Tarnish and cash guard.
+/// the projectiles that do damage, and putting a damage modifier on them once. What a boss mod otherwise writes by hand for a tag-based
+/// damage change.
 /// </summary>
 internal static class BossTowerModels
 {
