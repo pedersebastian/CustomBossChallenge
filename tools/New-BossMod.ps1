@@ -12,10 +12,13 @@ param(
     [Alias('Host')][ValidateSet('Bloonarius', 'Lych', 'Vortex', 'Dreadbloon', 'Phayze', 'Blastapopoulos')][string]$HostBoss = 'Bloonarius',
     # Your GitHub name, for ModHelperData.cs
     [string]$Owner = 'your-github-name',
-    [string]$Destination = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+    [string]$Destination
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Not a default in param(): Windows PowerShell 5.1 leaves $PSScriptRoot empty there
+if (-not $Destination) { $Destination = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 
 # The rules of a BossName (docs/boss-mods.md): CBC refuses the boss otherwise, so say so now
 if ($Name -notmatch '^[A-Za-z][A-Za-z0-9]*$') { throw "Name must be letters and digits, starting with a letter: '$Name'" }
