@@ -18,6 +18,15 @@ public class FormatPlaceholdersTests
     }
 
     [Fact]
+    public void Placeholders_joined_by_a_slash_are_one_letter_so_they_keep_their_order()
+    {
+        var hidden = FormatPlaceholders.Hide("Tier {0}/{1} in {2}", out var placeholders);
+        Assert.Equal("Tier  in ", hidden);
+        Assert.Equal(["{0}/{1}", "{2}"], placeholders);
+        Assert.Equal("{2} ni {0}/{1} reiT", FormatPlaceholders.Show(" ni  reiT", placeholders));
+    }
+
+    [Fact]
     public void A_text_without_placeholders_stays_as_it_is()
     {
         Assert.Equal("no {x} here", FormatPlaceholders.Hide("no {x} here", out var placeholders));
