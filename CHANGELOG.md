@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **For mod makers** (#449): `tools/New-BossMod.ps1` works in Windows PowerShell 5.1 too: it failed with an empty path when no `-Destination` was given.
 - **Arabic** (#432): the countdown to the next tier in a custom boss game reads the right way round. It showed backwards, with the numbers' digits turned around.
 - **Arabic** (#436): "tier 1 of 10" in the countdown between bosses no longer reads as 10 of 1.
 
