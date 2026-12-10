@@ -1,0 +1,13 @@
+{
+  "resultCount": 1,
+  "results": [
+    {
+      "kind": "software",
+      "trackId": 1118115766,
+      "trackName": "Bloons TD 6",
+      "bundleId": "com.ninjakiwi.bloonstd6",
+      "version": "58.2",
+      "currentVersionReleaseDate": "2026-12-09T01:40:31Z"
+    }
+  ]
+}

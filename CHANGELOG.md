@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged. A boss named like "constructor" is rated like any boss the site doesn't know, not with one star, and a mod boss's file the site can't read is left out instead of stopping the whole site (#424).
 - The in-game test of a skipped tier keeps hitting until the boss is beaten, and says what was on the map when its match is lost (for contributors).
+- **The BTD6 update check knows hotfixes** (#272, for contributors): besides Steam's news and build, it reads the
+  version of the iOS game from the App Store, so a hotfix like 58.1 opens "BTD6 58.1 is out" and not just a new
+  Steam build. It runs every three hours, since GitHub starts daily runs many hours late.
 
 ### Fixed
 
