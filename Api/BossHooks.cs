@@ -40,6 +40,9 @@ internal static class BossHooks
     }
 
     private static Entry[] active = [];
+
+    /// <summary>The seed of the match the bosses are in (<see cref="BossMatchContext.Seed"/>)</summary>
+    private static int matchSeed;
     private static HashSet<string> owned = new();
     private static readonly HashSet<string> Told = new();
 
@@ -133,6 +136,8 @@ internal static class BossHooks
             if (Told.Add(key)) ModHelper.Warning<CustomBossChallenge>(message);
         }
 
+        // A retry and a continued game get the seed the round was saved with; any other match a new one
+        matchSeed = CbcApi.ParseSeed(CustomBossState.ResumedBossState(CbcApi.SeedKey)) ?? CbcApi.NewSeed();
         var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
         foreach (var entry in active)
         {
@@ -140,6 +145,7 @@ internal static class BossHooks
             entry.Match.Setup = setup;
             entry.Tick.Setup = entry.Tier.Setup = entry.OwnedLeak.Setup = setup;
             entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
+            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = matchSeed;
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
     }
@@ -183,6 +189,18 @@ internal static class BossHooks
             (states ??= new Dictionary<string, string>())[entry.Name] = state;
         }
 
+        return states;
+    }
+
+    /// <summary>
+    /// What is saved with a round: the bosses' states (<see cref="SaveStates"/>) and the match's seed, so a retry and a
+    /// continued game draw the same as the match did. Null when no mod boss is in the match.
+    /// </summary>
+    internal static Dictionary<string, string>? SnapshotStates()
+    {
+        if (active.Length == 0) return SaveStates();
+        var states = SaveStates() ?? new Dictionary<string, string>();
+        states[CbcApi.SeedKey] = matchSeed.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return states;
     }
 

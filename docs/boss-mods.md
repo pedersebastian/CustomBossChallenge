@@ -195,6 +195,20 @@ gets none. `context.Setup` tells you about the game in every hook from `ChangeMa
 and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcApi.HostOf(boss)` tell the bosses of a mixed setup apart. Custom
 games are never co-op, and never ranked.
 
+**Random that survives a retry.** A `System.Random` of your own starts over, or stands somewhere else, after Retry Last
+Round or a continued game, so the boss would act differently the second time. `context.Seed` (in `OnMatchStart`,
+`OnTick`, `OnSpawn`, `OnTierDefeated` and `OnLeak`) is the same in a match and its retries and continued games, and
+`context.RandomAt(position, stream)` gives a generator that is the same for the same seed, position and stream:
+
+```csharp
+// The same minion count each time tier 3 attacks for the second time, also after a retry
+var count = context.RandomAt(position: context.Tier * 100 + attackNumber).Next(3, 8);
+```
+
+Choose a `position` that doesn't depend on what happened since the saved round: the tier, the round, or the number of
+the attack within the tier. Not the frame, and not how many draws you have made. `stream` tells draws for different things
+at the same position apart. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
+
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
 the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
