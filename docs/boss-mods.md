@@ -196,6 +196,21 @@ gets none. `context.Setup` tells you about the game in every hook from `ChangeMa
 and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcApi.HostOf(boss)` tell the bosses of a mixed setup apart. Custom
 games are never co-op, and never ranked.
 
+**Towers near the boss.** `context.TowersNear(boss, radius)` (or `TowersNear(x, y, radius)`) gives the towers within a
+distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an effect on one for a time. All four are on
+`BossTickContext` and `BossSkullContext`. CBC keeps the list: it puts each tower back when its time is up and all of them
+when the match ends, so a boss that forgets can't leave a tower frozen, and doing it again to a tower that is frozen only
+makes it last longer. `IsFrozen` and `IsSellingLocked` ask. The seconds are counted in simulation frames, like
+`BossTimer`. Since CBC 2.17.0: set `MinCbcVersion`.
+
+```csharp
+public override void OnSkull(BossSkullContext context)
+{
+    // The towers near the boss stop for 5 seconds at each skull
+    foreach (var tower in context.TowersNear(context.Bloon, 400)) context.Freeze(tower, 5);
+}
+```
+
 **Random that survives a retry.** A `System.Random` of your own starts over, or stands somewhere else, after Retry Last
 Round or a continued game, so the boss would act differently the second time. `context.Seed` (in `OnMatchStart`,
 `OnTick`, `OnSpawn`, `OnTierDefeated` and `OnLeak`) is the same in a match and its retries and continued games, and

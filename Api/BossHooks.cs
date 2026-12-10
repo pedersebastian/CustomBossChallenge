@@ -158,6 +158,7 @@ internal static class BossHooks
     internal static void EndMatch(BossBloonManager? manager = null)
     {
         BossLooks.EndMatch();
+        BossTowerEffects.ReleaseAll();
         var ending = active;
         active = [];
         owned = new HashSet<string>();
@@ -219,6 +220,7 @@ internal static class BossHooks
         var currentOwner = parsed?.Boss.Id;
         OnMap = parsed is { } there ? (there.Boss.Id, manager.CurrentBossTier, there.Elite) : null;
         var frame = (long) manager.sim.time.elapsed;
+        BossTowerEffects.Expire(frame);
         var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)
         {
