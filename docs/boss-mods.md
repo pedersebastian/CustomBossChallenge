@@ -288,7 +288,9 @@ the game draws) until the match ends. In between come `OnSpawn` when a tier of y
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
 starts). `OnMatchEnd` ends it as the next match starts, before that match's `OnMatchStart` (also when the player
 restarts or retries), or at the main menu; never when the game is closed, so don't keep anything for it. Set the environment variable
-`CBC_TRACE_HOOKS=1` and the log says when each hook of each boss is first called in a match.
+`CBC_TRACE_HOOKS=1` and the log says when each hook of each boss is first called in a match. With `CBC_TRACE_HOOKS=2` it also
+times the hooks and logs a line per boss every 10 seconds of the match: the tier on the map, each hook's calls and average
+time in microseconds, and the last state `SaveState` gave (cut at 80 characters). Since CBC 2.17.0.
 
 ## Pictures, assets and texts
 
