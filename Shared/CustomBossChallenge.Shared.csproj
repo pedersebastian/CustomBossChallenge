@@ -20,6 +20,7 @@
         <Compile Include="..\Api\HitHistory.cs" Link="Mod\HitHistory.cs" />
         <Compile Include="..\Api\HookStats.cs" Link="Mod\HookStats.cs" />
         <Compile Include="..\Api\AnnounceQueue.cs" Link="Mod\AnnounceQueue.cs" />
+        <Compile Include="..\Api\SpawnPlan.cs" Link="Mod\SpawnPlan.cs" />
         <Compile Include="..\ModHelperData.cs" Link="Mod\ModHelperData.cs" />
         <Compile Include="..\Persistence\BossNameConverter.cs" Link="Mod\BossNameConverter.cs" />
         <Compile Include="..\Config\BossRoundsMath.cs" Link="Mod\BossRoundsMath.cs" />

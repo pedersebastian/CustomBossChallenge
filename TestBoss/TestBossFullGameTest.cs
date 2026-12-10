@@ -102,6 +102,10 @@ public class TestBossFullGameTest : BossModTest
             Assert(HookCalls(boss, nameof(boss.OnUpdate)) >= TestBossFull.FramesInMatch, "Every frame too");
             AssertEquals(TestBossFull.Spawned, 1, "Its tier spawned once");
 
+            // SpawnOwned (#447): two minions put on the track ahead of the boss are the boss's to deal with like the others
+            AssertEquals(TestBossFull.PlacedAhead, 2, "SpawnOwned put two minions on the track");
+            yield return WaitFor(() => TestBossFull.Leaks >= 5, "The minions SpawnOwned put on the track leaking", 90);
+
             // What it saves comes back after Retry Last Round
             string? saved = null;
             yield return RetryLastRound(() => saved = SavedBossState(boss));
