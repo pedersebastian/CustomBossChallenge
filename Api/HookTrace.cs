@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BTD_Mod_Helper;
 
 namespace CustomBossChallenge.Api;
@@ -23,6 +24,7 @@ internal static class HookTrace
     private static int level = LevelNow();
     private static readonly HookStats Stats = new();
     private static readonly Dictionary<string, string> Saved = new();
+    private static readonly Dictionary<string, (int Count, string First)> Failures = new();
 
     /// <summary>How often, in seconds of the match, the line per boss is logged at level 2</summary>
     public const int ReportEverySeconds = 10;
@@ -43,6 +45,26 @@ internal static class HookTrace
             ModHelper.Msg<CustomBossChallenge>($"The boss {boss}: first {hook}{(tier > 0 ? $" (tier {tier})" : "")} in this match");
         }
     }
+
+    /// <summary>
+    /// A call of <paramref name="hook"/> of <paramref name="boss"/> threw. <see cref="Count"/> counted it too, as it counts the
+    /// call before it is made, so a test that only asks whether a hook was called can't tell that it threw every time.
+    /// </summary>
+    public static void Failed(string boss, string hook, Exception error)
+    {
+        var key = boss + "/" + hook;
+        Failures[key] = Failures.TryGetValue(key, out var seen)
+            ? (seen.Count + 1, seen.First)
+            : (1, error.GetType().Name + ": " + error.Message);
+    }
+
+    /// <summary>How many times the hook of the boss (its name) threw since <see cref="Reset"/></summary>
+    public static int FailuresOf(string boss, string hook) =>
+        Failures.TryGetValue(boss + "/" + hook, out var seen) ? seen.Count : 0;
+
+    /// <summary>The hooks that threw since <see cref="Reset"/>, as "boss/hook: how often, and the first error"</summary>
+    public static IReadOnlyList<string> FailureLines() =>
+        Failures.Select(pair => $"{pair.Key}: {pair.Value.Count} time(s), the first {pair.Value.First}").ToList();
 
     /// <summary>A match starts: the log says again which hook comes first, and the switch is read again</summary>
     public static void NewMatch()
@@ -75,6 +97,7 @@ internal static class HookTrace
     public static void Reset()
     {
         Counts.Clear();
+        Failures.Clear();
         Logged.Clear();
         Stats.Clear();
         Saved.Clear();

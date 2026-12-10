@@ -158,6 +158,15 @@ jobs:
             echo "::error::$XML_NAME documents more than the boss API"; exit 1
           fi
 
+      # The boss mod template and the C# examples of docs/boss-mods.md and docs/boss-recipes.md, built against the DLL just
+      # made (btd6.targets is in the working folder, where the template expects it one level up): an example that no
+      # longer compiles fails here, not for the first mod maker who copies it
+      - name: Build the boss mod template and the examples of the docs
+        shell: pwsh
+        run: |
+          & (Join-Path $env:PROJECT_NAME ".github/scripts/Check-DocSnippets.ps1") -Destination . -BloonsTD6 (Resolve-Path $env:BLOONSTD6).Path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Say what the mod was built with
         id: built_with
         env:

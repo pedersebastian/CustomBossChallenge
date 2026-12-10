@@ -174,6 +174,8 @@ public class BossApiRoundsTest : BossApiTest
 /// </summary>
 public class BossApiLooksTest : BossApiTest
 {
+    protected override bool ExpectsHookFailures => true;
+
     private sealed class Looks : IBossPresentation
     {
         public string? Portrait;
@@ -539,6 +541,51 @@ public class BossApiWebDataTest : CustomBossTest
         Assert((float) normal[2]["health"]! == 30 && (float) normal[2]["speed"]! == 1f, "A tier has its health and speed");
         Assert(string.Join(",", normal[0]["skulls"]!.Select(percent => (float) percent)) == "0.75,0.5,0.25", "Normal skulls are evenly spaced");
         Assert(elite[0]["skulls"]!.Count() == 2, "Elite has its own number of skulls");
+        yield break;
+    }
+}
+
+/// <summary>
+/// The hooks CBC calls are the members of <see cref="IBossHooks"/> and <see cref="IBossPresentation"/>, and a boss mod
+/// overrides the ones of <see cref="ModCustomBoss"/>. The interfaces have default bodies, so a hook that drifted apart (a new
+/// parameter, another return type, one added to the interface only) would still compile, and CBC would call the default
+/// where the boss's own was meant: no test that gives a boss hooks of its own would notice. Every member of both
+/// must be a virtual member that <see cref="ModCustomBoss"/> declares itself, and every hook it declares must be one of them.
+/// </summary>
+public class BossApiContractTest : CustomBossTest
+{
+    protected override IEnumerator Run()
+    {
+        var listed = new HashSet<string>();
+        foreach (var contract in new[] {typeof(IBossHooks), typeof(IBossPresentation)})
+        {
+            var map = typeof(ModCustomBoss).GetInterfaceMap(contract);
+            Assert(map.InterfaceMethods.Length > 0, $"{contract.Name} has members");
+            for (var i = 0; i < map.InterfaceMethods.Length; i++)
+            {
+                var wanted = map.InterfaceMethods[i];
+                var found = map.TargetMethods[i];
+                listed.Add(wanted.Name);
+                Assert(found.DeclaringType == typeof(ModCustomBoss),
+                    $"{contract.Name}.{wanted.Name} is only the interface's own: ModCustomBoss has no member that matches it, so a boss that overrides it is never called");
+                Assert(found.IsVirtual && !found.IsFinal, $"{wanted.Name} of ModCustomBoss can be overridden");
+            }
+        }
+
+        // The other way: a hook a boss mod can override that CBC never calls would do nothing
+        var hookNames = new[] {"ChangeMatchModel", "SaveState", "ShowMapLook", "HideMapLook", "PortraitSprite", "HudIconSprite"};
+        foreach (var method in typeof(ModCustomBoss).GetMethods(System.Reflection.BindingFlags.Public |
+                                                                 System.Reflection.BindingFlags.Instance |
+                                                                 System.Reflection.BindingFlags.DeclaredOnly))
+        {
+            if (!method.IsVirtual || method.IsSpecialName) continue;
+            var isHook = (method.Name.StartsWith("On") && method.Name.Length > 2 && char.IsUpper(method.Name[2])) ||
+                         hookNames.Contains(method.Name);
+            if (!isHook) continue;
+            Assert(listed.Contains(method.Name),
+                $"ModCustomBoss.{method.Name} looks like a hook but is in neither IBossHooks nor IBossPresentation: CBC would never call it");
+        }
+
         yield break;
     }
 }

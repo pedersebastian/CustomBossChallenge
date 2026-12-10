@@ -387,6 +387,7 @@ internal static class BossHooks
 
     private static void Tell(string boss, string hook, Exception e)
     {
+        HookTrace.Failed(boss, hook, e);
         if (Told.Add($"{boss}/{hook}")) ModHelper.Warning<CustomBossChallenge>($"The boss {boss} failed in {hook}: {e}");
     }
 

@@ -146,6 +146,7 @@ public class MyBossModSkullTest : BossModTest
         yield return WaitForTier(1);
 
         yield return PlayToVictory();
+        // CBC counts a call before it makes it, but the test fails by itself if the hook threw (HookErrors says how often)
         Assert(HookCalls(boss, nameof(boss.OnSkull)) > 0, "The boss went past a skull and CBC told it");
 
         yield return ToMainMenu();
