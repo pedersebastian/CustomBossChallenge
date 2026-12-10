@@ -51,9 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged. A boss named like "constructor" is rated like any boss the site doesn't know, not with one star, and a mod boss's file the site can't read is left out instead of stopping the whole site (#424).
 - The in-game test of a skipped tier keeps hitting until the boss is beaten, and says what was on the map when its match is lost (for contributors).
-- **The BTD6 update check knows hotfixes** (#272, for contributors): besides Steam's news and build, it reads the
-  version of the iOS game from the App Store, so a hotfix like 58.1 opens "BTD6 58.1 is out" and not just a new
-  Steam build. It runs every three hours, since GitHub starts daily runs many hours late.
 
 ### Fixed
 
@@ -62,6 +59,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#449): `tools/New-BossMod.ps1` works in Windows PowerShell 5.1 too: it failed with an empty path when no `-Destination` was given.
 - **Arabic** (#432): the countdown to the next tier in a custom boss game reads the right way round. It showed backwards, with the numbers' digits turned around.
 - **Arabic** (#436): "tier 1 of 10" in the countdown between bosses no longer reads as 10 of 1.
+
+## [2.16.2] - 2026-12-10
+
+### Fixed
+
+- **BTD6 58.2** (#430): the mod works on the game's update 58.2.
+
+### Changed
+
+- **The BTD6 update check knows hotfixes** (#272, for contributors): besides Steam's news and build, it reads the
+  version of the iOS game from the App Store, so a hotfix like 58.1 opens "BTD6 58.1 is out" and not just a new
+  Steam build. It runs every three hours, since GitHub starts daily runs many hours late.
 
 ## [2.16.1] - 2026-12-07
 
@@ -931,7 +940,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.1...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.2...HEAD
+[2.16.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.1...2.16.2
 [2.16.1]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.0...2.16.1
 [2.16.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...2.16.0
 [2.15.3]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.2...2.15.3
