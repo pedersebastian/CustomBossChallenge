@@ -209,6 +209,25 @@ Choose a `position` that doesn't depend on what happened since the saved round: 
 the attack within the tier. Not the frame, and not how many draws you have made. `stream` tells draws for different things
 at the same position apart. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
 
+**Timing in seconds.** The simulation runs 60 frames to a second, also in fast forward, so a boss that counts
+frames plays out the same at any speed. `BossTimer` does the counting: give it `context.Frame` from `OnTick`.
+
+```csharp
+private readonly BossTimer toll = new();
+
+public override void OnTick(BossTickContext context)
+{
+    if (context.OwnBoss == null) return;
+    if (toll.Every(context.Frame, 6)) TakeCash();       // every 6 seconds; the first call starts it
+}
+```
+
+`Start(frame, seconds)` and `Stop()`; `Fire(frame)` is true once when the time is up, `IsDue(frame)` stays true;
+`Every(frame, seconds)` goes off again and again (once, not a burst, after a pause); `SecondsLeft(frame)` says how long is
+left. A timer is a field of yours and isn't saved: after a retry it is as new. To carry one over, return its
+`SecondsLeft` from `SaveState` and `Start` it with that in `OnMatchStart`. `BossTimer.Frames(seconds)` and
+`BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
+
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
 the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
