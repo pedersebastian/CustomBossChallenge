@@ -5,6 +5,7 @@ using CustomBossChallenge.Api;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.Bloons;
+using Il2CppAssets.Scripts.Simulation.Towers;
 using UnityEngine;
 
 namespace CustomBossChallenge.TestBoss;
@@ -54,10 +55,62 @@ public sealed class TestBossFull : ModCustomBoss
     /// <summary>What the last match start gave back, or null</summary>
     public static string? Resumed { get; private set; }
 
+    /// <summary>
+    /// What it was told, in order, for the tests of the API's contracts (#391): "start", "spawn1", "defeated1", "end". A
+    /// retry or a continued game is an "end" and then a "start", never the other way
+    /// </summary>
+    public static List<string> Events { get; } = new();
+
+    /// <summary>The skulls it was told of, as the skull numbers</summary>
+    public static List<int> SkullNumbers { get; } = new();
+
+    /// <summary>Each match start: the seed and what <c>RandomAt(7)</c> gave, which a retry and a continued game give again</summary>
+    public static List<(int Seed, int Draw)> Draws { get; } = new();
+
+    /// <summary>Each match start: what it was given back, or null</summary>
+    public static List<string?> ResumedStates { get; } = new();
+
+    public static int Ticks { get; private set; }
+
+    /// <summary>Whether a tick had an earlier frame than the one before it in the same match</summary>
+    public static bool FrameWentBack { get; private set; }
+
+    /// <summary>How many times its <see cref="BossTimer"/>, started in <c>OnTick</c> with <see cref="TimerSeconds"/>, was due</summary>
+    public static int TimerFires { get; private set; }
+
+    public const float TimerSeconds = 5;
+
+    /// <summary>The seconds it freezes, and locks the selling of, the towers near it at a skull</summary>
+    public const float SkullSeconds = 4;
+
+    /// <summary>The towers it froze and locked at skulls, which the test reads the game's own state of</summary>
+    public static List<Tower> TouchedTowers { get; } = new();
+
+    public static int FrozenAtSkull { get; private set; }
+    public static int LockedAtSkull { get; private set; }
+
+    /// <summary>What <c>AddDamageModifierForTag</c> changed in the first call and in the second one, which changes nothing</summary>
+    public static int ModifiedFirst { get; private set; } = -1;
+
+    public static int ModifiedSecond { get; private set; } = -1;
+    public static bool DartHasModifier { get; private set; }
+    public const string ModifierName = "TestBossFullAcid";
+
+    private long lastFrame = -1;
+    private readonly BossTimer timer = new();
+
     public static void Forget()
     {
         Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = PlacedAhead = 0;
+        Ticks = TimerFires = FrozenAtSkull = LockedAtSkull = 0;
+        ModifiedFirst = ModifiedSecond = -1;
+        DartHasModifier = FrameWentBack = false;
         Resumed = null;
+        Events.Clear();
+        SkullNumbers.Clear();
+        Draws.Clear();
+        ResumedStates.Clear();
+        TouchedTowers.Clear();
     }
 
     public override string? SetupProblem(BossSetup setup) =>
@@ -65,6 +118,11 @@ public sealed class TestBossFull : ModCustomBoss
 
     public override void OnMatchStart(BossMatchContext context)
     {
+        Events.Add("start");
+        Draws.Add((context.Seed, context.RandomAt(7).Next(1_000_000)));
+        ResumedStates.Add(context.ResumedState);
+        lastFrame = -1;
+        timer.Stop();
         Resumed = context.ResumedState;
         Spawned = int.TryParse(context.ResumedState, out var spawned) ? spawned : 0;
     }
@@ -72,8 +130,32 @@ public sealed class TestBossFull : ModCustomBoss
     /// <summary>How many minions <see cref="OnSpawn"/> got onto the track ahead of the boss with <c>SpawnOwned</c> (#447)</summary>
     public static int PlacedAhead { get; private set; }
 
+    public override void OnMatchEnd(BossMatchContext context) => Events.Add("end");
+
+    public override void OnTierDefeated(BossTierContext context) => Events.Add($"defeated{context.Tier}");
+
+    public override void OnTick(BossTickContext context)
+    {
+        Ticks++;
+        if (context.Frame < lastFrame) FrameWentBack = true;
+        lastFrame = context.Frame;
+        if (context.OwnBoss != null && timer.Every(context.Frame, TimerSeconds)) TimerFires++;
+    }
+
+    public override void OnSkull(BossSkullContext context)
+    {
+        SkullNumbers.Add(context.Skull);
+        foreach (var tower in context.TowersNear(context.Bloon, 5000))
+        {
+            if (context.Freeze(tower, SkullSeconds)) FrozenAtSkull++;
+            if (context.LockSelling(tower, SkullSeconds)) LockedAtSkull++;
+            TouchedTowers.Add(tower);
+        }
+    }
+
     public override void OnSpawn(BossTierContext context)
     {
+        Events.Add($"spawn{context.Tier}");
         Spawned++;
         PlacedAhead = context.SpawnOwned(Minion, 2, 20, 60);
     }
@@ -124,6 +206,9 @@ public sealed class TestBossFull : ModCustomBoss
     {
         ModelChanges++;
         context.GameModel.GetTowerFromId("DartMonkey").range += RangeBonus;
+        ModifiedFirst = context.AddDamageModifierForTag(tower => tower.baseId == "DartMonkey", ModifierName, BossName, 2f);
+        ModifiedSecond = context.AddDamageModifierForTag(tower => tower.baseId == "DartMonkey", ModifierName, BossName, 2f);
+        DartHasModifier = context.HasDamageModifier(context.GameModel.GetTowerFromId("DartMonkey"), ModifierName);
     }
 
     public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
