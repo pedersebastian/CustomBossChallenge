@@ -103,6 +103,10 @@ What CBC refuses, and what a boss mod has to say about itself (#399):
   the older bosses use working. Adding to the API changes neither.
 - **`MinCbcVersion`**: a boss that overrides or uses anything added after 2.17.0 sets it to the release that added it. An
   older CBC would otherwise load the boss and never call the new hook, or fail where the boss uses what is not there.
+- **A boss for the next release, run on the branch.** A Debug build of CBC (not a release) reads the environment variable
+  `CBC_PRETEND_VERSION`, like `2.17.0`, as its own version for this check, so a boss that sets `MinCbcVersion` to a release not
+  out yet can be run and tested on a build of the branch, whose version is the last release's until the release is made.
+  A Release build ignores it.
 - **For CBC**: a member added after 2.17.0 says "since CBC x.y.z" in its XML doc. `ApiVersion` stays abstract (a default
   in CBC would report CBC's version for every boss). Add to the context objects rather than put new types in the signature
   of a virtual member: both checks are read from the boss itself, so they only work while an older CBC can still create it.
