@@ -1,5 +1,7 @@
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Models.Towers;
+using Il2CppAssets.Scripts.Models.Towers.Projectiles;
 using Il2CppAssets.Scripts.Simulation;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Towers;
@@ -19,6 +21,28 @@ public sealed class BossModelContext
 
     /// <summary>The match's own copy of the game model: towers, upgrades, rounds, bloons</summary>
     public GameModel GameModel { get; internal set; } = null!;
+
+    /// <summary>
+    /// The match's towers that pass <paramref name="where"/> (all when null), every upgrade of them, to change in
+    /// <see cref="ModCustomBoss.ChangeMatchModel"/>. Since CBC 2.17.0.
+    /// </summary>
+    public System.Collections.Generic.List<TowerModel> Towers(System.Func<TowerModel, bool>? where = null) => BossTowerModels.Towers(GameModel, where);
+
+    /// <summary>The projectiles of a tower, anywhere in its attacks and abilities, that do damage. Since CBC 2.17.0.</summary>
+    public System.Collections.Generic.List<ProjectileModel> DamagingProjectiles(TowerModel tower) => BossTowerModels.DamagingProjectiles(tower);
+
+    /// <summary>
+    /// Makes the damage of the towers that pass <paramref name="where"/> count <paramref name="multiplier"/> times against bloons
+    /// with <paramref name="tag"/> (a tag your boss's models carry), on every projectile of theirs that does damage. Start
+    /// <paramref name="name"/> with your <see cref="ModCustomBoss.BossName"/>: a projectile that has a modifier of that name is
+    /// left as it is, so calling it again is safe. Since CBC 2.17.0.
+    /// </summary>
+    /// <returns>How many projectiles were changed</returns>
+    public int AddDamageModifierForTag(System.Func<TowerModel, bool>? where, string name, string tag, float multiplier) =>
+        BossTowerModels.AddDamageModifierForTag(GameModel, where, name, tag, multiplier);
+
+    /// <summary>Whether a tower has a damage modifier of this name, from <see cref="AddDamageModifierForTag"/>. Since CBC 2.17.0.</summary>
+    public bool HasDamageModifier(TowerModel tower, string name) => BossTowerModels.HasDamageModifier(tower, name);
 
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
