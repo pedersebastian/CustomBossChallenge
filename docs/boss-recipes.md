@@ -1,0 +1,156 @@
+# Boss mod recipes
+
+Short pieces to copy, named by what you want your boss to do. [boss-mods.md](boss-mods.md) is the reference for each of
+them: it says what every member does and what to look out for. These assume a boss class like the template's
+([`MyBoss`](../templates/MyBossMod/MyBoss.cs)) and `using` lines as in [the reference](boss-mods.md#the-using-lines).
+
+- [Send minions when the boss goes past a skull](#send-minions-when-the-boss-goes-past-a-skull)
+- [Give the boss a portrait of its own](#give-the-boss-a-portrait-of-its-own)
+- [Play the boss on rounds of its own](#play-the-boss-on-rounds-of-its-own)
+- [Remember something over a retry](#remember-something-over-a-retry)
+- [Freeze the towers near the boss](#freeze-the-towers-near-the-boss)
+- [Do something every few seconds](#do-something-every-few-seconds)
+- [Test that a skull is handled](#test-that-a-skull-is-handled)
+
+Hooks that are new in CBC 2.17.0 (`OnSkull`, `BossTimer`, `TowersNear`, `Freeze`, `LockSelling`, `RandomAt` and the hit
+helpers) need `MinCbcVersion => "2.17.0"` in your boss, so that an older CBC says it is too old instead of failing.
+
+## Send minions when the boss goes past a skull
+
+The minion is a bloon of your own: add its model in `AddToGameModel` and list its id in `OwnedBloonIds`, as in
+[Minions](boss-mods.md#minions). Then send it from `OnSkull`:
+
+```csharp
+private const string Minion = "MyBossMinion";
+
+public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
+
+public override void OnSkull(BossSkullContext context)
+{
+    // More of them at each skull: 5, 10, 15 ...
+    InGame.instance.SpawnBloons(Minion, 5 * context.Skull, 20);
+}
+```
+
+`context.Skull` counts from 1 and `context.IsLast` is true for the last one. CBC finds a skull from the boss's health each
+frame, so there is nothing to patch.
+
+## Give the boss a portrait of its own
+
+Put `Portrait.png` in your project (`btd6.targets` embeds a `.png`) and return its texture GUID. The
+small icon on the boss panel is `HudIconSprite`:
+
+```csharp
+public override string? PortraitSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
+
+public override string? HudIconSprite() => ModContent.GetTextureGUID<ModMain>("Portrait");
+```
+
+Without one the boss has its host's picture. More in [Pictures, assets and texts](boss-mods.md#pictures-assets-and-texts).
+
+## Play the boss on rounds of its own
+
+Make `rounds.json` in the game's round set format (CBC's `Config/RoundSets/*.json` show it), build it into the DLL, and
+return its text:
+
+```xml
+<ItemGroup>
+    <EmbeddedResource Include="rounds.json" />
+</ItemGroup>
+```
+
+```csharp
+public override string? RoundSetJson => ReadFile("MyBossMod.rounds.json");
+
+private static string? ReadFile(string name)
+{
+    using var stream = typeof(MyBoss).Assembly.GetManifestResourceStream(name);
+    if (stream == null) return null;
+    using var reader = new System.IO.StreamReader(stream);
+    return reader.ReadToEnd();
+}
+```
+
+The name is your `RootNamespace`, a dot and the file's name. `RoundSetJson` is read before the main menu, so it reads the
+file itself. A set that can't be read refuses the boss, and the log says why.
+
+## Remember something over a retry
+
+CBC calls `SaveState` at the end of each round and gives the text back as `ResumedState` after Retry Last Round or in a
+continued game. Return only what you need, and read it in `OnMatchStart`:
+
+```csharp
+private int attacks;
+
+public override string? SaveState(BossMatchContext context) => attacks.ToString();
+
+public override void OnMatchStart(BossMatchContext context)
+{
+    // Forget what the last match left, then take back what was saved
+    attacks = int.TryParse(context.ResumedState, out var saved) ? saved : 0;
+}
+```
+
+For random numbers that come out the same the second time, use `context.RandomAt(position, stream)` instead of your own
+`System.Random`; see [Random that survives a retry](boss-mods.md#hooks). A timer carries over the same way: return its
+`SecondsLeft` from `SaveState`.
+
+## Freeze the towers near the boss
+
+`TowersNear` finds the towers, and `Freeze` stops their attacks for some seconds. CBC puts each one back when its time is
+up, and all of them when the match ends:
+
+```csharp
+public override void OnSkull(BossSkullContext context)
+{
+    foreach (var tower in context.TowersNear(context.Bloon, 400)) context.Freeze(tower, 5);
+}
+```
+
+`LockSelling(tower, seconds)` does the same for selling.
+
+## Do something every few seconds
+
+A `BossTimer` counts simulation frames, so it takes the same time at any speed. Give it `context.Frame` from `OnTick`:
+
+```csharp
+private readonly BossTimer attack = new();
+
+public override void OnTick(BossTickContext context)
+{
+    if (context.OwnBoss == null) return;                    // another boss is on the map
+    if (attack.Every(context.Frame, 8)) InGame.instance.SpawnBloons("MyBossMinion", 3, 30);
+}
+```
+
+`Every` starts on the first call and goes off every 8 seconds from then. `Fire` is for something that happens once. A
+timer you keep in a field starts over after a retry: see [Timing in seconds](boss-mods.md#hooks) for how to carry it over.
+
+## Test that a skull is handled
+
+A test plays the boss to its end with a tower that pops everything, and asks how many times CBC called your hook. It goes
+in `Tests/` of your mod and runs with `Run-Tests.ps1`, as in [Testing in the game](boss-mods.md#testing-in-the-game):
+
+```csharp
+public class MyBossModSkullTest : BossModTest
+{
+    protected override IEnumerator Run()
+    {
+        var boss = ModContent.GetInstance<MyBoss>();
+        Assert(boss.IsRegistered, boss.RegistrationProblem ?? "Custom Boss Challenge added the boss");
+
+        // Round 39, with the tier on round 40 and lives to spare: the game has no towers
+        var setup = new BossTestSetup(boss.Boss) {Tiers = 1, SpawnRounds = [40], FirstRound = 39, Lives = 5000};
+        yield return StartBossGame(setup);
+        yield return WaitForTier(1);
+
+        yield return PlayToVictory();
+        Assert(HookCalls(boss, nameof(boss.OnSkull)) > 0, "The boss went past a skull and CBC told it");
+
+        yield return ToMainMenu();
+    }
+}
+```
+
+Give the test class a name that starts with your mod's, as tests are picked by class name. `OnSkull` is only called for
+the skulls a tier has, and the Boss Creator's setup can change how many.
