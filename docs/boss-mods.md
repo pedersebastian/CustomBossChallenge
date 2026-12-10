@@ -183,6 +183,16 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
 - A model's id is in three fields the game reads in different places (`id`, `name` and `_name`): set all three, as above.
 - `SpawnBloons(id, count, spacing)` sends `count` bloons from the start of the track, `spacing` simulation frames apart
   (60 frames a second).
+- `context.SpawnOwned(id, count, spacing, offset)` (tick, tier and skull contexts) puts them on the track next to the boss
+  instead: the first `offset` from it (negative behind it, nearer the start; positive ahead) and each next one `spacing`
+  further on. These are distances along the track, not frames, and the bloons are kept on the track. At most 100 a call, and
+  the id must be in your `OwnedBloonIds`: another is refused and the log says so once. It returns how many were spawned.
+  Since CBC 2.17.0: set `MinCbcVersion`.
+
+```csharp
+// Five minions just behind the boss at each skull
+public override void OnSkull(BossSkullContext context) => context.SpawnOwned(Minion, 5, 10, -30);
+```
 
 ## Hooks
 

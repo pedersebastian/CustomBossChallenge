@@ -117,6 +117,16 @@ public sealed class BossTickContext
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
+    /// <summary>
+    /// Spawns <paramref name="count"/> (at most 100) of the boss's own bloons <paramref name="id"/> on the track, relative
+    /// to <see cref="OwnBoss"/> (nothing is spawned when it isn't on the map): the first at <paramref name="offset"/> from it (negative behind it, nearer the start; positive ahead), each
+    /// next one <paramref name="spacing"/> further on. Both are distances along the track, not frames like
+    /// <c>SpawnBloons</c>, and the bloons are kept on the track. The id must be one of the boss's <c>OwnedBloonIds</c>: any
+    /// other is refused and the log says so once. Returns how many were spawned. Since CBC 2.17.0.
+    /// </summary>
+    public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
+        BossSpawns.SpawnOwned(Manager, OwnBoss, id, count, spacing, offset);
+
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;
 
@@ -244,6 +254,16 @@ public sealed class BossTierContext
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
+    /// <summary>
+    /// Spawns <paramref name="count"/> (at most 100) of the boss's own bloons <paramref name="id"/> on the track, relative
+    /// to the boss tier: the first at <paramref name="offset"/> from it (negative behind it, nearer the start; positive ahead), each
+    /// next one <paramref name="spacing"/> further on. Both are distances along the track, not frames like
+    /// <c>SpawnBloons</c>, and the bloons are kept on the track. The id must be one of the boss's <c>OwnedBloonIds</c>: any
+    /// other is refused and the log says so once. Returns how many were spawned. Since CBC 2.17.0.
+    /// </summary>
+    public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
+        BossSpawns.SpawnOwned(Manager, Bloon, id, count, spacing, offset);
+
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
@@ -290,6 +310,16 @@ public sealed class BossSkullContext
     /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+
+    /// <summary>
+    /// Spawns <paramref name="count"/> (at most 100) of the boss's own bloons <paramref name="id"/> on the track, relative
+    /// to the boss tier: the first at <paramref name="offset"/> from it (negative behind it, nearer the start; positive ahead), each
+    /// next one <paramref name="spacing"/> further on. Both are distances along the track, not frames like
+    /// <c>SpawnBloons</c>, and the bloons are kept on the track. The id must be one of the boss's <c>OwnedBloonIds</c>: any
+    /// other is refused and the log says so once. Returns how many were spawned. Since CBC 2.17.0.
+    /// </summary>
+    public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
+        BossSpawns.SpawnOwned(Manager, Bloon, id, count, spacing, offset);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;
