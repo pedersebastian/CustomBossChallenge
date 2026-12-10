@@ -142,6 +142,50 @@ public sealed class BossTierContext
     public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 }
 
+/// <summary>
+/// A boss's health went past one of its skulls (<see cref="ModCustomBoss.OnSkull"/>). Since CBC 2.17.0.
+/// </summary>
+public sealed class BossSkullContext
+{
+    /// <summary>The boss the hook is for</summary>
+    public BossType Boss { get; internal set; }
+
+    /// <summary>The match's boss manager, which is the game's one</summary>
+    public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The setup the match is played with</summary>
+    public BossSetup Setup { get; internal set; } = null!;
+
+    /// <summary>The match's seed, see <see cref="BossMatchContext.Seed"/></summary>
+    public int Seed { get; internal set; }
+
+    /// <summary>A random generator that is the same after a retry, see <see cref="CbcApi.RandomAt"/></summary>
+    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
+
+    /// <summary>The tier of the boss that is on the map, from 1</summary>
+    public int Tier { get; internal set; }
+
+    /// <summary>Whether it is an Elite tier</summary>
+    public bool Elite { get; internal set; }
+
+    /// <summary>The boss on the map</summary>
+    public Bloon Bloon { get; internal set; } = null!;
+
+    /// <summary>
+    /// The skull it went past, counted from 1 in the order the skulls come: the first is the one at the highest health share
+    /// </summary>
+    public int Skull { get; internal set; }
+
+    /// <summary>How many skulls this tier has, as the setup has set them</summary>
+    public int Skulls { get; internal set; }
+
+    /// <summary>The skull's place on the health bar as a share of the boss's health, like 0.75</summary>
+    public float Threshold { get; internal set; }
+
+    /// <summary>Whether it is the last skull, the one with the least health</summary>
+    public bool IsLast => Skull == Skulls;
+}
+
 /// <summary>A bloon the boss owns (<see cref="ModCustomBoss.OwnedBloonIds"/>) that leaked</summary>
 public sealed class OwnedBloonContext
 {

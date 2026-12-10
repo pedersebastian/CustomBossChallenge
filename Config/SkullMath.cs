@@ -79,6 +79,27 @@ public static class SkullMath
         return values.Length == 0 ? null : values;
     }
 
+    /// <summary>
+    /// The skulls a boss's health went past between two frames (#440): the numbers, from 1, of the thresholds that its
+    /// health share was above before and is at or below now, in the order the skulls come (the highest threshold first).
+    /// A share of 0 or below, or one that went up, passes none; one that fell past several (a big hit) passes each.
+    /// </summary>
+    /// <param name="thresholds">The skulls as shares of the boss's health, as <c>SkullsOf</c> gives them</param>
+    /// <param name="before">The health share at the last frame, from 0 to 1</param>
+    /// <param name="now">The health share now</param>
+    public static System.Collections.Generic.List<int> Crossed(System.Collections.Generic.IReadOnlyList<float>? thresholds, float before, float now)
+    {
+        var passed = new System.Collections.Generic.List<int>();
+        if (thresholds == null || !(now < before)) return passed;
+        var ordered = thresholds.OrderByDescending(t => t).ToArray();
+        for (var i = 0; i < ordered.Length; i++)
+        {
+            if (before > ordered[i] && now <= ordered[i]) passed.Add(i + 1);
+        }
+
+        return passed;
+    }
+
     /// <summary>A comma with a digit on both sides</summary>
     private static readonly System.Text.RegularExpressions.Regex DecimalComma =
         new("(?<=[0-9]),(?=[0-9])", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
