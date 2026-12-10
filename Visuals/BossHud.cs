@@ -169,7 +169,9 @@ public static class BossHud
             var broken = text[..(colon + 1)] + "\n" + text[(colon + 1)..].TrimStart();
             if (FittedScale(box, broken) > FittedScale(box, text)) text = broken;
         }
-        box.SetText(text);
+        // The game lays its Arabic countdown out right to left, which turns the text around once more: it is given
+        // reversed, as the game keeps its own, or it shows backwards (#432)
+        box.SetText(LanguageText.RightToLeft && box.isRightToLeftText ? RichText.ForRightToLeft(text) : text);
     }
 
     /// <summary>How far the text has to shrink from the box's largest size to fit it, at most 1</summary>
