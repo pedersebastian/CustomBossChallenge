@@ -40,6 +40,18 @@ public sealed class BossMatchContext
     /// from a file, so it may come from another version of the boss mod: ignore what can't be read.
     /// </summary>
     public string? ResumedState { get; internal set; }
+
+    /// <summary>
+    /// The match's seed, the same in a retry and a continued game of it. Since CBC 2.17.0. Draw with
+    /// <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that behaves the same after a retry.
+    /// </summary>
+    public int Seed { get; internal set; }
+
+    /// <summary>
+    /// A random generator for <paramref name="position"/> that is the same after a retry or a continued game, see
+    /// <see cref="CbcApi.RandomAt"/>. Since CBC 2.17.0.
+    /// </summary>
+    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 }
 
 /// <summary>One simulation frame of a match that has this boss in it, whether or not it is the boss on the map now</summary>
@@ -86,6 +98,18 @@ public sealed class BossTickContext
     /// </summary>
     public float HealthLastFrame { get; internal set; }
 
+    /// <summary>
+    /// The match's seed, the same in a retry and a continued game of it. Since CBC 2.17.0. Draw with
+    /// <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that behaves the same after a retry.
+    /// </summary>
+    public int Seed { get; internal set; }
+
+    /// <summary>
+    /// A random generator for <paramref name="position"/> that is the same after a retry or a continued game, see
+    /// <see cref="CbcApi.RandomAt"/>. Since CBC 2.17.0.
+    /// </summary>
+    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
+
     /// <summary>How much health <see cref="OwnBoss"/> lost since the last frame, 0 when none or it has just arrived</summary>
     public float HealthLost => OwnBoss != null && HealthLastFrame >= 0 ? System.Math.Max(0, HealthLastFrame - OwnBoss.health) : 0;
 }
@@ -110,6 +134,12 @@ public sealed class BossTierContext
 
     /// <summary>The boss of the tier</summary>
     public Bloon Bloon { get; internal set; } = null!;
+
+    /// <summary>The match's seed, see <see cref="BossMatchContext.Seed"/>. Since CBC 2.17.0.</summary>
+    public int Seed { get; internal set; }
+
+    /// <summary>A random generator that is the same after a retry, see <see cref="CbcApi.RandomAt"/>. Since CBC 2.17.0.</summary>
+    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 }
 
 /// <summary>A bloon the boss owns (<see cref="ModCustomBoss.OwnedBloonIds"/>) that leaked</summary>

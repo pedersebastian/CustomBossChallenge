@@ -1,0 +1,54 @@
+using System.Linq;
+using CustomBossChallenge.Api;
+using Xunit;
+
+namespace CustomBossChallenge.UnitTests;
+
+/// <summary>
+/// The random numbers a boss draws from its match's seed (#445): the same after a retry, which a generator of its own
+/// would not give
+/// </summary>
+public class BossRandomTests
+{
+    private static int[] Draw(int seed, long position, int stream = 0) =>
+        Enumerable.Range(0, 5).Select(_ => 0).Zip(Enumerable.Repeat(CbcApi.RandomAt(seed, position, stream), 5), (_, random) => random.Next()).ToArray();
+
+    [Fact]
+    public void The_same_seed_position_and_stream_give_the_same_numbers()
+    {
+        Assert.Equal(Draw(12345, 7, 2), Draw(12345, 7, 2));
+    }
+
+    [Fact]
+    public void Another_seed_position_or_stream_gives_other_numbers()
+    {
+        var first = Draw(12345, 7, 2);
+        Assert.NotEqual(first, Draw(12346, 7, 2));
+        Assert.NotEqual(first, Draw(12345, 8, 2));
+        Assert.NotEqual(first, Draw(12345, 7, 3));
+    }
+
+    [Fact]
+    public void Neighbouring_positions_are_not_alike()
+    {
+        var firsts = Enumerable.Range(0, 200).Select(position => CbcApi.RandomAt(99, position).Next(1000)).ToList();
+        Assert.True(firsts.Distinct().Count() > 150, "positions next to each other should not repeat");
+    }
+
+    [Fact]
+    public void A_new_seed_is_above_zero_and_a_saved_one_reads_back()
+    {
+        for (var i = 0; i < 100; i++) Assert.True(CbcApi.NewSeed() > 0);
+        Assert.Equal(42, CbcApi.ParseSeed("42"));
+        Assert.Null(CbcApi.ParseSeed(null));
+        Assert.Null(CbcApi.ParseSeed("-5"));
+        Assert.Null(CbcApi.ParseSeed("0"));
+        Assert.Null(CbcApi.ParseSeed("abc"));
+    }
+
+    [Fact]
+    public void The_seed_key_is_not_a_name_a_boss_can_have()
+    {
+        Assert.NotNull(CbcApi.NameProblem(CbcApi.SeedKey));
+    }
+}

@@ -96,6 +96,45 @@ public static class CbcApi
         return null;
     }
 
+    /// <summary>
+    /// The key a match's seed is saved under next to the bosses' states. Not a name a boss can have, since names are
+    /// letters and digits (<see cref="NameProblem"/>).
+    /// </summary>
+    internal const string SeedKey = "#seed";
+
+    /// <summary>A seed for a new match</summary>
+    internal static int NewSeed() => System.Random.Shared.Next(1, int.MaxValue);
+
+    /// <summary>The seed a saved text holds, or null when it isn't one</summary>
+    internal static int? ParseSeed(string? text) => int.TryParse(text, System.Globalization.NumberStyles.None,
+        System.Globalization.CultureInfo.InvariantCulture, out var seed) && seed > 0 ? seed : null;
+
+    /// <summary>
+    /// A random generator that gives the same numbers for the same <paramref name="seed"/>, <paramref name="position"/> and
+    /// <paramref name="stream"/>, in this run or after a retry or a continued game, which a <see cref="System.Random"/> the
+    /// boss keeps would not: it starts over, or stands somewhere else, after the game is loaded. Since CBC 2.17.0.
+    /// </summary>
+    /// <param name="seed">The match's seed: <c>Seed</c> on the hooks' contexts</param>
+    /// <param name="position">What the draw is for, which must not depend on what happened since the saved round: the round,
+    /// the tier, or the number of the attack in that tier. Not the frame, or a count of draws made so far.</param>
+    /// <param name="stream">Tells apart draws for different things at the same position</param>
+    public static System.Random RandomAt(int seed, long position, int stream = 0)
+    {
+        var x = Mix(unchecked((ulong) seed) * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B4E019UL);
+        x = Mix(x ^ unchecked((ulong) position));
+        x = Mix(x ^ unchecked((ulong) stream) * 0xD6E8FEB86659FD93UL);
+        return new System.Random(unchecked((int) (x >> 32) ^ (int) x));
+    }
+
+    /// <summary>SplitMix64's mixing step</summary>
+    private static ulong Mix(ulong value)
+    {
+        value += 0x9E3779B97F4A7C15UL;
+        value = (value ^ (value >> 30)) * 0xBF58476D1CE4E5B9UL;
+        value = (value ^ (value >> 27)) * 0x94D049BB133111EBUL;
+        return value ^ (value >> 31);
+    }
+
     /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
     public static int Tiers => 5;
 

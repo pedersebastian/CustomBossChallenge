@@ -75,7 +75,7 @@ public static class CustomBossRetries
             json = "";
         }
         Saves[save.round] = (save, new RoundSnapshot(save.round, CustomBossState.HighestDefeatedTier, json,
-            Api.BossHooks.SaveStates()));
+            Api.BossHooks.SnapshotStates()));
 
         var spawnRounds = options.EffectiveSpawnRounds;
         foreach (var round in Saves.Keys.Where(r => !TierMath.KeepSnapshot(spawnRounds, save.round, r)).ToList())
