@@ -11,6 +11,7 @@ them: it says what every member does and what to look out for. These assume a bo
 - [Freeze the towers near the boss](#freeze-the-towers-near-the-boss)
 - [Do something every few seconds](#do-something-every-few-seconds)
 - [Test that a skull is handled](#test-that-a-skull-is-handled)
+- [Change or remove what the host does](#change-or-remove-what-the-host-does)
 
 Hooks that are new in CBC 2.17.0 (`OnSkull`, `BossTimer`, `TowersNear`, `Freeze`, `LockSelling`, `RandomAt` and the hit
 helpers) need `MinCbcVersion => "2.17.0"` in your boss, so that an older CBC says it is too old instead of failing.
@@ -154,3 +155,35 @@ public class MyBossModSkullTest : BossModTest
 
 Give the test class a name that starts with your mod's, as tests are picked by class name. `OnSkull` is only called for
 the skulls a tier has, and the Boss Creator's setup can change how many.
+
+
+## Change or remove what the host does
+
+A boss gets everything its host does: a boss made from the Lych heals itself every 9 seconds, makes tombstones and freezes
+towers, whether you want it or not. [What the host brings](boss-mods.md#what-the-host-brings) lists what each host has.
+Change its models in `CreateModels`, which gets copies, so the game's own Lych is left alone. Take the behaviour by its type
+and change its numbers; keep the model itself, since the host's triggers name it:
+
+```csharp
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
+
+// A boss made from the Lych that doesn't heal itself
+protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
+{
+    foreach (var model in base.CreateModels(gameModel))
+    {
+        foreach (var heal in model.GetBehaviors<HealSelfActionModel>())
+        {
+            heal.healAmount = 0;
+            heal.healPercent = 0;
+            heal.bossSkullIncreasePercent = 0;
+        }
+        yield return model;
+    }
+}
+```
+
+The same goes for the other hosts' numbers, such as `StunTowersInRadiusActionModel.stunDuration` for Vortex. To check
+it, read the models back in a test, as Frostbite's does: its models heal nothing and `Lych1` still heals. A host's
+timers and animations still run, only without the effect; whether a model you change is the one you want is for a test
+to say, so play a tier with it.
