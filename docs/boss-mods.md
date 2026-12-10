@@ -121,6 +121,19 @@ public override void ChangeMatchModel(BossModelContext context) =>
     context.GameModel.GetTowerFromId("DartMonkey").range += 10;
 ```
 
+To change many towers, `context.Towers(where)` gives the match's towers (every upgrade) that pass a test, and
+`context.DamagingProjectiles(tower)` the projectiles of one that do damage. `AddDamageModifierForTag(where, name, tag,
+multiplier)` makes those towers do `multiplier` times their damage to bloons with `tag`, on every projectile that does
+damage, and does nothing for a projectile that has a modifier of that `name` already, so it is safe to call twice.
+Start `name` with your `BossName`; `tag` is one your boss's models carry. It returns how many projectiles it changed,
+and `HasDamageModifier(tower, name)` asks. Since CBC 2.17.0: set `MinCbcVersion`.
+
+```csharp
+// Acid does double to this boss: its bloons carry the tag "MyBoss"
+public override void ChangeMatchModel(BossModelContext context) =>
+    context.AddDamageModifierForTag(tower => tower.baseId == "MortarMonkey", "MyBossAcid", "MyBoss", 2f);
+```
+
 ## Minions
 
 A bloon of your own is a model with an id of its own. Add it in `AddToGameModel`, send it in from a hook, and list its id
