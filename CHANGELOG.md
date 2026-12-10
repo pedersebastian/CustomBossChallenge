@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#452): every page of the website links to how to make a boss mod in its footer.
 - **For mod makers** (#447): `SpawnOwned(id, count, spacing, offset)` on a boss's tick, tier and skull contexts puts the boss's own bloons on the track behind or ahead of the boss, not only from the start.
 - **For mod makers** (#446): `Announce(text, seconds)` on a boss's match, tick, tier and skull contexts shows a short message at the top of the screen, faded in and out and shaped for the player's language, one at a time.
 - **For mod makers** (#444): `Round` on a boss's match, tick, tier and skull contexts tells which round the match is on, so a boss needn't ask the game itself.
