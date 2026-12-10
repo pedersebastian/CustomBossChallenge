@@ -1,5 +1,6 @@
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Simulation;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Towers;
 using Il2CppAssets.Scripts.Simulation.Track;
@@ -32,6 +33,12 @@ public sealed class BossMatchContext
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager? Manager { get; internal set; }
 
+    /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
+    public Simulation? Sim => Manager?.sim;
+
+    /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.17.0.</summary>
+    public Bloon? CurrentBoss => Manager?.CurrentBoss;
+
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
 
@@ -63,6 +70,9 @@ public sealed class BossTickContext
 
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
+    public Simulation? Sim => Manager.sim;
 
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
@@ -150,6 +160,12 @@ public sealed class BossTierContext
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager? Manager { get; internal set; }
 
+    /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
+    public Simulation? Sim => Manager?.sim;
+
+    /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.17.0.</summary>
+    public Bloon? CurrentBoss => Manager?.CurrentBoss;
+
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
 
@@ -179,6 +195,9 @@ public sealed class BossSkullContext
 
     /// <summary>The match's boss manager, which is the game's one</summary>
     public BossBloonManager Manager { get; internal set; } = null!;
+
+    /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
+    public Simulation? Sim => Manager.sim;
 
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
@@ -243,6 +262,15 @@ public sealed class OwnedBloonContext
 {
     /// <summary>The boss the hook is for</summary>
     public BossType Boss { get; internal set; }
+
+    /// <summary>The match's boss manager, which is the game's one. Since CBC 2.17.0.</summary>
+    public BossBloonManager? Manager { get; internal set; }
+
+    /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
+    public Simulation? Sim => Manager?.sim;
+
+    /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.17.0.</summary>
+    public Bloon? CurrentBoss => Manager?.CurrentBoss;
 
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;

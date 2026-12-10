@@ -47,6 +47,9 @@ internal static class BossHooks
 
     /// <summary>The seed of the match the bosses are in (<see cref="BossMatchContext.Seed"/>)</summary>
     private static int matchSeed;
+
+    /// <summary>The boss manager of the match the bosses are in, for the contexts that don't get one with their event</summary>
+    private static BossBloonManager? matchManager;
     private static HashSet<string> owned = new();
     private static readonly HashSet<string> Told = new();
 
@@ -133,6 +136,7 @@ internal static class BossHooks
         }
 
         active = found.ToArray();
+        matchManager = manager;
         owned = new HashSet<string>(active.SelectMany(entry => entry.Owned));
         foreach (var (key, message) in BossRegistry.Default.OwnedIdProblems(
                      active.Select(entry => (entry.Name, (IReadOnlyCollection<string>) entry.Owned)).ToArray()))
@@ -161,6 +165,7 @@ internal static class BossHooks
         BossTowerEffects.ReleaseAll();
         var ending = active;
         active = [];
+        matchManager = null;
         owned = new HashSet<string>();
         OnMap = null;
         foreach (var entry in ending)
@@ -215,6 +220,7 @@ internal static class BossHooks
         var bosses = active;
         if (bosses.Length == 0 || manager.sim == null) return;
 
+        matchManager = manager;
         var current = manager.CurrentBoss;
         var parsed = current?.bloonModel?.id is { } id ? BossRegistry.Default.ParseModelId(id) : null;
         var currentOwner = parsed?.Boss.Id;
@@ -301,7 +307,7 @@ internal static class BossHooks
         {
             if (entry.Id != parsed.Boss.Id) continue;
             var context = entry.Tier;
-            context.Manager = manager;
+            context.Manager = manager ?? matchManager;
             context.Bloon = boss;
             context.Tier = tier;
             context.Elite = parsed.Elite;
@@ -329,6 +335,7 @@ internal static class BossHooks
         if (active.Where(entry => entry.Owned.Contains(id)).MaxBy(entry => entry.LastOnMap) is not { } owner) return false;
 
         var handled = false;
+        owner.OwnedLeak.Manager = matchManager;
         owner.OwnedLeak.Bloon = bloon;
         Call(owner, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled = owner.Hooks.OnOwnedBloonLeaked(owner.OwnedLeak));
         return handled;

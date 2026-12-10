@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#441): a boss's hooks can reach the match's simulation (`Sim`) and the boss on the map (`CurrentBoss`) from every context, not only the per-frame one.
 - **For mod makers** (#439): a boss can find the towers near it (`TowersNear`) and freeze their attacks or lock their selling for some seconds (`Freeze`, `LockSelling`). CBC puts each back when its time is up and all of them when the match ends.
 - **For mod makers** (#440): a boss can override `OnSkull` to act when its health goes past a skull, with the skull's number, how many there are and its share of health. CBC finds it from the boss's health each frame, so no patch on the game's damage is needed.
 - **For mod makers** (#438): `BossTimer` counts seconds in simulation frames, for a boss that does something after some seconds or every few: the same at any speed, with `SecondsLeft` to carry a timer over a retry.
