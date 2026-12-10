@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#449): `tools/New-BossMod.ps1 -Name Frostbite -Host Lych` copies the boss mod template and renames the folder, project, namespace, boss class, `BossName` and tests in one go, after checking the name against the rules for a boss's name.
 - **For mod makers** (#443): `ChangeMatchModel` has helpers for towers: `Towers(where)`, `DamagingProjectiles(tower)` and `AddDamageModifierForTag(...)`, which makes some towers do more or less damage to bloons with a tag, once.
 - **For mod makers** (#442): `DamageInLast`, `BiggestHitInLast`, `HealthShare` and `HealthLostShare` on a boss's tick context tell how hard it was hit lately, found from its health each frame since there is no damage hook.
 - **For mod makers** (#441): a boss's hooks can reach the match's simulation (`Sim`) and the boss on the map (`CurrentBoss`) from every context, not only the per-frame one.

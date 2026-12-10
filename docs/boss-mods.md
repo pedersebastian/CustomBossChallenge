@@ -14,12 +14,21 @@ is the way it is, is in [boss-api.md](boss-api.md).
 
 ## Start from the template
 
-1. Copy [`templates/MyBossMod`](../templates/MyBossMod) into your `BTD6 Mod Sources` folder, so that `btd6.targets` is one
-   level above the `.csproj`.
-2. Run `dotnet build` in the copied folder. The DLL goes to the game's `Mods` folder.
-3. Start the game. The Boss Creator has `MyBoss` next to the game's bosses.
+1. From a clone of this repository, run `tools/New-BossMod.ps1`: it copies [`templates/MyBossMod`](../templates/MyBossMod)
+   into your `BTD6 Mod Sources` folder (by default the folder above the clone, so that `btd6.targets` is one level above the
+   `.csproj`) and renames everything:
 
-Then rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools/New-BossMod.ps1 -Name Frostbite -Host Lych -Owner your-github-name
+   ```
+
+   `-Name` is the boss's name (and the class), the mod is called `FrostbiteMod`. `-Host` is one of the game bosses, `-Owner`
+   goes in `ModHelperData.cs` and `-Destination` is another folder. By hand instead: copy the template folder there and rename
+   what says `MyBoss` and `MyBossMod`, as described below.
+2. Run `dotnet build` in the copied folder. The DLL goes to the game's `Mods` folder.
+3. Start the game. The Boss Creator has your boss (`MyBoss` in the unrenamed template) next to the game's bosses.
+
+If you copied by hand, rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
 `ModHelperData.cs`, the namespace, the boss class and its `BossName`, and the test class. `Run-Tests.ps1` needs no changes.
 
 What matters in the project:
