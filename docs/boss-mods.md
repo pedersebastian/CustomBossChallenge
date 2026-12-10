@@ -122,6 +122,7 @@ The skull actions are named in the host's `HealthPercentTriggerModel` (its `acti
 `TimeTriggerModel`: a model you set to do nothing should stay, since they name it. To see what a host has in your game's
 version, log it from a test:
 
+<!-- snippet: -->
 ```csharp
 foreach (var behavior in Game.instance.model.GetBloon("Lych1").behaviors) Log(behavior.GetIl2CppType().Name);
 ```
@@ -274,6 +275,7 @@ Round or a continued game, so the boss would act differently the second time. `c
 `OnTick`, `OnSpawn`, `OnTierDefeated` and `OnLeak`) is the same in a match and its retries and continued games, and
 `context.RandomAt(position, stream)` gives a generator that is the same for the same seed, position and stream:
 
+<!-- snippet: BossSkullContext context -->
 ```csharp
 // The same minion count each time tier 3 attacks for the second time, also after a retry
 var count = context.RandomAt(position: context.Tier * 100 + attackNumber).Next(3, 8);
@@ -310,6 +312,7 @@ bloon's have `Frame` too (the simulation's frame, the same count), so a timer ca
 `BiggestHitInLast(seconds)` (the most lost in one frame). They are for `OwnBoss` and forgotten when it leaves the map and
 after a retry. Since CBC 2.17.0: set `MinCbcVersion`.
 
+<!-- snippet: BossTickContext context -->
 ```csharp
 // "A big hit sends it ahead": 10% of its health within 2 seconds
 if (context.DamageShareInLast(2) >= 0.10f) Dash(context.OwnBoss!);
@@ -425,7 +428,7 @@ put back all the same, and the popups it left open are closed, so the next test 
 | `BossOnMap`, `TierOnMap` | The boss on the map and its tier. |
 | `PlayToVictory()` | Places a tower that pops everything and plays until the game is won. |
 | `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)`, `HasSavedGame` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. `SavedBossState` fails the test while no round is saved: wait for `HasSavedGame` first. |
-| `HookCalls(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test. |
+| `HookCalls(boss, nameof(boss.OnSpawn))`, `HookErrors(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test, and how many of those calls threw. A call that threw is counted in `HookCalls` too, so `HookCalls(...) > 0` alone is no proof that the hook works. **A test fails by itself when a hook of any boss threw** (CBC catches it and logs it); a test that makes hooks throw on purpose sets `protected override bool ExpectsHookFailures => true;`. |
 | `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `CancelPopups()`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. A skipped test isn't counted as passed. |
 
 `BossTestSetup` says what is played: `Tiers`, `Elite`, `SpawnRounds`, `BossEventRounds` (your `RoundSetJson`), `Chimps`,

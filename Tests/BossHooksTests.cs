@@ -151,6 +151,9 @@ internal sealed class CountingHooks : IBossHooks
 /// <summary>Base of the tests of the hooks: the test boss's hooks are the test's counting ones until it is over</summary>
 public abstract class BossHooksTest : BossApiTest
 {
+    // Its hooks throw where the test says so
+    protected override bool ExpectsHookFailures => true;
+
     internal CountingHooks Hooks { get; } = new();
 
     protected sealed override IEnumerator RunOn()
@@ -265,6 +268,11 @@ public class BossHooksGameTest : BossHooksTest
             .OrderBy(key => key).ToArray();
         AssertEquals(string.Join(",", told), "TestBoss/ChangeMatchModel,TestBoss/OnMatchEnd,TestBoss/OnMatchStart,TestBoss/OnSpawn,TestBoss/OnTierDefeated",
             "Each hook that threw was logged, once");
+        // The calls that threw are counted as calls and as errors, so a test can tell a hook that ran from one that threw
+        Assert(HookTrace.CountOf("TestBoss", nameof(IBossHooks.OnSpawn)) > 0, "The calls are counted");
+        AssertEquals(HookTrace.FailuresOf("TestBoss", nameof(IBossHooks.OnSpawn)), HookTrace.CountOf("TestBoss", nameof(IBossHooks.OnSpawn)),
+            "Every call of a hook that throws every time is an error");
+        Assert(HookTrace.FailureLines().Any(line => line.StartsWith("TestBoss/OnSpawn: ")), "The errors are listed with the first one");
     }
 }
 
@@ -303,6 +311,8 @@ public class BossHooksLeakTest : BossHooksTest
 /// </summary>
 public class BossSeveralTest : BossApiTest
 {
+    protected override bool ExpectsHookFailures => true;
+
     private sealed class Frames : IBossPresentation
     {
         public int Calls;

@@ -144,6 +144,11 @@ public abstract class BossModTest : ModTest
         // The player's own map saves (their unfinished games) must come out of every test as they went in
         var savedMaps = RetryTest.SavedMaps(true);
         yield return Run();
+        if (!ExpectsHookFailures && HookTrace.FailureLines() is {Count: > 0} failures)
+        {
+            Fail("A hook of a boss threw, which CBC logs and carries on from: " + string.Join("; ", failures) +
+                 ". A test that throws on purpose says so with ExpectsHookFailures.");
+        }
         yield return SavedMapsUnchanged(savedMaps);
         if (TestLanguage.Switched)
         {
@@ -182,6 +187,13 @@ public abstract class BossModTest : ModTest
     protected string TempFolder { get; private set; } = "";
 
     protected abstract IEnumerator Run();
+
+    /// <summary>
+    /// Whether the test makes a boss's hooks throw on purpose. CBC catches what a hook throws and logs it, so a boss that
+    /// threw in every call would otherwise pass a test that only asks whether its hooks were called: a test fails when any
+    /// hook of any boss threw, unless it says here that this is what it tests.
+    /// </summary>
+    protected virtual bool ExpectsHookFailures => false;
 
     /// <summary>
     /// Starts the custom boss game <paramref name="setup"/> describes on the Tutorial map and waits for it to load: what the Boss
@@ -359,6 +371,13 @@ public abstract class BossModTest : ModTest
     /// is first called in a match.
     /// </summary>
     protected static int HookCalls(ModCustomBoss boss, string hook) => HookTrace.CountOf(boss.BossName, hook);
+
+    /// <summary>
+    /// How many of those calls threw, e.g. <c>HookErrors(boss, nameof(boss.OnSkull))</c>. A call that threw is in
+    /// <see cref="HookCalls"/> too, as CBC counts it before it makes it. A test fails by itself when any hook threw (see
+    /// <see cref="ExpectsHookFailures"/>), so this is for a test that wants to say which.
+    /// </summary>
+    protected static int HookErrors(ModCustomBoss boss, string hook) => HookTrace.FailuresOf(boss.BossName, hook);
 
     /// <summary>
     /// Saves a picture of the screen as <c>&lt;name&gt;.png</c> in the folder <c>CBC_SCREENSHOTS</c> names, and does nothing

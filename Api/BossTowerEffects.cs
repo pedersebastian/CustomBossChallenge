@@ -72,6 +72,12 @@ internal static class BossTowerEffects
         foreach (var (key, kind) in done)
         {
             if (Towers.TryGetValue(key, out var tower)) Set(tower, kind, false);
+        }
+
+        // Only when every effect of the tower has been put back: a freeze and a lock that run out in the same frame are two
+        // entries of the same tower, and the tower forgotten after the first left the second one on until the match ended
+        foreach (var (key, _) in done)
+        {
             if (!Effects.IsOn(key, Freeze) && !Effects.IsOn(key, LockSelling)) Towers.Remove(key);
         }
     }
