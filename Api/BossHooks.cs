@@ -36,6 +36,10 @@ internal static class BossHooks
         public readonly BossMatchContext Match = new() {Boss = id};
         public readonly BossTickContext Tick = new() {Boss = id};
         public readonly BossTierContext Tier = new() {Boss = id};
+        public readonly BossSkullContext Skull = new() {Boss = id};
+        /// <summary>The model id the thresholds in <see cref="SkullShares"/> are of, so they are read once per tier</summary>
+        public string? SkullModelId;
+        public float[]? SkullShares;
         public readonly OwnedBloonContext OwnedLeak = new() {Boss = id};
     }
 
@@ -143,9 +147,9 @@ internal static class BossHooks
         {
             entry.Match.Manager = manager;
             entry.Match.Setup = setup;
-            entry.Tick.Setup = entry.Tier.Setup = entry.OwnedLeak.Setup = setup;
+            entry.Tick.Setup = entry.Tier.Setup = entry.Skull.Setup = entry.OwnedLeak.Setup = setup;
             entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
-            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = matchSeed;
+            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = entry.Skull.Seed = matchSeed;
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
     }
@@ -232,10 +236,46 @@ internal static class BossHooks
             context.IsChimps = chimps;
 
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (own != null && entry.LastHealth >= 0) CallSkulls(entry, manager, own, parsed!.Value.Elite);
             CallEachFrame(entry, nameof(IBossHooks.OnTick), entry.TickFailures, () => entry.Hooks.OnTick(context));
             CustomBossChallenge.UpdateTicks[entry.TickKey] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.TickKey, out var ticks) ? ticks : 0) +
                                                              System.Diagnostics.Stopwatch.GetTimestamp() - start;
             entry.LastHealth = own != null ? (float) own.health : -1;
+        }
+    }
+
+    /// <summary>
+    /// The skulls <paramref name="own"/> went past since the last frame are told to its boss (#440). Found from the health
+    /// share, not from a patch on damage.
+    /// </summary>
+    private static void CallSkulls(Entry entry, BossBloonManager manager, Bloon own, bool elite)
+    {
+        var model = own.bloonModel;
+        var max = model?.maxHealth ?? 0;
+        if (model == null || max <= 0) return;
+
+        if (entry.SkullModelId != model.id)
+        {
+            entry.SkullModelId = model.id;
+            entry.SkullShares = ModCustomBoss.SkullsOf(model)?.OrderByDescending(share => share).ToArray();
+        }
+        var shares = entry.SkullShares;
+        if (shares == null || shares.Length == 0) return;
+
+        var crossed = SkullMath.Crossed(shares, entry.LastHealth / max, (float) own.health / max);
+        if (crossed.Count == 0) return;
+
+        var context = entry.Skull;
+        context.Manager = manager;
+        context.Bloon = own;
+        context.Tier = manager.CurrentBossTier;
+        context.Elite = elite;
+        context.Skulls = shares.Length;
+        foreach (var skull in crossed)
+        {
+            context.Skull = skull;
+            context.Threshold = shares[skull - 1];
+            Call(entry, nameof(IBossHooks.OnSkull), () => entry.Hooks.OnSkull(context), context.Tier);
         }
     }
 

@@ -208,6 +208,18 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     }
 
     /// <summary>
+    /// A tier of this boss lost enough health to go past one of its skulls (#440). CBC finds it from the boss's health in
+    /// each frame, with no patch on the game's damage: a hit that takes it past several skulls calls this once for each,
+    /// in the order they come. It isn't called for skulls the boss was already past when CBC first saw it, as in a
+    /// continued game. The skulls are the setup's (the Boss Creator can change how many there are and where), so ask
+    /// <see cref="BossSkullContext.Skulls"/> and don't assume a number. Since CBC 2.17.0: set <see cref="MinCbcVersion"/>
+    /// when you override it.
+    /// </summary>
+    public virtual void OnSkull(BossSkullContext context)
+    {
+    }
+
+    /// <summary>
     /// The ids of the bloons this boss sends in besides its own tiers (helpers, minions). CBC doesn't dress
     /// them in the host's boss skin, and tells <see cref="OnOwnedBloonLeaked"/> when one leaks.
     /// <para>

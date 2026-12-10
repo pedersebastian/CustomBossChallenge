@@ -16,6 +16,7 @@ internal interface IBossHooks
     void OnSpawn(BossTierContext context) { }
     void OnTierDefeated(BossTierContext context) { }
     void OnLeak(BossTierContext context) { }
+    void OnSkull(BossSkullContext context) { }
     IReadOnlyCollection<string> OwnedBloonIds => System.Array.Empty<string>();
     bool OnOwnedBloonLeaked(OwnedBloonContext context) => false;
 }
