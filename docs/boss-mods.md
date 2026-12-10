@@ -2,6 +2,7 @@
 
 How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.17.0 or newer. Why the API
 is the way it is, is in [boss-api.md](boss-api.md).
+For short pieces to copy, such as minions at a skull or freezing towers, see [boss-recipes.md](boss-recipes.md).
 
 ## What you need
 
