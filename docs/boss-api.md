@@ -394,6 +394,8 @@ release has them, and only a mod built next to a CBC source checkout, as Gildebl
   It gives each test what CBC's own have: temporary stores for the player's files, the language and speed switches, the
   `CBC_SUITE` / `CBC_TESTS` selection, and helpers (`LoadIntoGame`, `ToMainMenu`, `WaitFor`, `WaitForPopup`, `Skip`, ...).
   `StartBossGame(setup, change)` starts a match with the setup you give it, e.g. `new BossTestSetup(boss.Boss) { Tiers = 2 }`.
+  `OpenBossCreator()`, `CreatorShowsBoss(boss)` and `PickBossInCreator(boss)` open the Boss Creator as the player does and ask whether
+  your boss has a button there and whether clicking it puts it in the setup (since CBC 2.17.0); `Screenshot(name)` photographs it in a windowed run.
   `BossEventRounds = true` plays the boss's own rounds (`RoundSetJson`), or its host's when it brings none (#410).
   `TestBoss/TestBossGameTest.cs` is the smallest example.
 - **Mod Helper runs one mod's tests per game start** (`test mod <ModName>`), so a boss mod's tests are never inside CBC's run.
