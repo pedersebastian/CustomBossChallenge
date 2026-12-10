@@ -60,6 +60,14 @@ public sealed class BossMatchContext
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
     public int Round => BossRounds.Current;
 
+    /// <summary>
+    /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
+    /// faded in and out, one at a time and the next after it. Give it the text in the player's language
+    /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// </summary>
+    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
@@ -100,6 +108,14 @@ public sealed class BossTickContext
 
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
     public int Round => BossRounds.Current;
+
+    /// <summary>
+    /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
+    /// faded in and out, one at a time and the next after it. Give it the text in the player's language
+    /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// </summary>
+    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;
@@ -220,6 +236,14 @@ public sealed class BossTierContext
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
     public int Round => BossRounds.Current;
 
+    /// <summary>
+    /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
+    /// faded in and out, one at a time and the next after it. Give it the text in the player's language
+    /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// </summary>
+    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager?.sim;
 
@@ -258,6 +282,14 @@ public sealed class BossSkullContext
 
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.17.0.</summary>
     public int Round => BossRounds.Current;
+
+    /// <summary>
+    /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
+    /// faded in and out, one at a time and the next after it. Give it the text in the player's language
+    /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// </summary>
+    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.17.0.</summary>
     public Simulation? Sim => Manager.sim;

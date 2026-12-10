@@ -297,6 +297,18 @@ public override void OnTick(BossTickContext context)
 }
 ```
 
+**A message on the screen.** `context.Announce(text, seconds)` (match, tick, tier and skull contexts) puts one line at the top
+of the screen, faded in and out, for 1 to 10 seconds (3 by default). One shows at a time and the next comes after it, at most
+5 wait, and a text that is the same as the one shown or the last waiting is ignored, so it is safe to call every frame. Give
+it the text in the player's language; CBC shapes it, so Arabic reads the right way, and a long text is cut at 120 characters.
+Since CBC 2.17.0: set `MinCbcVersion`.
+
+```csharp
+private static readonly string Wrath = ModContent.Localize<ModMain>("MyBossWrath", "The boss freezes your towers!");
+
+public override void OnSkull(BossSkullContext context) => context.Announce(Wrath.Localize());
+```
+
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
 the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
