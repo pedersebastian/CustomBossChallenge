@@ -186,6 +186,7 @@ internal static class BossHooks
         {
             string? state = null;
             Call(entry, nameof(IBossHooks.SaveState), () => state = entry.Hooks.SaveState(entry.Match));
+            if (HookTrace.Detailed) HookTrace.NoteSaved(entry.Name, state);
             if (state == null) continue;
             if (state.Length > CbcApi.MaxBossStateLength)
             {
@@ -251,6 +252,10 @@ internal static class BossHooks
             CustomBossChallenge.UpdateTicks[entry.TickKey] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.TickKey, out var ticks) ? ticks : 0) +
                                                              System.Diagnostics.Stopwatch.GetTimestamp() - start;
             entry.LastHealth = own != null ? (float) own.health : -1;
+            if (HookTrace.Detailed && frame > 0 && frame % BossTimer.Frames(HookTrace.ReportEverySeconds) == 0)
+            {
+                if (HookTrace.Report(entry.Name, context.Tier) is { } line) ModHelper.Msg<CustomBossChallenge>(line);
+            }
         }
     }
 
@@ -346,6 +351,8 @@ internal static class BossHooks
     private static bool Call(Entry entry, string hook, Action call, int tier = 0)
     {
         HookTrace.Count(entry.Name, hook, tier);
+        var timed = HookTrace.Detailed;
+        var start = timed ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         try
         {
             call();
@@ -355,6 +362,10 @@ internal static class BossHooks
         {
             Tell(entry.Name, hook, e);
             return false;
+        }
+        finally
+        {
+            if (timed) HookTrace.Time(entry.Name, hook, System.Diagnostics.Stopwatch.GetTimestamp() - start);
         }
     }
 
