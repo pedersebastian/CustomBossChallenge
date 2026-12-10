@@ -16,6 +16,7 @@
         <Compile Include="..\Config\BossRegistry.cs" Link="Mod\BossRegistry.cs" />
         <Compile Include="..\Api\CbcApi.cs" Link="Mod\CbcApi.cs" />
         <Compile Include="..\Api\BossTimer.cs" Link="Mod\BossTimer.cs" />
+        <Compile Include="..\Api\TimedEffects.cs" Link="Mod\TimedEffects.cs" />
         <Compile Include="..\ModHelperData.cs" Link="Mod\ModHelperData.cs" />
         <Compile Include="..\Persistence\BossNameConverter.cs" Link="Mod\BossNameConverter.cs" />
         <Compile Include="..\Config\BossRoundsMath.cs" Link="Mod\BossRoundsMath.cs" />

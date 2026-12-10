@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers** (#439): a boss can find the towers near it (`TowersNear`) and freeze their attacks or lock their selling for some seconds (`Freeze`, `LockSelling`). CBC puts each back when its time is up and all of them when the match ends.
 - **For mod makers** (#440): a boss can override `OnSkull` to act when its health goes past a skull, with the skull's number, how many there are and its share of health. CBC finds it from the boss's health each frame, so no patch on the game's damage is needed.
 - **For mod makers** (#438): `BossTimer` counts seconds in simulation frames, for a boss that does something after some seconds or every few: the same at any speed, with `SecondsLeft` to carry a timer over a retry.
 - **For mod makers** (#445): `Seed` and `RandomAt(position, stream)` on a boss's hook contexts give random numbers that are the same after Retry Last Round and in a continued game, which a `System.Random` the boss keeps is not. Saved with each round, so no new file version.
