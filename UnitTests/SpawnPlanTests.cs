@@ -21,7 +21,7 @@ public class SpawnPlanTests
     [Fact]
     public void The_track_ends_are_kept()
     {
-        Assert.Equal([0f, 0f, 20f], SpawnPlan.Distances(10, -40, 30, 3, 1000));
+        Assert.Equal([0f, 0f, 30f], SpawnPlan.Distances(10, -40, 30, 3, 1000));
         Assert.Equal([980f, 1000f, 1000f], SpawnPlan.Distances(960, 20, 20, 3, 1000));
     }
 
