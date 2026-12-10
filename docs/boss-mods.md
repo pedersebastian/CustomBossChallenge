@@ -244,6 +244,11 @@ left. A timer is a field of yours and isn't saved: after a retry it is as new. T
 `SecondsLeft` from `SaveState` and `Start` it with that in `OnMatchStart`. `BossTimer.Frames(seconds)` and
 `BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
 
+**The simulation, from any hook.** `Manager`, `Sim` (the match's simulation: towers, bloons, cash and lives) and
+`CurrentBoss` (the boss on the map, whichever boss it is) are on the match, tick, tier and skull contexts, and `Manager`,
+`Sim` and `CurrentBoss` on the leak context too, so you needn't go through `InGame.instance`. They are null when the
+match has no boss manager. Since CBC 2.17.0: set `MinCbcVersion`.
+
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
 the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
