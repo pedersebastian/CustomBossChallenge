@@ -31,27 +31,30 @@ public class TierCountdownTest : CustomBossTest
         // As the game sets it: tier 1 comes on round 500, and the game starts on round 1
         var round = InGame.instance.bridge.GetCurrentRound() + 1;
         Log($"On round {round} the game's countdown says '{text.Shown()}'");
-        AssertEquals(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(1, 10, 500 - round)), "The game's own countdown before the first tier");
+        AssertCountdown(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(1, 10, 500 - round)), "The game's own countdown before the first tier");
 
         ui.SetArriveInTxt(5);
-        AssertEquals(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(1, 10, 5)), "Countdown before the first tier");
+        AssertCountdown(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(1, 10, 5)), "Countdown before the first tier");
 
         CustomBossState.OnBossDefeated(2);
         ui.SetArriveInTxt(1);
-        AssertEquals(text.Shown(), ScreenText.Plain(Texts.TierAppearsInOneRound.T(3, 10)), "Countdown after tier 2, one round left");
+        AssertCountdown(text.Shown(), ScreenText.Plain(Texts.TierAppearsInOneRound.T(3, 10)), "Countdown after tier 2, one round left");
 
         CustomBossState.OnBossDefeated(9);
         ui.SetArriveInTxt(12);
-        AssertEquals(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(10, 10, 12)), "Countdown to the last tier");
+        AssertCountdown(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(10, 10, 12)), "Countdown to the last tier");
 
-        // English stays on one line, also with three-digit rounds, and inside the background
+        // English stays on one line, also with three-digit rounds, and inside the background. In a longer language (Finnish,
+        // Russian, Monkey) the game's text may break after the colon, which the loop over every language below checks
+        // (#307); the texts are compared without line breaks and spaces
         foreach (var (tier, rounds) in new[] {(1, 20), (10, 20), (10, 499)})
         {
             CustomBossState.ResumeWith(tier - 1);
             ui.SetArriveInTxt(rounds);
             CheckFits(ui, $"English, tier {tier}, {rounds} rounds");
-            AssertEquals(text.textInfo.lineCount, 1, $"'{text.text}' is on one line");
-            AssertEquals(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(tier, 10, rounds)), $"Countdown to tier {tier}");
+            if (LocalizationManager.Instance.ActiveLanguage == Language.English)
+                AssertEquals(text.textInfo.lineCount, 1, $"'{text.text}' is on one line");
+            AssertCountdown(text.Shown(), ScreenText.Plain(Texts.TierAppearsIn.T(tier, 10, rounds)), $"Countdown to tier {tier}");
         }
 
         // Every language, in its own font: inside the background, on one line or broken after the colon (#307)
@@ -107,6 +110,12 @@ public class TierCountdownTest : CustomBossTest
             : Texts.TierAppearsIn.T(tier, tiers, rounds))));
         return matches ? null : $"The countdown shows '{shown}', not tier {tier}/{tiers}";
     }
+
+    private static string Bare(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s", "");
+
+    /// <summary>The countdown says <paramref name="expected"/>, wherever the game broke the line</summary>
+    private void AssertCountdown(string shown, string expected, string what) =>
+        AssertEquals(Bare(shown), Bare(expected), $"{what}: '{shown}'");
 
     /// <summary>
     /// The countdown runs neither out of its box nor out of the background behind it, and keeps most of the game's size
