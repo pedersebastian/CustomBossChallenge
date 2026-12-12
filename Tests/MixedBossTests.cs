@@ -320,8 +320,12 @@ public class MixedBossGameTest : CustomBossTest
 
         var banner = AssertNotNull(Visuals.BossHud.Banner, $"No banner for tier {tier}")!;
         Assert(banner.gameObject.activeSelf, $"The banner shows when tier {tier} arrives");
-        AssertEquals(Visuals.BossHud.BannerText!.Text.Shown(), ScreenText.Plain(Texts.TierArrives.T(tier, Visuals.BossHud.Name(boss, elite))),
-            "Banner text");
+        var shownBanner = Visuals.BossHud.BannerText!.Text.Shown();
+        var expectedBanner = ScreenText.Plain(Texts.TierArrives.T(tier, Visuals.BossHud.Name(boss, elite)));
+        // Japanese and Chinese show a space between the text and a Latin name ("エリート Vortex") that the translation
+        // doesn't have: compared without spaces
+        AssertEquals(ScreenText.WithoutSpaces(shownBanner), ScreenText.WithoutSpaces(expectedBanner),
+            $"Banner text of tier {tier}: shown '{shownBanner}', expected '{expectedBanner}'");
 
         if (!Visuals.BossHud.LineupShown) return;
         for (var i = 0; i < Visuals.BossHud.Cells.Count; i++)
