@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **For mod makers** (#477): a tower that a boss had frozen (`Freeze`) or locked (`LockSelling`) when a round ended came back frozen and unsellable for good after Retry Last Round or Continue, because the round's save carries the game's own flags and CBC knew nothing of them after the reload. The round is now saved without the effects (the match keeps them), so the towers are free after a retry or a continued game, and a boss can apply its effects again from its hooks.
 - **For mod makers**: `LockSelling` and `Freeze` on the same tower for the same time (a boss that does both at a skull) left the tower unsellable until the match ended: CBC put the freeze back, forgot the tower, and never put the lock back. Found by a test of the boss API that plays a boss mod through retries and a continued game.
 - **For mod makers**: `HasDamageModifier` never said yes, and `AddDamageModifierForTag` added its modifier again each time it was called, so a boss that called it twice made the towers' damage change twice. The game puts the model's type in front of the name it is given, and the name was compared without it.
 - **For mod makers** (#449): `tools/New-BossMod.ps1` works in Windows PowerShell 5.1 too: it failed with an empty path when no `-Destination` was given.

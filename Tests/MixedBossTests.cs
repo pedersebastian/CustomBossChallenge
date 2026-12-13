@@ -322,8 +322,8 @@ public class MixedBossGameTest : CustomBossTest
         Assert(banner.gameObject.activeSelf, $"The banner shows when tier {tier} arrives");
         var shownBanner = Visuals.BossHud.BannerText!.Text.Shown();
         var expectedBanner = ScreenText.Plain(Texts.TierArrives.T(tier, Visuals.BossHud.Name(boss, elite)));
-        // Japanese and Chinese show a space between the text and a Latin name ("エリート Vortex") that the translation
-        // doesn't have: compared without spaces
+        // Mod Helper's ModHelperText.SetText puts a space between Japanese or Chinese and a Latin word ("エリート Vortex") that
+        // the translation doesn't have (setting TMP_Text.text directly leaves it out): compared without spaces
         AssertEquals(ScreenText.WithoutSpaces(shownBanner), ScreenText.WithoutSpaces(expectedBanner),
             $"Banner text of tier {tier}: shown '{shownBanner}', expected '{expectedBanner}'");
 

@@ -59,6 +59,35 @@ internal static class BossTowerEffects
         Release(Effects.Expire(frame));
     }
 
+    /// <summary>
+    /// Runs <paramref name="make"/> with every effect that is on put back, and puts them on again when it is done. The
+    /// round's save carries the game's own tower flags, and a reloaded round (Retry Last Round, Continue) has no effects
+    /// table to put them back with, so a tower saved frozen or locked stayed so for good (#477). All in the same frame,
+    /// the match never ticks without them.
+    /// </summary>
+    internal static T WithoutEffects<T>(Func<T> make)
+    {
+        if (Effects.Count == 0) return make();
+        var on = new List<(Tower Tower, int Kind)>();
+        foreach (var (key, tower) in Towers)
+        {
+            foreach (var kind in new[] {Freeze, LockSelling})
+            {
+                if (Effects.IsOn(key, kind)) on.Add((tower, kind));
+            }
+        }
+
+        foreach (var (tower, kind) in on) Set(tower, kind, false);
+        try
+        {
+            return make();
+        }
+        finally
+        {
+            foreach (var (tower, kind) in on) Set(tower, kind, true);
+        }
+    }
+
     /// <summary>The match is over: everything is put back</summary>
     internal static void ReleaseAll()
     {

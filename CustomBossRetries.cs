@@ -56,7 +56,8 @@ public static class CustomBossRetries
     private static void Snapshot(InGame game, int highestCompletedRound)
     {
         var options = CustomBossState.ActiveOptions;
-        var save = game.CreateCurrentMapSave(highestCompletedRound, SaveId);
+        // Without what a boss froze and locked: the saved round has no table of those to put them back with (#477)
+        var save = Api.BossTowerEffects.WithoutEffects(() => game.CreateCurrentMapSave(highestCompletedRound, SaveId));
         if (options == null || save == null) return;
 
         string json;
