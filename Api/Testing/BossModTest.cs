@@ -58,7 +58,6 @@ public abstract class BossModTest : ModTest
         CustomBossRetries.FailNextSnapshot = false;
         // A boss API test that failed halfway never put these back (its finally doesn't run), and every test after it would see them
         Api.BossHooks.Override = null;
-        Patches.BossBloonManager_Process.Around = null;
         System.Environment.SetEnvironmentVariable(BossApiTest.SwitchVariable, null);
         CustomBossChallenge.FailNextUpdate = null;
         Visuals.RankedHud.ShowRankedStatsOverride = null;

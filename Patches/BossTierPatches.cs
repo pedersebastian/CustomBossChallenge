@@ -144,20 +144,12 @@ internal static class BossBloonManager_BloonDestroyed
 [HarmonyPatch(typeof(BossBloonManager), nameof(BossBloonManager.Process))]
 internal static class BossBloonManager_Process
 {
-    /// <summary>For tests (#482): runs before the game's step of the bosses (true) and right after it (false), so a test can hide a tier's round from the game's own look at it</summary>
-    internal static System.Action<BossBloonManager, bool>? Around { get; set; }
-
     [HarmonyPrefix]
-    internal static void Prefix(BossBloonManager __instance)
-    {
-        Around?.Invoke(__instance, true);
-        BossVictoryPatches.GuardVictory(__instance);
-    }
+    internal static void Prefix(BossBloonManager __instance) => BossVictoryPatches.GuardVictory(__instance);
 
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance)
     {
-        Around?.Invoke(__instance, false);
         MissedTiers.Step(__instance);
         Api.BossHooks.Tick(__instance);
     }
