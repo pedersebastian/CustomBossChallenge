@@ -207,12 +207,19 @@ public class MissedTierTest : GameModeBossTest
             misses++;
             return false;
         }, "Tier 1 was not beaten", watch: true);
+        // Tier 1 lies dying for a few seconds, and the game's step of the bosses ends the match when tier 2's round has passed. A
+        // player can't be there (the match ends at tier 2's own round), so the round is hidden from that step only
+        // (BossBloonManager_Process.Around) and stays as it was for the game's own look when tier 1 is destroyed (#482)
+        Patches.BossBloonManager_Process.Around = (m, starting) => m.spawnRounds[1] = starting ? HiddenRound : tier2;
         Log($"tier 1 beaten on round {round + 1}, after {misses} hits that didn't");
         // Tier 2 comes once tier 1 has left the map, on the round being sent then: the one it was beaten in, or a later one
         // when a short round of Apopalypse's ended and the next began while tier 1 still lay dying (#482)
         var lastWithTier1 = round;
+        var lastState = "";
         yield return WaitUntil(() =>
         {
+            var state = $"round sent {spawner.spawnedRound + 1}, boss {(manager.CurrentBoss is { } b ? $"{b.bloonModel.id} health {b.health} destroyed {b.IsDestroyed}" : "none")}, tiers beaten {CustomBossState.HighestDefeatedTier}, current tier {manager.currentBossTier}, tier 2 round {manager.spawnRounds[1] + 1}, lives {bridge.GetHealth()}, game over {bridge.Simulation.GameOver}";
+            if (state != lastState) Log("after the hit: " + (lastState = state));
             if (manager.CurrentBoss is not { } boss) return false;
             if (TierMath.TierOf(boss.bloonModel.id) != 2)
             {
@@ -221,6 +228,7 @@ public class MissedTierTest : GameModeBossTest
             }
             return true;
         }, "Tier 2 never came", watch: true);
+        Patches.BossBloonManager_Process.Around = null;
         if (lastWithTier1 != round) Log($"tier 1 was still on the map as round {lastWithTier1 + 1} began");
         AssertEquals(spawner.spawnedRound, lastWithTier1, "Round being sent when tier 2 came: the last one tier 1 was on the map in");
         yield return OneBoss();
