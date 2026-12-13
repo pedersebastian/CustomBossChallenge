@@ -93,8 +93,9 @@ public class RankedTimerTest : ContinueTestBase
         {
             if (Time.realtimeSinceStartup - start > BossNotDefeatedTest.TimeoutSeconds)
                 Fail($"{what} took more than {BossNotDefeatedTest.TimeoutSeconds}s: round {bridge.GetCurrentRound() + 1}, tiers {CustomBossState.HighestDefeatedTier}. {Where()}");
-            // Every 15 s, so a round that doesn't end says what it was doing in the log before the time is up (#482)
-            if (Time.realtimeSinceStartup - logged > 15)
+            // Every second once a stage takes longer than 20 s (they take about 6 s), so a round that doesn't end says what it
+            // was doing in the log before the time is up (#482)
+            if (Time.realtimeSinceStartup - start > 20 && Time.realtimeSinceStartup - logged > 1)
             {
                 logged = Time.realtimeSinceStartup;
                 Log($"still playing for '{what}' after {logged - start:0}s: {Where()}");

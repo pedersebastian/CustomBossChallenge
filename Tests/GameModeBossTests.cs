@@ -292,7 +292,7 @@ public class MissedTierTest : GameModeBossTest
         while (!done())
         {
             if (bridge.Simulation.GameOver)
-                Fail($"{failure}: lost on round {bridge.GetCurrentRound() + 1}. Before: {before}. After: {State()}");
+                Fail($"{failure}: lost with round {bridge.Simulation.map.spawner.spawnedRound + 1} sent. Before: {before}. After: {State()}");
             if (Time.realtimeSinceStartup - start > TimeoutSeconds)
                 Fail($"{failure}: round {bridge.Simulation.map.spawner.spawnedRound + 1}, tiers {CustomBossState.HighestDefeatedTier}");
             if (!watch && !bridge.AreRoundsActive()) bridge.StartRound();
