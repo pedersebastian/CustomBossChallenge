@@ -85,6 +85,14 @@ public class TowerEffectSaveTest : ContinueTestBase
         Affect(third);
         BossTowerEffects.ReleaseAll();
         AssertFree("after the match's effects are put back");
+
+        // Endless seconds last: a freeze that was over three frames later is #478
+        var manager = InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
+        Assert(BossTowerEffects.Apply(manager, third, BossTowerEffects.Freeze, float.PositiveInfinity), "A freeze of endless seconds is on");
+        yield return new WaitForSecondsRealtime(3);
+        Assert(third.IsAttackingDisabled && BossTowerEffects.IsOn(third, BossTowerEffects.Freeze), "A freeze of endless seconds is over after 3 seconds");
+        BossTowerEffects.ReleaseAll();
+        AssertFree("after the match's effects are put back");
         yield return ToMainMenu();
     }
 }

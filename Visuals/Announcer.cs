@@ -20,6 +20,9 @@ public static class Announcer
     private static CanvasGroup? group;
     private static string? shown;
 
+    /// <summary>Seconds of play, in real time: it stops while the game is paused</summary>
+    private static float clock;
+
     /// <summary>The game's top-level canvas of the match, found once</summary>
     private static RectTransform? canvas;
 
@@ -30,7 +33,9 @@ public static class Announcer
     {
         if (Queue.IsEmpty && line == null) return;
 
-        if (Queue.Current(Time.unscaledTime) is not { } now || !CustomBossState.IsActive)
+        // A clock that stands still while the game is paused (its time scale is 0), so a message isn't used up unseen (#478)
+        if (Time.timeScale > 0) clock += Time.unscaledDeltaTime;
+        if (Queue.Current(clock) is not { } now || !CustomBossState.IsActive)
         {
             Remove();
             return;

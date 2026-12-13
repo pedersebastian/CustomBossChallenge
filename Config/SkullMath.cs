@@ -144,3 +144,33 @@ public static class SkullMath
     public static string FormatPercent(float percent) =>
         Math.Round(percent * 100.0, 2).ToString("0.##", CultureInfo.InvariantCulture) + "%";
 }
+
+/// <summary>
+/// The skulls of a boss's tier that have been told to its mod (#478): <see cref="SkullMath.Crossed"/> compares two frames
+/// only, so a boss that heals back over a skull and is hit below it again passes it by the numbers a second time. A skull
+/// is told once for each tier; a new tier, or <see cref="Reset"/>, starts over.
+/// </summary>
+public sealed class SkullsTold
+{
+    private readonly System.Collections.Generic.HashSet<int> told = [];
+    private int tier = -1;
+
+    /// <summary>The skulls of <paramref name="crossed"/> that this tier has not told yet, now told</summary>
+    public System.Collections.Generic.List<int> Fresh(int forTier, System.Collections.Generic.IEnumerable<int> crossed)
+    {
+        if (forTier != tier)
+        {
+            tier = forTier;
+            told.Clear();
+        }
+
+        return crossed.Where(skull => told.Add(skull)).ToList();
+    }
+
+    /// <summary>Forgets what was told: a new match, or the boss left the map</summary>
+    public void Reset()
+    {
+        tier = -1;
+        told.Clear();
+    }
+}

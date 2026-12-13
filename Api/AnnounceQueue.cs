@@ -37,12 +37,25 @@ internal sealed class AnnounceQueue
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         text = text.Trim();
-        if (text.Length > MaxLength) text = text[..MaxLength];
+        if (text.Length > MaxLength) text = Cut(text);
         var last = waiting.Count > 0 ? waiting.ToArray()[^1].Text : current;
         if (text == last) return;
 
         if (waiting.Count >= MaxWaiting) waiting.Dequeue();
         waiting.Enqueue((text, float.IsNaN(seconds) ? 3f : Math.Clamp(seconds, MinSeconds, MaxSeconds)));
+    }
+
+    /// <summary>
+    /// <paramref name="text"/> cut to <see cref="MaxLength"/>, not in the middle of a surrogate pair (half an emoji shows as
+    /// a box) or of a rich text tag (#478)
+    /// </summary>
+    private static string Cut(string text)
+    {
+        var length = MaxLength;
+        if (char.IsHighSurrogate(text[length - 1])) length--;
+        var open = text.LastIndexOf('<', length - 1);
+        if (open >= 0 && text.IndexOf('>', open, length - open) < 0) length = open;
+        return text[..length].TrimEnd();
     }
 
     /// <summary>

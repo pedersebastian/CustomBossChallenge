@@ -40,6 +40,8 @@ internal static class BossHooks
         /// <summary>The model id the thresholds in <see cref="SkullShares"/> are of, so they are read once per tier</summary>
         public string? SkullModelId;
         public float[]? SkullShares;
+        /// <summary>The skulls told for the tier on the map, so one is told once also after the boss heals back over it (#478)</summary>
+        public readonly SkullsTold SkullsTold = new();
         public readonly OwnedBloonContext OwnedLeak = new() {Boss = id};
     }
 
@@ -278,7 +280,7 @@ internal static class BossHooks
         var shares = entry.SkullShares;
         if (shares == null || shares.Length == 0) return;
 
-        var crossed = SkullMath.Crossed(shares, entry.LastHealth / max, (float) own.health / max);
+        var crossed = entry.SkullsTold.Fresh(manager.CurrentBossTier, SkullMath.Crossed(shares, entry.LastHealth / max, (float) own.health / max));
         if (crossed.Count == 0) return;
 
         var context = entry.Skull;

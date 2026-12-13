@@ -15,8 +15,19 @@ public sealed class BossTimer
     /// <summary>How many simulation frames are a second</summary>
     public const int FramesPerSecond = 60;
 
-    /// <summary>The frames in <paramref name="seconds"/>, rounded, and not below zero</summary>
-    public static long Frames(float seconds) => seconds <= 0 || float.IsNaN(seconds) ? 0 : (long) System.Math.Round(seconds * FramesPerSecond);
+    /// <summary>
+    /// The most frames a timer counts: hundreds of millions of years, so endless seconds make a timer that never goes off while
+    /// a frame added to it can't wrap around (#478)
+    /// </summary>
+    public const long MaxFrames = 1L << 60;
+
+    /// <summary>The frames in <paramref name="seconds"/>, rounded, not below zero and not above <see cref="MaxFrames"/></summary>
+    public static long Frames(float seconds)
+    {
+        if (seconds <= 0 || float.IsNaN(seconds)) return 0;
+        var frames = System.Math.Round((double) seconds * FramesPerSecond);
+        return frames >= MaxFrames ? MaxFrames : (long) frames;
+    }
 
     /// <summary>Whether the timer is counting</summary>
     public bool IsRunning { get; private set; }
