@@ -161,7 +161,9 @@ public static class CbcApi
     /// round sets.
     /// Whether another boss has the name already is not checked here.
     /// </summary>
-    public static string? NameProblem(string? name) => Config.BossRegistry.NameProblem(name);
+    public static string? NameProblem(string? name) =>
+        // The registry trims, but registering the boss refuses the name as it is: the models are named with it (#420, #478)
+        name != null && name != name.Trim() ? $"the name \"{name}\" has spaces around it" : Config.BossRegistry.NameProblem(name);
 
     /// <summary>
     /// The name of a boss, the game's or a mod's, as setups and share codes store it: what a boss mod needs to tell the

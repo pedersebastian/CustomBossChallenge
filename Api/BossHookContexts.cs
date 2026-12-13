@@ -64,7 +64,8 @@ public sealed class BossMatchContext
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
     /// faded in and out, one at a time and the next after it. Give it the text in the player's language
     /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
-    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
+    /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.17.0.
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
@@ -119,7 +120,8 @@ public sealed class BossTickContext
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
     /// faded in and out, one at a time and the next after it. Give it the text in the player's language
     /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
-    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
+    /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.17.0.
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
@@ -194,7 +196,8 @@ public sealed class BossTickContext
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
     /// CBC puts it back when the time is up, and when the match ends. Freezing a frozen tower makes it last until the
-    /// later time. A freeze still on when a round ends does not carry over Retry Last Round or Continue: the round is saved
+    /// later time; endless seconds (<c>float.PositiveInfinity</c>) last until the match ends.
+    /// A freeze still on when a round ends does not carry over Retry Last Round or Continue: the round is saved
     /// without it, so apply it again from a hook. Since CBC 2.17.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
@@ -257,7 +260,8 @@ public sealed class BossTierContext
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
     /// faded in and out, one at a time and the next after it. Give it the text in the player's language
     /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
-    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
+    /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.17.0.
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
@@ -320,7 +324,8 @@ public sealed class BossSkullContext
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
     /// faded in and out, one at a time and the next after it. Give it the text in the player's language
     /// (<c>text.Localize()</c>): CBC shapes it so Arabic reads the right way, so don't pass it through <c>CbcText.Shape</c>
-    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. Since CBC 2.17.0.
+    /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
+    /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.17.0.
     /// </summary>
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
@@ -385,7 +390,8 @@ public sealed class BossSkullContext
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
     /// CBC puts it back when the time is up, and when the match ends. Freezing a frozen tower makes it last until the
-    /// later time. A freeze still on when a round ends does not carry over Retry Last Round or Continue: the round is saved
+    /// later time; endless seconds (<c>float.PositiveInfinity</c>) last until the match ends.
+    /// A freeze still on when a round ends does not carry over Retry Last Round or Continue: the round is saved
     /// without it, so apply it again from a hook. Since CBC 2.17.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>

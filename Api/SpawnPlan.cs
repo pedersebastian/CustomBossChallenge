@@ -22,7 +22,7 @@ internal static class SpawnPlan
     /// <param name="pathLength">The track's length</param>
     internal static IReadOnlyList<float> Distances(float bossDistance, float offset, float spacing, int count, float pathLength)
     {
-        if (count <= 0 || float.IsNaN(bossDistance) || float.IsNaN(offset) || float.IsNaN(spacing) || float.IsNaN(pathLength) || pathLength <= 0)
+        if (count <= 0 || !IsNumber(bossDistance) || !IsNumber(offset) || !IsNumber(spacing) || !IsNumber(pathLength) || pathLength <= 0)
         {
             return Array.Empty<float>();
         }
@@ -34,4 +34,7 @@ internal static class SpawnPlan
         }
         return distances;
     }
+
+    /// <summary>A number a distance can be made of: not NaN, and not endless, which would give NaN (0 x endless) (#478)</summary>
+    private static bool IsNumber(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 }
