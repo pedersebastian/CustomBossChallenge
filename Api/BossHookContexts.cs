@@ -194,7 +194,8 @@ public sealed class BossTickContext
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
     /// CBC puts it back when the time is up, and when the match ends. Freezing a frozen tower makes it last until the
-    /// later time. Since CBC 2.17.0.
+    /// later time. A freeze still on when a round ends does not carry over Retry Last Round or Continue: the round is saved
+    /// without it, so apply it again from a hook. Since CBC 2.17.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
     public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds);
@@ -384,7 +385,8 @@ public sealed class BossSkullContext
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
     /// CBC puts it back when the time is up, and when the match ends. Freezing a frozen tower makes it last until the
-    /// later time. Since CBC 2.17.0.
+    /// later time. A freeze still on when a round ends does not carry over Retry Last Round or Continue: the round is saved
+    /// without it, so apply it again from a hook. Since CBC 2.17.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
     public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds);

@@ -108,7 +108,9 @@ public override void OnSkull(BossSkullContext context)
 }
 ```
 
-`LockSelling(tower, seconds)` does the same for selling.
+`LockSelling(tower, seconds)` does the same for selling. Effects still on when a round ends are not carried into Retry Last
+Round or Continue (the round is saved without them): the towers are free then, and a boss that wants them frozen again
+applies the effect again from its hooks.
 
 ## Do something every few seconds
 

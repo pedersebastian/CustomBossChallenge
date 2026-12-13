@@ -258,7 +258,8 @@ games are never co-op, and never ranked.
 **Towers near the boss.** `context.TowersNear(boss, radius)` (or `TowersNear(x, y, radius)`) gives the towers within a
 distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an effect on one for a time. All four are on
 `BossTickContext` and `BossSkullContext`. CBC keeps the list: it puts each tower back when its time is up and all of them
-when the match ends, so a boss that forgets can't leave a tower frozen, and doing it again to a tower that is frozen only
+when the match ends, so a boss that forgets can't leave a tower frozen (and an effect still on when a round ends does not
+carry over Retry Last Round or Continue: apply it again from a hook), and doing it again to a tower that is frozen only
 makes it last longer. `IsFrozen` and `IsSellingLocked` ask. The seconds are counted in simulation frames, like
 `BossTimer`. Since CBC 2.17.0: set `MinCbcVersion`.
 
