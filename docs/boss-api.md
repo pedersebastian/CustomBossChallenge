@@ -410,6 +410,11 @@ release has them, and only a mod built next to a CBC source checkout, as Gildebl
   mod's own to write: `Check-Release.ps1` checks CBC's version and CHANGELOG.
 - **Selecting tests.** `CBC_TESTS=<class names>` matches by class name in every mod, so give your classes names that start
   with the mod's (`GildebloonFightTest`, not `FightTest`). A name the test boss or CBC also has runs in both.
+- **A game that hangs.** A test's time limits are checked between frames, so a frame that never ends (a flood of bloons at
+  0 fps, the strong test tower on some maps) used to hang the run for good. In a batch-mode game (what
+  `Run-InGameTests.ps1` starts) every step of a test is a heartbeat, and after `CBC_WATCHDOG_SECONDS` without one (180 by
+  default, 0 turns it off; it also works in a game that isn't batch mode when set) the log says what the test did last and
+  the game ends, so the run reports "the run didn't finish" and the next language or test goes on.
 - **Pure code** (math, parsing) is better as unit tests in a plain xunit project. Link the files the way
   `UnitTests/` links `Shared/`, and keep what needs the game apart.
 - **Proof.** A throwaway mod outside this repository (a `ModCustomBoss`, a `BossModTest` that starts a match with it, the
