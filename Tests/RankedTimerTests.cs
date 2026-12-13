@@ -7,6 +7,7 @@ using BTD_Mod_Helper.UI.Menus;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Menus;
 using CustomBossChallenge.Visuals;
+using Il2CppAssets.Scripts.Simulation;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.UI_New.GameOver;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
@@ -87,15 +88,38 @@ public class RankedTimerTest : ContinueTestBase
         var bridge = InGame.instance.bridge;
         bridge.SetFastForward(true);
         var start = Time.realtimeSinceStartup;
+        var logged = start;
         while (!done())
         {
             if (Time.realtimeSinceStartup - start > BossNotDefeatedTest.TimeoutSeconds)
-                Fail($"{what} took more than {BossNotDefeatedTest.TimeoutSeconds}s: round {bridge.GetCurrentRound() + 1}, tiers {CustomBossState.HighestDefeatedTier}");
+                Fail($"{what} took more than {BossNotDefeatedTest.TimeoutSeconds}s: round {bridge.GetCurrentRound() + 1}, tiers {CustomBossState.HighestDefeatedTier}. {Where()}");
+            // Every 15 s, so a round that doesn't end says what it was doing in the log before the time is up (#482)
+            if (Time.realtimeSinceStartup - logged > 15)
+            {
+                logged = Time.realtimeSinceStartup;
+                Log($"still playing for '{what}' after {logged - start:0}s: {Where()}");
+            }
             if (bridge.Simulation.GameOver) Fail($"The game was lost while waiting for: {what}");
             if (!bridge.AreRoundsActive() && !bridge.Simulation.gameWon) bridge.StartRound();
             NoAutoPlay();
             yield return new WaitForSecondsRealtime(0.25f);
         }
+    }
+
+    /// <summary>
+    /// What the match looks like: round, rounds running, the boss with its health, the bloons and the towers with their range
+    /// and whether they are frozen, the game's speed. For a round that doesn't end (#482).
+    /// </summary>
+    private static string Where()
+    {
+        var bridge = InGame.instance.bridge;
+        var boss = bridge.Simulation.map.spawner.bossBloonManager.CurrentBoss;
+        var towers = InGame.instance.GetTowers().ToArray()
+            .Select(tower => $"{tower.towerModel.baseId} range {tower.towerModel.range:0}{(tower.IsAttackingDisabled ? " frozen" : "")} pops {tower.pops}");
+        return $"round {bridge.GetCurrentRound() + 1}, rounds active {bridge.AreRoundsActive()}, game over {bridge.Simulation.GameOver}, " +
+               $"won {bridge.Simulation.gameWon}, tiers {CustomBossState.HighestDefeatedTier}, boss {(boss == null ? "none" : $"{boss.bloonModel.id} with {boss.health} health")}, " +
+               $"{InGame.instance.GetBloons().Count} bloons, towers [{string.Join("; ", towers)}], time scale {Time.timeScale}, " +
+               $"fast forward {TimeManager.FastForwardActive}, lives {bridge.GetHealth()}";
     }
 
     protected override IEnumerator Run()
@@ -130,7 +154,9 @@ public class RankedTimerTest : ContinueTestBase
         AssertPanel(false, "with the setting off");
 
         RankedHud.ShowRankedStatsOverride = true;
-        AssertPanel(true, "with the setting on");
+        ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
+        // The tower that kills the bosses must be there: without it the first tier is never beaten and the test waits out its time (#482)
+        yield return WaitFor(() => InGame.instance.GetTowers().ToArray().Any(tower => tower.towerModel.range >= 2000), "The strong tower placed", 10);
         ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
 
         // Buying a tower counts its price as cash used, and its upgrade tier

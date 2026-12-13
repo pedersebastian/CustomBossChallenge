@@ -191,7 +191,10 @@ public class MissedTierTest : GameModeBossTest
         var round = spawner.spawnedRound;
 
         // Hit until it is beaten. Its round is back for the hit that does it only: with the round back and tier 1 still
-        // alive, as after a hit that didn't land, the game ends the match
+        // alive, as after a hit that didn't land, the game ends the match.
+        // At the tests' fast forward a frame of the test is 60 of the game's: Apopalypse's next round, short as a random
+        // round can be, sent its bloons and cost all 5000 lives between two looks while tier 1 lay dying (#482)
+        bridge.SetFastForward(false);
         var misses = 0;
         yield return WaitUntil(() =>
         {
@@ -205,8 +208,21 @@ public class MissedTierTest : GameModeBossTest
             return false;
         }, "Tier 1 was not beaten", watch: true);
         Log($"tier 1 beaten on round {round + 1}, after {misses} hits that didn't");
-        yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came", watch: true);
-        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: the one tier 1 was beaten in");
+        // Tier 2 comes once tier 1 has left the map, on the round being sent then: the one it was beaten in, or a later one
+        // when a short round of Apopalypse's ended and the next began while tier 1 still lay dying (#482)
+        var lastWithTier1 = round;
+        yield return WaitUntil(() =>
+        {
+            if (manager.CurrentBoss is not { } boss) return false;
+            if (TierMath.TierOf(boss.bloonModel.id) != 2)
+            {
+                lastWithTier1 = spawner.spawnedRound;
+                return false;
+            }
+            return true;
+        }, "Tier 2 never came", watch: true);
+        if (lastWithTier1 != round) Log($"tier 1 was still on the map as round {lastWithTier1 + 1} began");
+        AssertEquals(spawner.spawnedRound, lastWithTier1, "Round being sent when tier 2 came: the last one tier 1 was on the map in");
         yield return OneBoss();
     }
 

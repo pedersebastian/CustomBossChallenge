@@ -63,6 +63,8 @@ public abstract class BossModTest : ModTest
         Visuals.RankedHud.ShowRankedStatsOverride = null;
         HookTrace.Reset();
 
+        TestWatchdog.Start(Name);
+
         // Fast forward plays faster in tests than for players, so games that are played through take less time
         TestSpeed.Start(TestSuite.FastForward);
 
@@ -85,6 +87,7 @@ public abstract class BossModTest : ModTest
                 failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e);
                 break;
             }
+            TestWatchdog.Beat();
             yield return steps.Current;
         }
 
@@ -104,6 +107,7 @@ public abstract class BossModTest : ModTest
                     Log($"couldn't put everything back after the failure: {e.Message}");
                     break;
                 }
+                TestWatchdog.Beat();
                 yield return cleanup.Current;
             }
         }
@@ -113,6 +117,7 @@ public abstract class BossModTest : ModTest
         }
 
         TestSpeed.Stop();
+        TestWatchdog.Stop();
         Visuals.RankedHud.ShowRankedStatsOverride = null;
         CustomBossRetries.Store = store;
         Creator.BossMode.Store = lastSetup;
@@ -406,7 +411,11 @@ public abstract class BossModTest : ModTest
         yield break;
     }
 
-    protected void Log(string message) => ModHelper.Msg<CustomBossChallenge>($"{Name}: {message}");
+    protected void Log(string message)
+    {
+        ModHelper.Msg<CustomBossChallenge>($"{Name}: {message}");
+        TestWatchdog.Beat($"{Name}: {message}");
+    }
 
     /// <summary>
     /// How long loading a game may take. Mod Helper allows 10 seconds, which the 14th 10-tier game of TierLookTest
@@ -617,7 +626,10 @@ public abstract class BossModTest : ModTest
     }
 
     /// <summary>
-    /// Makes the match's dart monkey pop everything on screen, including bosses
+    /// Makes the match's dart monkey pop everything on screen, including bosses, and places one at the map's centre. It is only
+    /// placed, not checked: wait for a tower with a range of 2000 before relying on it. The game hangs on some maps with it
+    /// (Ravine with a boss of much health, Diamondback at a low Boss Health floods the map); the watchdog (<c>CBC_WATCHDOG_SECONDS</c>)
+    /// ends such a run instead of letting it wait for good (#482)
     /// </summary>
     protected internal static void PlaceStrongTower(TowerModel towerModel)
     {
