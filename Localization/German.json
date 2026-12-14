@@ -137,6 +137,7 @@
   "CustomBossChallenge-HealthCap": "Die Gesundheit endet bei {0} pro Stufe, der Grenze des Spiels: Manche Stufen bekommen weniger als eingestellt.",
   "CustomBossChallenge-StartRoundClose": "Das Spiel beginnt in Runde {0}, nur {1} Runden vor dem ersten Boss in Runde {2}.",
   "CustomBossChallenge-TiersClose": "Stufen kommen in Runde {0} nur wenige Runden nacheinander, so bleibt wenig Zeit, jede zu besiegen.",
+  "CustomBossChallenge-TiersCloseApopalypse": "In Apopalypse sind die Runden zufällig und können sehr kurz sein, daher kann das Spiel von selbst enden, bevor du eine Stufe treffen kannst.",
   "CustomBossChallenge-SameTiers": "Die Stufen {0} sind am Ende gleich: Tempo und Gesundheit haben die Grenzen des Spiels erreicht.",
   "CustomBossChallenge-HardSetup": "Diese Regeln zusammen ergeben eine sehr schwere Herausforderung.",
   "CustomBossChallenge-EventNoInstas": "Vom Event: Insta-Affen sind aus. Kopieren und Speichern lassen das weg.",

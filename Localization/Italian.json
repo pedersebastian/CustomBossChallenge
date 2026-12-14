@@ -137,6 +137,7 @@
   "CustomBossChallenge-HealthCap": "La salute si ferma a {0} per livello, il limite del gioco: alcuni livelli ne hanno meno di quanto chiedono le impostazioni.",
   "CustomBossChallenge-StartRoundClose": "La partita inizia al round {0}, solo {1} round prima del primo boss al round {2}.",
   "CustomBossChallenge-TiersClose": "Alcuni livelli arrivano a pochi round di distanza ai round {0}, quindi resta poco tempo per batterli.",
+  "CustomBossChallenge-TiersCloseApopalypse": "In Apopalypse i round sono casuali e possono essere molto brevi, quindi la partita può finire da sola prima che tu riesca a colpire un livello.",
   "CustomBossChallenge-SameTiers": "I livelli {0} finiscono uguali: velocità e salute hanno raggiunto i limiti del gioco.",
   "CustomBossChallenge-HardSetup": "Insieme, queste regole rendono la sfida molto difficile.",
   "CustomBossChallenge-EventNoInstas": "Dall'evento: le Insta Scimmie sono disattivate. Copia e Salva non lo conservano.",

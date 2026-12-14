@@ -84,7 +84,8 @@ public enum SetupWarning
     StartRoundClose,
 
     /// <summary>
-    /// A tier comes only a few rounds after the one before, like rounds 80 and 81. Args: the rounds, like "80-81".
+    /// A tier comes only a few rounds after the one before, like rounds 80 and 81. Args: the rounds, like "80-81", and
+    /// whether the mode is Apopalypse, where the random rounds can be so short that the match ends on its own (#481).
     /// </summary>
     TiersClose,
 
@@ -146,7 +147,8 @@ public static class SetupWarnings
 
         var close = CloseTiers(options);
         if (close.Count > 0)
-            warnings.Add(new Warning(SetupWarning.TiersClose, string.Join(", ", close.Select(pair => $"{pair.Before}-{pair.After}"))));
+            warnings.Add(new Warning(SetupWarning.TiersClose, string.Join(", ", close.Select(pair => $"{pair.Before}-{pair.After}")),
+                facts.Mode == BossOptions.ApopalypseMode));
 
         var cap = TierMath.MaxModelHealth(facts.BossHealth);
         // The game multiplies the capped model by Boss Health, as the Tier Preview shows it (#330)

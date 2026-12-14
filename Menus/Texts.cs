@@ -312,6 +312,9 @@ public static class Texts
         "The game starts on round {0}, only {1} rounds before the first boss on round {2}.");
     public static readonly string TiersClose = Key(nameof(TiersClose),
         "Tiers come only a few rounds apart on rounds {0}, which leaves little time to beat each one.");
+    /// <summary>Added to <see cref="TiersClose"/> in Apopalypse (#481)</summary>
+    public static readonly string TiersCloseApopalypse = Key(nameof(TiersCloseApopalypse),
+        "In Apopalypse the rounds are random and can be very short, so the match can end on its own before you can hit a tier.");
     public static readonly string SameTiers = Key(nameof(SameTiers),
         "Tiers {0} end up the same: their speed and health have reached the game's limits.");
     public static readonly string HardSetup = Key(nameof(HardSetup),
@@ -391,7 +394,9 @@ public static class Texts
         Config.SetupWarning.StartRoundClose => StartRoundClose.T(warning.Args[0], warning.Args[1], warning.Args[2]),
         // The limit is on the boss model and leaves room for Boss Health, which is applied on top like in the game
         Config.SetupWarning.HealthCapped => HealthCap.T(TierStrip.FormatHealth((double) warning.Args[0])),
-        Config.SetupWarning.TiersClose => TiersClose.T(warning.Args[0]),
+        Config.SetupWarning.TiersClose => warning.Args is [_, true]
+            ? $"{TiersClose.T(warning.Args[0])} {TiersCloseApopalypse.T()}"
+            : TiersClose.T(warning.Args[0]),
         Config.SetupWarning.SameTiers => SameTiers.T(warning.Args[0]),
         Config.SetupWarning.ChimpsEventRounds => warning.Args is [Config.ChimpsRounds.Earlier]
             ? ChimpsEventRoundsEarlier.T()
