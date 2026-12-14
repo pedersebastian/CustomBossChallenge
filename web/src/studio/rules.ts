@@ -20,7 +20,7 @@ interface RuleBase {
 
 export type Rule = RuleBase &
   (
-    | { kind: "text"; maxLength: number }
+    | { kind: "text"; maxLength: number; plain?: boolean }
     | { kind: "choice"; choices: Choice[] }
     /** A whole number, or -1 for the game's default */
     | { kind: "count"; min: number; max: number }
@@ -68,11 +68,14 @@ const percent = (path: string[], label: string, group: RuleGroup = "Bloons", min
   max: limits.maxMultiplier,
 });
 
+/** How many characters the game's Challenge Editor name field holds (NameField.MaxLength) */
+export const FIELD_NAME_LENGTH = 40;
+
 const toggle = (path: string[], label: string, group: RuleGroup): Rule => ({ path, label, group, kind: "toggle" });
 
 /** The rules in the order the page shows them */
 export const RULES: Rule[] = [
-  { path: ["name"], label: "Challenge name", group: "Game", kind: "text", maxLength: limits.maxNameLength },
+  { path: ["name"], label: "Challenge name", group: "Game", kind: "text", maxLength: FIELD_NAME_LENGTH, plain: true },
   { path: ["map"], label: "Map", group: "Game", kind: "choice", choices: mapChoices() },
   { path: ["difficulty"], label: "Difficulty", group: "Game", kind: "choice", choices: named(GAME.difficulties) },
   {
@@ -123,6 +126,23 @@ export function ruleValue(setup: StudioSetup, rule: Rule): Json {
   return at(setup.challenge, rule.path) ?? at(GAME.defaultChallenge, rule.path) ?? null;
 }
 
+/** Besides ASCII letters and digits, the only characters the game's name field keeps (NameField.Punctuation) */
+const FIELD_PUNCTUATION = " !?;/#%',.~";
+
+/**
+ * A name as the game's Challenge Editor name field keeps it, so that a name made here is the one the Boss Creator shows
+ * (#480): letters with accents lose them (Å is A), other characters are dropped, and at most 40 stay
+ */
+export function fieldName(text: string): string {
+  const plain = text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split("")
+    .filter((c) => /[A-Za-z0-9]/.test(c) || FIELD_PUNCTUATION.includes(c))
+    .join("");
+  return cleanText(plain, FIELD_NAME_LENGTH);
+}
+
 /** A name as the mod keeps it: no control characters, at most the limit; empty is no name of its own */
 export function cleanText(text: string, maxLength: number): string {
   // eslint-disable-next-line no-control-regex
@@ -137,7 +157,7 @@ export function cleanText(text: string, maxLength: number): string {
 export function ruleInput(rule: Rule, input: string | boolean): Json | null {
   switch (rule.kind) {
     case "text":
-      return cleanText(String(input), rule.maxLength);
+      return rule.plain ? fieldName(String(input)) : cleanText(String(input), rule.maxLength);
     case "choice":
       return rule.choices.some((choice) => choice.value === input) ? String(input) : null;
     case "count": {

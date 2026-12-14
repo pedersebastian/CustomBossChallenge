@@ -26,13 +26,15 @@ export const warningsOf = (options: BossOptions, challenge: Challenge): Warning[
 
 /** A warning as the Boss Creator says it */
 export function warningText(warning: Warning): string {
-  const fill = (text: string, ...args: (number | string)[]): string =>
+  const fill = (text: string, ...args: (number | string | boolean)[]): string =>
     text.replace(/\{(\d+)\}/g, (all, i: string) => (Number(i) < args.length ? String(args[Number(i)]) : all));
   switch (warning.kind) {
     case "StartRoundClose":
       return fill(MOD_TEXTS.StartRoundClose, ...warning.args);
     case "TiersClose":
-      return fill(MOD_TEXTS.TiersClose, warning.args[0]);
+      return warning.args[1] === true
+        ? `${fill(MOD_TEXTS.TiersClose, warning.args[0])} ${MOD_TEXTS.TiersCloseApopalypse}`
+        : fill(MOD_TEXTS.TiersClose, warning.args[0]);
     case "HealthCapped":
       return fill(MOD_TEXTS.HealthCap, formatHealth(warning.args[0] as number));
     case "SameTiers":

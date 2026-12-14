@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The website says "Play refuses this setup" only when it does** (#480): a game that starts on the first tier's round can be played (since 2.14.0), and the code viewer, Compare, the examples and the Studio's preview no longer say otherwise. This hit Diamondback 6, the event that change was made for.
+- **A number with a NUL character after it is read the same in the mod and on the website** (#480): `"40<NUL>"` in Spawn Rounds, Custom Skulls or a tier list was 40 in the game and nothing on the site; both now refuse it.
+- **The Studio's Challenge name box keeps what the game keeps** (#480): 40 characters, ASCII letters and digits and ` !?;/#%',.~`, with accents taken off (Å becomes A), so the name is the same in the Boss Creator.
+- **The "few rounds before the first boss" warning reads the default start round as round 1** (#480), in the mod and on the website: it said "starts on round -1" and was silent for a first boss on round 4 or 5.
 - A damaged or hand-edited past events cache (an odd item in an event's "lossy" list) no longer hides every past event on every start: the built-in copy is used and the download replaces the cache (#479).
 - Pasting a very long text in the Boss Creator no longer freezes the game for seconds: a text far longer than a code with its link is refused at once, and brackets around a code are removed in one pass (#479).
 - The past events download is refused if it is over 32 MB, instead of being read whole (#479).

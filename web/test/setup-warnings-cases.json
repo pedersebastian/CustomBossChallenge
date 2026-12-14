@@ -28,6 +28,21 @@
       "warnings": ["StartRoundClose"]
     },
     {
+      "name": "The default start round (-1) is the first round: a first boss on round 3 warns (#480)",
+      "facts": { "StartRound": -1, "Options": { "SpawnRounds": "3, 23" } },
+      "warnings": ["StartRoundClose"]
+    },
+    {
+      "name": "The default start round (-1) with a first boss on round 5 warns, like a start of 1 (#480)",
+      "facts": { "StartRound": -1, "Options": { "SpawnRounds": "5, 25" } },
+      "warnings": ["StartRoundClose"]
+    },
+    {
+      "name": "The default start round (-1) with a first boss on round 6 does not warn (#480)",
+      "facts": { "StartRound": -1, "Options": { "SpawnRounds": "6, 26" } },
+      "warnings": []
+    },
+    {
       "name": "Start round 35, five rounds before the first boss",
       "facts": { "StartRound": 35 },
       "warnings": []

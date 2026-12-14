@@ -246,10 +246,11 @@ describe("why Play would refuse a setup", () => {
     }
   });
 
-  it("refuses a start on the first boss tier's round, and plays one round before it", async () => {
-    expect(playProblem({ ...(await challenge()), round: 40 }, [40, 60])).toBe(
-      "The game starts on round 40, but the first boss tier comes on round 40 and would be skipped.",
-    );
+  it("plays a start on the first boss tier's round (#232) and refuses one after it", async () => {
     expect(playProblem({ ...(await challenge()), round: 39 }, [40, 60])).toBeNull();
+    expect(playProblem({ ...(await challenge()), round: 40 }, [40, 60])).toBeNull();
+    expect(playProblem({ ...(await challenge()), round: 41 }, [40, 60])).toBe(
+      "The game starts on round 41, but the first boss tier comes on round 40 and would be skipped.",
+    );
   });
 });

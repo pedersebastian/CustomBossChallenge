@@ -40,6 +40,8 @@ export const MOD_TEXTS = {
   // The warnings under the Tier Preview (#186), with the values Texts.Warning puts in for {0}, {1} and {2}
   StartRoundClose: "The game starts on round {0}, only {1} rounds before the first boss on round {2}.",
   TiersClose: "Tiers come only a few rounds apart on rounds {0}, which leaves little time to beat each one.",
+  TiersCloseApopalypse:
+    "In Apopalypse the rounds are random and can be very short, so the match can end on its own before you can hit a tier.",
   HealthCap: "Health stops at {0} per tier, the game's limit: some tiers get less than the settings ask for.",
   SameTiers: "Tiers {0} end up the same: their speed and health have reached the game's limits.",
   HardSetup: "These rules together make a very hard challenge.",

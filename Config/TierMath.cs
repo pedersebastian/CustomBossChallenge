@@ -98,7 +98,7 @@ public static class TierMath
         string.IsNullOrWhiteSpace(text)
             ? new List<int>()
             : text.Split(new[] {',', ';', ' '}, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => int.TryParse(s.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var r) ? r : 0)
+                .Select(s => StrictNumber.TryInt(s.Trim(), out var r) ? r : 0)
                 .Where(r => r > 0)
                 .ToList();
 
