@@ -137,6 +137,7 @@
   "CustomBossChallenge-HealthCap": "Can, kademe başına {0} değerinde durur, oyunun sınırı: bazı kademeler ayarların istediğinden az alır.",
   "CustomBossChallenge-StartRoundClose": "Oyun {0}. turda başlıyor, {2}. turdaki ilk bossdan yalnızca {1} tur önce.",
   "CustomBossChallenge-TiersClose": "{0} turlarında kademeler yalnızca birkaç tur arayla geliyor, bu da her birini yenmek için az zaman bırakıyor.",
+  "CustomBossChallenge-TiersCloseApopalypse": "Apopalypse'te turlar rastgeledir ve çok kısa olabilir; bu yüzden bir kademeye vuramadan maç kendiliğinden bitebilir.",
   "CustomBossChallenge-SameTiers": "{0} kademeleri aynı oluyor: hızları ve canları oyunun sınırlarına ulaştı.",
   "CustomBossChallenge-HardSetup": "Bu kurallar birlikte çok zor bir meydan okuma oluşturuyor.",
   "CustomBossChallenge-EventNoInstas": "Etkinlikten: Insta Maymunlar kapalı. Kopyala ve Kaydet bunu almaz.",

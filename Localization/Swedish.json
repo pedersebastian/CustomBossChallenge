@@ -137,6 +137,7 @@
   "CustomBossChallenge-HealthCap": "Hälsan stannar vid {0} per nivå, spelets gräns: vissa nivåer får mindre än inställningarna ber om.",
   "CustomBossChallenge-StartRoundClose": "Spelet börjar på runda {0}, bara {1} rundor före den första bossen på runda {2}.",
   "CustomBossChallenge-TiersClose": "Nivåer kommer bara några få rundor efter varandra på runda {0}, så det blir lite tid att besegra var och en.",
+  "CustomBossChallenge-TiersCloseApopalypse": "I Apopalypse är rundorna slumpmässiga och kan vara mycket korta, så matchen kan ta slut av sig själv innan du hinner träffa en nivå.",
   "CustomBossChallenge-SameTiers": "Nivå {0} blir likadana: deras fart och hälsa har nått spelets gränser.",
   "CustomBossChallenge-HardSetup": "De här reglerna tillsammans ger en mycket svår utmaning.",
   "CustomBossChallenge-EventNoInstas": "Från eventet: Insta Monkeys är avstängda. Kopiera och Spara tar inte med detta.",

@@ -117,6 +117,16 @@ public class SetupWarningsTests
     }
 
     [Theory]
+    [InlineData("Standard", false)]
+    [InlineData(BossOptions.ApopalypseMode, true)]
+    public void TiersClose_says_in_Apopalypse_that_the_match_can_end_on_its_own(string mode, bool apopalypse)
+    {
+        var options = new BossOptions {SpawnRounds = "40, 41", Tiers = 2};
+        var warning = SetupWarnings.Check(new SetupFacts {Options = options, Mode = mode}).Single(w => w.Kind == SetupWarning.TiersClose);
+        Assert.Equal(["40-41", apopalypse], warning.Args);
+    }
+
+    [Theory]
     [InlineData(1, 2_000_000_000, false)]
     [InlineData(1, 2_000_000_001, true)]
     // Boss Health is applied on top of the model, so it lowers the most a model can have
