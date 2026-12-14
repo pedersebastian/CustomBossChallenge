@@ -173,7 +173,7 @@ public static class PastEventsFormat
         return new PastEvent(
             id, name, Text(e, "displayName") ?? name, boss.ToLowerInvariant(), startMs, endMs,
             Scoring(e, "normalScoringType"), Scoring(e, "eliteScoringType"),
-            e["lossy"] is JArray lossy && lossy.Any(token => (string?) token == "dates"),
+            e["lossy"] is JArray lossy && lossy.Any(token => token is {Type: JTokenType.String} && (string?) token == "dates"),
             e["standard"] as JObject, e["elite"] as JObject,
             Ids(e["replaces"]), Ids(e["replacedBy"]));
     }

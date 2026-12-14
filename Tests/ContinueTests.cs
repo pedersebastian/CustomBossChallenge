@@ -259,6 +259,15 @@ public class ContinueStoreTest : ContinueTestBase
                 AssertEquals(store.Load().Problem, ContinueProblem.None, "The new game after keeping the newer one aside");
                 File.Delete(store.FilePath);
 
+                // A second game from a newer version, after another version switch, doesn't take the first one's place (#479)
+                var second = broken.Replace("\"Version\": 99", "\"Version\": 98");
+                File.WriteAllText(store.FilePath, second);
+                new ContinueStore(store.FilePath).Save(options, dcm, new[] {new RoundSnapshot(30, 1, json)});
+                var kept = Directory.GetFiles(Path.GetDirectoryName(store.FilePath)!, "*.newer*.json").Select(File.ReadAllText).ToList();
+                Assert(kept.Contains(broken) && kept.Contains(second), $"Both games from newer versions must be kept, kept {kept.Count}");
+                foreach (var extra in Directory.GetFiles(Path.GetDirectoryName(store.FilePath)!, "*.newer.?.json")) File.Delete(extra);
+                File.Delete(store.FilePath);
+
                 // Once this version can read the kept file and there is no other game, it is taken back
                 File.WriteAllText(store.NewerPath, file);
                 AssertEquals(store.Load().Problem, ContinueProblem.None, $"A readable {store.NewerPath} must be taken back");

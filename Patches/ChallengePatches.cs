@@ -30,16 +30,20 @@ internal static class InGameData_SetupBossChallenge
     /// </summary>
     [HarmonyPrefix]
     [HarmonyPriority(Priority.Last)]
-    internal static void Prefix(InGameData __instance, ref bool isRanked, ref DailyChallengeModel dcm)
+    internal static void Prefix(InGameData __instance, ref bool isRanked, ref DailyChallengeModel dcm, ref BossType bossType, ref bool isElite)
     {
         var arrived = InGameData_SetupBossChallenge_Arrived.Take();
         var coop = __instance.selectedCoopMode || __instance.selectedCouchMode;
         if (!CustomBossState.OnSetupBossChallenge(dcm, coop)) return;
 
-        if (arrived != null && arrived.Json != Persistence.DcmJson.Serialize(dcm))
+        // The boss and Elite too: a plain setup with Elite flipped asks for ids this mod never built (Phayze6), and the
+        // match throws every frame (#479). Mixed and mod boss setups set the type before every spawn, but a plain one doesn't.
+        if (arrived != null && (arrived.Json != Persistence.DcmJson.Serialize(dcm) || arrived.Boss != bossType || arrived.Elite != isElite))
         {
             ModHelper.Msg<CustomBossChallenge>("Another mod changed the custom challenge before it started, playing it with the Boss Creator's rules");
             dcm = arrived.Dcm;
+            bossType = arrived.Boss;
+            isElite = arrived.Elite;
         }
 
         if (isRanked)
@@ -72,7 +76,7 @@ internal static class InGameData_SetupBossChallenge
 [HarmonyPatch(typeof(InGameData), nameof(InGameData.SetupBossChallenge))]
 internal static class InGameData_SetupBossChallenge_Arrived
 {
-    internal sealed record Copy(DailyChallengeModel Dcm, string Json);
+    internal sealed record Copy(DailyChallengeModel Dcm, string Json, BossType Boss, bool Elite);
 
     private static Copy? arrived;
 
@@ -85,9 +89,9 @@ internal static class InGameData_SetupBossChallenge_Arrived
 
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    internal static void Prefix(DailyChallengeModel dcm)
+    internal static void Prefix(DailyChallengeModel dcm, BossType bossType, bool isElite)
     {
-        arrived = ConfigApplier.IsMarked(dcm) ? new Copy(dcm.Clone(), Persistence.DcmJson.Serialize(dcm)) : null;
+        arrived = ConfigApplier.IsMarked(dcm) ? new Copy(dcm.Clone(), Persistence.DcmJson.Serialize(dcm), bossType, isElite) : null;
     }
 }
 
