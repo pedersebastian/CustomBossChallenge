@@ -9,7 +9,12 @@ above them changes, and a survivor that only moved isn't new. Nor is one that th
 gives a mutant a RuntimeError now and then, and the next run may find it surviving although nothing changed. A score
 that fell without new survivors (killed mutants of code that was removed) only shows in the table.
 
-python Compare-Mutation.py --current DIR [--previous DIR] [--workspace DIR] --summary FILE --drop FILE
+Survivors also come and go between runs with no change in the code (a mutant that times out on a busy runner, a static
+field set once per process: #317, #381, #486). With --changed, a list of the files that changed between the two runs
+(git diff --name-only), a file's new survivors only count when the file itself, a test or a Stryker setting changed;
+otherwise they show in the table as noise and open no issue.
+
+python Compare-Mutation.py --current DIR [--previous DIR] [--changed FILE] [--workspace DIR] --summary FILE --drop FILE
 """
 
 import argparse
@@ -27,6 +32,10 @@ PARTS = [
 
 KILLED = {"Killed", "Timeout"}
 NOT_KILLED = {"Survived", "NoCoverage"}
+
+# What a change to makes every file's survivors count: the tests and the Stryker settings (paths in the repository)
+TEST_PATHS = ("web/test/", "web/packages/share-code/test/", "UnitTests/", "PropertyTests/")
+SETTINGS = ("web/stryker.config.mjs", "web/vitest.stryker.config.mjs", "web/scripts/mutation.mjs", "Shared/stryker-config.json")
 
 # At most this many new survivors are listed per file, so a large drop still fits in one issue comment
 MAX_LISTED = 25
@@ -97,7 +106,17 @@ def code(text, limit=80):
     return "`" + text.replace("`", "'") + "`" if text else "(nothing)"
 
 
-def compare(current_dir, previous_dir, workspace):
+def can_count(path, changed):
+    """Whether new survivors in this file count: it, a test or a Stryker setting changed since the run before. changed
+    is None when it isn't known, and then they always do."""
+    if changed is None:
+        return True
+    if path in changed or "web/" + path in changed:
+        return True
+    return any(name.startswith(TEST_PATHS) or name in SETTINGS for name in changed)
+
+
+def compare(current_dir, previous_dir, workspace, changed=None):
     """(summary lines, drop lines): the table for the run's summary, and what fell, empty when nothing did"""
     summary = ["# Mutation scores", ""]
     drop = []
@@ -123,11 +142,15 @@ def compare(current_dir, previous_dir, workspace):
             # didn't measure isn't, whatever it is now.
             known = before_entry[2] + before_entry[4] if before_entry else collections.Counter()
             new = survivors - known if previous else collections.Counter()
+            noise = 0
+            if new and not can_count(path, changed):
+                noise = sum(new.values())
+                new = collections.Counter()
             if now is None:
                 continue
             summary.append(
                 f"| {path} | {shown(now)} | {shown(before)} | {'' if change is None else f'{change:+.2f}'} | "
-                f"{not_killed} | {sum(new.values()) if previous else ''} |"
+                f"{not_killed} | {(str(sum(new.values())) if previous else '') + (f' (+{noise} noise)' if noise else '')} |"
             )
             if new:
                 count_new = sum(new.values())
@@ -150,13 +173,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--current", required=True)
     parser.add_argument("--previous")
+    parser.add_argument("--changed", help="a file with the paths that changed since the run before, one per line")
     parser.add_argument("--workspace", default=os.environ.get("GITHUB_WORKSPACE", ""))
     parser.add_argument("--summary", required=True, help="where the table goes, e.g. $GITHUB_STEP_SUMMARY")
     parser.add_argument("--drop", required=True, help="where what fell goes; not written when nothing did")
     args = parser.parse_args()
 
     previous = args.previous if args.previous and os.path.isdir(args.previous) else None
-    summary, drop = compare(args.current, previous, args.workspace)
+    changed = None
+    if args.changed and os.path.isfile(args.changed):
+        with open(args.changed, encoding="utf-8") as stream:
+            changed = {line.strip() for line in stream if line.strip()}
+    summary, drop = compare(args.current, previous, args.workspace, changed)
     with open(args.summary, "a", encoding="utf-8") as stream:
         stream.write("\n".join(summary) + "\n")
     if drop:
