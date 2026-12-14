@@ -175,8 +175,8 @@ public class MissedTierTest : GameModeBossTest
             lostWhileDying = false;
             yield return BeatenAfterItsRound();
             if (!lostWhileDying) break;
-            if (attempt == 3) Fail("The match was lost three times to a round that started while tier 1 lay dying");
-            Log($"attempt {attempt}: the match was lost to a round that started while tier 1 lay dying, played again");
+            if (attempt == 3) Fail("The round was lost three times to one that started while tier 1 lay dying");
+            Log($"attempt {attempt}: the round was lost to one that started while tier 1 lay dying, played again");
             yield return ToMainMenu();
             CustomBossState.Clear();
         }
@@ -240,6 +240,13 @@ public class MissedTierTest : GameModeBossTest
             return true;
         }, "Tier 2 never came", watch: true, lostIsFine: () => manager.CurrentBoss is { } dying && dying.health <= 0 && TierMath.TierOf(dying.bloonModel.id) == 1);
         if (lostWhileDying) yield break;
+        // Tier 1 left the map and the next round began between two looks: tier 2 then rightly came on that round, as when its
+        // own is missed, but the round this test is about was not played. It is played again, as when lost (#482)
+        if (spawner.spawnedRound != lastWithTier1 && lastWithTier1 == round)
+        {
+            lostWhileDying = true;
+            yield break;
+        }
         if (lastWithTier1 != round) Log($"tier 1 was still on the map as round {lastWithTier1 + 1} began");
         AssertEquals(spawner.spawnedRound, lastWithTier1, "Round being sent when tier 2 came: the last one tier 1 was on the map in");
         yield return OneBoss();
