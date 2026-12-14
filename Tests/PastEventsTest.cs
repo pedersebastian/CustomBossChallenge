@@ -39,6 +39,28 @@ public class PastEventsTest : CustomBossTest
             Assert(file.Events.Any(e => e.Id == LychId), "The built-in copy has Lych47");
             Assert(file.Events.All(e => e.DisplayName.Length > 0), "Every event has a name to show");
 
+            // A damaged cache (odd items in "lossy") doesn't hide the built-in events (#479)
+            var damaged = Path.Combine(TempFolder, "damaged", "boss-events.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(damaged)!);
+            File.WriteAllText(damaged, new Newtonsoft.Json.Linq.JObject
+            {
+                ["formatVersion"] = 1, ["generated"] = "2026-12-13T06:00:00.000Z", ["license"] = "test",
+                ["events"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject
+                {
+                    ["formatVersion"] = 1, ["id"] = "Lych1", ["name"] = "Lych1", ["displayName"] = "Lych 1", ["bossType"] = "lych",
+                    ["start"] = 1_750_000_000_000, ["end"] = 1_750_000_000_001, ["lossy"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject()),
+                    ["standard"] = new Newtonsoft.Json.Linq.JObject {["map"] = "Tutorial"}
+                })
+            }.ToString());
+            PastEvents.Store = new PastEventsStore(damaged,
+                () => typeof(PastEvents).Assembly.GetManifestResourceStream(PastEventsFormat.ResourceName), message => Log(message));
+            PastEvents.Reload();
+            AssertNotNull(PastEvents.Current, "A damaged cache must leave the events as they were");
+            Assert(PastEvents.Current!.Events.Count >= 284, $"Events with a damaged cache: {PastEvents.Current.Events.Count}");
+
+            PastEvents.Store = new PastEventsStore(Path.Combine(TempFolder, "boss-events.json"),
+                () => typeof(PastEvents).Assembly.GetManifestResourceStream(PastEventsFormat.ResourceName), message => Log(message));
+            PastEvents.Reload();
             yield return Browse(file);
         }
         finally

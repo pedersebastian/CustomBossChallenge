@@ -127,8 +127,18 @@ public static class CodeFormat
     private static string LinkedCode(string? text)
     {
         var trimmed = (text ?? "").Trim();
-        // Every layer, so the result has none left and looking again finds the same
-        while (trimmed.Length >= 2 && trimmed.StartsWith('<') && trimmed.EndsWith('>')) trimmed = trimmed[1..^1].Trim();
+        // Every layer, so the result has none left and looking again finds the same. Two indexes and one cut: a new string
+        // for each layer cost a second for 80 000 of them, on the main thread of a paste (#479)
+        int start = 0, end = trimmed.Length;
+        while (end - start >= 2 && trimmed[start] == '<' && trimmed[end - 1] == '>')
+        {
+            start++;
+            end--;
+            while (start < end && char.IsWhiteSpace(trimmed[start])) start++;
+            while (end > start && char.IsWhiteSpace(trimmed[end - 1])) end--;
+        }
+
+        trimmed = trimmed[start..end];
         var hash = trimmed.LastIndexOf('#');
         if (hash < 0) return trimmed;
 
@@ -182,6 +192,11 @@ public static class CodeFormat
     public const int MaxLength = 20000;
 
     /// <summary>
+    /// What a pasted text may have around the code, such as a website address and brackets: more is not a code with a link
+    /// </summary>
+    public const int MaxLinkLength = 2000;
+
+    /// <summary>
     /// Longest text a code may unpack to, so a small code can't blow up into a huge one
     /// </summary>
     public const int MaxJsonLength = 1_000_000;
@@ -216,6 +231,8 @@ public static class CodeFormat
         problem = CodeProblem.Invalid;
         error = null;
 
+        // A text far longer than a code with its link around it is refused before it is looked into (#479)
+        if (code != null && code.Length > MaxLength + MaxLinkLength) return false;
         code = ExtractCode(code);
         if (code.Length == 0 || code.Length > MaxLength) return false;
         if (!Array.Exists(KnownPrefixes, prefix => code.StartsWith(prefix, StringComparison.Ordinal)))

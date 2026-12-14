@@ -33,6 +33,9 @@ public enum PastEventsDownloadResult
 /// </summary>
 public static class PastEventsDownload
 {
+    /// <summary>The most a download may be: the whole list is a few megabytes (#479)</summary>
+    public const int MaxBytes = 32 * 1024 * 1024;
+
     /// <summary>
     /// Whether the mod may download: the setting is on, and Mod Helper doesn't run offline (--modhelper.offline, which
     /// the headless tests use)
@@ -57,6 +60,18 @@ public static class PastEventsDownload
             if (!response.IsSuccessStatusCode)
             {
                 return (PastEventsDownloadResult.Failed, $"{(int) response.StatusCode} {response.ReasonPhrase}");
+            }
+
+            // The website is trusted, but a file far bigger than the list ever was is not read whole (#479)
+            if (response.Content.Headers.ContentLength > MaxBytes) return (PastEventsDownloadResult.Failed, "the file is too big");
+            try
+            {
+                await response.Content.LoadIntoBufferAsync(MaxBytes).WaitAsync(cancel.Token).ConfigureAwait(false);
+            }
+            catch (HttpRequestException)
+            {
+                // A body without a length that goes past the cap
+                return (PastEventsDownloadResult.Failed, "the file is too big");
             }
 
             var text = await response.Content.ReadAsStringAsync(cancel.Token).ConfigureAwait(false);
