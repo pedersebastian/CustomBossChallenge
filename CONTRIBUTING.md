@@ -175,7 +175,7 @@ uploads each HTML report as an artifact. It never fails on a low score. Its last
 the run's summary. When a file has survivors it didn't have, a run on master comments on the open issue *Mutation
 score dropped*, or opens it, listing them. A survivor is known by its file, mutator and code, so one that only moved
 to another line isn't new, and nor is one the run before didn't measure (a RuntimeError, which Stryker gives now and
-then). A score that fell without new survivors only shows in the table. Work through the list, then close the issue: the next drop opens a new one. When a survivor matters, add a
+then). Survivors also come and go with no change at all (#317, #381, #486), so a file's new survivors only count when the file, a test or a Stryker setting changed since the run before (`git diff --name-only`); otherwise the table says "noise" and no issue is opened. A score that fell without new survivors only shows in the table. Work through the list, then close the issue: the next drop opens a new one. When a survivor matters, add a
 test that fails on it; when it doesn't (an equivalent mutant, a log text, a guard that can't be reached), leave it, or
 file an issue if it needs a closer look.
 

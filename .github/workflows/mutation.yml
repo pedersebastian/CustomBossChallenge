@@ -90,7 +90,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          # The whole history of master is needed to say what changed since the run before
+          fetch-depth: 0
 
       - uses: actions/download-artifact@v8
         with:
@@ -102,9 +103,12 @@ jobs:
           previous=$(gh run list --workflow mutation.yml --branch master --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           echo "PREVIOUS=$previous" >> "$GITHUB_ENV"
           if [ -n "$previous" ]; then gh run download "$previous" --dir previous/ || echo "Its reports have expired"; fi
+          # The files that changed since then: survivors in code and tests that didn't change are noise (#486)
+          sha=$(gh run view "$previous" --json headSha --jq .headSha 2>/dev/null || true)
+          if [ -n "$sha" ] && git diff --name-only "$sha" "$GITHUB_SHA" > changed.txt 2>/dev/null; then wc -l < changed.txt; else rm -f changed.txt; fi
 
       - name: Compare the scores
-        run: python3 .github/scripts/Compare-Mutation.py --current current --previous previous --summary "$GITHUB_STEP_SUMMARY" --drop drop.md
+        run: python3 .github/scripts/Compare-Mutation.py --current current --previous previous --changed changed.txt --summary "$GITHUB_STEP_SUMMARY" --drop drop.md
 
       # Only for master: a run by hand on another branch shows the table but opens no issue
       - name: Open or update the issue
