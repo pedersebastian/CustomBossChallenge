@@ -141,9 +141,11 @@ public static class SetupWarnings
         var tiers = TierMath.ClampTiers(options.Tiers);
 
         var bossRound = options.EffectiveSpawnRounds[0];
-        var left = bossRound - facts.StartRound;
+        // The Boss Creator's default start round is -1: the game starts on its first round (#480)
+        var startRound = Math.Max(facts.StartRound, 1);
+        var left = bossRound - startRound;
         if (left > 0 && left < CloseRounds)
-            warnings.Add(new Warning(SetupWarning.StartRoundClose, facts.StartRound, left, bossRound));
+            warnings.Add(new Warning(SetupWarning.StartRoundClose, startRound, left, bossRound));
 
         var close = CloseTiers(options);
         if (close.Count > 0)

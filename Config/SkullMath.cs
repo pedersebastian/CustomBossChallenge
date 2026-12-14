@@ -68,7 +68,7 @@ public static class SkullMath
         var values = text
             .Split(new[] {',', ';', ' '}, StringSplitOptions.RemoveEmptyEntries)
             .Select(s => s.Trim().TrimEnd('%'))
-            .Select(s => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : float.NaN)
+            .Select(s => StrictNumber.TryFloat(s, out var f) ? f : float.NaN)
             .Where(f => !float.IsNaN(f) && f >= 1 && f <= 99)
             .Select(f => (float) Math.Round(f / 100.0, 4))
             .Distinct()

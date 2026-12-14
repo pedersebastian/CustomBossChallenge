@@ -346,6 +346,12 @@ public class WebDataTest : CustomBossTest
                 // together; ten Elite tiers held to the health limit, some the same, in a very hard challenge; and
                 // Boss Event Rounds in CHIMPS
                 SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60, 80, 81, 100\"},\"c\":{\"startRules\":{\"round\":37}}}"),
+                // A start before, on and after the first tier's round (#232, #480): only the one after it can't be played
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60\"},\"c\":{\"startRules\":{\"round\":39}}}"),
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60\"},\"c\":{\"startRules\":{\"round\":40}}}"),
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60\"},\"c\":{\"startRules\":{\"round\":41}}}"),
+                // The default start round (-1) with a first tier on round 3 (#480)
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"3, 23\"},\"c\":{}}"),
                 SetupCode.Pack("{\"o\":{\"Boss\":\"Lych\",\"Elite\":true,\"Tiers\":10,\"HealthPerTier\":200,\"SpeedPerTier\":50}," +
                                "\"c\":{\"bloonModifiers\":{\"healthMultipliers\":{\"boss\":20}},\"disableSelling\":true," +
                                "\"startRules\":{\"lives\":1}}}", SetupCode.Version2Prefix),

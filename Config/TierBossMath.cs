@@ -164,8 +164,7 @@ public static class TierBossMath
                 : TierBoss.Follows;
         }
 
-        return int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture,
-            out var count)
+        return StrictNumber.TryInt(text, out var count)
             ? TierBoss.Follows with {Skulls = SkullMode.EvenlySpaced, SkullCount = Math.Clamp(count, 0, SkullMath.MaxSkulls)}
             : TierBoss.Follows;
     }
@@ -184,8 +183,7 @@ public static class TierBossMath
     /// A speed or health in percent, held to its range and step; junk is the normal 100
     /// </summary>
     private static int ParseValue(string text, int min, int max) =>
-        int.TryParse(text.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture,
-            out var value)
+        StrictNumber.TryInt(text.Trim(), out var value)
             ? ClampValue(value, min, max)
             : Normal;
 
@@ -193,8 +191,7 @@ public static class TierBossMath
     /// A health in percent on one of the Boss Health slider's steps (<see cref="HealthSteps"/>); junk is the normal 100
     /// </summary>
     private static int ParseHealth(string text) =>
-        int.TryParse(text.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture,
-            out var value)
+        StrictNumber.TryInt(text.Trim(), out var value)
             ? HealthSteps.Snap(value)
             : Normal;
 
@@ -342,6 +339,6 @@ public static class TierBossMath
     /// <summary>The tier numbers in a list like "2,5"; anything else is left out</summary>
     public static int[] ParseTierList(string? list) => string.IsNullOrWhiteSpace(list)
         ? []
-        : list.Split(',').Select(token => int.TryParse(token.Trim(), out var tier) ? tier : 0)
+        : list.Split(',').Select(token => StrictNumber.TryInt(token.Trim(), out var tier) ? tier : 0)
             .Where(tier => tier is >= 1 and <= TierMath.MaxTiers).ToArray();
 }

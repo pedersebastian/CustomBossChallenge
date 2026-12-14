@@ -6,7 +6,7 @@ import { decode } from "@cbc/share-code";
 import { encode } from "@cbc/share-code";
 import { GAME, type Json, type JsonObject } from "../src/data/types";
 import { float } from "@cbc/share-code/dotnet";
-import { MAP_GROUPS, OTHER_MAPS, RULES, cleanText, mapChoices, percentText, resetRule, ruleInput, ruleValue, setRule, type Rule } from "../src/studio/rules";
+import { FIELD_NAME_LENGTH, MAP_GROUPS, OTHER_MAPS, RULES, cleanText, fieldName, mapChoices, percentText, resetRule, ruleInput, ruleValue, setRule, type Rule } from "../src/studio/rules";
 import { newSetup } from "../src/studio/state";
 
 const rule = (id: string): Rule => {
@@ -96,6 +96,17 @@ describe("values held to ChallengeLimits", () => {
     expect(cleanText("  My\u0007 Boss  ", 60)).toBe("My Boss");
     expect(cleanText("x".repeat(80), 60)).toHaveLength(60);
     expect(cleanText("   ", 60)).toBe("");
+  });
+
+  it("keeps a challenge name as the game's name field does, so the Boss Creator shows the same one (#480)", () => {
+    expect(fieldName("Lych – Hard (no skulls)")).toBe("Lych  Hard no skulls");
+    expect(fieldName("Ålesund, 100% ~ #1!?")).toBe("Alesund, 100% ~ #1!?");
+    expect(fieldName("日本語")).toBe("");
+    expect(fieldName("x".repeat(80))).toHaveLength(FIELD_NAME_LENGTH);
+    const rule = RULES.find((r) => r.path.join(".") === "name")!;
+    expect(ruleInput(rule, "Lych – Hard (no skulls)")).toBe("Lych  Hard no skulls");
+    // What it keeps, it keeps again
+    expect(fieldName(fieldName("Ålesund – Hard"))).toBe(fieldName("Ålesund – Hard"));
   });
 });
 

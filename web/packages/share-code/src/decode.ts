@@ -491,7 +491,7 @@ export function playProblem(challenge: Challenge, rounds: number[]): string | nu
   if (DATA.unsupportedModes.includes(challenge.mode)) {
     return `The ${DATA.modes[challenge.mode] ?? challenge.mode} game mode can't be used for boss games.`;
   }
-  if (challenge.round >= rounds[0]) {
+  if (challenge.round > rounds[0]) {
     return `The game starts on round ${challenge.round}, but the first boss tier comes on round ${rounds[0]} and would be skipped.`;
   }
   return null;

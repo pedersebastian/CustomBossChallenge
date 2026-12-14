@@ -77,7 +77,7 @@ export type SetupWarning = (typeof SETUP_WARNINGS)[number];
 /**
  * One warning and what it names:
  * - StartRoundClose: the start round, the rounds left and the first boss's round
- * - TiersClose: the rounds, like "80-81, 100-102"
+ * - TiersClose: the rounds, like "80-81, 100-102", and whether the mode is Apopalypse, where the match can end on its own (#481)
  * - HealthCapped: the most health a tier can have, Boss Health included
  * - SameTiers: the tiers, like "6-8"
  * - ChimpsEventRounds: which CHIMPS events' rounds
@@ -85,7 +85,7 @@ export type SetupWarning = (typeof SETUP_WARNINGS)[number];
  */
 export interface Warning {
   kind: SetupWarning;
-  args: (number | string)[];
+  args: (number | string | boolean)[];
 }
 
 /** Starting fewer rounds than this before the first boss, or a tier this close after the one before, leaves hardly any time */
@@ -179,11 +179,13 @@ export function setupWarnings(facts: SetupFacts): Warning[] {
   const tiers = clampTiers(options.Tiers);
 
   const bossRound = effectiveSpawnRounds(options)[0];
-  const left = bossRound - facts.startRound;
-  if (left > 0 && left < CLOSE_ROUNDS) warnings.push({ kind: "StartRoundClose", args: [facts.startRound, left, bossRound] });
+  // The Boss Creator's default start round is -1: the game starts on its first round (#480)
+  const startRound = Math.max(facts.startRound, 1);
+  const left = bossRound - startRound;
+  if (left > 0 && left < CLOSE_ROUNDS) warnings.push({ kind: "StartRoundClose", args: [startRound, left, bossRound] });
 
   const close = closeTiers(options);
-  if (close.length > 0) warnings.push({ kind: "TiersClose", args: [close.map((pair) => `${pair.before}-${pair.after}`).join(", ")] });
+  if (close.length > 0) warnings.push({ kind: "TiersClose", args: [close.map((pair) => `${pair.before}-${pair.after}`).join(", "), facts.mode === "Apopalypse"] });
 
   const cap = maxModelHealth(facts.bossHealth);
   // The game multiplies the capped model by Boss Health, as the Tier Preview shows it (#330)

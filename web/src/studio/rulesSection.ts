@@ -88,6 +88,7 @@ export function setUpRulesSection(
           class: "studio-text",
           maxlength: String(rule.maxLength),
           placeholder: "Your own name in the game",
+          title: rule.plain ? "The game keeps 40 letters, digits and  ! ? ; / # % ' , . ~  : other characters are dropped" : "",
           spellcheck: "false",
           ...NO_AUTOFILL,
         });
