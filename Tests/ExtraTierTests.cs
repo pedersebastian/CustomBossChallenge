@@ -10,6 +10,7 @@ using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors.Actions;
 using Il2CppAssets.Scripts.Models.Towers;
+using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Models.Towers.Filters;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.Achievements;
@@ -305,5 +306,104 @@ public class TierScalingTest : CustomBossTest
         TierScaling.Scale(tier2, TierScaling.Values.Of(game.GetBloon(fast.BossId(2))), fast, 2);
         Assert(tier2.speed > tier1.speed, $"Phayze tier 2 ({tier2.speed}) must be faster than tier 1 ({tier1.speed})");
         yield break;
+    }
+}
+
+/// <summary>
+/// In a real game, Bloonarius's strongest attack spawns the BADs the tier promises (#467): tier 6 and 10 spawn
+/// <see cref="TierMath.StrongSpawnCount"/> times as many as tier 5. The boss is pushed past its skulls like in
+/// <see cref="SkullBehaviourTest"/>, and the BADs are counted (each one once, however long it lives) until no more
+/// come. How many skulls spawn BADs is read from tier 5, so the test holds whichever skull has the attack.
+/// </summary>
+[FullSuiteOnly("pushes Bloonarius tiers 5, 6 and 10 through their skulls")]
+public class ExtraTierAbilityGameTest : CustomBossTest
+{
+    /// <summary>
+    /// The longest a skull may take to come after the boss's health was pushed past it
+    /// </summary>
+    private const float SkullTimeout = 20;
+
+    /// <summary>
+    /// How long no new BAD may show before the skull's spawns count as done; longer than the boss's attack animation
+    /// and the time between two BADs
+    /// </summary>
+    private const float QuietSeconds = 4;
+
+    protected override IEnumerator Run()
+    {
+        var options = new BossOptions {Boss = BossType.Bloonarius, Tiers = 10};
+        yield return TierLookScene.Start(options, data => LoadIntoGame(data));
+
+        var seen = new Dictionary<int, int>();
+        foreach (var tier in new[] {5, 6, 10})
+        {
+            Bloon? boss = null;
+            yield return TierLookScene.Spawn(options, tier, spawned => boss = spawned);
+            var skulls = SkullModifier.GetSkulls(InGame.instance.bridge.Model.GetBloon(options.BossId(tier)))!
+                .OrderByDescending(percent => percent).ToArray();
+
+            var bads = new HashSet<int>();
+            for (var skull = 0; skull < skulls.Length; skull++)
+            {
+                // Push the health just past the skull; the game holds it there for the skull's attack
+                var target = skulls[skull] - 0.002f;
+                var damage = boss!.health - target * boss.bloonModel.maxHealth;
+                if (damage > 0)
+                {
+                    boss.ClearArmour();
+                    boss.Damage(damage, null, false, false, false, null, Il2Cpp.BloonProperties.None,
+                        Il2Cpp.BloonProperties.None, false, true, true, true, new Il2CppSystem.Nullable<int>());
+                }
+
+                var start = Time.realtimeSinceStartup;
+                while (InGame.instance.bridge.GetCurrentBossSkull() <= skull)
+                {
+                    if (Time.realtimeSinceStartup - start > SkullTimeout) Fail($"Bloonarius tier {tier} never reached skull {skull + 1}");
+                    CountBads(bads);
+                    yield return new WaitForSecondsRealtime(0.1f);
+                }
+
+                // Count until no BAD has shown for a while, then clear the skull's bloons so the next one is alone
+                var lastNew = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - lastNew < QuietSeconds)
+                {
+                    if (CountBads(bads)) lastNew = Time.realtimeSinceStartup;
+                    yield return new WaitForSecondsRealtime(0.1f);
+                }
+
+                foreach (var bloon in InGame.instance.GetBloons().ToArray())
+                {
+                    if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
+                }
+            }
+
+            seen[tier] = bads.Count;
+            Log($"Bloonarius tier {tier}: {bads.Count} BADs");
+            TierLookScene.RemoveBosses();
+            yield return new WaitForSecondsRealtime(0.25f);
+        }
+
+        Assert(seen[5] >= 1, "Bloonarius tier 5 spawned no BADs");
+        foreach (var tier in new[] {6, 10})
+        {
+            AssertEquals(seen[tier], seen[5] * TierMath.StrongSpawnCount(1, tier), $"BADs spawned by Bloonarius tier {tier}");
+        }
+
+        yield return ToMainMenu();
+    }
+
+    /// <summary>
+    /// Adds the BADs in the game that weren't counted yet
+    /// </summary>
+    /// <returns>Whether there was a new one</returns>
+    private static bool CountBads(HashSet<int> bads)
+    {
+        var added = false;
+        foreach (var bloon in InGame.instance.GetBloons().ToArray())
+        {
+            if (bloon.bloonModel.id.StartsWith("Bad") && bads.Add(bloon.Id.Id)) added = true;
+        }
+
+        return added;
     }
 }
