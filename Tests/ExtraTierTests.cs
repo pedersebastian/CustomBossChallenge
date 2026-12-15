@@ -5,7 +5,10 @@ using System.Linq;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Patches;
 using Il2CppAssets.Scripts.Data.Boss;
+using BTD_Mod_Helper.Extensions;
 using Il2CppAssets.Scripts.Models.Bloons;
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors.Actions;
 using Il2CppAssets.Scripts.Models.Towers;
 using Il2CppAssets.Scripts.Models.Towers.Filters;
 using Il2CppAssets.Scripts.Unity;
@@ -26,9 +29,37 @@ public class ExtraTierModelTest : CustomBossTest
     /// What each of Bloonarius's spawn actions is called and how many bloons it spawns
     /// </summary>
     private static List<(string Id, int Count)> SpawnCounts(BloonModel boss) => boss.behaviors
-        .Select(behaviour => behaviour.TryCast<Il2CppAssets.Scripts.Models.Bloons.Behaviors.SpawnBloonsActionModel>())
+        .Select(behaviour => behaviour.TryCast<SpawnBloonsActionModel>())
         .Where(spawn => spawn != null && spawn.bossName == "Bloonarius")
         .Select(spawn => (spawn!.actionId, spawn.spawnCount)).ToList();
+
+    /// <summary>
+    /// The numbers of a boss model's abilities that #467 makes stronger for tiers above 5, each turned so a bigger
+    /// number is a stronger ability (a shorter interval counts as a bigger number)
+    /// </summary>
+    private static List<double> Strengths(BloonModel boss)
+    {
+        var strengths = new List<double>();
+        foreach (var behaviour in boss.behaviors)
+        {
+            if (behaviour.Is<SpawnBloonsActionModel>(out var spawn)) { if (spawn.bossName is "Bloonarius" or "Diamondback") strengths.Add(spawn.spawnCount); }
+            else if (behaviour.Is<StunTowersInRadiusActionModel>(out var stun)) strengths.AddRange([stun.stunDuration, stun.radius]);
+            else if (behaviour.Is<FireballActionModel>(out var fireball)) strengths.Add(fireball.stunDuration);
+            else if (behaviour.Is<AbilityCooldownZoneModel>(out var zone)) strengths.Add(-zone.multiplier);
+            else if (behaviour.Is<SpawnBloonsUntilArmourBreaksActionModel>(out var rocks)) strengths.AddRange([rocks.initialSpawnPackSize, -rocks.timeBetweenSpawns]);
+            else if (behaviour.Is<GenerateArmourActionModel>(out var armour)) strengths.Add(armour.amount);
+            else if (behaviour.Is<DamageReductionModel>(out var reduction)) strengths.Add(reduction.amount);
+            else if (behaviour.Is<GenerateShieldActionModel>(out var shield)) strengths.Add(shield.amount);
+            else if (behaviour.Is<PhayzeBehaviorModel>(out var phayze)) strengths.Add(phayze.shieldSpeedBoost);
+            else if (behaviour.Is<LychBossSuperScriptModel>(out var lych))
+            {
+                strengths.AddRange([lych.tombstoneHealthOverride, lych.tombstoneBfbHealthOverride, lych.tombstoneMoabHealthOverride,
+                    lych.tombstoneZomgHealthOverride, -lych.tombstoneInterval, lych.tombstoneSpawnSpeedModifier]);
+            }
+        }
+
+        return strengths;
+    }
 
     protected override IEnumerator Run()
     {
@@ -40,6 +71,9 @@ public class ExtraTierModelTest : CustomBossTest
                 var tier5 = AssertNotNull(Game.instance.model.GetBloon(options.BossId(5)), $"No {options.BossId(5)}");
                 var skulls = SkullModifier.GetSkulls(tier5);
                 var before = SpawnCounts(tier5);
+                var tier5Strengths = Strengths(tier5);
+                var previousStrengths = tier5Strengths;
+                Assert(tier5Strengths.Count > 0, $"{tier5.id} has abilities that grow on extra tiers");
 
                 for (var tier = 6; tier <= 10; tier++)
                 {
@@ -53,7 +87,18 @@ public class ExtraTierModelTest : CustomBossTest
                     AssertEquals(model.speed, tier5.speed, $"{model.id} speed");
                     Assert(SameValues(SkullModifier.GetSkulls(model), skulls), $"{model.id} skulls");
 
-                    // #467: Bloonarius's attacks grow from tier 5's; the shared tier 5 model keeps its own
+                    // #467: every boss's abilities are stronger than the tier before's (never weaker), and the shared
+                    // tier 5 model keeps its own
+                    var strengths = Strengths(model);
+                    AssertEquals(strengths.Count, tier5Strengths.Count, $"{model.id} abilities");
+                    Assert(strengths.Zip(previousStrengths).All(pair => pair.First >= pair.Second - 1e-6),
+                        $"{model.id} abilities must not be weaker than tier {tier - 1}'s");
+                    Assert(strengths.Zip(tier5Strengths).Any(pair => pair.First > pair.Second + 1e-6),
+                        $"{model.id} abilities must be stronger than tier 5's");
+                    Assert(Strengths(tier5).SequenceEqual(tier5Strengths), $"{tier5.id} must stay untouched by {model.id}");
+                    previousStrengths = strengths;
+
+                    // Bloonarius's spawns grow by exact numbers
                     if (boss != BossType.Bloonarius) continue;
                     var after = SpawnCounts(model);
                     AssertEquals(after.Count, before.Count, $"{model.id} spawn actions");
