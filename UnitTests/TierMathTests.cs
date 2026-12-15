@@ -12,6 +12,47 @@ namespace CustomBossChallenge.UnitTests;
 public class TierMathTests
 {
     [Theory]
+    [InlineData(1, 5, 1)]
+    [InlineData(1, 6, 3)]
+    [InlineData(1, 7, 4)]
+    [InlineData(1, 8, 6)]
+    [InlineData(1, 9, 7)]
+    [InlineData(1, 10, 9)]
+    [InlineData(4, 5, 4)]
+    [InlineData(4, 10, 12)]
+    [InlineData(1, 1, 1)]
+    public void StrongSpawnCount_adds_one_and_a_half_per_tier_above_5_rounded_up(int tier5, int tier, int expected) =>
+        Assert.Equal(expected, TierMath.StrongSpawnCount(tier5, tier));
+
+    [Theory]
+    [InlineData(27, 3, 5, 27)]
+    [InlineData(27, 3, 6, 30)]
+    [InlineData(27, 3, 10, 42)]
+    [InlineData(-0.3, -0.05, 10, -0.55)]
+    public void StepAbove5_adds_a_step_per_tier_above_5(double tier5, double step, int tier, double expected) =>
+        Assert.Equal(expected, TierMath.StepAbove5(tier5, step, tier), 9);
+
+    [Fact]
+    public void StepAbove5_and_GrowAbove5_keep_to_their_limits()
+    {
+        Assert.Equal(0.75, TierMath.StepAbove5(2, -0.25, 10, min: 0.75));
+        Assert.Equal(-0.9, TierMath.StepAbove5(-0.3, -0.5, 10, -0.9, 0));
+        Assert.Equal(5, TierMath.GrowAbove5(18, 0.5, 10, min: 5));
+        Assert.Equal(19, TierMath.GrowAbove5(19, 1.35, 5));
+        Assert.Equal(19 * 1.35 * 1.35, TierMath.GrowAbove5(19, 1.35, 7), 9);
+    }
+
+    [Theory]
+    [InlineData(100, 5, 100)]
+    [InlineData(100, 6, 150)]
+    [InlineData(100, 10, 350)]
+    [InlineData(25, 7, 50)]
+    [InlineData(2, 6, 3)]
+    [InlineData(8, 10, 28)]
+    public void WeakSpawnCount_adds_half_of_tier_5s_per_tier_above_5(int tier5, int tier, int expected) =>
+        Assert.Equal(expected, TierMath.WeakSpawnCount(tier5, tier));
+
+    [Theory]
     [InlineData(null, null)]
     [InlineData("", null)]
     [InlineData("x, 0, -5", null)]

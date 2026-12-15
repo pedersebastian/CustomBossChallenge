@@ -49,6 +49,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Boss abilities grow with tiers 6-10** (#467): tiers above 5 now have stronger abilities than tier 5, for each tier:
+  - Bloonarius: one and a half more BADs from its strongest attack, rounded up (9 on tier 10; 12 BADFortifieds on
+    Elite tier 10), and 50 % more bloons from its other attacks.
+  - Diamondback: 50 % more bloons from every spawn.
+  - Vortex: the stun lasts 3 s longer and reaches 5 further.
+  - Blastapopoulos: fireballs stun 0.5 s longer and the cooldown zone slows abilities 5 % more.
+  - Dreadbloon: armour grows like its health, and it sends 35 % bigger waves of rocks, 0.25 s faster (Elite also
+    takes 1 more damage off each hit).
+  - Phayze: the shield grows like its health and gives 0.05 more speed. What Phayze gets per skull is unchanged.
+  - Lych: tombstones have more health and come 10 % more often (Elite: and fall faster).
+
+  Tiers 1-5 are unchanged.
 - **The Tier Preview warns in Apopalypse that the match can end on its own** (#481): when tiers come a few rounds apart, the warning now adds that Apopalypse's random rounds can be so short that the match ends before you can hit a tier (a tier that has just arrived cannot be hit, and the game ends the match when the next tier's round starts). The warning is in all 21 languages.
 - The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged. A boss named like "constructor" is rated like any boss the site doesn't know, not with one star, and a mod boss's file the site can't read is left out instead of stopping the whole site (#424).
 - The in-game test of a skipped tier keeps hitting until the boss is beaten, and says what was on the map when its match is lost (for contributors).
