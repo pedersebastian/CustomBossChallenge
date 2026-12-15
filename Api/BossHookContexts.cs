@@ -1,5 +1,6 @@
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Models.Towers;
 using Il2CppAssets.Scripts.Models.Towers.Projectiles;
 using Il2CppAssets.Scripts.Simulation;
@@ -434,4 +435,33 @@ public sealed class OwnedBloonContext
 
     /// <summary>The bloon that leaked; <c>Bloon.bloonModel.id</c> is one of <see cref="ModCustomBoss.OwnedBloonIds"/></summary>
     public Bloon Bloon { get; internal set; } = null!;
+}
+
+/// <summary>
+/// An extra tier of the boss, tier 6 to 10, that CBC has made from the boss's tier 5, in
+/// <see cref="ModCustomBoss.ChangeExtraTier"/>. Since CBC 2.17.0.
+/// </summary>
+public sealed class BossExtraTierContext
+{
+    /// <summary>The boss the hook is for</summary>
+    public BossType Boss { get; internal set; }
+
+    /// <summary>Whether it is the boss's Elite tier</summary>
+    public bool Elite { get; internal set; }
+
+    /// <summary>The tier, 6 to 10</summary>
+    public int Tier { get; internal set; }
+
+    /// <summary>How many tiers above 5 it is: 1 for tier 6, 5 for tier 10</summary>
+    public int StepsAbove5 => Tier - CbcApi.Tiers;
+
+    /// <summary>
+    /// The model of the extra tier, a copy of tier 5's with its health and speed set, and the abilities of the game's own
+    /// bosses made stronger unless <see cref="ModCustomBoss.AmplifiesExtraTiers"/> says no. Change it: it is the one the
+    /// match plays. It is new for each match, so what the hook does to it is never done twice.
+    /// </summary>
+    public BloonModel Model { get; internal set; } = null!;
+
+    /// <summary>The boss's tier 5 model, the one <see cref="Model"/> was made from. Read it, never change it: it is shared.</summary>
+    public BloonModel Tier5 { get; internal set; } = null!;
 }

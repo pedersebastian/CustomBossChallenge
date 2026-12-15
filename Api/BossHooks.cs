@@ -5,6 +5,7 @@ using BTD_Mod_Helper;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
@@ -103,6 +104,25 @@ internal static class BossHooks
             {
                 Tell(BossList.Name(boss), nameof(IBossHooks.ChangeMatchModel), e);
             }
+        }
+    }
+
+    /// <summary>
+    /// CBC has made the model of an extra tier (6 to 10) of a mod boss (#467): the boss changes it. A boss that throws leaves
+    /// the tier as CBC made it, and is told about once.
+    /// </summary>
+    internal static void ChangeExtraTier(BossType boss, bool elite, int tier, BloonModel model, BloonModel tier5)
+    {
+        if (!BossList.IsModBoss(boss) || HooksOf(boss) is not { } hooks) return;
+
+        try
+        {
+            HookTrace.Count(BossList.Name(boss), nameof(IBossHooks.ChangeExtraTier), tier);
+            hooks.ChangeExtraTier(new BossExtraTierContext {Boss = boss, Elite = elite, Tier = tier, Model = model, Tier5 = tier5});
+        }
+        catch (Exception e)
+        {
+            Tell(BossList.Name(boss), nameof(IBossHooks.ChangeExtraTier), e);
         }
     }
 

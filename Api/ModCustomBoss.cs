@@ -53,6 +53,47 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// <summary>The speed of each Elite tier; the same as <see cref="TierSpeed"/> unless it says otherwise</summary>
     public virtual IReadOnlyList<float> EliteTierSpeed => TierSpeed;
 
+    // ---- Tiers 6 to 10 (#467) ----
+
+    /// <summary>
+    /// The health of tiers 6 to 10 (normal): five whole numbers above zero, or null, the default, for CBC's rule that each tier
+    /// has 1.5 times the health of the one before it, from tier 5's. Before the Boss Creator's own changes, like
+    /// <see cref="TierHealth"/>. A boss that gives them sets <see cref="MinCbcVersion"/> to 2.17.0.
+    /// </summary>
+    public virtual IReadOnlyList<int>? ExtraTierHealth => null;
+
+    /// <summary>The health of Elite tiers 6 to 10, or null for CBC's rule; see <see cref="ExtraTierHealth"/></summary>
+    public virtual IReadOnlyList<int>? EliteExtraTierHealth => null;
+
+    /// <summary>
+    /// The speed of tiers 6 to 10 (normal): five numbers above zero, or null, the default, to keep tier 5's. The Boss
+    /// Creator's Speed per Tier comes on top, as for the other tiers.
+    /// </summary>
+    public virtual IReadOnlyList<float>? ExtraTierSpeed => null;
+
+    /// <summary>The speed of Elite tiers 6 to 10, or null to keep tier 5's; see <see cref="ExtraTierSpeed"/></summary>
+    public virtual IReadOnlyList<float>? EliteExtraTierSpeed => null;
+
+    /// <summary>
+    /// Whether CBC makes the abilities of tiers 6 to 10 stronger than tier 5's, as it does for the game's own bosses: more
+    /// spawned bloons, longer stuns, bigger armour and shields and so on, found from the kinds of behaviour the boss's models
+    /// have. A boss made from a host has the host's. True by default; say false to leave every ability as tier 5 has it, or to
+    /// do it all yourself in <see cref="ChangeExtraTier"/>. A boss that says false sets <see cref="MinCbcVersion"/> to 2.17.0.
+    /// </summary>
+    public virtual bool AmplifiesExtraTiers => true;
+
+    /// <summary>
+    /// CBC has made the model of tier 6 to 10 of this boss from its tier 5, with the health and speed of the tables or the
+    /// rule and (unless <see cref="AmplifiesExtraTiers"/> is false) the abilities made stronger: make the tier's own changes to
+    /// <see cref="BossExtraTierContext.Model"/>, from <see cref="BossExtraTierContext.StepsAbove5"/>, e.g. one more minion for each step.
+    /// Not called for tiers 1 to 5, which are what <see cref="AddToGameModel"/> adds. The model is a copy for this one tier:
+    /// change it and nothing else, and always from the same numbers, so making it again gives the same tier. If it throws,
+    /// the tier is played as it was. A boss that overrides this sets <see cref="MinCbcVersion"/> to 2.17.0.
+    /// </summary>
+    public virtual void ChangeExtraTier(BossExtraTierContext context)
+    {
+    }
+
     /// <summary>
     /// The lowest version of Custom Boss Challenge itself the boss works with, like "2.17.0"; empty for any. A boss is
     /// refused with a message when CBC is older. Set it when the boss overrides or uses anything added after 2.17.0, to

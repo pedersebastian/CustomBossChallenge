@@ -25,6 +25,21 @@ internal interface IBossDefinition : IBossHooks, IBossPresentation
     int OwnSkulls { get; }
     int EliteOwnSkulls { get; }
 
+    /// <summary>Health of tiers 6 to 10 (normal), or null for CBC's rule: tier 5's times 1.5 for each tier above it (#467)</summary>
+    IReadOnlyList<int>? ExtraTierHealth => null;
+
+    /// <summary>Health of the Elite tiers 6 to 10, or null for CBC's rule</summary>
+    IReadOnlyList<int>? EliteExtraTierHealth => null;
+
+    /// <summary>Speed of tiers 6 to 10 (normal), or null to keep tier 5's</summary>
+    IReadOnlyList<float>? ExtraTierSpeed => null;
+
+    /// <summary>Speed of the Elite tiers 6 to 10, or null to keep tier 5's</summary>
+    IReadOnlyList<float>? EliteExtraTierSpeed => null;
+
+    /// <summary>Whether CBC makes the abilities of tiers 6 to 10 stronger, as it does for the game's bosses (#467)</summary>
+    bool AmplifiesExtraTiers => true;
+
     /// <summary>The boss's own round set in the game's JSON format, or null to play the host's (#371)</summary>
     string? RoundSetJson => null;
 

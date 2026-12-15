@@ -107,6 +107,7 @@ public sealed class TestBossFull : ModCustomBoss
         DartHasModifier = FrameWentBack = false;
         Resumed = null;
         Events.Clear();
+        ExtraTiersChanged.Clear();
         SkullNumbers.Clear();
         Draws.Clear();
         ResumedStates.Clear();
@@ -173,6 +174,23 @@ public sealed class TestBossFull : ModCustomBoss
     public override IReadOnlyList<int> EliteTierHealth => [3000, 6000, 9000, 12000, 15000];
 
     public override IReadOnlyList<float> TierSpeed => [1.0f, 1.1f, 1.2f, 1.3f, 1.4f];
+
+    // Tiers 6-10 (#467): health that is not tier 5's times 1.5 for each tier, and a speed of their own. Elite has no
+    // tables, so it gets CBC's rule.
+    public override IReadOnlyList<int>? ExtraTierHealth => [12000, 13000, 14000, 15000, 16000];
+
+    public override IReadOnlyList<float>? ExtraTierSpeed => [1.5f, 1.6f, 1.7f, 1.8f, 1.9f];
+
+    /// <summary>The extra tiers CBC asked the boss to change</summary>
+    public static List<(int Tier, bool Elite)> ExtraTiersChanged { get; } = new();
+
+    public const int ExtraTierLeakDamage = 5000;
+
+    public override void ChangeExtraTier(BossExtraTierContext context)
+    {
+        ExtraTiersChanged.Add((context.Tier, context.Elite));
+        context.Model.leakDamage = ExtraTierLeakDamage + context.StepsAbove5;
+    }
 
     public override bool IsAvailable => Environment.GetEnvironmentVariable(SwitchVariable) == "1";
 

@@ -152,6 +152,9 @@ public static class CbcApi
     /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
     public static int Tiers => 5;
 
+    /// <summary>How many tiers above <see cref="Tiers"/> a setup can have: tiers 6 to 10. Since CBC 2.17.0.</summary>
+    public static int ExtraTiers => 5;
+
     /// <summary>The highest <c>RandomWeight</c> a boss can have; a higher one counts as this</summary>
     public static int MaxRandomWeight => Config.BossRegistry.MaxRandomWeight;
 
@@ -196,6 +199,31 @@ public static class CbcApi
         foreach (var (name, table) in new[] {("TierSpeed", speed), ("EliteTierSpeed", eliteSpeed)})
         {
             if (table == null || table.Count != Tiers) return $"{name} needs a number for each of the {Tiers} tiers";
+            if (table.Any(value => !(value > 0) || float.IsInfinity(value))) return $"{name} has a speed that is not above zero";
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// What is wrong with a boss's tables for tiers 6 to 10, or null. A table is either left out (null) or has a number for
+    /// each of the <see cref="ExtraTiers"/> extra tiers, health a whole number above zero and speed above zero.
+    /// </summary>
+    internal static string? ExtraTablesProblem(System.Collections.Generic.IReadOnlyList<int>? health,
+        System.Collections.Generic.IReadOnlyList<int>? eliteHealth, System.Collections.Generic.IReadOnlyList<float>? speed,
+        System.Collections.Generic.IReadOnlyList<float>? eliteSpeed)
+    {
+        foreach (var (name, table) in new[] {("ExtraTierHealth", health), ("EliteExtraTierHealth", eliteHealth)})
+        {
+            if (table == null) continue;
+            if (table.Count != ExtraTiers) return $"{name} needs a number for each of the {ExtraTiers} tiers above {Tiers}, or null";
+            if (table.Any(value => value <= 0)) return $"{name} has a health that is not above zero";
+        }
+
+        foreach (var (name, table) in new[] {("ExtraTierSpeed", speed), ("EliteExtraTierSpeed", eliteSpeed)})
+        {
+            if (table == null) continue;
+            if (table.Count != ExtraTiers) return $"{name} needs a number for each of the {ExtraTiers} tiers above {Tiers}, or null";
             if (table.Any(value => !(value > 0) || float.IsInfinity(value))) return $"{name} has a speed that is not above zero";
         }
 

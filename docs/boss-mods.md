@@ -49,6 +49,7 @@ What matters in the project:
 | `ApiVersion` | Write `=> CbcApi.Version`. See [Versions](#versions). |
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
 | `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
+| `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed`, `EliteExtraTierSpeed` | Optional (CBC 2.17.0): your own numbers for tiers 6 to 10, five each. Left out (null), a tier has 1.5 times the health of the one before it and tier 5's speed. |
 
 A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why. So does the boss's
 `RegistrationProblem`, which the template's test shows when the boss isn't added. `CbcApi.NameProblem(name)` checks a name.
@@ -230,6 +231,7 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | Hook | When |
 |---|---|
 | `ChangeMatchModel(BossModelContext)` | The match's game model is made: change towers or rules for this match only. Not again on a restart. |
+| `ChangeExtraTier(BossExtraTierContext)` | CBC has made tier 6 to 10 of your boss from its tier 5: change `context.Model` for that tier, from `context.StepsAbove5` (CBC 2.17.0). `AmplifiesExtraTiers => false` turns off CBC's own stronger abilities. |
 | `OnMatchStart(BossMatchContext)` | A match starts or restarts. Forget what the last one left, then read `ResumedState`. |
 | `OnTick(BossTickContext)` | Every simulation frame, whichever boss is on the map. `OwnBoss` and `Tier` say whether yours is; `HealthLost` is what it lost since the last frame. |
 | `OnSpawn(BossTierContext)` | A tier of your boss arrived. Not for a continued game with the boss already on the map: let `OnTick` handle that. |

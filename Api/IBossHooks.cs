@@ -9,6 +9,7 @@ namespace CustomBossChallenge.Api;
 internal interface IBossHooks
 {
     void ChangeMatchModel(BossModelContext context) { }
+    void ChangeExtraTier(BossExtraTierContext context) { }
     void OnMatchStart(BossMatchContext context) { }
     void OnMatchEnd(BossMatchContext context) { }
     string? SaveState(BossMatchContext context) => null;

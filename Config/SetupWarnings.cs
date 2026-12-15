@@ -74,7 +74,8 @@ public sealed record SetupFacts
 }
 
 /// <summary>
-/// Health and speed of a boss model as the game has it
+/// Health and speed of a boss model as the game has it. For a tier above 5 of a mod boss with its own health table (#467) the
+/// health is the table's divided by the extra tiers' factor, which the warnings multiply back.
 /// </summary>
 public readonly record struct TierBase(double Health, double Speed);
 

@@ -27,6 +27,10 @@ public sealed class MyBoss : ModCustomBoss
 
     public override IReadOnlyList<float> TierSpeed => [1.0f, 1.0f, 1.1f, 1.1f, 1.2f];
 
+    // Optional: your own health for tiers 6-10 (a game can have ten tiers). Left out, each is 1.5 times the one before.
+    // Also optional: ExtraTierSpeed, the Elite tables, and ChangeExtraTier(context) to change a tier's model.
+    // public override IReadOnlyList<int>? ExtraTierHealth => [4_500_000, 7_000_000, 10_000_000, 14_000_000, 20_000_000];
+
     /// <summary>The most tiers a game with the boss may have: an example of a rule of your own</summary>
     public const int MaxTiers = 8;
 

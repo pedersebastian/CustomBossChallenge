@@ -53,16 +53,37 @@ public static class BossWebData
                 ["eliteSkulls"] = boss.EliteOwnSkulls
             }
         };
-        json["normal"] = Tiers(boss.TierHealth, boss.TierSpeed, boss.OwnSkulls);
-        json["elite"] = Tiers(boss.EliteTierHealth, boss.EliteTierSpeed, boss.EliteOwnSkulls);
+        json["normal"] = Tiers(boss.TierHealth, boss.TierSpeed, boss.OwnSkulls, boss.ExtraTierHealth, boss.ExtraTierSpeed);
+        json["elite"] = Tiers(boss.EliteTierHealth, boss.EliteTierSpeed, boss.EliteOwnSkulls, boss.EliteExtraTierHealth, boss.EliteExtraTierSpeed);
         return json;
     }
 
-    private static JArray Tiers(System.Collections.Generic.IReadOnlyList<int> health, System.Collections.Generic.IReadOnlyList<float> speed, int skulls) =>
-        new(Enumerable.Range(0, Math.Min(health.Count, speed.Count)).Select(index => new JObject
+    /// <summary>
+    /// The five tiers, and tiers 6 to 10 after them when the boss gives its own health or speed for them (#467); a number it
+    /// leaves out is CBC's rule: tier 5's health times 1.5 for each tier, and tier 5's speed.
+    /// </summary>
+    private static JArray Tiers(System.Collections.Generic.IReadOnlyList<int> health, System.Collections.Generic.IReadOnlyList<float> speed, int skulls,
+        System.Collections.Generic.IReadOnlyList<int>? extraHealth, System.Collections.Generic.IReadOnlyList<float>? extraSpeed)
+    {
+        var tiers = new JArray(Enumerable.Range(0, Math.Min(health.Count, speed.Count)).Select(index => Tier(health[index], speed[index], skulls)));
+        if ((extraHealth == null && extraSpeed == null) || health.Count < 5 || speed.Count < 5) return tiers;
+
+        for (var step = 1; step <= 5; step++)
         {
-            ["health"] = (float) health[index],
-            ["speed"] = speed[index],
-            ["skulls"] = new JArray(SkullMath.EvenlySpaced(skulls).Select(percent => (object) percent))
-        }));
+            var tierHealth = extraHealth != null && extraHealth.Count >= step
+                ? extraHealth[step - 1]
+                : health[4] * Config.TierMath.ExtraTierFactor(5 + step);
+            var tierSpeed = extraSpeed != null && extraSpeed.Count >= step ? extraSpeed[step - 1] : speed[4];
+            tiers.Add(Tier((float) tierHealth, tierSpeed, skulls));
+        }
+
+        return tiers;
+    }
+
+    private static JObject Tier(float health, float speed, int skulls) => new()
+    {
+        ["health"] = health,
+        ["speed"] = speed,
+        ["skulls"] = new JArray(SkullMath.EvenlySpaced(skulls).Select(percent => (object) percent))
+    };
 }

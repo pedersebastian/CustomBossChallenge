@@ -145,6 +145,14 @@ What exists after the first slice (`Api/`, `Config/BossRegistry.cs`):
   numbers (`DifficultyWeight`, `SkullWeight`, `OwnSkulls`, `EliteOwnSkulls`). By default CBC makes the models of the five
   tiers and the five Elite tiers from the host's, with the tables' health and speed; a boss with models of its own
   overrides `AddToGameModel`.
+- **Tiers 6 to 10 (#467).** A setup can have up to ten tiers; CBC makes tiers 6-10 from your tier 5 with 1.5 times the
+  health for each tier and stronger abilities (spawn counts, stuns, armour and shields, found from the kinds of behaviour
+  the model has). Two optional ways to shape them, both since CBC 2.17.0 (set `MinCbcVersion` for a boss that uses them):
+  `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed` and `EliteExtraTierSpeed` are five numbers each (tiers 6-10),
+  or null (the default) for the rule; and `ChangeExtraTier(BossExtraTierContext)` is called once for each extra tier after
+  CBC has made its model, to change `context.Model` from `context.StepsAbove5`. `AmplifiesExtraTiers => false` leaves the
+  abilities as tier 5 has them, for a boss that does it all itself. The website, the setup warnings and the Boss Creator
+  cards use the tables' health; the difficulty rating stays an estimate from the rule.
 - **Registering never throws.** Mod Helper calls `Register()` at the title screen, which hands the boss to `BossApi.Add`:
   a boss with a bad name, tables, API version or a taken name is logged with its mod's name and left out, and the rest
   load as before. The same boss registered twice does nothing and logs once.
@@ -204,6 +212,7 @@ boss costs one empty-list check.
 | Hook | When |
 |---|---|
 | `ChangeMatchModel(BossModelContext)` | The game has made the model of a match with the boss, and CBC its own changes: towers or rules for this match only (#401). |
+| `ChangeExtraTier(BossExtraTierContext)` | CBC has made tier 6 to 10 of the boss from its tier 5 (#467): change `Model` for that tier. Once for each extra tier, not for tiers 1-5. |
 | `OnMatchStart(BossMatchContext)` | A match with the boss starts or restarts. Forget what the last one left. |
 | `OnTick(BossTickContext)` | Every simulation frame of the match, **whichever boss is on the map**, so a boss that was beaten still gets frames to wrap up (Gildebloon pays out its Vault then). `OwnBoss`, `Tier` and `HealthLastFrame` say whether and how its own boss is on the map; `HighestDefeatedTier` and `IsChimps` tell about the match. |
 | `OnSpawn(BossTierContext)` | A tier of the boss spawned. Not for a game continued from a save with the boss already on the map: start what the boss needs from `OnTick` when it first sees `OwnBoss`. |

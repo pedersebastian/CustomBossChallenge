@@ -470,6 +470,10 @@ internal sealed class StubBoss : IBossDefinition
     public IReadOnlyList<int> EliteTierHealth { get; set; } = [10, 20, 30, 40, 50];
     public IReadOnlyList<float> TierSpeed { get; set; } = [1f, 1f, 1f, 1f, 1f];
     public IReadOnlyList<float> EliteTierSpeed { get; set; } = [1f, 1f, 1f, 1f, 1f];
+    public IReadOnlyList<int>? ExtraTierHealth { get; set; }
+    public IReadOnlyList<int>? EliteExtraTierHealth { get; set; }
+    public IReadOnlyList<float>? ExtraTierSpeed { get; set; }
+    public IReadOnlyList<float>? EliteExtraTierSpeed { get; set; }
     public bool IsAvailable { get; set; } = true;
     public double DifficultyWeight { get; set; } = 0.9;
     public double SkullWeight { get; set; } = 0.25;
@@ -573,7 +577,7 @@ public class BossApiContractTest : CustomBossTest
         }
 
         // The other way: a hook a boss mod can override that CBC never calls would do nothing
-        var hookNames = new[] {"ChangeMatchModel", "SaveState", "ShowMapLook", "HideMapLook", "PortraitSprite", "HudIconSprite"};
+        var hookNames = new[] {"ChangeMatchModel", "ChangeExtraTier", "SaveState", "ShowMapLook", "HideMapLook", "PortraitSprite", "HudIconSprite"};
         foreach (var method in typeof(ModCustomBoss).GetMethods(System.Reflection.BindingFlags.Public |
                                                                  System.Reflection.BindingFlags.Instance |
                                                                  System.Reflection.BindingFlags.DeclaredOnly))
@@ -634,6 +638,9 @@ public class BossApiRegistrationTest : CustomBossTest
             ("health 0", new StubBoss {BossName = "Zeroed", EliteTierHealth = [1, 2, 0, 4, 5]}),
             ("no speed", new StubBoss {BossName = "Still", TierSpeed = [1, 1, 1, 0, 1]}),
             ("a null table", new StubBoss {BossName = "Empty", TierHealth = null!}),
+            ("a health table for the extra tiers of 4", new StubBoss {BossName = "Stubby", ExtraTierHealth = [1, 2, 3, 4]}),
+            ("an extra tier with no health", new StubBoss {BossName = "Hollow", EliteExtraTierHealth = [1, 2, 0, 4, 5]}),
+            ("an extra tier with no speed", new StubBoss {BossName = "Frozen", ExtraTierSpeed = [1, 1, 0, 1, 1]}),
             ("a name that ends with a digit", new StubBoss {BossName = "Spike2"}),
             ("an empty name", new StubBoss {BossName = ""}),
             ("a game boss's name", new StubBoss {BossName = "lych"}),
