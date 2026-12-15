@@ -223,6 +223,20 @@ public static class TierMath
     /// </summary>
     public static double ExtraTierFactor(int tier) => tier <= VanillaTiers ? 1 : Math.Pow(ExtraTierStep, tier - VanillaTiers);
 
+    /// <summary>
+    /// How many strong bloons (like Bloonarius's BADs) a boss's strongest attack spawns on <paramref name="tier"/>
+    /// (#467): tiers above 5 spawn two more per tier than tier 5 does
+    /// </summary>
+    public static int StrongSpawnCount(int tier5Count, int tier) =>
+        tier <= VanillaTiers ? tier5Count : tier5Count + 2 * (tier - VanillaTiers);
+
+    /// <summary>
+    /// How many bloons a boss's other attacks spawn on <paramref name="tier"/> (#467): half of tier 5's
+    /// count more for each tier above it
+    /// </summary>
+    public static int WeakSpawnCount(int tier5Count, int tier) =>
+        tier <= VanillaTiers ? tier5Count : (int) Math.Round(tier5Count * (1 + 0.5 * (tier - VanillaTiers)), MidpointRounding.AwayFromZero);
+
     public static int ClampSpeedPerTier(int percent) => Math.Clamp(percent, MinSpeedPerTier, MaxSpeedPerTier);
 
     public static int ClampHealthPerTier(int percent) => Math.Clamp(percent, MinHealthPerTier, MaxHealthPerTier);

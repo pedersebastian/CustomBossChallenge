@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Bloonarius's attacks grow with tiers 6-10** (#467): its strongest attack spawns two more BADs for each tier above
+  5 (11 BADs on tier 10; 14 BADFortifieds on Elite tier 10), and its other attacks spawn 50 % more of tier 5's bloons
+  per tier. Tiers 1-5 are unchanged.
+
 ## [2.16.2] - 2026-12-10
 
 ### Fixed

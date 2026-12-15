@@ -22,6 +22,14 @@ namespace CustomBossChallenge.Tests;
 /// </summary>
 public class ExtraTierModelTest : CustomBossTest
 {
+    /// <summary>
+    /// What each of Bloonarius's spawn actions is called and how many bloons it spawns
+    /// </summary>
+    private static List<(string Id, int Count)> SpawnCounts(BloonModel boss) => boss.behaviors
+        .Select(behaviour => behaviour.TryCast<Il2CppAssets.Scripts.Models.Bloons.Behaviors.SpawnBloonsActionModel>())
+        .Where(spawn => spawn != null && spawn.bossName == "Bloonarius")
+        .Select(spawn => (spawn!.actionId, spawn.spawnCount)).ToList();
+
     protected override IEnumerator Run()
     {
         foreach (var boss in Enum.GetValues<BossType>())
@@ -31,6 +39,7 @@ public class ExtraTierModelTest : CustomBossTest
                 var options = new BossOptions {Boss = boss, Elite = elite, Tiers = 10};
                 var tier5 = AssertNotNull(Game.instance.model.GetBloon(options.BossId(5)), $"No {options.BossId(5)}");
                 var skulls = SkullModifier.GetSkulls(tier5);
+                var before = SpawnCounts(tier5);
 
                 for (var tier = 6; tier <= 10; tier++)
                 {
@@ -43,6 +52,21 @@ public class ExtraTierModelTest : CustomBossTest
                         TierMath.ScaleHealth(tier5.maxHealth, Math.Pow(1.5, tier - 5)), $"{model.id} health");
                     AssertEquals(model.speed, tier5.speed, $"{model.id} speed");
                     Assert(SameValues(SkullModifier.GetSkulls(model), skulls), $"{model.id} skulls");
+
+                    // #467: Bloonarius's attacks grow from tier 5's; the shared tier 5 model keeps its own
+                    if (boss != BossType.Bloonarius) continue;
+                    var after = SpawnCounts(model);
+                    AssertEquals(after.Count, before.Count, $"{model.id} spawn actions");
+                    for (var i = 0; i < before.Count; i++)
+                    {
+                        var expected = before[i].Id == "StrongSpawn"
+                            ? TierMath.StrongSpawnCount(before[i].Count, tier)
+                            : TierMath.WeakSpawnCount(before[i].Count, tier);
+                        AssertEquals(after[i].Count, expected, $"{model.id} {before[i].Id} count");
+                        Assert(after[i].Count > before[i].Count, $"{model.id} {before[i].Id} must grow");
+                    }
+
+                    Assert(SpawnCounts(tier5).SequenceEqual(before), "The tier 5 model's spawns must stay untouched");
                 }
 
                 AssertEquals(tier5.id, options.BossId(5), "The tier 5 model must stay untouched");

@@ -24,6 +24,7 @@ public static class ExtraTiers
         model.name = id;
         model._name = id;
         TierScaling.Scale(model, TierScaling.Values.Of(tier5), options, tier);
+        TierAbilities.Amplify(model, tier);
         return model;
     }
 
