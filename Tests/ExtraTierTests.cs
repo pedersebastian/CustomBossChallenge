@@ -5,8 +5,12 @@ using System.Linq;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Patches;
 using Il2CppAssets.Scripts.Data.Boss;
+using BTD_Mod_Helper.Extensions;
 using Il2CppAssets.Scripts.Models.Bloons;
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors.Actions;
 using Il2CppAssets.Scripts.Models.Towers;
+using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Models.Towers.Filters;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.Achievements;
@@ -22,6 +26,42 @@ namespace CustomBossChallenge.Tests;
 /// </summary>
 public class ExtraTierModelTest : CustomBossTest
 {
+    /// <summary>
+    /// What each of Bloonarius's spawn actions is called and how many bloons it spawns
+    /// </summary>
+    private static List<(string Id, int Count)> SpawnCounts(BloonModel boss) => boss.behaviors
+        .Select(behaviour => behaviour.TryCast<SpawnBloonsActionModel>())
+        .Where(spawn => spawn != null && spawn.bossName == "Bloonarius")
+        .Select(spawn => (spawn!.actionId, spawn.spawnCount)).ToList();
+
+    /// <summary>
+    /// The numbers of a boss model's abilities that #467 makes stronger for tiers above 5, each turned so a bigger
+    /// number is a stronger ability (a shorter interval counts as a bigger number)
+    /// </summary>
+    private static List<double> Strengths(BloonModel boss)
+    {
+        var strengths = new List<double>();
+        foreach (var behaviour in boss.behaviors)
+        {
+            if (behaviour.Is<SpawnBloonsActionModel>(out var spawn)) { if (spawn.bossName is "Bloonarius" or "Diamondback") strengths.Add(spawn.spawnCount); }
+            else if (behaviour.Is<StunTowersInRadiusActionModel>(out var stun)) strengths.AddRange([stun.stunDuration, stun.radius]);
+            else if (behaviour.Is<FireballActionModel>(out var fireball)) strengths.Add(fireball.stunDuration);
+            else if (behaviour.Is<AbilityCooldownZoneModel>(out var zone)) strengths.Add(-zone.multiplier);
+            else if (behaviour.Is<SpawnBloonsUntilArmourBreaksActionModel>(out var rocks)) strengths.AddRange([rocks.initialSpawnPackSize, -rocks.timeBetweenSpawns]);
+            else if (behaviour.Is<GenerateArmourActionModel>(out var armour)) strengths.Add(armour.amount);
+            else if (behaviour.Is<DamageReductionModel>(out var reduction)) strengths.Add(reduction.amount);
+            else if (behaviour.Is<GenerateShieldActionModel>(out var shield)) strengths.Add(shield.amount);
+            else if (behaviour.Is<PhayzeBehaviorModel>(out var phayze)) strengths.Add(phayze.shieldSpeedBoost);
+            else if (behaviour.Is<LychBossSuperScriptModel>(out var lych))
+            {
+                strengths.AddRange([lych.tombstoneHealthOverride, lych.tombstoneBfbHealthOverride, lych.tombstoneMoabHealthOverride,
+                    lych.tombstoneZomgHealthOverride, -lych.tombstoneInterval, lych.tombstoneSpawnSpeedModifier]);
+            }
+        }
+
+        return strengths;
+    }
+
     protected override IEnumerator Run()
     {
         foreach (var boss in Enum.GetValues<BossType>())
@@ -31,6 +71,10 @@ public class ExtraTierModelTest : CustomBossTest
                 var options = new BossOptions {Boss = boss, Elite = elite, Tiers = 10};
                 var tier5 = AssertNotNull(Game.instance.model.GetBloon(options.BossId(5)), $"No {options.BossId(5)}");
                 var skulls = SkullModifier.GetSkulls(tier5);
+                var before = SpawnCounts(tier5);
+                var tier5Strengths = Strengths(tier5);
+                var previousStrengths = tier5Strengths;
+                Assert(tier5Strengths.Count > 0, $"{tier5.id} has abilities that grow on extra tiers");
 
                 for (var tier = 6; tier <= 10; tier++)
                 {
@@ -43,6 +87,32 @@ public class ExtraTierModelTest : CustomBossTest
                         TierMath.ScaleHealth(tier5.maxHealth, Math.Pow(1.5, tier - 5)), $"{model.id} health");
                     AssertEquals(model.speed, tier5.speed, $"{model.id} speed");
                     Assert(SameValues(SkullModifier.GetSkulls(model), skulls), $"{model.id} skulls");
+
+                    // #467: every boss's abilities are stronger than the tier before's (never weaker), and the shared
+                    // tier 5 model keeps its own
+                    var strengths = Strengths(model);
+                    AssertEquals(strengths.Count, tier5Strengths.Count, $"{model.id} abilities");
+                    Assert(strengths.Zip(previousStrengths).All(pair => pair.First >= pair.Second - 1e-6),
+                        $"{model.id} abilities must not be weaker than tier {tier - 1}'s");
+                    Assert(strengths.Zip(tier5Strengths).Any(pair => pair.First > pair.Second + 1e-6),
+                        $"{model.id} abilities must be stronger than tier 5's");
+                    Assert(Strengths(tier5).SequenceEqual(tier5Strengths), $"{tier5.id} must stay untouched by {model.id}");
+                    previousStrengths = strengths;
+
+                    // Bloonarius's spawns grow by exact numbers
+                    if (boss != BossType.Bloonarius) continue;
+                    var after = SpawnCounts(model);
+                    AssertEquals(after.Count, before.Count, $"{model.id} spawn actions");
+                    for (var i = 0; i < before.Count; i++)
+                    {
+                        var expected = before[i].Id == "StrongSpawn"
+                            ? TierMath.StrongSpawnCount(before[i].Count, tier)
+                            : TierMath.WeakSpawnCount(before[i].Count, tier);
+                        AssertEquals(after[i].Count, expected, $"{model.id} {before[i].Id} count");
+                        Assert(after[i].Count > before[i].Count, $"{model.id} {before[i].Id} must grow");
+                    }
+
+                    Assert(SpawnCounts(tier5).SequenceEqual(before), "The tier 5 model's spawns must stay untouched");
                 }
 
                 AssertEquals(tier5.id, options.BossId(5), "The tier 5 model must stay untouched");
@@ -236,5 +306,104 @@ public class TierScalingTest : CustomBossTest
         TierScaling.Scale(tier2, TierScaling.Values.Of(game.GetBloon(fast.BossId(2))), fast, 2);
         Assert(tier2.speed > tier1.speed, $"Phayze tier 2 ({tier2.speed}) must be faster than tier 1 ({tier1.speed})");
         yield break;
+    }
+}
+
+/// <summary>
+/// In a real game, Bloonarius's strongest attack spawns the BADs the tier promises (#467): tier 6 and 10 spawn
+/// <see cref="TierMath.StrongSpawnCount"/> times as many as tier 5. The boss is pushed past its skulls like in
+/// <see cref="SkullBehaviourTest"/>, and the BADs are counted (each one once, however long it lives) until no more
+/// come. How many skulls spawn BADs is read from tier 5, so the test holds whichever skull has the attack.
+/// </summary>
+[FullSuiteOnly("pushes Bloonarius tiers 5, 6 and 10 through their skulls")]
+public class ExtraTierAbilityGameTest : CustomBossTest
+{
+    /// <summary>
+    /// The longest a skull may take to come after the boss's health was pushed past it
+    /// </summary>
+    private const float SkullTimeout = 20;
+
+    /// <summary>
+    /// How long no new BAD may show before the skull's spawns count as done; longer than the boss's attack animation
+    /// and the time between two BADs
+    /// </summary>
+    private const float QuietSeconds = 4;
+
+    protected override IEnumerator Run()
+    {
+        var options = new BossOptions {Boss = BossType.Bloonarius, Tiers = 10};
+        yield return TierLookScene.Start(options, data => LoadIntoGame(data));
+
+        var seen = new Dictionary<int, int>();
+        foreach (var tier in new[] {5, 6, 10})
+        {
+            Bloon? boss = null;
+            yield return TierLookScene.Spawn(options, tier, spawned => boss = spawned);
+            var skulls = SkullModifier.GetSkulls(InGame.instance.bridge.Model.GetBloon(options.BossId(tier)))!
+                .OrderByDescending(percent => percent).ToArray();
+
+            var bads = new HashSet<int>();
+            for (var skull = 0; skull < skulls.Length; skull++)
+            {
+                // Push the health just past the skull; the game holds it there for the skull's attack
+                var target = skulls[skull] - 0.002f;
+                var damage = boss!.health - target * boss.bloonModel.maxHealth;
+                if (damage > 0)
+                {
+                    boss.ClearArmour();
+                    boss.Damage(damage, null, false, false, false, null, Il2Cpp.BloonProperties.None,
+                        Il2Cpp.BloonProperties.None, false, true, true, true, new Il2CppSystem.Nullable<int>());
+                }
+
+                var start = Time.realtimeSinceStartup;
+                while (InGame.instance.bridge.GetCurrentBossSkull() <= skull)
+                {
+                    if (Time.realtimeSinceStartup - start > SkullTimeout) Fail($"Bloonarius tier {tier} never reached skull {skull + 1}");
+                    CountBads(bads);
+                    yield return new WaitForSecondsRealtime(0.1f);
+                }
+
+                // Count until no BAD has shown for a while, then clear the skull's bloons so the next one is alone
+                var lastNew = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - lastNew < QuietSeconds)
+                {
+                    if (CountBads(bads)) lastNew = Time.realtimeSinceStartup;
+                    yield return new WaitForSecondsRealtime(0.1f);
+                }
+
+                foreach (var bloon in InGame.instance.GetBloons().ToArray())
+                {
+                    if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
+                }
+            }
+
+            seen[tier] = bads.Count;
+            Log($"Bloonarius tier {tier}: {bads.Count} BADs");
+            TierLookScene.RemoveBosses();
+            yield return new WaitForSecondsRealtime(0.25f);
+        }
+
+        Assert(seen[5] >= 1, "Bloonarius tier 5 spawned no BADs");
+        foreach (var tier in new[] {6, 10})
+        {
+            AssertEquals(seen[tier], seen[5] * TierMath.StrongSpawnCount(1, tier), $"BADs spawned by Bloonarius tier {tier}");
+        }
+
+        yield return ToMainMenu();
+    }
+
+    /// <summary>
+    /// Adds the BADs in the game that weren't counted yet
+    /// </summary>
+    /// <returns>Whether there was a new one</returns>
+    private static bool CountBads(HashSet<int> bads)
+    {
+        var added = false;
+        foreach (var bloon in InGame.instance.GetBloons().ToArray())
+        {
+            if (bloon.bloonModel.id.StartsWith("Bad") && bads.Add(bloon.Id.Id)) added = true;
+        }
+
+        return added;
     }
 }
