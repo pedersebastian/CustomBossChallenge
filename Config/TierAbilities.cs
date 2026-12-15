@@ -9,7 +9,7 @@ namespace CustomBossChallenge.Config;
 /// <summary>
 /// Makes the abilities of the extra tiers (6-10) stronger than tier 5's (#467), boss by boss:
 /// <list type="bullet">
-/// <item>Bloonarius: the strongest attack spawns two more BADs per tier, the others 50 % more bloons.</item>
+/// <item>Bloonarius: the strongest attack spawns one and a half more BADs per tier, the others 50 % more bloons.</item>
 /// <item>Diamondback: every spawn gets 50 % more bloons per tier.</item>
 /// <item>Vortex: the stun lasts 3 s longer and reaches 5 further per tier.</item>
 /// <item>Blastapopoulos: its fireballs stun 0.5 s longer and its cooldown zone slows abilities 5 % more per tier.</item>

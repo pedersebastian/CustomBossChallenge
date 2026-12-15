@@ -14,11 +14,14 @@ public class TierMathTests
     [Theory]
     [InlineData(1, 5, 1)]
     [InlineData(1, 6, 3)]
-    [InlineData(1, 10, 11)]
+    [InlineData(1, 7, 4)]
+    [InlineData(1, 8, 6)]
+    [InlineData(1, 9, 7)]
+    [InlineData(1, 10, 9)]
     [InlineData(4, 5, 4)]
-    [InlineData(4, 10, 14)]
+    [InlineData(4, 10, 12)]
     [InlineData(1, 1, 1)]
-    public void StrongSpawnCount_adds_two_per_tier_above_5(int tier5, int tier, int expected) =>
+    public void StrongSpawnCount_adds_one_and_a_half_per_tier_above_5_rounded_up(int tier5, int tier, int expected) =>
         Assert.Equal(expected, TierMath.StrongSpawnCount(tier5, tier));
 
     [Theory]
