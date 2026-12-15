@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Boss abilities grow with tiers 6-10** (#467): tiers above 5 now have stronger abilities than tier 5, for each tier:
-  - Bloonarius: two more BADs from its strongest attack (11 on tier 10; 14 BADFortifieds on Elite tier 10), and 50 % more
-    bloons from its other attacks.
+  - Bloonarius: one and a half more BADs from its strongest attack, rounded up (9 on tier 10; 12 BADFortifieds on
+    Elite tier 10), and 50 % more bloons from its other attacks.
   - Diamondback: 50 % more bloons from every spawn.
   - Vortex: the stun lasts 3 s longer and reaches 5 further.
   - Blastapopoulos: fireballs stun 0.5 s longer and the cooldown zone slows abilities 5 % more.

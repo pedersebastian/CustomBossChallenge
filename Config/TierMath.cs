@@ -225,10 +225,10 @@ public static class TierMath
 
     /// <summary>
     /// How many strong bloons (like Bloonarius's BADs) a boss's strongest attack spawns on <paramref name="tier"/>
-    /// (#467): tiers above 5 spawn two more per tier than tier 5 does
+    /// (#467): tiers above 5 spawn one and a half more per tier than tier 5 does, rounded up
     /// </summary>
     public static int StrongSpawnCount(int tier5Count, int tier) =>
-        tier <= VanillaTiers ? tier5Count : tier5Count + 2 * (tier - VanillaTiers);
+        tier <= VanillaTiers ? tier5Count : (int) Math.Round(tier5Count + 1.5 * (tier - VanillaTiers), MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// How many bloons a boss's other attacks spawn on <paramref name="tier"/> (#467): half of tier 5's
