@@ -15,7 +15,11 @@ namespace CustomBossChallenge.Api;
 /// <c>Name1</c> to <c>Name5</c> and <c>NameElite1</c> to <c>NameElite5</c>, with the health and speed of the tables.
 /// <br/>
 /// What a boss must give is the abstract members: a name, its host, the API version it was written for, and the tables.
-/// Everything else has a default. See docs/boss-api.md.
+/// Everything else has a default.
+/// <para>
+/// How to make a boss mod: <see href="https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-mods.md">docs/boss-mods.md</see>.
+/// Why the API is the way it is: <see href="https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-api.md">docs/boss-api.md</see>.
+/// </para>
 /// </summary>
 public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 {
