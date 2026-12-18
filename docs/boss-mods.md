@@ -1,6 +1,6 @@
 # Making a boss mod
 
-How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.17.0 or newer. Why the API
+How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.18.0 or newer. Why the API
 is the way it is, is in [boss-api.md](boss-api.md).
 For short pieces to copy, such as minions at a skull or freezing towers, see [boss-recipes.md](boss-recipes.md).
 
@@ -49,7 +49,7 @@ What matters in the project:
 | `ApiVersion` | Write `=> CbcApi.Version`. See [Versions](#versions). |
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
 | `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
-| `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed`, `EliteExtraTierSpeed` | Optional (CBC 2.17.0): your own numbers for tiers 6 to 10, five each. Left out (null), a tier has 1.5 times the health of the one before it and tier 5's speed. |
+| `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed`, `EliteExtraTierSpeed` | Optional (CBC 2.18.0): your own numbers for tiers 6 to 10, five each. Left out (null), a tier has 1.5 times the health of the one before it and tier 5's speed. |
 
 A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why. So does the boss's
 `RegistrationProblem`, which the template's test shows when the boss isn't added. `CbcApi.NameProblem(name)` checks a name.
@@ -163,7 +163,7 @@ To change many towers, `context.Towers(where)` gives the match's towers (every u
 multiplier)` makes those towers do `multiplier` times their damage to bloons with `tag`, on every projectile that does
 damage, and does nothing for a projectile that has a modifier of that `name` already, so it is safe to call twice.
 Start `name` with your `BossName`; `tag` is one your boss's models carry. It returns how many projectiles it changed,
-and `HasDamageModifier(tower, name)` asks. Since CBC 2.17.0: set `MinCbcVersion`.
+and `HasDamageModifier(tower, name)` asks. Since CBC 2.18.0: set `MinCbcVersion`.
 
 ```csharp
 // Acid does double to this boss: its bloons carry the tag "MyBoss"
@@ -214,7 +214,7 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
   instead: the first `offset` from it (negative behind it, nearer the start; positive ahead) and each next one `spacing`
   further on. These are distances along the track, not frames, and the bloons are kept on the track. At most 100 a call, and
   the id must be in your `OwnedBloonIds`: another is refused and the log says so once. It returns how many were spawned.
-  Since CBC 2.17.0: set `MinCbcVersion`.
+  Since CBC 2.18.0: set `MinCbcVersion`.
 
 ```csharp
 // Five minions just behind the boss at each skull
@@ -231,13 +231,13 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | Hook | When |
 |---|---|
 | `ChangeMatchModel(BossModelContext)` | The match's game model is made: change towers or rules for this match only. Not again on a restart. |
-| `ChangeExtraTier(BossExtraTierContext)` | CBC has made tier 6 to 10 of your boss from its tier 5: change `context.Model` for that tier, from `context.StepsAbove5` (CBC 2.17.0). `AmplifiesExtraTiers => false` turns off CBC's own stronger abilities. |
+| `ChangeExtraTier(BossExtraTierContext)` | CBC has made tier 6 to 10 of your boss from its tier 5: change `context.Model` for that tier, from `context.StepsAbove5` (CBC 2.18.0). `AmplifiesExtraTiers => false` turns off CBC's own stronger abilities. |
 | `OnMatchStart(BossMatchContext)` | A match starts or restarts. Forget what the last one left, then read `ResumedState`. |
 | `OnTick(BossTickContext)` | Every simulation frame, whichever boss is on the map. `OwnBoss` and `Tier` say whether yours is; `HealthLost` is what it lost since the last frame. |
 | `OnSpawn(BossTierContext)` | A tier of your boss arrived. Not for a continued game with the boss already on the map: let `OnTick` handle that. |
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
-| `OnSkull(BossSkullContext)` | A tier of your boss lost enough health to go past a skull. CBC finds it from the boss's health each frame (no damage patch), and a hit past several skulls calls it once for each, in order. `Skull` counts from 1, `Skulls` is how many the setup gave this tier (the Boss Creator can change them), `Threshold` is its share of health and `IsLast` is the last one. Not called for skulls the boss was already past when CBC first saw it, as in a continued game. Since CBC 2.17.0: set `MinCbcVersion`. |
+| `OnSkull(BossSkullContext)` | A tier of your boss lost enough health to go past a skull. CBC finds it from the boss's health each frame (no damage patch), and a hit past several skulls calls it once for each, in order. `Skull` counts from 1, `Skulls` is how many the setup gave this tier (the Boss Creator can change them), `Threshold` is its share of health and `IsLast` is the last one. Not called for skulls the boss was already past when CBC first saw it, as in a continued game. Since CBC 2.18.0: set `MinCbcVersion`. |
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
 | `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round but the one that wins the game, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters: a longer one isn't saved, the log says so once, and `ResumedState` is null after it. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then; restarting from the checkpoint goes back to the save of the round the tier on the map arrived on. |
 | `OnMatchEnd(BossMatchContext)` | The match is over: called as the next match starts, before its `ChangeMatchModel` and `OnMatchStart` (also on a restart or a retry), or at the main menu. After a defeat it waits for one of those, and it never comes when the game is closed. |
@@ -263,7 +263,7 @@ distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an 
 when the match ends, so a boss that forgets can't leave a tower frozen (and an effect still on when a round ends does not
 carry over Retry Last Round or Continue: apply it again from a hook), and doing it again to a tower that is frozen only
 makes it last longer. `IsFrozen` and `IsSellingLocked` ask. The seconds are counted in simulation frames, like
-`BossTimer`. Since CBC 2.17.0: set `MinCbcVersion`.
+`BossTimer`. Since CBC 2.18.0: set `MinCbcVersion`.
 
 ```csharp
 public override void OnSkull(BossSkullContext context)
@@ -286,7 +286,7 @@ var count = context.RandomAt(position: context.Tier * 100 + attackNumber).Next(3
 
 Choose a `position` that doesn't depend on what happened since the saved round: the tier, the round, or the number of
 the attack within the tier. Not the frame, and not how many draws you have made. `stream` tells draws for different things
-at the same position apart. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
+at the same position apart. Since CBC 2.18.0: set `MinCbcVersion` when you use it.
 
 **Timing in seconds.** The simulation runs 60 frames to a second, also in fast forward, so a boss that counts
 frames plays out the same at any speed. `BossTimer` does the counting: give it `context.Frame` from `OnTick`.
@@ -307,13 +307,13 @@ left. A timer is a field of yours and isn't saved: after a retry it is as new. T
 `SecondsLeft(context.Frame)` from `SaveState`, and keep what `ResumedState` gave in `OnMatchStart` to `Start` the timer
 with it in the first `OnTick`, which has the frame in the simulation. The match, tier and skull contexts and the owned
 bloon's have `Frame` too (the simulation's frame, the same count), so a timer can be started or read from `OnSkull`,
-`SaveState` and the rest. `BossTimer.Frames(seconds)` and `BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.17.0: set `MinCbcVersion` when you use it.
+`SaveState` and the rest. `BossTimer.Frames(seconds)` and `BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.18.0: set `MinCbcVersion` when you use it.
 
 **Hits.** There is no damage hook, so CBC adds up the health your boss loses each frame for you. In `OnTick`:
 `HealthLost` (this frame), `HealthLostShare` (it as a share of `MaxHealth`, like 0.05), `HealthShare`,
 `DamageInLast(seconds)` (the health lost in the last few seconds, at most 60), `DamageShareInLast(seconds)` and
 `BiggestHitInLast(seconds)` (the most lost in one frame). They are for `OwnBoss` and forgotten when it leaves the map and
-after a retry. Since CBC 2.17.0: set `MinCbcVersion`.
+after a retry. Since CBC 2.18.0: set `MinCbcVersion`.
 
 <!-- snippet: BossTickContext context -->
 ```csharp
@@ -324,11 +324,11 @@ if (context.DamageShareInLast(2) >= 0.10f) Dash(context.OwnBoss!);
 **The simulation, from any hook.** `Manager`, `Sim` (the match's simulation: towers, bloons, cash and lives) and
 `CurrentBoss` (the boss on the map, whichever boss it is) are on the match, tick, tier and skull contexts, and `Manager`,
 `Sim` and `CurrentBoss` on the leak context too, so you needn't go through `InGame.instance`. They are null when the
-match has no boss manager. Since CBC 2.17.0: set `MinCbcVersion`.
+match has no boss manager. Since CBC 2.18.0: set `MinCbcVersion`.
 
 **The round.** `Round` is on the match, tick, tier and skull contexts: the round as the game shows it, 1 for the first, or 0
 when it can't be told. There are no round hooks: a boss that does something when a round starts remembers the last round it
-saw in `OnTick` and acts when `Round` is a new one. Since CBC 2.17.0: set `MinCbcVersion`.
+saw in `OnTick` and acts when `Round` is a new one. Since CBC 2.18.0: set `MinCbcVersion`.
 
 ```csharp
 private int lastRound;
@@ -345,7 +345,7 @@ of the screen, faded in and out, for 1 to 10 seconds (3 by default). One shows a
 5 wait, and a text that is the same as the one shown or the last waiting is ignored, so it is safe to call every frame. Give
 it the text in the player's language; CBC shapes it, so Arabic reads the right way, and a long text is cut at 120 characters
 (never in the middle of an emoji or a rich text tag). The seconds are real time while the game plays; a paused game doesn't use them up.
-Since CBC 2.17.0: set `MinCbcVersion`.
+Since CBC 2.18.0: set `MinCbcVersion`.
 
 ```csharp
 private static readonly string Wrath = ModContent.Localize<ModMain>("MyBossWrath", "The boss freezes your towers!");
@@ -360,7 +360,7 @@ starts). `OnMatchEnd` ends it as the next match starts, before that match's `OnM
 restarts or retries), or at the main menu; never when the game is closed, so don't keep anything for it. Set the environment variable
 `CBC_TRACE_HOOKS=1` and the log says when each hook of each boss is first called in a match. With `CBC_TRACE_HOOKS=2` it also
 times the hooks and logs a line per boss every 10 seconds of the match: the tier on the map, each hook's calls and average
-time in microseconds, and the last state `SaveState` gave (cut at 80 characters). Since CBC 2.17.0.
+time in microseconds, and the last state `SaveState` gave (cut at 80 characters). Since CBC 2.18.0.
 
 ## Pictures, assets and texts
 
@@ -475,7 +475,7 @@ it. Build Release (`dotnet build -c Release`) before playing, or remove the DLL.
 
 - `ApiVersion => CbcApi.Version` records the API you built against. CBC refuses a boss built for a newer API than it has,
   or for one so old that it no longer runs it. The version only goes up for changes that can break a built mod.
-- If you override or use something added after 2.17.0, set `MinCbcVersion` to the release that added it (its
+- If you override or use something added after 2.18.0, set `MinCbcVersion` to the release that added it (its
   documentation says "since CBC x.y.z").
 - `CbcApi.CbcVersion` is the version of the running CBC.
 

@@ -45,12 +45,14 @@ public abstract class BossModTest : ModTest
         var store = CustomBossRetries.Store;
         var lastSetup = Creator.BossMode.Store;
         var savedSetups = Creator.BossMode.Saved;
+        var recentSetups = Creator.BossMode.Recent;
         var toldAboutNewerFiles = Creator.BossMode.ToldAboutNewerFiles;
         var whatsNew = Menus.WhatsNew.Store;
         TempFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CustomBossChallengeTest-" + Guid.NewGuid().ToString("N"));
         CustomBossRetries.Store = new Persistence.ContinueStore(System.IO.Path.Combine(TempFolder, "Continue.json"));
         Creator.BossMode.Store = new Persistence.LastSetupStore(System.IO.Path.Combine(TempFolder, "LastSetup.json"));
         Creator.BossMode.Saved = new Persistence.SavedSetupsStore(System.IO.Path.Combine(TempFolder, "SavedSetups.json"));
+        Creator.BossMode.Recent = new Persistence.RecentSetupsStore(System.IO.Path.Combine(TempFolder, "RecentSetups.json"));
         Creator.BossMode.ToldAboutNewerFiles = true;
         Menus.WhatsNew.Store = new Persistence.WhatsNewStore(System.IO.Path.Combine(TempFolder, "WhatsNew.json"));
         Menus.WhatsNew.Suppressed = true;
@@ -122,6 +124,7 @@ public abstract class BossModTest : ModTest
         CustomBossRetries.Store = store;
         Creator.BossMode.Store = lastSetup;
         Creator.BossMode.Saved = savedSetups;
+        Creator.BossMode.Recent = recentSetups;
         Creator.BossMode.ToldAboutNewerFiles = toldAboutNewerFiles;
         Menus.WhatsNew.Store = whatsNew;
         Menus.WhatsNew.Suppressed = false;
@@ -226,7 +229,7 @@ public abstract class BossModTest : ModTest
 
     /// <summary>
     /// Opens the Boss Creator as the player does, with a setup of the test's own (the stores are in <see cref="TempFolder"/>),
-    /// and waits for it. <see cref="CreatorShowsBoss"/> and <see cref="PickBossInCreator"/> then ask about a boss. Since CBC 2.17.0.
+    /// and waits for it. <see cref="CreatorShowsBoss"/> and <see cref="PickBossInCreator"/> then ask about a boss. Since CBC 2.18.0.
     /// </summary>
     protected IEnumerator OpenBossCreator()
     {
@@ -236,11 +239,11 @@ public abstract class BossModTest : ModTest
         yield return new WaitForSecondsRealtime(1);
     }
 
-    /// <summary>Whether the open Boss Creator has a button for the boss that is on screen. Since CBC 2.17.0.</summary>
+    /// <summary>Whether the open Boss Creator has a button for the boss that is on screen. Since CBC 2.18.0.</summary>
     protected static bool CreatorShowsBoss(ModCustomBoss boss) =>
         Menus.BossEditorSection.Current?.BossButtons.TryGetValue(boss.Boss, out var button) == true && button.gameObject.activeInHierarchy;
 
-    /// <summary>Clicks the boss's button in the open Boss Creator and says whether the setup then has the boss. Since CBC 2.17.0.</summary>
+    /// <summary>Clicks the boss's button in the open Boss Creator and says whether the setup then has the boss. Since CBC 2.18.0.</summary>
     protected static bool PickBossInCreator(ModCustomBoss boss)
     {
         if (Menus.BossEditorSection.Current?.BossButtons.TryGetValue(boss.Boss, out var button) != true) return false;

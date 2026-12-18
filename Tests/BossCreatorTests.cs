@@ -40,6 +40,7 @@ public class BossCreatorTest : CustomBossTest
             yield return EditSetup();
             yield return ShareCodes();
             yield return SavedSetups();
+            yield return RecentSetups();
             yield return ResetAndUndo();
             yield return NormalEditorHasNoBossSection();
             yield return PlayLaunchesTheGame();
@@ -89,6 +90,7 @@ public class BossCreatorTest : CustomBossTest
             $"Play ({LayoutChecks.Describe(play)}) overlaps Reset ({LayoutChecks.Describe(reset)})");
         // The game's bosses, and the installed mods' (#363)
         AssertEquals(section.BossButtons.Count, Config.BossList.Available.Count(), "Boss buttons");
+        yield return BossInfos(section);
         AssertEquals(editor!.chalName.text, BossMode.DefaultName(BossType.Bloonarius), "Default challenge name");
         // The end round always follows the last tier, so the editor's own field is hidden
         Assert(!editor.endRound.gameObject.activeSelf, "The Boss Creator shows the End Round field");
@@ -106,8 +108,8 @@ public class BossCreatorTest : CustomBossTest
         {
             if (info.name == EditorRows.InfoName) infoButtons++;
         }
-        // 22 with the Last Game's Bosses row (#270), hidden until a game with Random tiers
-        AssertEquals(infoButtons, 22, "Info buttons in the boss section");
+        // 23 with the Recently Played row (#261) and the Last Game's Bosses row (#270), hidden until a game with Random tiers
+        AssertEquals(infoButtons, 23, "Info buttons in the boss section");
 
         section.Tiers.Row.transform.Find($"Image/{EditorRows.InfoName}").GetComponent<Button>().onClick.Invoke();
         Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup? popup = null;
@@ -617,6 +619,161 @@ public class BossCreatorTest : CustomBossTest
         yield return ToMainMenu();
     }
 
+    /// <summary>
+    /// Every boss's icon has an i that tells what the boss does with the game's own description and a tip, without
+    /// picking the boss; Random has none, and the keyboard can press them (#305)
+    /// </summary>
+    private IEnumerator BossInfos(BossEditorSection section)
+    {
+        var bosses = Enum.GetValues<BossType>();
+        AssertEquals(section.BossInfoButtons.Count, Config.BossList.Available.Count(boss => Texts.BossTip(boss) != null), "An i on every game boss");
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
+        var picked = BossMode.Options.Boss;
+        foreach (var boss in bosses)
+        {
+            var info = section.BossInfoButtons[boss];
+            Assert(info.name == $"{EditorRows.BossInfoName}{boss}" && info.name != EditorRows.InfoName, $"Name of the i on {boss}: {info.name}");
+            Assert(info.transform.parent == section.BossButtons[boss].transform, $"The i of {boss} is on its icon");
+            info.Button.onClick.Invoke();
+            yield return WaitForPopup(p => popup = p);
+            var shown = popup.body.Shown();
+            Assert(shown.Contains(boss.ToString()), $"Info of {boss}: {shown}");
+            // The game's own description when it has one (its key isn't shown instead), then our tip
+            Assert(!shown.Contains("InfoPanelDescription"), $"The game's text for {boss} is missing: {shown}");
+            Assert(shown.Contains(Texts.BossTip(boss)!.T()), $"The tip for {boss} is missing: {shown}");
+            Assert(shown.Length > Texts.BossTip(boss)!.T().Length + boss.ToString().Length + 40, $"Only the tip for {boss}: {shown}");
+            yield return ClosePopup(popup, true);
+            AssertEquals(BossMode.Options.Boss, picked, $"Pressing the i of {boss} must not pick it");
+        }
+
+        Assert(section.FocusStops.Any(stop => stop.Name == $"BossInfo{bosses[0]}"), "The keyboard reaches the i");
+    }
+
+    /// <summary>
+    /// The Recently Played list: empty at first, newest on top without duplicates, Load asks first and is one Undo
+    /// step, Save copies the setup into Saved Setups, and a damaged file reads as empty (#261)
+    /// </summary>
+    private IEnumerator RecentSetups()
+    {
+        BossMode.Enter();
+        ChallengeEditor? editor = null;
+        yield return WaitForEditor(e => editor = e);
+        var section = BossEditorSection.Current!;
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
+        var recent = BossMode.Recent;
+        editor!.ApplyUiSettingsToDCM();
+        var before = SetupCode.Encode(BossMode.Options, editor.dcm);
+
+        section.ShowRecentSetups();
+        AssertEquals(section.RecentSetups.Count, 0, "Nothing played yet");
+        AssertEquals(section.RecentList.Dropdown.options.Count, 1, "The list says nothing was played");
+        Assert(!section.LoadRecent.Button.interactable && !section.SaveRecent.Button.interactable, "Load and Save need a setup");
+
+        // Played setups come in at the top; the same setup again moves up instead of showing twice
+        section.BossButtons[BossType.Lych].Button.onClick.Invoke();
+        section.Tiers.Slider.value = 4;
+        editor.chalName.text = "Recent Lych";
+        var lych = BossMode.Options;
+        editor.ApplyUiSettingsToDCM();
+        var lychCode = SetupCode.Encode(lych, editor.dcm);
+        Assert(recent.Add(lych, editor.dcm), "Adding the first setup");
+        section.BossButtons[BossType.Vortex].Button.onClick.Invoke();
+        editor.chalName.text = "Recent Vortex";
+        var vortex = BossMode.Options;
+        editor.ApplyUiSettingsToDCM();
+        recent.Add(vortex, editor.dcm);
+        section.ShowRecentSetups();
+        AssertEquals(string.Join(", ", section.RecentSetups.Select(entry => entry.Name)), "Recent Vortex, Recent Lych", "Newest first");
+        AssertEquals(section.RecentList.Dropdown.options.Count, 2, "Both setups in the list");
+        Assert(section.LoadRecent.Button.interactable && section.SaveRecent.Button.interactable, "Load and Save work now");
+        recent.Add("Recent Lych", lychCode, DateTime.UtcNow);
+        section.ShowRecentSetups();
+        AssertEquals(string.Join(", ", section.RecentSetups.Select(entry => entry.Name)), "Recent Lych, Recent Vortex", "The same setup moves up");
+
+        // No more than ten, the oldest go
+        for (var i = 0; i < 12; i++) recent.Add($"Filler {i}", $"CBC1:filler{i}", DateTime.UtcNow);
+        AssertEquals(recent.All.Count, RecentSetupsStore.MaxSetups, "At most ten");
+        AssertEquals(recent.All[0].Name, "Filler 11", "The latest is on top");
+        recent.Add(vortex, editor.dcm);
+        recent.Add("Recent Lych", lychCode, DateTime.UtcNow);
+        section.ShowRecentSetups();
+        AssertEquals(string.Join(", ", section.RecentSetups.Take(2).Select(entry => entry.Name)), "Recent Lych, Recent Vortex", "Played again");
+
+        // Loading asks first; Cancel keeps the current setup, and Load is one Undo step
+        section.RecentList.Dropdown.value = 1;
+        AssertEquals(section.SelectedRecent, 1, "Picked in the list");
+        BossHistory.Clear();
+        section.LoadRecent.Button.onClick.Invoke();
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shows("Recent Vortex"), $"Load popup: {popup.body.Shown()}");
+        yield return ClosePopup(popup, false);
+        AssertEquals(BossHistory.UndoCount, 0, "Cancel changes nothing");
+
+        section.BossButtons[BossType.Phayze].Button.onClick.Invoke();
+        var phayze = BossMode.Options;
+        BossHistory.Clear();
+        section.RecentList.Dropdown.value = 0;
+        section.LoadRecent.Button.onClick.Invoke();
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shows("Recent Lych") && popup.body.Shows(Texts.TierCount.T(4)), $"Load popup: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+        AssertEquals(BossMode.Options, lych, "Loaded options");
+        AssertEquals(editor.dcm.name, "Recent Lych", "Loaded challenge name");
+        AssertEquals(BossHistory.UndoCount, 1, "Load is one Undo step");
+        section.UndoButton.Button.onClick.Invoke();
+        AssertEquals(BossMode.Options, phayze, "Undo goes back to the setup before Load");
+
+        // Save copies it into Saved Setups under its name
+        Assert(!BossMode.Saved.Contains("Recent Vortex"), "Not saved before");
+        section.RecentList.Dropdown.value = 1;
+        section.SaveRecent.Button.onClick.Invoke();
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shows("Recent Vortex"), $"Saved popup: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+        Assert(BossMode.Saved.TryLoad("Recent Vortex", out var saved, out _, out _) && saved == vortex, "Saved from the list");
+        Assert(recent.All.Any(entry => entry.Name == "Recent Vortex"), "Still in the list after Save");
+
+        // A damaged file reads as empty and the list says so, instead of failing
+        var file = File.ReadAllText(recent.FilePath);
+        File.WriteAllText(recent.FilePath, "{ this is not json");
+        section.ShowRecentSetups();
+        AssertEquals(section.RecentSetups.Count, 0, "A damaged file gives no setups");
+        Assert(!section.LoadRecent.Button.interactable, "Nothing to load from a damaged file");
+        File.WriteAllText(recent.FilePath, "{\"Version\":1,\"Setups\":[{\"Name\":\"Damaged\",\"Code\":\"not a code\"}]}");
+        section.ShowRecentSetups();
+        section.LoadRecent.Button.onClick.Invoke();
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shows(Texts.SetupUnreadable.T()), $"Damaged setup popup: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+        File.WriteAllText(recent.FilePath, file);
+
+        // A file that can't be written never stops Play: the folder is a file here
+        BossMode.Recent = new RecentSetupsStore(Path.Combine(recent.FilePath, "RecentSetups.json"));
+        Assert(Throws(() => BossMode.Recent.Add(lych, editor.dcm)), "Adding to a file that can't be written throws");
+        BossMode.Recent = recent;
+
+        // Back to the setup from before, for the rest of the test
+        Assert(SetupCode.TryDecode(before, out var beforeOptions, out var beforeDcm, out _), "The setup from before");
+        BossMode.Replace(editor, beforeOptions, beforeDcm!);
+
+        Object.FindObjectOfType<CommonForegroundScreen>().backBtn.onClick.Invoke();
+        yield return WaitFor(() => !BossMode.Active, "Leaving the Boss Creator");
+        yield return ToMainMenu();
+    }
+
+    private static bool Throws(Action action)
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
+
     private IEnumerator NormalEditorHasNoBossSection()
     {
         var model = Game.Player.Data.challengeEditorModel ??
@@ -661,7 +818,13 @@ public class BossCreatorTest : CustomBossTest
 
         var play = AssertNotNull(BossEditorSection.Current, "No boss section")!.Play.GetComponentInChildren<Button>();
         yield return PlayIsBlocked(play);
+        var setupPlayed = BossMode.Options;
         play.onClick.Invoke();
+        // Play keeps the setup on top of Recently Played (#261)
+        var played = BossMode.Recent.All;
+        Assert(played.Count is > 0 and <= RecentSetupsStore.MaxSetups, "Play must add a recent setup");
+        Assert(RecentSetupsStore.TryLoad(played[0], out var playedOptions, out _, out _) && playedOptions == setupPlayed,
+            "The setup played is on top of the list");
         yield return WaitFor(() => InGame.instance != null && InGame.instance.bridge != null, "Loading the game", 60);
         yield return new WaitForSecondsRealtime(1);
 

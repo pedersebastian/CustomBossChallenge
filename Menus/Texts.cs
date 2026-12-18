@@ -31,6 +31,38 @@ public static class Texts
         "and Ctrl+Y or Ctrl+Shift+Z redoes it. Delete or Backspace puts the option in the yellow frame back to its " +
         "default.");
 
+    /// <summary>The i on a boss's icon says what the boss does (the game's own text) and then this tip, bold (#305)</summary>
+    public static readonly string BossTipLabel = Key(nameof(BossTipLabel), "Tip:");
+    public static readonly string BossTipBloonarius = Key(nameof(BossTipBloonarius),
+        "Bring strong damage for its tough husk, and something that clears the Bloon clusters it spews at each skull.");
+    public static readonly string BossTipLych = Key(nameof(BossTipLych),
+        "Regrow Block stops its healing. Destroy the tombs fast and pop the souls so it can be hit again.");
+    public static readonly string BossTipVortex = Key(nameof(BossTipVortex),
+        "Spread your damage out so one shockwave can't stun everything, and don't waste shots while it is shielded.");
+    public static readonly string BossTipDreadbloon = Key(nameof(BossTipDreadbloon),
+        "Have towers of every category: it is immune to one at a time, and the immunity changes at each skull.");
+    public static readonly string BossTipPhayze = Key(nameof(BossTipPhayze),
+        "You need Camo detection that doesn't depend on a buff: Radar Jam switches the buffs off every 24 seconds.");
+    public static readonly string BossTipBlastapopoulos = Key(nameof(BossTipBlastapopoulos),
+        "Ice attacks cool it down, while fire, plasma and lasers heat it up faster: use them with care.");
+    public static readonly string BossTipDiamondback = Key(nameof(BossTipDiamondback),
+        "Break the Rattle Tail's shield to stun it, and use fast attacks on the Diamond Bloons, which take only 1 damage at a time.");
+
+    /// <summary>
+    /// The key of the boss's tip, or null for a boss without one, like one the game adds later
+    /// </summary>
+    public static string? BossTip(Il2CppAssets.Scripts.Data.Boss.BossType boss) => boss switch
+    {
+        Il2CppAssets.Scripts.Data.Boss.BossType.Bloonarius => BossTipBloonarius,
+        Il2CppAssets.Scripts.Data.Boss.BossType.Lych => BossTipLych,
+        Il2CppAssets.Scripts.Data.Boss.BossType.Vortex => BossTipVortex,
+        Il2CppAssets.Scripts.Data.Boss.BossType.Dreadbloon => BossTipDreadbloon,
+        Il2CppAssets.Scripts.Data.Boss.BossType.Phayze => BossTipPhayze,
+        Il2CppAssets.Scripts.Data.Boss.BossType.Blastapopoulos => BossTipBlastapopoulos,
+        Il2CppAssets.Scripts.Data.Boss.BossType.Diamondback => BossTipDiamondback,
+        _ => null
+    };
+
     public static readonly string DifferentBosses = Key(nameof(DifferentBosses), "Advanced Mode");
     public static readonly string DifferentBossesInfo = Key(nameof(DifferentBossesInfo),
         "Pick the Advanced tab to give every tier a boss of its own, for example Bloonarius on tier 1 and Lych on " +
@@ -204,6 +236,12 @@ public static class Texts
     public static readonly string ExampleLabel = Key(nameof(ExampleLabel), "Example: {0}");
     public static readonly string LoadExampleQuestion = Key(nameof(LoadExampleQuestion),
         "Load this example? Your current setup will be replaced.");
+    public static readonly string RecentlyPlayed = Key(nameof(RecentlyPlayed), "Recently Played");
+    public static readonly string RecentlyPlayedInfo = Key(nameof(RecentlyPlayedInfo),
+        "The last 10 setups you pressed Play on, kept for you without saving. Load puts the picked one in the editor " +
+        "(your current setup is replaced, and Undo brings it back). Save keeps it among your Saved Setups. Playing " +
+        "the same setup again moves it to the top.");
+    public static readonly string NothingPlayedYet = Key(nameof(NothingPlayedYet), "Nothing played yet");
     public static readonly string SetupSaved = Key(nameof(SetupSaved), "Saved as {0}.");
     public static readonly string TooManySetups = Key(nameof(TooManySetups),
         "You can keep up to {0} saved setups. Delete one to save a new one.");

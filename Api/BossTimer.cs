@@ -3,7 +3,7 @@ namespace CustomBossChallenge.Api;
 /// <summary>
 /// A timer counted in simulation frames, for a boss that does something after some seconds or every few (#438). The game
 /// runs 60 simulation frames to a second, also in fast forward, so what a boss times with this plays out the same at any
-/// speed. Give it <see cref="BossTickContext.Frame"/>. Since CBC 2.17.0.
+/// speed. Give it <see cref="BossTickContext.Frame"/>. Since CBC 2.18.0.
 /// <para>
 /// A timer is the boss's own field and is not saved: after a retry or in a continued game it is as new. To keep one,
 /// return <see cref="SecondsLeft"/> from <see cref="ModCustomBoss.SaveState"/> and <see cref="Start"/> the timer again

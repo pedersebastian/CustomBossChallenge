@@ -57,6 +57,9 @@ public sealed class TierBossPicker
     /// </summary>
     public Dictionary<string, ModHelperButton> Choices { get; } = new();
 
+    /// <summary>The i on each boss's button, none on Random (#305)</summary>
+    public Dictionary<string, ModHelperButton> InfoButtons { get; } = new();
+
     public ModHelperCheckbox Elite { get; }
     public ModHelperButton Close { get; }
 
@@ -169,6 +172,11 @@ public sealed class TierBossPicker
             label.Text.fontSizeMax = 38;
             label.Text.raycastTarget = false;
             Choices[choice] = button;
+            // Each boss has the i that tells what it does, in the corner opposite the tick; Random has none (#305)
+            if (Enum.TryParse<BossType>(choice, out var boss) && Texts.BossTip(boss) != null)
+            {
+                InfoButtons[choice] = EditorRows.AddBossInfo(button.transform, boss, ChoiceSize * BossEditorSection.BossInfoShare);
+            }
             x += ChoiceSize + ChoiceGap;
         }
 
@@ -243,6 +251,7 @@ public sealed class TierBossPicker
         BossEditorSection.ShrinkToFit(resetLabel.Text, 60, 32);
 
         Stops = Choices.Values.Select(button => button.gameObject)
+            .Concat(InfoButtons.Values.Select(button => button.gameObject))
             .Concat(new[]
             {
                 Speed.Row, Health.Row, SkullMode.gameObject, ResetSkulls.gameObject, SkullCount.Row, CustomSkulls.gameObject,

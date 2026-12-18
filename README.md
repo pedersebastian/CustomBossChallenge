@@ -29,6 +29,7 @@ To build your own tools for share codes, see the [share-code package](web/packag
   a boss spawns, like Bloonarius's.
 - **Boss section** at the top of the editor:
   - Pick any boss (Bloonarius, Lych, Vortex, Dreadbloon, Phayze, Blastapopoulos, Diamondback) and toggle **Elite**.
+    The small **i** on a boss's icon tells what it does and what counters it, also in Advanced Mode's picker (#305).
   - **Advanced Mode**: choose the boss of every tier, for example Bloonarius on tier 1 and Lych on tier 2, Elite or
     not, or Random (see [Advanced Mode](#advanced-mode)).
   - **Tier Preview**: a card per tier with the round it arrives on, its speed and its health, orange with ▲ where
@@ -193,6 +194,11 @@ The **Saved Setups** row keeps your favourite setups in the game, so you can swi
   [website](https://pedersebastian.github.io/CustomBossChallenge/) has the same ones as share codes.
 
 Up to 50 setups are kept, in `BloonsTD6/UserData/CustomBossChallenge/SavedSetups.json`.
+
+The **Recently Played** row under it keeps the last 10 setups you pressed Play on, without saving them. **Load** puts
+the picked one back in the editor after asking (Undo brings your setup back), and **Save** copies it into your Saved
+Setups. Playing the same setup again moves it to the top. They are kept in
+`BloonsTD6/UserData/CustomBossChallenge/RecentSetups.json`.
 
 ![Saved Setups](docs/saved-setups.jpg)
 

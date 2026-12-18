@@ -601,7 +601,7 @@ public class BossApiContractTest : CustomBossTest
 /// </summary>
 public class BossApiRegistrationTest : CustomBossTest
 {
-    private const string CbcVersion = "2.17.0";
+    private const string CbcVersion = "2.18.0";
 
     protected override IEnumerator Run()
     {
@@ -785,7 +785,7 @@ public class BossApiModelsTest : CustomBossTest
         var bravo = new StubBoss {BossName = "Bravo", ModelsToAdd = 4, IsAvailable = false, OnModels = boss => asked.Add(boss.BossName)};
         var broken = new StubBoss {BossName = "Charlie", ThrowOnModels = true, OnModels = boss => asked.Add(boss.BossName)};
         var alpha = new StubBoss {BossName = "Alpha", ModelsToAdd = 3, OnModels = boss => asked.Add(boss.BossName)};
-        foreach (var boss in new[] {bravo, broken, alpha}) Assert(api.Register(boss, "2.17.0"), $"{boss.BossName} is added");
+        foreach (var boss in new[] {bravo, broken, alpha}) Assert(api.Register(boss, "2.18.0"), $"{boss.BossName} is added");
 
         var added = api.AddModelsTo(Il2CppAssets.Scripts.Unity.Game.instance.model);
         AssertEquals(string.Join(",", asked), "Alpha,Bravo,Charlie", "Asked in name order, whatever the registration order");

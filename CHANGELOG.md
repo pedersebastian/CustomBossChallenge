@@ -11,13 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **For mod makers** (#467): a boss mod can shape tiers 6 to 10. `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed` and `EliteExtraTierSpeed` give its own health and speed for them (five numbers each, null keeps CBC's rule of 1.5 times the health for each tier), `ChangeExtraTier(BossExtraTierContext)` is called once for each extra tier to change its model, and `AmplifiesExtraTiers => false` leaves the abilities as tier 5 has them. The setup warnings, tier cards and website use the tables' health; the website data a boss mod writes (`BossWebData`) has the extra tiers when it gives tables. Needs CBC 2.17.0.
+- **For mod makers** (#467): a boss mod can shape tiers 6 to 10. `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed` and `EliteExtraTierSpeed` give its own health and speed for them (five numbers each, null keeps CBC's rule of 1.5 times the health for each tier), `ChangeExtraTier(BossExtraTierContext)` is called once for each extra tier to change its model, and `AmplifiesExtraTiers => false` leaves the abilities as tier 5 has them. The setup warnings, tier cards and website use the tables' health; the website data a boss mod writes (`BossWebData`) has the extra tiers when it gives tables. Needs CBC 2.18.0.
 - **For mod makers**: a boss mod's test fails by itself when a hook of a boss threw. CBC catches what a hook throws and logs it, so a test that only asked `HookCalls(boss, ...) > 0` passed for a hook that threw in every call (CBC counts a call before it makes it). `HookErrors(boss, hook)` says how many calls threw, and a test that makes hooks throw on purpose sets `ExpectsHookFailures`.
 - **Tests for the boss API** (nothing for players): the test boss counts for itself what the docs promise (`OnSkull`, a frame that never goes back, a `BossTimer`, a `Freeze` and a `LockSelling` that the game's own tower shows and that run out, `OnMatchEnd` before the next `OnMatchStart` of a retry and a continued game, the same seed and draw in all of them) and `TestBossFullContractsTest` plays it through, so a change to the API that breaks one fails a test even when CBC's own hook counts look right.
 - **Tests and checks for the boss API** (nothing for players): a test that every hook of the interfaces CBC calls is a virtual member `ModCustomBoss` declares itself (a hook whose signature drifted would otherwise be called as its empty default and no test would see it); a unit test that only `CbcApi` reads the mod's version; `Check-Release.ps1` refuses a release whose docs, test boss or template say they need a CBC newer than the release; and `build.yml` builds the boss mod template together with every C# example of `docs/boss-mods.md` and `docs/boss-recipes.md` (`Check-DocSnippets.ps1`), so an example that no longer compiles fails the build.
 - **For mod makers**: `docs/boss-mods.md` says what each of the six hosts does in the game's own models (Lych heals itself every 9 seconds, makes tombstones and freezes towers; Vortex stuns towers and blocks selling), and `docs/boss-recipes.md` shows how to take away or change what a host does in `CreateModels`.
 - **For mod makers**: a boss mod's tests can open the Boss Creator with `OpenBossCreator()`, ask whether their boss has a button there with `CreatorShowsBoss(boss)`, and click it with `PickBossInCreator(boss)`.
-- **For mod makers**: a Debug build of CBC reads the environment variable `CBC_PRETEND_VERSION` (like `2.17.0`) as its own version when it checks a boss's `MinCbcVersion`, so a boss made for a release that is not out yet can run on a build of the branch. A release ignores it.
+- **For mod makers**: a Debug build of CBC reads the environment variable `CBC_PRETEND_VERSION` (like `2.18.0`) as its own version when it checks a boss's `MinCbcVersion`, so a boss made for a release that is not out yet can run on a build of the branch. A release ignores it.
 - **For mod makers**: `Frame` on a boss's match, tier, skull and owned-bloon contexts is the simulation's frame, so a `BossTimer` can be read in `SaveState` and started in `OnSkull`, which had no frame before; `boss-mods.md` says how a timer is carried over a retry.
 - **For mod makers** (#452): every page of the website links to how to make a boss mod in its footer.
 - **For mod makers** (#447): `SpawnOwned(id, count, spacing, offset)` on a boss's tick, tier and skull contexts puts the boss's own bloons on the track behind or ahead of the boss, not only from the start.
@@ -41,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   In a setup that mixes such a boss with its host, the host's map effects come back after the mod boss's tier, and a
   mod boss's look on the map is taken away when you leave the match (#419).
   A boss mod whose numbers for the difficulty rating are out of range, or whose name has spaces around it or is
-  "Default", is not added, with the reason in the log; a lowest version like "2.17.0-beta" now counts as 2.17.0 (#420).
+  "Default", is not added, with the reason in the log; a lowest version like "2.18.0-beta" now counts as 2.18.0 (#420).
 - **For mod makers** (#376, #389, #390, #391, #401, #402, #397, #398, #399, #400, #403, #405, #410, for contributors): `docs/boss-api.md` describes the boss API and what a boss mod can rely
   on, a boss can save what it has to remember through a retry and in a continued game, and a boss mod can test itself in the
   game with the same test tools as this mod. A boss whose models can't be added can't be picked or played, and Random leaves out a boss that says it can't play the setup. A boss can change towers or rules for a match it is in, and several mod bosses in one match keep their bloons apart. The document also says which versions of the API are
@@ -50,18 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Boss abilities grow with tiers 6-10** (#467): tiers above 5 now have stronger abilities than tier 5, for each tier:
-  - Bloonarius: one and a half more BADs from its strongest attack, rounded up (9 on tier 10; 12 BADFortifieds on
-    Elite tier 10), and 50 % more bloons from its other attacks.
-  - Diamondback: 50 % more bloons from every spawn.
-  - Vortex: the stun lasts 3 s longer and reaches 5 further.
-  - Blastapopoulos: fireballs stun 0.5 s longer and the cooldown zone slows abilities 5 % more.
-  - Dreadbloon: armour grows like its health, and it sends 35 % bigger waves of rocks, 0.25 s faster (Elite also
-    takes 1 more damage off each hit).
-  - Phayze: the shield grows like its health and gives 0.05 more speed. What Phayze gets per skull is unchanged.
-  - Lych: tombstones have more health and come 10 % more often (Elite: and fall faster).
-
-  Tiers 1-5 are unchanged.
 - **The Tier Preview warns in Apopalypse that the match can end on its own** (#481): when tiers come a few rounds apart, the warning now adds that Apopalypse's random rounds can be so short that the match ends before you can hit a tier (a tier that has just arrived cannot be hit, and the game ends the match when the next tier's round starts). The warning is in all 21 languages.
 - The website opens share codes with a boss from another mod, shows it by its name with a note that it needs that mod, and copies the code back unchanged. A boss named like "constructor" is rated like any boss the site doesn't know, not with one star, and a mod boss's file the site can't read is left out instead of stopping the whole site (#424).
 - The in-game test of a skipped tier keeps hitting until the boss is beaten, and says what was on the map when its match is lost (for contributors).
@@ -85,6 +73,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#449): `tools/New-BossMod.ps1` works in Windows PowerShell 5.1 too: it failed with an empty path when no `-Destination` was given.
 - **Arabic** (#432): the countdown to the next tier in a custom boss game reads the right way round. It showed backwards, with the numbers' digits turned around.
 - **Arabic** (#436): "tier 1 of 10" in the countdown between bosses no longer reads as 10 of 1.
+
+## [2.17.0] - 2026-12-18
+
+### Added
+
+- **What each boss does** (#305): every boss icon in the Boss Creator has a small i in its corner, and so does every boss in
+  Advanced Mode's tier picker. It shows the game's own description of the boss and a short tip on what counters it.
+  Pressing the i doesn't pick the boss, Random has none so a secret boss stays secret, and the keyboard reaches it with
+  Tab and Enter.
+- **Recently Played** (#261): the Boss Creator keeps the last 10 setups you pressed Play on, without you saving them, in a
+  list of its own under Saved Setups. Load puts one back in the editor after asking, as one Undo step, and Save copies
+  it into your Saved Setups. Playing the same setup again moves it to the top. A setup from Past Events or the examples
+  shows up too once you have played it.
+
+### Changed
+
+- **Boss abilities grow with tiers 6-10** (#467): tiers above 5 now have stronger abilities than tier 5, for each tier:
+  - Bloonarius: one and a half more BADs from its strongest attack, rounded up (9 on tier 10; 12 BADFortifieds on
+    Elite tier 10), and 50 % more bloons from its other attacks.
+  - Diamondback: 50 % more bloons from every spawn.
+  - Vortex: the stun lasts 3 s longer and reaches 5 further.
+  - Blastapopoulos: fireballs stun 0.5 s longer and the cooldown zone slows abilities 5 % more.
+  - Dreadbloon: armour grows like its health, and it sends 35 % bigger waves of rocks, 0.25 s faster (Elite also
+    takes 1 more damage off each hit).
+  - Phayze: the shield grows like its health and gives 0.05 more speed. What Phayze gets per skull is unchanged.
+  - Lych: tombstones have more health and come 10 % more often (Elite: and fall faster).
+
+  Tiers 1-5 are unchanged.
 
 ## [2.16.2] - 2026-12-10
 
@@ -966,7 +982,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.2...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.17.0...HEAD
+[2.17.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.2...2.17.0
 [2.16.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.1...2.16.2
 [2.16.1]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.0...2.16.1
 [2.16.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.15.3...2.16.0

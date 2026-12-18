@@ -379,7 +379,7 @@ public class KeyboardTest : CustomBossTest
 
     private IEnumerator TabTo(string name)
     {
-        for (var i = 0; i < 40 && BossCreatorKeys.Current?.Name != name; i++)
+        for (var i = 0; i < 80 && BossCreatorKeys.Current?.Name != name; i++)
         {
             BossCreatorKeys.Handle(new KeyPress(ShortcutKey.Tab));
             yield return null;

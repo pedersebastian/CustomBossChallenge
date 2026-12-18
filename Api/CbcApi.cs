@@ -32,12 +32,12 @@ public static class CbcApi
     internal const int OldestVersion = 1;
 
     /// <summary>
-    /// The version of the running Custom Boss Challenge, like "2.17.0": what <c>MinCbcVersion</c> is compared with
+    /// The version of the running Custom Boss Challenge, like "2.18.0": what <c>MinCbcVersion</c> is compared with
     /// </summary>
     public static string CbcVersion => PretendVersion ?? ModHelperData.Version;
 
     /// <summary>
-    /// The environment variable that makes a Debug build say it is another version, like "2.17.0": a boss mod made for the
+    /// The environment variable that makes a Debug build say it is another version, like "2.18.0": a boss mod made for the
     /// release that comes next can then be run against a build of the branch, whose own version is the last release's until the
     /// release is made. A Release build ignores it, so a player's CBC always tells its own version.
     /// </summary>
@@ -54,7 +54,7 @@ public static class CbcApi
     /// What is wrong with the versions a boss asks for, or null when this CBC can run it
     /// </summary>
     /// <param name="apiVersion">The API version the boss was written for</param>
-    /// <param name="minCbcVersion">The lowest version of CBC itself it works with, like "2.17.0"; empty for any</param>
+    /// <param name="minCbcVersion">The lowest version of CBC itself it works with, like "2.18.0"; empty for any</param>
     /// <param name="cbcVersion">The version of this CBC</param>
     /// <param name="oldest">The oldest API version run; only a test gives another</param>
     /// <param name="newest">The newest API version run; only a test gives another</param>
@@ -73,7 +73,7 @@ public static class CbcApi
     }
 
     /// <summary>
-    /// A version like "2.17.0", without what comes after a "-" or "+" ("2.17.0-beta" is 2.17.0), or null (#420)
+    /// A version like "2.18.0", without what comes after a "-" or "+" ("2.18.0-beta" is 2.18.0), or null (#420)
     /// </summary>
     private static System.Version? ParseVersion(string text)
     {
@@ -126,7 +126,7 @@ public static class CbcApi
     /// <summary>
     /// A random generator that gives the same numbers for the same <paramref name="seed"/>, <paramref name="position"/> and
     /// <paramref name="stream"/>, in this run or after a retry or a continued game, which a <see cref="System.Random"/> the
-    /// boss keeps would not: it starts over, or stands somewhere else, after the game is loaded. Since CBC 2.17.0.
+    /// boss keeps would not: it starts over, or stands somewhere else, after the game is loaded. Since CBC 2.18.0.
     /// </summary>
     /// <param name="seed">The match's seed: <c>Seed</c> on the hooks' contexts</param>
     /// <param name="position">What the draw is for, which must not depend on what happened since the saved round: the round,
@@ -152,7 +152,7 @@ public static class CbcApi
     /// <summary>The number of tiers a boss gives its own health and speed for: the game's five</summary>
     public static int Tiers => 5;
 
-    /// <summary>How many tiers above <see cref="Tiers"/> a setup can have: tiers 6 to 10. Since CBC 2.17.0.</summary>
+    /// <summary>How many tiers above <see cref="Tiers"/> a setup can have: tiers 6 to 10. Since CBC 2.18.0.</summary>
     public static int ExtraTiers => 5;
 
     /// <summary>The highest <c>RandomWeight</c> a boss can have; a higher one counts as this</summary>

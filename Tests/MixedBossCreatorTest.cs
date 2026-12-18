@@ -90,6 +90,21 @@ public class MixedBossCreatorTest : CustomBossTest
         AssertEquals(picker.Tier, 2, "Picker tier");
         Assert(picker.Choices[nameof(BossType.Vortex)].transform.Find(BossEditorSection.SelectedMarker).gameObject.activeSelf,
             "The tier's boss is ticked");
+
+        // Every boss has an i that tells what it does without picking it; Random has none (#305)
+        AssertEquals(picker.InfoButtons.Count, Config.BossList.Available.Count(boss => Texts.BossTip(boss) != null), "An i on every game boss in the picker");
+        Assert(!picker.InfoButtons.ContainsKey(TierBossMath.Random), "Random has no i, so a secret boss is never given away");
+        Assert(picker.Choices.Values.All(choice => choice.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+            .Count(b => b.name.StartsWith(EditorRows.BossInfoName, StringComparison.Ordinal)) == (choice == picker.Choices[TierBossMath.Random] ? 0 : 1)),
+            "One i on each boss's button and none on Random's");
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup infoPopup = null!;
+        picker.InfoButtons[nameof(BossType.Phayze)].Button.onClick.Invoke();
+        yield return WaitForPopup(p => infoPopup = p);
+        Assert(infoPopup.body.Shown().Contains("Phayze") && infoPopup.body.Shown().Contains(Texts.BossTip(BossType.Phayze)!.T()),
+            $"Phayze's info: {infoPopup.body.Shown()}");
+        yield return ClosePopup(infoPopup, true);
+        AssertEquals(BossMode.Options.BossId(2), "Vortex2", "Pressing the i must not pick the boss");
+        Assert(TierBossPicker.Current != null, "The picker stays open behind the info");
         picker.Choices[nameof(BossType.Lych)].Button.onClick.Invoke();
         AssertEquals(TierBossPicker.Current, null, "Picking a boss closes the picker");
         AssertEquals(BossMode.Options.BossId(2), "Lych2", "Tier 2 has the picked boss");

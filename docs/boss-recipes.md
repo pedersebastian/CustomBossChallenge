@@ -13,8 +13,8 @@ them: it says what every member does and what to look out for. These assume a bo
 - [Test that a skull is handled](#test-that-a-skull-is-handled)
 - [Change or remove what the host does](#change-or-remove-what-the-host-does)
 
-Hooks that are new in CBC 2.17.0 (`OnSkull`, `BossTimer`, `TowersNear`, `Freeze`, `LockSelling`, `RandomAt` and the hit
-helpers) need `MinCbcVersion => "2.17.0"` in your boss, so that an older CBC says it is too old instead of failing.
+Hooks that are new in CBC 2.18.0 (`OnSkull`, `BossTimer`, `TowersNear`, `Freeze`, `LockSelling`, `RandomAt` and the hit
+helpers) need `MinCbcVersion => "2.18.0"` in your boss, so that an older CBC says it is too old instead of failing.
 
 ## Send minions when the boss goes past a skull
 

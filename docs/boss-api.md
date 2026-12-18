@@ -101,13 +101,13 @@ What CBC refuses, and what a boss mod has to say about itself (#399):
 - **`Version` goes up** only for a change that can break a boss built against the version before: something public removed
   or its signature changed, or a hook that means something else. `OldestVersion` goes up with it, unless CBC keeps what
   the older bosses use working. Adding to the API changes neither.
-- **`MinCbcVersion`**: a boss that overrides or uses anything added after 2.17.0 sets it to the release that added it. An
+- **`MinCbcVersion`**: a boss that overrides or uses anything added after 2.18.0 sets it to the release that added it. An
   older CBC would otherwise load the boss and never call the new hook, or fail where the boss uses what is not there.
 - **A boss for the next release, run on the branch.** A Debug build of CBC (not a release) reads the environment variable
-  `CBC_PRETEND_VERSION`, like `2.17.0`, as its own version for this check, so a boss that sets `MinCbcVersion` to a release not
+  `CBC_PRETEND_VERSION`, like `2.18.0`, as its own version for this check, so a boss that sets `MinCbcVersion` to a release not
   out yet can be run and tested on a build of the branch, whose version is the last release's until the release is made.
   A Release build ignores it.
-- **For CBC**: a member added after 2.17.0 says "since CBC x.y.z" in its XML doc. `ApiVersion` stays abstract (a default
+- **For CBC**: a member added after 2.18.0 says "since CBC x.y.z" in its XML doc. `ApiVersion` stays abstract (a default
   in CBC would report CBC's version for every boss). Add to the context objects rather than put new types in the signature
   of a virtual member: both checks are read from the boss itself, so they only work while an older CBC can still create it.
 - **CBC's running version** is `CbcApi.CbcVersion`.
@@ -147,7 +147,7 @@ What exists after the first slice (`Api/`, `Config/BossRegistry.cs`):
   overrides `AddToGameModel`.
 - **Tiers 6 to 10 (#467).** A setup can have up to ten tiers; CBC makes tiers 6-10 from your tier 5 with 1.5 times the
   health for each tier and stronger abilities (spawn counts, stuns, armour and shields, found from the kinds of behaviour
-  the model has). Two optional ways to shape them, both since CBC 2.17.0 (set `MinCbcVersion` for a boss that uses them):
+  the model has). Two optional ways to shape them, both since CBC 2.18.0 (set `MinCbcVersion` for a boss that uses them):
   `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed` and `EliteExtraTierSpeed` are five numbers each (tiers 6-10),
   or null (the default) for the rule; and `ChangeExtraTier(BossExtraTierContext)` is called once for each extra tier after
   CBC has made its model, to change `context.Model` from `context.StepsAbove5`. `AmplifiesExtraTiers => false` leaves the
@@ -404,7 +404,7 @@ release has them, and only a mod built next to a CBC source checkout, as Gildebl
   `CBC_SUITE` / `CBC_TESTS` selection, and helpers (`LoadIntoGame`, `ToMainMenu`, `WaitFor`, `WaitForPopup`, `Skip`, ...).
   `StartBossGame(setup, change)` starts a match with the setup you give it, e.g. `new BossTestSetup(boss.Boss) { Tiers = 2 }`.
   `OpenBossCreator()`, `CreatorShowsBoss(boss)` and `PickBossInCreator(boss)` open the Boss Creator as the player does and ask whether
-  your boss has a button there and whether clicking it puts it in the setup (since CBC 2.17.0); `Screenshot(name)` photographs it in a windowed run.
+  your boss has a button there and whether clicking it puts it in the setup (since CBC 2.18.0); `Screenshot(name)` photographs it in a windowed run.
   `BossEventRounds = true` plays the boss's own rounds (`RoundSetJson`), or its host's when it brings none (#410).
   `TestBoss/TestBossGameTest.cs` is the smallest example.
 - **Mod Helper runs one mod's tests per game start** (`test mod <ModName>`), so a boss mod's tests are never inside CBC's run.
@@ -469,7 +469,7 @@ the API grew.
   writes it with `CBC_WEB_DATA`.
 
 
-## Usability review before 2.17.0
+## Usability review before 2.18.0
 
 A review of the API from an outside author's side (2026-12-09): a throwaway boss mod was made from the template and
 [boss-mods.md](boss-mods.md) alone, with a minion, a per-frame behaviour, a saved state, a setup check and a text, and its
@@ -492,5 +492,5 @@ problems were fixed before the API is released. As nothing was released yet, the
 - **Docs and template:** the full `using` lines, the difficulty table, the order of the hooks, localization keys with the
   mod's name in front (`MyBossMod-Key` in `Localization/<Language>.json`), `SpawnBloons`' spacing, the Debug DLL that stays
   in `Mods`, and the template's `Localization/English.json`, `SetupProblem` and `MyBossModSetupTest`.
-- **Left for the release:** Gildebloon's `MinCbcVersion` stays empty until CBC's own version is 2.17.0; set now, the build
+- **Left for the release:** Gildebloon's `MinCbcVersion` stays empty until CBC's own version is 2.18.0; set now, the build
   of this branch (2.16.1) would refuse it.
