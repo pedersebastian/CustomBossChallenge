@@ -38,12 +38,14 @@ public abstract class CustomBossTest : ModTest
         var store = CustomBossRetries.Store;
         var lastSetup = Creator.BossMode.Store;
         var savedSetups = Creator.BossMode.Saved;
+        var recentSetups = Creator.BossMode.Recent;
         var toldAboutNewerFiles = Creator.BossMode.ToldAboutNewerFiles;
         var whatsNew = Menus.WhatsNew.Store;
         TempFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CustomBossChallengeTest-" + Guid.NewGuid().ToString("N"));
         CustomBossRetries.Store = new Persistence.ContinueStore(System.IO.Path.Combine(TempFolder, "Continue.json"));
         Creator.BossMode.Store = new Persistence.LastSetupStore(System.IO.Path.Combine(TempFolder, "LastSetup.json"));
         Creator.BossMode.Saved = new Persistence.SavedSetupsStore(System.IO.Path.Combine(TempFolder, "SavedSetups.json"));
+        Creator.BossMode.Recent = new Persistence.RecentSetupsStore(System.IO.Path.Combine(TempFolder, "RecentSetups.json"));
         Creator.BossMode.ToldAboutNewerFiles = true;
         Menus.WhatsNew.Store = new Persistence.WhatsNewStore(System.IO.Path.Combine(TempFolder, "WhatsNew.json"));
         Menus.WhatsNew.Suppressed = true;
@@ -77,6 +79,7 @@ public abstract class CustomBossTest : ModTest
         CustomBossRetries.Store = store;
         Creator.BossMode.Store = lastSetup;
         Creator.BossMode.Saved = savedSetups;
+        Creator.BossMode.Recent = recentSetups;
         Creator.BossMode.ToldAboutNewerFiles = toldAboutNewerFiles;
         Menus.WhatsNew.Store = whatsNew;
         Menus.WhatsNew.Suppressed = false;

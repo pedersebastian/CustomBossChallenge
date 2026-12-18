@@ -194,6 +194,11 @@ The **Saved Setups** row keeps your favourite setups in the game, so you can swi
 
 Up to 50 setups are kept, in `BloonsTD6/UserData/CustomBossChallenge/SavedSetups.json`.
 
+The **Recently Played** row under it keeps the last 10 setups you pressed Play on, without saving them. **Load** puts
+the picked one back in the editor after asking (Undo brings your setup back), and **Save** copies it into your Saved
+Setups. Playing the same setup again moves it to the top. They are kept in
+`BloonsTD6/UserData/CustomBossChallenge/RecentSetups.json`.
+
 ![Saved Setups](docs/saved-setups.jpg)
 
 ## Past events

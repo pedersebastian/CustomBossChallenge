@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Recently Played** (#261): the Boss Creator keeps the last 10 setups you pressed Play on, without you saving them, in a
+  list of its own under Saved Setups. Load puts one back in the editor after asking, as one Undo step, and Save copies
+  it into your Saved Setups. Playing the same setup again moves it to the top. A setup from Past Events or the examples
+  shows up too once you have played it.
+
 ### Changed
 
 - **Boss abilities grow with tiers 6-10** (#467): tiers above 5 now have stronger abilities than tier 5, for each tier:

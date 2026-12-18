@@ -126,11 +126,26 @@ public sealed class BossEditorSection
     /// Creator's keys wait (#175)
     /// </summary>
     public TMP_Dropdown? OpenList =>
-        new[] {ChimpsEventRounds, SkullMode, SavedList}.Select(dropdown => dropdown?.Dropdown)
+        new[] {ChimpsEventRounds, SkullMode, SavedList, RecentList}.Select(dropdown => dropdown?.Dropdown)
             .FirstOrDefault(dropdown => dropdown != null && dropdown.IsExpanded);
     public ModHelperButton SaveSetup { get; private set; } = null!;
     public ModHelperButton LoadSetup { get; private set; } = null!;
     public ModHelperButton DeleteSetup { get; private set; } = null!;
+
+    /// <summary>The setups played last, newest first (#261)</summary>
+    public ModHelperDropdown RecentList { get; private set; } = null!;
+    public ModHelperButton LoadRecent { get; private set; } = null!;
+    public ModHelperButton SaveRecent { get; private set; } = null!;
+
+    /// <summary>
+    /// The recent setups in the list's order, and the one picked; none while the list is empty
+    /// </summary>
+    private List<RecentSetup> recentSetups = new();
+
+    public int SelectedRecent { get; private set; }
+
+    /// <summary>The recent setups the list shows</summary>
+    public IReadOnlyList<RecentSetup> RecentSetups => recentSetups;
 
     /// <summary>
     /// The saved setup picked in the list, or null when an example is picked
@@ -533,7 +548,29 @@ public sealed class BossEditorSection
             Texts.DeleteSetup.T(), OnDeleteSetup, SetupButtonWidth);
         ShowSavedSetups();
 
-        var shareRow = EditorRows.LabelRow(template, rows, "ShareCodeRow", Texts.ShareCode.T(), VanillaSprites.CopyClipboardBtn);
+        // The last setups played, kept by themselves (#261)
+        var recentRow = EditorRows.LabelRow(template, rows, "RecentSetupsRow", Texts.RecentlyPlayed.T(), VanillaSprites.RestartIcon);
+        RecentList = ModHelperDropdown.Create(EditorRows.ControlInfo("RecentList", SavedListWidth, 150),
+            new Il2CppSystem.Collections.Generic.List<string>(), SavedListHeight, Listeners.Wrap<int>(index =>
+            {
+                if (index >= 0 && index < recentSetups.Count) SelectedRecent = index;
+            }), VanillaSprites.BlueInsertPanelRound, 60);
+        RecentList.transform.SetParent(recentRow.transform, false);
+        EditorRows.FrameList(RecentList);
+        foreach (var text in new[] {RecentList.Dropdown.captionText, RecentList.Dropdown.itemText})
+        {
+            text.enableAutoSizing = true;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = SavedListMinFontSize;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+        }
+        LoadRecent = ShareButton(recentRow, "LoadRecent", savedX, Texts.Load.T(), OnLoadRecent, SetupButtonWidth);
+        SaveRecent = ShareButton(recentRow, "SaveRecent", savedX + SetupButtonWidth + SetupButtonGap,
+            Texts.SaveSetup.T(), OnSaveRecent, SetupButtonWidth);
+        ShowRecentSetups();
+
+        var shareRow =EditorRows.LabelRow(template, rows, "ShareCodeRow", Texts.ShareCode.T(), VanillaSprites.CopyClipboardBtn);
         var shareX = EditorRows.ControlX - EditorRows.ControlWidth / 2 + 300;
         CopyCode = ShareButton(shareRow, "CopyCode", shareX, Texts.CopyCode.T(), OnCopyCode);
         PasteCode = ShareButton(shareRow, "PasteCode", shareX + 640, Texts.PasteCode.T(), OnPasteCode);
@@ -583,6 +620,7 @@ public sealed class BossEditorSection
         EditorRows.AddInfo(customSkullsRow, Texts.SkullHealth, Texts.SkullHealthInfo);
         EditorRows.AddInfo(skullStripRow, Texts.SkullPreview, Texts.SkullPreviewInfo);
         EditorRows.AddInfo(savedRow, Texts.SavedSetups, Texts.SavedSetupsInfo);
+        EditorRows.AddInfo(recentRow, Texts.RecentlyPlayed, Texts.RecentlyPlayedInfo);
         EditorRows.AddInfo(shareRow, Texts.ShareCode, Texts.ShareCodeInfo);
         EditorRows.AddInfo(LastGameRow, Texts.LastGameBosses, Texts.LastGameBossesInfo);
         EditorRows.AddInfo(eventsRow, Texts.PastEvents, Texts.PastEventsInfo);
@@ -809,6 +847,9 @@ public sealed class BossEditorSection
         focusStops.Add(FocusStop.ForButton("SaveSetup", SaveSetup.Button));
         focusStops.Add(FocusStop.ForButton("LoadSetup", LoadSetup.Button));
         focusStops.Add(FocusStop.ForButton("DeleteSetup", DeleteSetup.Button));
+        focusStops.Add(FocusStop.ForDropdown("RecentList", RecentList.Dropdown));
+        focusStops.Add(FocusStop.ForButton("LoadRecent", LoadRecent.Button));
+        focusStops.Add(FocusStop.ForButton("SaveRecent", SaveRecent.Button));
         focusStops.Add(FocusStop.ForButton("CopyCode", CopyCode.Button));
         focusStops.Add(FocusStop.ForButton("PasteCode", PasteCode.Button));
         focusStops.Add(FocusStop.ForButton("ReplayLineup", ReplayLineup.Button));
@@ -1016,8 +1057,14 @@ public sealed class BossEditorSection
     private void OnSaveSetup()
     {
         Editor.ApplyUiSettingsToDCM();
-        var options = BossMode.Options;
-        var dcm = Editor.dcm;
+        SaveWithQuestion(BossMode.Options, Editor.dcm);
+    }
+
+    /// <summary>
+    /// Saves the setup under its challenge name, asking first when a saved setup already has that name
+    /// </summary>
+    private void SaveWithQuestion(BossOptions options, DailyChallengeModel dcm)
+    {
         var name = SavedSetupsStore.NameOf(options, dcm);
         if (!savedNames.Contains(name, StringComparer.OrdinalIgnoreCase))
         {
@@ -1097,6 +1144,92 @@ public sealed class BossEditorSection
                 ModHelper.Msg<CustomBossChallenge>($"Loaded a saved setup: {Describe(options, dcm)}");
             }), Texts.Load.T(),
             null, Texts.Cancel.T(), Popup.TransitionAnim.Scale));
+    }
+
+    /// <summary>
+    /// Fills the Recently Played list from the file, keeping the picked place when it is still there (#261)
+    /// </summary>
+    public void ShowRecentSetups()
+    {
+        recentSetups = BossMode.Recent.All;
+        SelectedRecent = Math.Clamp(SelectedRecent, 0, Math.Max(recentSetups.Count - 1, 0));
+
+        var shown = new Il2CppSystem.Collections.Generic.List<string>();
+        if (recentSetups.Count == 0) shown.Add(LanguageText.ForGameText(Texts.NothingPlayedYet.T()));
+        foreach (var recent in recentSetups) shown.Add(LanguageText.ForGameText(RecentLine(recent)));
+
+        var dropdown = RecentList.Dropdown;
+        dropdown.ClearOptions();
+        dropdown.AddOptions(shown);
+        dropdown.SetValueWithoutNotify(SelectedRecent);
+        dropdown.RefreshShownValue();
+        LoadRecent.Button.interactable = SaveRecent.Button.interactable = recentSetups.Count > 0;
+
+        var template = RecentList.TemplatePanel.RectTransform;
+        var itemHeight = RecentList.RectTransform.sizeDelta.y;
+        var listHeight = Math.Min(SavedListHeight, Math.Max(shown.Count, 1) * itemHeight);
+        template.sizeDelta = new Vector2(template.sizeDelta.x, listHeight);
+        template.anchoredPosition = new Vector2(template.anchoredPosition.x, -itemHeight / 2 - listHeight / 2);
+    }
+
+    /// <summary>
+    /// An entry of the Recently Played list: when it was played, short, then the name. The time comes first so a long
+    /// name is what gets cut with "…", not the time.
+    /// </summary>
+    public static string RecentLine(RecentSetup recent) =>
+        $"{recent.Played.ToLocalTime():d MMM HH:mm} · {PlainText(recent.Name)}";
+
+    /// <summary>
+    /// Records the setup the player pressed Play on. A file that can't be written never stops the game.
+    /// </summary>
+    private static void RecordPlayed(BossOptions options, DailyChallengeModel dcm)
+    {
+        try
+        {
+            BossMode.Recent.Add(options, dcm);
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<CustomBossChallenge>($"Could not keep the played setup: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// The recent setup picked in the list, read the way a share code is; null with the player told when it can't be
+    /// </summary>
+    private bool TryReadRecent(out BossOptions options, out DailyChallengeModel? dcm)
+    {
+        options = new BossOptions();
+        dcm = null;
+        if (SelectedRecent < 0 || SelectedRecent >= recentSetups.Count) return false;
+
+        var recent = recentSetups[SelectedRecent];
+        if (RecentSetupsStore.TryLoad(recent, out options, out dcm, out var problem) && dcm != null) return true;
+
+        ModHelper.Msg<CustomBossChallenge>($"Could not read the recent setup '{recent.Name}': {problem}");
+        var text = problem == CodeProblem.TooNew ? Texts.CodeTooNew : Texts.SetupUnreadable;
+        PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(text.T(), null));
+        return false;
+    }
+
+    private void OnLoadRecent()
+    {
+        if (!TryReadRecent(out var options, out var dcm) || dcm == null) return;
+
+        PopupScreen.instance.SafelyQueue(screen => screen.ShowPopup(PopupScreen.Placement.menuCenter, Texts.RecentlyPlayed.T(),
+            LanguageText.ForGameText($"{Texts.LoadSetupQuestion.T()}\n\n{Summary(options, dcm)}"),
+            listeners.Of(() =>
+            {
+                BossMode.Replace(Editor, options, dcm);
+                ModHelper.Msg<CustomBossChallenge>($"Loaded a recent setup: {Describe(options, dcm)}");
+            }), Texts.Load.T(),
+            null, Texts.Cancel.T(), Popup.TransitionAnim.Scale));
+    }
+
+    private void OnSaveRecent()
+    {
+        if (!TryReadRecent(out var options, out var dcm) || dcm == null) return;
+        SaveWithQuestion(options, dcm);
     }
 
     private void LoadExample(ExampleSetup example)
@@ -1971,6 +2104,7 @@ public sealed class BossEditorSection
             return;
         }
 
+        RecordPlayed(setup ?? options, dcm);
         BossGameLauncher.Launch(dcm, options, setup);
     }
 
