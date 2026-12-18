@@ -53,6 +53,11 @@ public static class BossMode
     /// </summary>
     public static SavedSetupsStore Saved { get; set; } = SavedSetupsStore.Default;
 
+    /// <summary>
+    /// The setups played last (#261); tests point this at a temporary file
+    /// </summary>
+    public static RecentSetupsStore Recent { get; set; } = RecentSetupsStore.Default;
+
     private static DailyChallengeModel? userDraft;
 
     /// <summary>
@@ -83,7 +88,7 @@ public static class BossMode
     /// <returns>Whether the popup was shown</returns>
     internal static bool TellAboutNewerFiles()
     {
-        if (ToldAboutNewerFiles || !(Store.IsTooNew || Saved.IsTooNew)) return false;
+        if (ToldAboutNewerFiles || !(Store.IsTooNew || Saved.IsTooNew || Recent.IsTooNew)) return false;
 
         ToldAboutNewerFiles = true;
         Il2CppAssets.Scripts.Unity.UI_New.Popups.PopupScreen.instance.SafelyQueue(screen =>

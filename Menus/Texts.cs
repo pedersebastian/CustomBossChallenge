@@ -204,6 +204,12 @@ public static class Texts
     public static readonly string ExampleLabel = Key(nameof(ExampleLabel), "Example: {0}");
     public static readonly string LoadExampleQuestion = Key(nameof(LoadExampleQuestion),
         "Load this example? Your current setup will be replaced.");
+    public static readonly string RecentlyPlayed = Key(nameof(RecentlyPlayed), "Recently Played");
+    public static readonly string RecentlyPlayedInfo = Key(nameof(RecentlyPlayedInfo),
+        "The last 10 setups you pressed Play on, kept for you without saving. Load puts the picked one in the editor " +
+        "(your current setup is replaced, and Undo brings it back). Save keeps it among your Saved Setups. Playing " +
+        "the same setup again moves it to the top.");
+    public static readonly string NothingPlayedYet = Key(nameof(NothingPlayedYet), "Nothing played yet");
     public static readonly string SetupSaved = Key(nameof(SetupSaved), "Saved as {0}.");
     public static readonly string TooManySetups = Key(nameof(TooManySetups),
         "You can keep up to {0} saved setups. Delete one to save a new one.");
