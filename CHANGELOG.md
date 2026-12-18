@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **What each boss does** (#305): every boss icon in the Boss Creator has a small i in its corner, and so does every boss in
+  Advanced Mode's tier picker. It shows the game's own description of the boss and a short tip on what counters it.
+  Pressing the i doesn't pick the boss, Random has none so a secret boss stays secret, and the keyboard reaches it with
+  Tab and Enter.
 - **Recently Played** (#261): the Boss Creator keeps the last 10 setups you pressed Play on, without you saving them, in a
   list of its own under Saved Setups. Load puts one back in the editor after asking, as one Undo step, and Save copies
   it into your Saved Setups. Playing the same setup again moves it to the top. A setup from Past Events or the examples

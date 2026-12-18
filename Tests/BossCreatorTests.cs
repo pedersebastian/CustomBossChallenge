@@ -89,6 +89,7 @@ public class BossCreatorTest : CustomBossTest
         Assert(!LayoutChecks.Overlap(play, reset),
             $"Play ({LayoutChecks.Describe(play)}) overlaps Reset ({LayoutChecks.Describe(reset)})");
         AssertEquals(section.BossButtons.Count, Enum.GetValues<BossType>().Length, "Boss buttons");
+        yield return BossInfos(section);
         AssertEquals(editor!.chalName.text, BossMode.DefaultName(BossType.Bloonarius), "Default challenge name");
         // The end round always follows the last tier, so the editor's own field is hidden
         Assert(!editor.endRound.gameObject.activeSelf, "The Boss Creator shows the End Round field");
@@ -615,6 +616,36 @@ public class BossCreatorTest : CustomBossTest
         Object.FindObjectOfType<CommonForegroundScreen>().backBtn.onClick.Invoke();
         yield return WaitFor(() => !BossMode.Active, "Leaving the Boss Creator");
         yield return ToMainMenu();
+    }
+
+    /// <summary>
+    /// Every boss's icon has an i that tells what the boss does with the game's own description and a tip, without
+    /// picking the boss; Random has none, and the keyboard can press them (#305)
+    /// </summary>
+    private IEnumerator BossInfos(BossEditorSection section)
+    {
+        var bosses = Enum.GetValues<BossType>();
+        AssertEquals(section.BossInfoButtons.Count, bosses.Length, "An i on every boss");
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
+        var picked = BossMode.Options.Boss;
+        foreach (var boss in bosses)
+        {
+            var info = section.BossInfoButtons[boss];
+            Assert(info.name == $"{EditorRows.BossInfoName}{boss}" && info.name != EditorRows.InfoName, $"Name of the i on {boss}: {info.name}");
+            Assert(info.transform.parent == section.BossButtons[boss].transform, $"The i of {boss} is on its icon");
+            info.Button.onClick.Invoke();
+            yield return WaitForPopup(p => popup = p);
+            var shown = popup.body.Shown();
+            Assert(shown.Contains(boss.ToString()), $"Info of {boss}: {shown}");
+            // The game's own description when it has one (its key isn't shown instead), then our tip
+            Assert(!shown.Contains("InfoPanelDescription"), $"The game's text for {boss} is missing: {shown}");
+            Assert(shown.Contains(Texts.BossTip(boss)!.T()), $"The tip for {boss} is missing: {shown}");
+            Assert(shown.Length > Texts.BossTip(boss)!.T().Length + boss.ToString().Length + 40, $"Only the tip for {boss}: {shown}");
+            yield return ClosePopup(popup, true);
+            AssertEquals(BossMode.Options.Boss, picked, $"Pressing the i of {boss} must not pick it");
+        }
+
+        Assert(section.FocusStops.Any(stop => stop.Name == $"BossInfo{bosses[0]}"), "The keyboard reaches the i");
     }
 
     /// <summary>

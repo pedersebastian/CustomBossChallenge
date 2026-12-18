@@ -1,6 +1,7 @@
 using System;
 using BTD_Mod_Helper.Api.Components;
 using BTD_Mod_Helper.Api.Enums;
+using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Unity.UI_New.Popups;
 using Il2Cpp;
 using Il2CppAssets.Scripts.Unity.UI_New.ChallengeEditor;
@@ -433,6 +434,43 @@ public static class EditorRows
     public static void ShowInfo(string titleKey, string textKey) =>
         PopupScreen.instance.SafelyQueue(screen =>
             screen.ShowOkPopup(LanguageText.ForGameText($"<b>{titleKey.T()}</b>\n\n{textKey.T()}"), null));
+
+    /// <summary>The name of the i on a boss's icon, with the boss's name after it; not <see cref="InfoName"/></summary>
+    public const string BossInfoName = "BossInfo";
+
+    /// <summary>
+    /// A small i in the top right corner of a boss's icon that tells what the boss does and how to beat it (#305). It is
+    /// a button of its own, so pressing it doesn't pick the boss. There is none on Random, so a boss that is still a
+    /// secret is never given away.
+    /// </summary>
+    public static ModHelperButton AddBossInfo(Transform icon, BossType boss, float size)
+    {
+        var button = ModHelperButton.Create(new Info($"{BossInfoName}{boss}", 0, 0, size, size)
+        {
+            Anchor = new Vector2(1, 1), Pivot = new Vector2(1, 1)
+        }, VanillaSprites.InfoBtn2, Listeners.Wrap(() => ShowBossInfo(boss)));
+        button.transform.SetParent(icon, false);
+        return button;
+    }
+
+    /// <summary>
+    /// The game's own description of the boss, so it is the game's words in the player's language, and then a short tip
+    /// of ours on what counters it. A boss the game has no description for gets the tip alone.
+    /// </summary>
+    public static void ShowBossInfo(BossType boss) =>
+        PopupScreen.instance.SafelyQueue(screen =>
+            screen.ShowOkPopup(LanguageText.ForGameText(BossInfoText(boss)), null));
+
+    /// <summary>The text of <see cref="ShowBossInfo"/>: the boss's name, the game's description and the tip</summary>
+    public static string BossInfoText(BossType boss)
+    {
+        var key = $"{boss}InfoPanelDescription";
+        var description = key.T();
+        var text = $"<b>{boss}</b>";
+        if (!string.IsNullOrWhiteSpace(description) && description != key) text += $"\n\n{description.Trim()}";
+        if (Texts.BossTip(boss) is { } tip) text += $"\n\n<b>{Texts.BossTipLabel.T()}</b> {tip.T()}";
+        return text;
+    }
 
     /// <summary>
     /// Info for a control placed where a row's slider would be
