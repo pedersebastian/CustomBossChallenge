@@ -181,6 +181,12 @@ public sealed class BossEditorSection
     public ModHelperText PastEventsStatus { get; private set; } = null!;
     public Dictionary<BossType, ModHelperButton> BossButtons { get; } = new();
 
+    /// <summary>The i on each boss's icon, which tells what the boss does (#305)</summary>
+    public Dictionary<BossType, ModHelperButton> BossInfoButtons { get; } = new();
+
+    /// <summary>How big the i on a boss's icon is, as a share of the icon</summary>
+    public const float BossInfoShare = 0.4f;
+
     private readonly Transform rows;
     private ModHelperButton resetRounds = null!;
 
@@ -338,9 +344,12 @@ public sealed class BossEditorSection
             }, VanillaSprites.TickGreenIcon);
             marker.transform.SetParent(button.transform, false);
             marker.Image.raycastTarget = false;
+
+            // A small i in the corner opposite the tick: what the boss does and what counters it (#305)
+            BossInfoButtons[type] = EditorRows.AddBossInfo(button.transform, type, size * BossInfoShare);
         }
 
-        Elite = ModHelperCheckbox.Create(new Info("Elite", left + BossRowMath.EliteTickX(bosses.Length, EditorRows.ControlWidth), 0, 150, 150)
+        Elite =ModHelperCheckbox.Create(new Info("Elite", left + BossRowMath.EliteTickX(bosses.Length, EditorRows.ControlWidth), 0, 150, 150)
         {
             Anchor = new Vector2(1, 0.5f), Pivot = new Vector2(0.5f, 0.5f)
         }, false, VanillaSprites.BlueInsertPanelRound, Listeners.Wrap<bool>(SetElite), VanillaSprites.TickGreenIcon, 20);
@@ -781,6 +790,9 @@ public sealed class BossEditorSection
             stop.Reset = ResetBoss;
             focusStops.Add(stop);
         }
+
+        // And the i on each boss's icon, pressed with Enter or Space (#305)
+        foreach (var (boss, button) in BossInfoButtons) focusStops.Add(FocusStop.ForButton($"BossInfo{boss}", button.Button));
 
         focusStops.Add(new FocusStop("Elite", () => Elite.gameObject)
         {
