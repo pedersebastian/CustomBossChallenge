@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using CustomBossChallenge.Menus;
@@ -80,6 +81,7 @@ public class WebDataTest : CustomBossTest
             Directory.CreateDirectory(folder);
             foreach (var (file, json) in data)
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, file))!);
                 File.WriteAllText(Path.Combine(folder, file), json.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n");
                 Log($"wrote {Path.Combine(folder, file)}");
             }
@@ -99,7 +101,7 @@ public class WebDataTest : CustomBossTest
         if (!English) Log($"the game is in {LocalizationManager.Instance.ActiveLanguage}: the names in game.json are only checked in English");
         foreach (var (file, json) in data)
         {
-            var stream = typeof(WebDataTest).Assembly.GetManifestResourceStream("CustomBossChallenge.web." + file);
+            var stream = typeof(WebDataTest).Assembly.GetManifestResourceStream("CustomBossChallenge.web." + file.Replace('/', '.'));
             var committed = stream == null ? null : JToken.Parse(new StreamReader(stream).ReadToEnd());
             // Through text like the file, so the game's floats (0.8333f) compare equal to the numbers read back (0.8333)
             var current = JToken.Parse(json.ToString(Formatting.None));
@@ -313,7 +315,7 @@ public class WebDataTest : CustomBossTest
                 SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"995, 996, 1500\",\"Tiers\":6},\"c\":{}}"),
                 // A boss per tier, with Random, a tier that follows the boss, extra tiers and tokens to clean up
                 SetupCode.Pack("{\"o\":{\"Boss\":\"Vortex\",\"Tiers\":8,\"TierBosses\":" +
-                               "\" lych,,RandomElite,nonsense,PHAYZEelite,,DiamondbackElite\"},\"c\":{}}", SetupCode.Version3Prefix),
+                               "\" lych,,RandomElite,12nonsense,PHAYZEelite,,DiamondbackElite\"},\"c\":{}}", SetupCode.Version3Prefix),
                 // Each tier with its own speed and health, held to their range, on top of a hand made Boss Health
                 SetupCode.Pack("{\"o\":{\"Boss\":\"Lych\",\"Tiers\":7,\"HealthPerTier\":20,\"TierBosses\":" +
                                "\"Bloonarius@150/50,LychElite@100/300,Random@80/100,@20/2000,Vortex@5000/1,,Diamondback@125/100\"}," +
@@ -344,6 +346,12 @@ public class WebDataTest : CustomBossTest
                 // together; ten Elite tiers held to the health limit, some the same, in a very hard challenge; and
                 // Boss Event Rounds in CHIMPS
                 SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60, 80, 81, 100\"},\"c\":{\"startRules\":{\"round\":37}}}"),
+                // A start before, on and after the first tier's round (#232, #480): only the one after it can't be played
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60\"},\"c\":{\"startRules\":{\"round\":39}}}"),
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60\"},\"c\":{\"startRules\":{\"round\":40}}}"),
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"40, 60\"},\"c\":{\"startRules\":{\"round\":41}}}"),
+                // The default start round (-1) with a first tier on round 3 (#480)
+                SetupCode.Pack("{\"o\":{\"SpawnRounds\":\"3, 23\"},\"c\":{}}"),
                 SetupCode.Pack("{\"o\":{\"Boss\":\"Lych\",\"Elite\":true,\"Tiers\":10,\"HealthPerTier\":200,\"SpeedPerTier\":50}," +
                                "\"c\":{\"bloonModifiers\":{\"healthMultipliers\":{\"boss\":20}},\"disableSelling\":true," +
                                "\"startRules\":{\"lives\":1}}}", SetupCode.Version2Prefix),

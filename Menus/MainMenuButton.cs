@@ -1,5 +1,6 @@
 using BTD_Mod_Helper.Api.Components;
 using BTD_Mod_Helper.Api.Enums;
+using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using CustomBossChallenge.Persistence;
@@ -156,6 +157,13 @@ public static class MainMenuButton
         if (game == null)
         {
             BossMode.Enter();
+            return;
+        }
+
+        // An unfinished game with a mod boss that isn't available waits until it is on again (#25)
+        if (BossEditorSection.ModBossProblem(game.Options, game.Dcm.mode) is { } off)
+        {
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, new System.Action(BossMode.Enter)));
             return;
         }
 

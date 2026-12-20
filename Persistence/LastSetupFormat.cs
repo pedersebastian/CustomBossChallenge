@@ -17,10 +17,17 @@ public sealed record LastSetupFile(BossOptions Options, string Challenge);
 public static class LastSetupFormat
 {
     /// <summary>
-    /// The file version. It has been 2 since the file came in (2.0); new options only add properties, which older
-    /// versions of the mod skip. A file with a higher version is left alone.
+    /// The newest file version this reads. It has been 2 since the file came in (2.0); new options only add properties,
+    /// which older versions of the mod skip. A setup with a boss a mod added is written as version 3, as older versions
+    /// can't read the mod boss's name and would write over it (#418). A file with a higher version is left alone.
     /// </summary>
-    public const int Version = 2;
+    public const int Version = ModBossVersion;
+
+    public const int ModBossVersion = 3;
+
+    public const int GameBossVersion = 2;
+
+    public static int VersionFor(BossOptions options) => options.UsesModBoss ? ModBossVersion : GameBossVersion;
 
     private sealed class FileJson
     {
@@ -31,7 +38,7 @@ public static class LastSetupFormat
 
     /// <param name="challenge">The challenge as JSON, see <see cref="DcmJson"/></param>
     public static string Write(BossOptions options, string challenge) =>
-        JsonConvert.SerializeObject(new FileJson {Version = Version, Options = options, Challenge = challenge},
+        JsonConvert.SerializeObject(new FileJson {Version = VersionFor(options), Options = options, Challenge = challenge},
             FormatJson.WithEnumNames);
 
     public static FormatRead<LastSetupFile> Read(string text)

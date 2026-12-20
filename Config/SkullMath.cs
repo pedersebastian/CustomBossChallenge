@@ -68,7 +68,7 @@ public static class SkullMath
         var values = text
             .Split(new[] {',', ';', ' '}, StringSplitOptions.RemoveEmptyEntries)
             .Select(s => s.Trim().TrimEnd('%'))
-            .Select(s => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : float.NaN)
+            .Select(s => StrictNumber.TryFloat(s, out var f) ? f : float.NaN)
             .Where(f => !float.IsNaN(f) && f >= 1 && f <= 99)
             .Select(f => (float) Math.Round(f / 100.0, 4))
             .Distinct()
@@ -77,6 +77,27 @@ public static class SkullMath
             .ToArray();
 
         return values.Length == 0 ? null : values;
+    }
+
+    /// <summary>
+    /// The skulls a boss's health went past between two frames (#440): the numbers, from 1, of the thresholds that its
+    /// health share was above before and is at or below now, in the order the skulls come (the highest threshold first).
+    /// A share of 0 or below, or one that went up, passes none; one that fell past several (a big hit) passes each.
+    /// </summary>
+    /// <param name="thresholds">The skulls as shares of the boss's health, as <c>SkullsOf</c> gives them</param>
+    /// <param name="before">The health share at the last frame, from 0 to 1</param>
+    /// <param name="now">The health share now</param>
+    public static System.Collections.Generic.List<int> Crossed(System.Collections.Generic.IReadOnlyList<float>? thresholds, float before, float now)
+    {
+        var passed = new System.Collections.Generic.List<int>();
+        if (thresholds == null || !(now < before)) return passed;
+        var ordered = thresholds.OrderByDescending(t => t).ToArray();
+        for (var i = 0; i < ordered.Length; i++)
+        {
+            if (before > ordered[i] && now <= ordered[i]) passed.Add(i + 1);
+        }
+
+        return passed;
     }
 
     /// <summary>A comma with a digit on both sides</summary>
@@ -122,4 +143,34 @@ public static class SkullMath
     /// </summary>
     public static string FormatPercent(float percent) =>
         Math.Round(percent * 100.0, 2).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}
+
+/// <summary>
+/// The skulls of a boss's tier that have been told to its mod (#478): <see cref="SkullMath.Crossed"/> compares two frames
+/// only, so a boss that heals back over a skull and is hit below it again passes it by the numbers a second time. A skull
+/// is told once for each tier; a new tier, or <see cref="Reset"/>, starts over.
+/// </summary>
+public sealed class SkullsTold
+{
+    private readonly System.Collections.Generic.HashSet<int> told = [];
+    private int tier = -1;
+
+    /// <summary>The skulls of <paramref name="crossed"/> that this tier has not told yet, now told</summary>
+    public System.Collections.Generic.List<int> Fresh(int forTier, System.Collections.Generic.IEnumerable<int> crossed)
+    {
+        if (forTier != tier)
+        {
+            tier = forTier;
+            told.Clear();
+        }
+
+        return crossed.Where(skull => told.Add(skull)).ToList();
+    }
+
+    /// <summary>Forgets what was told: a new match, or the boss left the map</summary>
+    public void Reset()
+    {
+        tier = -1;
+        told.Clear();
+    }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CustomBossChallenge.Api;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.Bloons;
 
@@ -32,15 +33,16 @@ public static class TierScaling
 
     /// <summary>
     /// Sets the speed and health of a tier from <paramref name="source"/>: the tier's values before scaling, or tier
-    /// 5's for the tiers above it. Health is held to what the game can take with <paramref name="bossHealth"/>.
+    /// 5's for the tiers above it, or the boss's own tables (<paramref name="ownHealth"/>: the health is the tier's own, without the
+    /// rule of 1.5 times for each tier). Health is held to what the game can take with <paramref name="bossHealth"/>.
     /// </summary>
-    public static void Scale(BloonModel model, Values source, BossOptions options, int tier, double bossHealth = 1)
+    public static void Scale(BloonModel model, Values source, BossOptions options, int tier, double bossHealth = 1, bool ownHealth = false)
     {
         var speed = (float) (TierMath.SpeedFactor(tier, options.SpeedPerTier) * options.TierSpeedFactor(tier));
         model.speed = source.Speed * speed;
         model.speedFrames = source.SpeedFrames * speed;
         model.maxHealth = TierMath.ScaleHealth(source.MaxHealth,
-            TierMath.ExtraTierFactor(tier) * TierMath.HealthFactor(tier, options.HealthPerTier) * options.TierHealthFactor(tier),
+            (ownHealth ? 1 : TierMath.ExtraTierFactor(tier)) * TierMath.HealthFactor(tier, options.HealthPerTier) * options.TierHealthFactor(tier),
             bossHealth);
     }
 
@@ -63,7 +65,8 @@ public static class TierScaling
             var sourceId = options.SourceId(tier);
             if (!match.DoesBloonExist(id) || !match.DoesBloonExist(sourceId)) continue;
 
-            Scale(match.GetBloon(id), Original(match, sourceId), options, tier, bossHealth);
+            var source = ExtraTierTables.Resolve(options, tier, Original(match, sourceId), out var ownHealth);
+            Scale(match.GetBloon(id), source, options, tier, bossHealth, ownHealth);
             scaled++;
         }
 

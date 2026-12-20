@@ -86,7 +86,7 @@ Share codes are also tested with random data, in F# with [FsCheck](https://fsche
 `PropertyTests/`. Thousands of random setups the Boss Creator can make, and broken codes, check that:
 
 - a code reads back as exactly the setup it was made from, and encoding that setup again gives the same code;
-- codes use the oldest version that holds the setup (`CBC1:` to `CBC7:`), and only characters chat apps leave
+- codes use the oldest version that holds the setup (`CBC1:` to `CBC8:`; `CBC8:` has a boss a mod adds, docs/boss-api.md), and only characters chat apps leave
   alone;
 - broken codes (cut short, changed, junk, too big once unpacked) are refused as `Invalid` or `TooNew` and never throw;
 - a hand made challenge only keeps the fields `CodeFormat.ChallengeFields` allows, with their types, and nothing the
@@ -299,10 +299,17 @@ run. A test is skipped when it passes without
 checking what it normally checks (`Skip`), e.g. tests left out by `CBC_SUITE=quick` or `CBC_TESTS`, or `WebDataTest`
 writing its files. `suite` says which kind of run it was: `full`, `quick` or `selected`; a release needs `full`.
 `ContinueAfterCrashTest` needs two starts of the game (`CBC_CRASH_PHASE`, `CBC_CRASH_FOLDER`), so a normal run lists it
-under `onRequest` instead: not passed, but not keeping the run from counting for a release.
+under `onRequest` instead: not passed, but not keeping the run from counting for a release. So are
+`FailedTestCleanupATest` and `FailedTestCleanupBTest`, as the first fails on purpose: with `CBC_FAILURE_CLEANUP=1` and
+`-Tests FailedTestCleanupATest,FailedTestCleanupBTest`, the first fails with a popup open, and the second passes only
+when the failed test's popup and temporary folder are gone (#421).
 
-Tests never touch the player's own files: `CustomBossTest` gives every test temporary stores for the unfinished
-game, the last setup and the saved setups, and puts the player's back afterwards.
+The test boss's mod (`TestBoss/`) has its own tests and its own receipt, `TestResults/ingame-testboss.json`, because Mod
+Helper runs one mod's tests per game start. `Run-InGameTests.ps1` starts the game for each (`-Mod` picks which), and
+`Check-Release.ps1` checks both receipts. How a boss mod tests itself is in `docs/boss-api.md` (#375).
+
+Tests never touch the player's own files: `CustomBossTest` (on `Api/Testing/BossModTest`) gives every test temporary stores for the unfinished
+game, the last setup and the saved setups, and puts the player's back afterwards, also when the test fails.
 
 Some failures can't be made to happen on purpose, so the mod has test hooks for them: `CustomBossChallenge.FailNextUpdate`
 (a frame update that throws) and `CustomBossRetries.FailNextSnapshot` (a round whose map save can't be written). They
@@ -312,7 +319,7 @@ A release needs this report (see **Release version** below), so before tagging:
 1. Bump `Version` (and `WorksOnVersion`) in `ModHelperData.cs`.
 2. Build Debug (`dotnet build -c Debug`) and run the full suite of in-game tests (without `CBC_SUITE` and
    `CBC_TESTS`).
-3. Commit `TestResults/ingame.json` with the version bump.
+3. Commit `TestResults/ingame.json` and `TestResults/ingame-testboss.json` with the version bump.
 4. Make the README's pictures again (below), look through the ones that changed, and commit them with
    `TestResults/screenshots.json`.
 5. Run `Check-Release.ps1` (below), then tag. It warns when the pictures weren't made for this version.
@@ -378,6 +385,17 @@ postfix still runs when one of them skips the method, so another mod can't switc
 value before or after us. Outside of tests, the mod logs a warning at startup when another mod patches one of the
 guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
 
+## The boss API branch
+
+While the API for boss mods is built (#363), the work goes into the long-lived branch `boss-api`, and not into `master`,
+until the whole epic is done.
+
+- Every API issue (#368-#375) is a pull request into `boss-api`.
+- Merge `master` into `boss-api` often, and at once after each release. Fixes for a new BTD6 version go to `master` first and
+  are merged in, so they are never only on the long branch. Merge, don't rebase: the branch is pushed.
+- `checks.yml` and `build.yml` run on `boss-api` and its pull requests. `codeql.yml` and `pages.yml` only run for `master`, so
+  run the website's tests by hand (`npx vitest run` in `web/`); the first scan and deploy come with the final merge (#376).
+
 ## Checks on GitHub
 
 `.github/workflows/checks.yml` runs on every push to a branch and every pull request, without the game:
@@ -434,6 +452,7 @@ Only a commit on the default branch can be released, and an existing tag must be
 a merged commit on `master`. The **build** job makes the DLL with a read-only token, on every push and pull request.
 Only the **release** job can write to the repository: it packs that DLL with `README.md`, `Icon.png`, `CHANGELOG.md`
 and `LICENSE` from the same tagged commit, and pushes the rotated `CHANGELOG.md` from a worktree of the default branch.
+The GitHub release also has `CustomBossChallenge.xml`, the API's documentation for the authors of boss mods.
 One release runs at a time. Without a `TCLI_AUTH_TOKEN` secret the package isn't published to Thunderstore; the run
 warns, and the package is in its artifacts to upload by hand.
 
@@ -517,7 +536,8 @@ The issue lists the steps below as tasks; the script reads them from this list, 
    `PatchCheck`: which patches are missing?
 2. If the Boss Creator button says a part is missing, find the renamed or moved method and fix the patch.
 3. Run the unit tests and the in-game tests (see [In-game tests](#in-game-tests)).
-4. Set `WorksOnVersion` in `ModHelperData.cs` to the new version (`VersionTest` checks that it matches the game).
+4. Set `WorksOnVersion` in `ModHelperData.cs` and `templates/MyBossMod/ModHelperData.cs` to the new version
+   (`VersionTest` checks that the mod's own matches the game).
 5. Write the website's game data again (see [Website](#website)), since `WebDataTest` fails on the old version and new
    towers or maps change the codes' data: run the in-game tests with `CBC_WEB_DATA` set to `web\src\data` (game in
    English), then `npm run sync-data` in `web/`, then the fixtures that follow from it:

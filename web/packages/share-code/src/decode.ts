@@ -15,7 +15,9 @@ export const VERSION4_PREFIX = "CBC4:";
 export const VERSION5_PREFIX = "CBC5:";
 export const VERSION6_PREFIX = "CBC6:";
 export const VERSION7_PREFIX = "CBC7:";
-const KNOWN_PREFIXES = [PREFIX, VERSION2_PREFIX, VERSION3_PREFIX, VERSION4_PREFIX, VERSION5_PREFIX, VERSION6_PREFIX, VERSION7_PREFIX];
+/** Codes that may hold a boss a mod adds (#363) */
+export const VERSION8_PREFIX = "CBC8:";
+const KNOWN_PREFIXES = [PREFIX, VERSION2_PREFIX, VERSION3_PREFIX, VERSION4_PREFIX, VERSION5_PREFIX, VERSION6_PREFIX, VERSION7_PREFIX, VERSION8_PREFIX];
 const PREFIX_LENGTH = 5;
 const ITEMS_KEY = "$items";
 
@@ -359,8 +361,8 @@ export async function decode(code: string | null | undefined): Promise<DecodeRes
 
     const optionsJsonValue = optionsJson(defaultOptions());
     if (isObject(payload.o)) apply(optionsJsonValue, typedOptions(payload.o));
-    // Only CBC7 holds which tiers were Random (#270); older readers dropped them (CodeFormat.HoldsRandomTiers)
-    const options = sanitize(readOptions(optionsJsonValue), trimmed.startsWith(VERSION7_PREFIX));
+    // Only CBC7 and newer hold which tiers were Random (#270); older readers dropped them (CodeFormat.HoldsRandomTiers)
+    const options = sanitize(readOptions(optionsJsonValue), [VERSION7_PREFIX, VERSION8_PREFIX].some((prefix) => trimmed.startsWith(prefix)));
 
     const challengeJson = clone(DATA.defaultChallenge);
     if (isObject(payload.c)) apply(challengeJson, filterChallenge(payload.c, DATA.defaultChallenge));
@@ -489,7 +491,7 @@ export function playProblem(challenge: Challenge, rounds: number[]): string | nu
   if (DATA.unsupportedModes.includes(challenge.mode)) {
     return `The ${DATA.modes[challenge.mode] ?? challenge.mode} game mode can't be used for boss games.`;
   }
-  if (challenge.round >= rounds[0]) {
+  if (challenge.round > rounds[0]) {
     return `The game starts on round ${challenge.round}, but the first boss tier comes on round ${rounds[0]} and would be skipped.`;
   }
   return null;

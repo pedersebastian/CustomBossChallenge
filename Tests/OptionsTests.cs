@@ -192,7 +192,8 @@ public class BossRandomizerTest : CustomBossTest
 
         Log($"default speed {defaultSpeed}, default health {defaultHealth}, elite {elite}, 5 tiers {defaultTiers}, " +
             $"paragon limit {limited} of {Runs}, tiers 1-10 {string.Join(", ", tierCounts.Skip(1))}");
-        AssertEquals(bosses.Count, System.Enum.GetValues<BossType>().Length, "Every boss can come up");
+        // The game's bosses, and the installed mods' (#363)
+        AssertEquals(bosses.Count, Config.BossList.Available.Count(), "Every boss can come up");
         // Deflation and Apopalypse can be played since #354; a mode Play would refuse still turns into Standard
         Assert(pickedModes.Contains("Deflation") && pickedModes.Contains(BossOptions.ApopalypseMode),
             $"Random keeps Deflation and Apopalypse: {string.Join(", ", pickedModes)}");

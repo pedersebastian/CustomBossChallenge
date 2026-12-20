@@ -86,19 +86,34 @@ public static class TierBossMath
     public const int ValueStep = 10;
 
     /// <summary>
-    /// The bosses in the order the Boss Creator shows them, which is the order of the game's BossType
+    /// The game's bosses in the order the Boss Creator shows them, which is the order of the game's BossType
     /// </summary>
-    public static readonly string[] Bosses =
+    public static readonly string[] VanillaBosses =
         ["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos", "Diamondback"];
 
     /// <summary>
-    /// What a tier can be stepped through: every boss, then Random
+    /// The bosses that can be picked now, in the order the Boss Creator shows them: the game's, then the mod bosses that
+    /// are on (#363)
     /// </summary>
-    public static readonly string[] Choices = [..Bosses, Random];
+    public static string[] Bosses => BossList.Available.Select(BossList.Name).ToArray();
+
+    /// <summary>The names Random draws from: <see cref="Bosses"/>, each as often as its weight (more than once only for a mod boss)</summary>
+    public static string[] RandomBosses => BossList.RandomPool.Select(BossList.Name).ToArray();
 
     /// <summary>
-    /// The tiers' bosses in <paramref name="list"/>, at most <see cref="TierMath.MaxTiers"/>. Unknown tokens follow
-    /// the setup's boss. Case doesn't matter.
+    /// What a tier can be stepped through: every boss that can be picked, then Random
+    /// </summary>
+    public static string[] Choices => [..Bosses, Random];
+
+    /// <summary>
+    /// Every name a tier's token can have, the mod bosses included even when they are off, so a setup with one keeps it
+    /// </summary>
+    private static string[] KnownChoices => [..BossList.AllNames, Random];
+
+    /// <summary>
+    /// The tiers' bosses in <paramref name="list"/>, at most <see cref="TierMath.MaxTiers"/>. A token that isn't a name
+    /// follows the setup's boss; a name nobody has registered is kept, as a boss whose mod isn't installed (#373). Case
+    /// doesn't matter.
     /// </summary>
     public static TierBoss[] Parse(string? list)
     {
@@ -129,7 +144,9 @@ public static class TierBossMath
 
         var elite = token.EndsWith(EliteSuffix, StringComparison.OrdinalIgnoreCase);
         var name = elite ? token[..^EliteSuffix.Length] : token;
-        var known = Choices.FirstOrDefault(choice => string.Equals(choice, name, StringComparison.OrdinalIgnoreCase));
+        var known = KnownChoices.FirstOrDefault(choice => string.Equals(choice, name, StringComparison.OrdinalIgnoreCase));
+        // A name nobody has registered is a boss whose mod isn't installed: it keeps its name (#373)
+        if (known == null && !string.IsNullOrEmpty(name) && BossList.Resolve(name, out var missing)) known = BossList.Name(missing);
         return skulls with {Boss = known, Elite = known != null && elite, Speed = speed, Health = health};
     }
 
@@ -147,8 +164,7 @@ public static class TierBossMath
                 : TierBoss.Follows;
         }
 
-        return int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture,
-            out var count)
+        return StrictNumber.TryInt(text, out var count)
             ? TierBoss.Follows with {Skulls = SkullMode.EvenlySpaced, SkullCount = Math.Clamp(count, 0, SkullMath.MaxSkulls)}
             : TierBoss.Follows;
     }
@@ -167,8 +183,7 @@ public static class TierBossMath
     /// A speed or health in percent, held to its range and step; junk is the normal 100
     /// </summary>
     private static int ParseValue(string text, int min, int max) =>
-        int.TryParse(text.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture,
-            out var value)
+        StrictNumber.TryInt(text.Trim(), out var value)
             ? ClampValue(value, min, max)
             : Normal;
 
@@ -176,8 +191,7 @@ public static class TierBossMath
     /// A health in percent on one of the Boss Health slider's steps (<see cref="HealthSteps"/>); junk is the normal 100
     /// </summary>
     private static int ParseHealth(string text) =>
-        int.TryParse(text.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture,
-            out var value)
+        StrictNumber.TryInt(text.Trim(), out var value)
             ? HealthSteps.Snap(value)
             : Normal;
 
@@ -231,10 +245,11 @@ public static class TierBossMath
     public static TierBoss Step(TierBoss current, string setupBoss, bool setupElite, int direction)
     {
         var from = current.Boss ?? setupBoss;
-        var index = Array.IndexOf(Choices, from);
+        var choices = Choices;
+        var index = Array.IndexOf(choices, from);
         if (index < 0) index = 0;
-        var next = ((index + Math.Sign(direction)) % Choices.Length + Choices.Length) % Choices.Length;
-        return current with {Boss = Choices[next], Elite = current.FollowsSetup ? setupElite : current.Elite};
+        var next = ((index + Math.Sign(direction)) % choices.Length + choices.Length) % choices.Length;
+        return current with {Boss = choices[next], Elite = current.FollowsSetup ? setupElite : current.Elite};
     }
 
     /// <summary>
@@ -243,19 +258,51 @@ public static class TierBossMath
     /// an index), keeping their own Elite. Every tier keeps its speed, health and skulls; tiers without an entry get
     /// those of <paramref name="standard"/>.
     /// </summary>
+    /// <param name="accepts">
+    /// Whether the tiers can be played as the list given has them, asked about each boss a Random tier could get, with the
+    /// tiers before it already picked (#405). One it turns down is left out of that tier's draw. Null accepts all.
+    /// </param>
     public static string Resolve(string? list, string setupBoss, bool setupElite, int tiers, Func<int, int> pick,
-        TierBoss? standard = null)
+        TierBoss? standard = null, Func<string, bool>? accepts = null)
     {
         var parsed = Parse(list);
         var missing = (standard ?? TierBoss.Follows) with {Boss = null, Elite = false};
-        var resolved = Enumerable.Range(1, TierMath.ClampTiers(tiers)).Select(tier =>
+        var resolved = Enumerable.Range(1, TierMath.ClampTiers(tiers))
+            .Select(tier => tier <= parsed.Length ? parsed[tier - 1] : missing)
+            .Select(entry => entry.FollowsSetup ? entry with {Boss = setupBoss, Elite = setupElite} : entry)
+            .ToArray();
+
+        for (var i = 0; i < resolved.Length; i++)
         {
-            var entry = tier <= parsed.Length ? parsed[tier - 1] : missing;
-            if (entry.FollowsSetup) return entry with {Boss = setupBoss, Elite = setupElite};
-            if (!entry.IsRandom) return entry;
-            return entry with {Boss = Bosses[Math.Clamp(pick(Bosses.Length), 0, Bosses.Length - 1)]};
-        });
-        return string.Join(",", resolved.Select(tier => tier.ToString()));
+            if (!resolved[i].IsRandom) continue;
+
+            var bosses = RandomBosses;
+            if (accepts != null)
+            {
+                bosses = Accepted(bosses, boss =>
+                {
+                    var candidate = (TierBoss[]) resolved.Clone();
+                    candidate[i] = candidate[i] with {Boss = boss};
+                    return accepts(Join(candidate));
+                });
+            }
+
+            resolved[i] = resolved[i] with {Boss = bosses[Math.Clamp(pick(bosses.Length), 0, bosses.Length - 1)]};
+        }
+
+        return Join(resolved);
+
+        static string Join(TierBoss[] entries) => string.Join(",", entries.Select(entry => entry.ToString()));
+    }
+
+    /// <summary>
+    /// The names in <paramref name="pool"/> that are accepted, as often as the pool has them, each asked about once. The
+    /// whole pool when none is, so there is always a boss to draw: the game's bosses have no check of their own.
+    /// </summary>
+    public static string[] Accepted(string[] pool, Func<string, bool> accepts)
+    {
+        var accepted = pool.Distinct().Where(accepts).ToHashSet();
+        return accepted.Count == 0 ? pool : pool.Where(accepted.Contains).ToArray();
     }
 
     /// <summary>
@@ -292,6 +339,6 @@ public static class TierBossMath
     /// <summary>The tier numbers in a list like "2,5"; anything else is left out</summary>
     public static int[] ParseTierList(string? list) => string.IsNullOrWhiteSpace(list)
         ? []
-        : list.Split(',').Select(token => int.TryParse(token.Trim(), out var tier) ? tier : 0)
+        : list.Split(',').Select(token => StrictNumber.TryInt(token.Trim(), out var tier) ? tier : 0)
             .Where(tier => tier is >= 1 and <= TierMath.MaxTiers).ToArray();
 }

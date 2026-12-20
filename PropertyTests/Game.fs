@@ -21,6 +21,7 @@ let private keys (name: string) = (game[name] :?> JObject).Properties() |> Seq.m
 let defaultOptions () = game["defaultOptions"].DeepClone() :?> JObject
 let defaultChallenge () = game["defaultChallenge"].DeepClone() :?> JObject
 
+/// The game's bosses
 let bosses = keys "bosses"
 let maps = keys "maps"
 let modes = keys "modes"

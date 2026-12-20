@@ -133,6 +133,8 @@ public class OtherModChallengeTest : CustomBossTest
                 AssertEquals(played.startRules.cash, expected.startRules.cash, $"Priority {priority}: cash");
                 AssertEquals(played.startRules.endRound, expected.startRules.endRound, $"Priority {priority}: end round");
                 AssertEquals(played.maxTowers, expected.maxTowers, $"Priority {priority}: max towers");
+                AssertEquals(data.bossData.bossBloon, BossType.Vortex, $"Priority {priority}: the boss");
+                AssertEquals(data.bossData.bossEliteMode, true, $"Priority {priority}: Elite");
                 Assert(ConfigApplier.IsMarked(played), "The custom game must stay marked");
                 AssertEquals(CustomBossState.ActiveOptions, options, "The custom game must be active");
 
@@ -153,8 +155,11 @@ public class OtherModChallengeTest : CustomBossTest
 
     private const int OtherCash = 12345;
 
-    private static void Overwrite(ref DailyChallengeModel dcm)
+    private static void Overwrite(ref DailyChallengeModel dcm, ref BossType bossType, ref bool isElite)
     {
+        // Elite flipped and another boss: a plain setup would ask for ids this mod never built (#479)
+        bossType = BossType.Lych;
+        isElite = !isElite;
         dcm.bloonModifiers.bossSpeedMultiplier = 0.25f;
         dcm.bloonModifiers.healthMultipliers.boss = 9;
         dcm.startRules.cash = OtherCash;

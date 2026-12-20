@@ -49,7 +49,9 @@ public class MysteryMapFxTest : CustomBossTest
                 // The boss arrives: its own effects come back, ours go
                 InGame.instance.bridge.Simulation.map.spawner.bossBloonManager.SpawnBoss(1, false);
                 yield return WaitFor(() => MysteryMapFx.Track == null && MysteryMapFx.Ambient == null, "The mystery effects going when tier 1 arrives", 5);
-                Assert(!Patches.MixedBosses.PresentedHidden && BossPresentation.MapEffects.Length > 0,
+                // Random may pick a mod's boss, which can show its own look in place of the game's effects (#372)
+                Assert(!Patches.MixedBosses.PresentedHidden &&
+                       BossPresentation.MapEffects.Length > 0,
                     $"The game's effects are back once tier 1 arrives: {BossPresentationTest.Names()}");
             }
 

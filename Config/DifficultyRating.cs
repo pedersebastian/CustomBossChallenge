@@ -40,7 +40,8 @@ public static class DifficultyRating
         BossType.Diamondback => 0.5,
         BossType.Lych => 0.75,
         BossType.Phayze => 1,
-        _ => RandomBossWeight
+        // A boss a mod added says how hard it is (#363); one that says nothing counts as an average boss
+        _ => (BossRegistry.Default.Info(boss)?.Rating ?? BossRating.Average).Weight
     };
 
     /// <summary>A Random tier's boss isn't known before the game, so it counts as an average boss</summary>
@@ -74,7 +75,7 @@ public static class DifficultyRating
         BossType.Dreadbloon => 0.2,
         BossType.Lych => 0.2,
         BossType.Phayze => 0.3,
-        _ => RandomSkullWeight
+        _ => (BossRegistry.Default.Info(boss)?.Rating ?? BossRating.Average).SkullWeight
     };
 
     /// <summary>A Random tier's boss isn't known before the game, so its skulls count as an average boss's</summary>
@@ -94,7 +95,7 @@ public static class DifficultyRating
         BossType.Blastapopoulos => elite ? 7 : 4,
         BossType.Diamondback => elite ? 7 : 5,
         BossType.Bloonarius or BossType.Vortex or BossType.Dreadbloon => elite ? 7 : 3,
-        _ => RandomOwnSkulls(elite)
+        _ => BossRegistry.Default.Info(boss)?.Rating is { } rating ? (elite ? rating.EliteSkulls : rating.Skulls) : RandomOwnSkulls(elite)
     };
 
     /// <summary>The skulls a Random tier counts as having, about the bosses' average</summary>

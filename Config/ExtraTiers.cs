@@ -1,4 +1,5 @@
 using System.Linq;
+using CustomBossChallenge.Api;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.Bloons;
 
@@ -23,8 +24,11 @@ public static class ExtraTiers
         model.id = id;
         model.name = id;
         model._name = id;
-        TierScaling.Scale(model, TierScaling.Values.Of(tier5), options, tier);
-        TierAbilities.Amplify(model, tier);
+        var source = ExtraTierTables.Resolve(options, tier, TierScaling.Values.Of(tier5), out var ownHealth);
+        TierScaling.Scale(model, source, options, tier, ownHealth: ownHealth);
+        var boss = ExtraTierTables.DefinitionOf(options, tier);
+        if (boss?.AmplifiesExtraTiers ?? true) TierAbilities.Amplify(model, tier);
+        if (boss != null) BossHooks.ChangeExtraTier(options.BossOf(tier).Boss, options.BossOf(tier).Elite, tier, model, tier5);
         return model;
     }
 

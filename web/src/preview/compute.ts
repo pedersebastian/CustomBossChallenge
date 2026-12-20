@@ -2,7 +2,7 @@
 
 import { GAME } from "../data/types";
 import type { Challenge } from "@cbc/share-code";
-import { bossOf, effectiveSpawnRounds, entryOf, isMixed, skullPercents, tierSkullPercents, type BossOptions } from "@cbc/share-code";
+import { bossOf, byBossName, effectiveSpawnRounds, entryOf, isMixed, skullPercents, tierSkullPercents, type BossOptions } from "@cbc/share-code";
 import { float } from "@cbc/share-code/dotnet";
 import { clampTiers, extraTierFactor, formatHealth, healthFactor, maxModelHealth, speedFactor, VANILLA_TIERS } from "@cbc/share-code/tiers";
 import { NORMAL, formatTierBosses, parseTierBosses } from "@cbc/share-code/tier-bosses";
@@ -38,13 +38,16 @@ export function tierCards(options: BossOptions, challenge: Challenge): TierCard[
     // Each tier is made from its own boss; a Random tier's boss isn't known until the game starts
     const entry = entryOf(options, tier);
     const source = entry.boss === "Random" ? undefined : modelOf(options, Math.min(tier, VANILLA_TIERS), tier);
+    // A mod boss that gives its own health and speed for tiers 6-10 has them as entries 6-10 (#467): its health is the
+    // tier's own, without the 1.5 times for each tier
+    const own = source && tier > VANILLA_TIERS ? modelOf(options, tier, tier) : undefined;
     // In Advanced Mode each tier has its own speed and health on top (BossOptions.TierSpeedFactor)
     const tierSpeed = entry.speed / 100;
     const tierHealth = entry.health / 100;
     let healthValue: number | null = null;
     let capped = false;
     if (source) {
-      const model = source.health * extraTierFactor(tier) * healthFactor(tier, options.HealthPerTier) * tierHealth;
+      const model = (own ? own.health : source.health * extraTierFactor(tier)) * healthFactor(tier, options.HealthPerTier) * tierHealth;
       capped = model > cap;
       healthValue = Math.min(model, cap) * bossHealth;
     }
@@ -53,7 +56,7 @@ export function tierCards(options: BossOptions, challenge: Challenge): TierCard[
       tier,
       round: rounds[i],
       speed,
-      speedValue: source ? source.speed * speed : null,
+      speedValue: source ? (own ?? source).speed * speed : null,
       healthFactor: healthFactor(tier, options.HealthPerTier) * tierHealth * bossHealth,
       health: healthValue === null ? "?" : formatHealth(healthValue),
       healthValue,
@@ -103,7 +106,7 @@ export function tierSkulls(options: BossOptions, tier: number): number[] | null 
 /** The game's model of tier `modelTier` (1-5) of the boss `tier` has, like BossOptions.SourceId */
 export function modelOf(options: BossOptions, modelTier: number, tier: number) {
   const { boss, elite } = bossOf(options, tier);
-  return GAME.bosses[boss]?.[elite ? "elite" : "normal"]?.[modelTier - 1];
+  return byBossName(GAME.bosses, boss)?.[elite ? "elite" : "normal"]?.[modelTier - 1];
 }
 
 /**

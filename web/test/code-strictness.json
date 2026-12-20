@@ -40,6 +40,8 @@
     {"name": "U+0085 after CustomSkulls", "json": "{\"o\":{\"SkullMode\":\"Custom\",\"CustomSkulls\":\"50, 25\\u0085\"},\"c\":{}}", "ok": true, "customSkulls": [0.5, 0.25]},
     {"name": "byte order mark in CustomSkulls", "json": "{\"o\":{\"SkullMode\":\"Custom\",\"CustomSkulls\":\"\\ufeff50\"},\"c\":{}}", "ok": true, "customSkulls": [0.75, 0.5, 0.25]},
     {"name": "tab before % in CustomSkulls", "json": "{\"o\":{\"SkullMode\":\"Custom\",\"CustomSkulls\":\"50\\t%\"},\"c\":{}}", "ok": true, "customSkulls": [0.5]},
+    {"name": "NUL after a round in SpawnRounds (#480)", "json": "{\"o\":{\"Tiers\":2,\"SpawnRounds\":\"40\\u0000, 45\"},\"c\":{}}", "ok": true, "spawnRounds": [45, 65]},
+    {"name": "NUL after a value in CustomSkulls (#480)", "json": "{\"o\":{\"SkullMode\":\"Custom\",\"CustomSkulls\":\"3\\u0000\"},\"c\":{}}", "ok": true, "customSkulls": [0.75, 0.5, 0.25]},
     {"name": "Kelvin sign in a tier boss", "json": "{\"o\":{\"Tiers\":2,\"TierBosses\":\"Diamondbac\\u212a,lych\"},\"c\":{}}", "ok": true, "tierBosses": [[null, false], ["Lych", false]]},
     {"name": "dotless i in a tier boss", "json": "{\"o\":{\"Tiers\":2,\"TierBosses\":\"Bloonar\\u0131us,Lych\"},\"c\":{}}", "ok": true, "tierBosses": [[null, false], ["Lych", false]]},
     {"name": "dotless i in Elite", "json": "{\"o\":{\"Tiers\":2,\"TierBosses\":\"LychEl\\u0131te,Lych\"},\"c\":{}}", "ok": true, "tierBosses": [[null, false], ["Lych", false]]},

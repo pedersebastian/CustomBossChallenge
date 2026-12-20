@@ -68,6 +68,10 @@ public sealed class ContinueStore
     /// <inheritdoc cref="ContinueFormat.Version"/>
     public const int Version = ContinueFormat.Version;
 
+    public const int ModBossVersion = ContinueFormat.ModBossVersion;
+
+    public const int BossEventRoundsVersion = ContinueFormat.BossEventRoundsVersion;
+
     public const int MixedVersion = ContinueFormat.MixedVersion;
 
     public const int SingleBossVersion = ContinueFormat.SingleBossVersion;
@@ -91,6 +95,19 @@ public sealed class ContinueStore
     public string NewerPath => Path.ChangeExtension(FilePath, ".newer.json");
 
     /// <summary>
+    /// A name for another game from a newer version that is kept next to <see cref="NewerPath"/>: Continue.newer.2.json,
+    /// then 3 and so on. They are only kept; <see cref="Load"/> takes back just <see cref="NewerPath"/>.
+    /// </summary>
+    private string FreeNewerPath()
+    {
+        for (var n = 2;; n++)
+        {
+            var path = Path.ChangeExtension(FilePath, $".newer.{n}.json");
+            if (!File.Exists(path)) return path;
+        }
+    }
+
+    /// <summary>
     /// A file from a newer version stays in place; say so in the log only once
     /// </summary>
     private bool toldTooNew;
@@ -112,6 +129,9 @@ public sealed class ContinueStore
     {
         if (!ownFile && IsTooNewOnDisk())
         {
+            // An older game kept aside earlier is not written over: after two version switches with unfinished games both
+            // would be from a newer version, and one of them would be gone (#479)
+            if (File.Exists(NewerPath)) File.Move(NewerPath, FreeNewerPath());
             File.Move(FilePath, NewerPath, true);
             ModHelper.Warning<CustomBossChallenge>($"Keeping {FilePath} from a newer version of the mod as {NewerPath}");
         }

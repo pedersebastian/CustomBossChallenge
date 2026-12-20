@@ -25,6 +25,12 @@ public static class ScreenText
     /// </summary>
     public static string Plain(string? text) => RichText.Strip(text);
 
+    /// <summary>
+    /// <paramref name="text"/> without spaces and line breaks, for a comparison where the game adds or breaks them by itself
+    /// (a space between Japanese and a Latin word, a line broken after a colon)
+    /// </summary>
+    public static string WithoutSpaces(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s", "");
+
     /// <summary>Whether <paramref name="text"/> shows <paramref name="part"/></summary>
     public static bool Shows(this TMP_Text text, string part) =>
         text.Shown().Contains(Plain(part), StringComparison.Ordinal);

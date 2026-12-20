@@ -37,6 +37,11 @@ describe("the Boss Creator's warnings", () => {
       MOD_TEXTS.StartRoundClose.replace("{0}", "36").replace("{1}", "4").replace("{2}", "40"),
     );
     expect(warningText({ kind: "StartRoundClose", args: [36] })).toBe(MOD_TEXTS.StartRoundClose.replace("{0}", "36"));
+    // Apopalypse adds that the match can end on its own (#481)
+    expect(warningText({ kind: "TiersClose", args: ["40-41", true] })).toBe(
+      `${MOD_TEXTS.TiersClose.replace("{0}", "40-41")} ${MOD_TEXTS.TiersCloseApopalypse}`,
+    );
+    expect(warningText({ kind: "TiersClose", args: ["40-41", false] })).toBe(MOD_TEXTS.TiersClose.replace("{0}", "40-41"));
     expect(warningText({ kind: "SameTiers", args: ["6-10"] })).toBe(MOD_TEXTS.SameTiers.replace("{0}", "6-10"));
     expect(warningText({ kind: "HardSetup", args: [] })).toBe(MOD_TEXTS.HardSetup);
     expect(warningText({ kind: "ChimpsEventRounds", args: ["Earlier"] })).toBe(MOD_TEXTS.ChimpsEventRoundsEarlier);

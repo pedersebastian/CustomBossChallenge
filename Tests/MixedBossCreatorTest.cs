@@ -92,7 +92,7 @@ public class MixedBossCreatorTest : CustomBossTest
             "The tier's boss is ticked");
 
         // Every boss has an i that tells what it does without picking it; Random has none (#305)
-        AssertEquals(picker.InfoButtons.Count, Enum.GetValues<BossType>().Length, "An i on every boss in the picker");
+        AssertEquals(picker.InfoButtons.Count, Config.BossList.Available.Count(boss => Texts.BossTip(boss) != null), "An i on every game boss in the picker");
         Assert(!picker.InfoButtons.ContainsKey(TierBossMath.Random), "Random has no i, so a secret boss is never given away");
         Assert(picker.Choices.Values.All(choice => choice.GetComponentsInChildren<UnityEngine.UI.Button>(true)
             .Count(b => b.name.StartsWith(EditorRows.BossInfoName, StringComparison.Ordinal)) == (choice == picker.Choices[TierBossMath.Random] ? 0 : 1)),
@@ -364,7 +364,7 @@ public class MixedBossCreatorTest : CustomBossTest
     {
         var editor = section.Editor;
         float Speed() => editor.dcm.bloonModifiers.bossSpeedMultiplier;
-        bool AllTiers(BossType boss) => TierBossMath.Parse(BossMode.Options.TierBosses).All(t => t.Boss == boss.ToString());
+        bool AllTiers(BossType boss) => TierBossMath.Parse(BossMode.Options.TierBosses).All(t => t.Boss == BossList.Name(boss));
         var lych = new BossOptions {Boss = BossType.Lych};
 
         // A: an edited lineup, Standard, another setup loaded, Advanced: the tiers are the loaded setup's
@@ -543,7 +543,8 @@ public class LastGameBossesCreatorTest : CustomBossTest
         Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup? popup = null;
         yield return WaitForPopup(found => popup = found);
         var code = clipboard;
-        Assert(code.StartsWith(SetupCode.Version7Prefix), $"A version 7 code was copied: {code}");
+        // Version 8 when Random picked a boss a mod adds (#363)
+        Assert(code.StartsWith(SetupCode.PrefixFor(played!)) && CodeFormat.HoldsRandomTiers(code), $"A version 7 code was copied: {code}");
         Assert(SetupCode.TryDecode(code, out var fromCode, out _, out _), "The copied code loads");
         AssertEquals(fromCode, played, "The copied code has the bosses the game picked");
         yield return ClosePopup(popup!, true);

@@ -56,7 +56,8 @@ public static class CustomBossRetries
     private static void Snapshot(InGame game, int highestCompletedRound)
     {
         var options = CustomBossState.ActiveOptions;
-        var save = game.CreateCurrentMapSave(highestCompletedRound, SaveId);
+        // Without what a boss froze and locked: the saved round has no table of those to put them back with (#477)
+        var save = Api.BossTowerEffects.WithoutEffects(() => game.CreateCurrentMapSave(highestCompletedRound, SaveId));
         if (options == null || save == null) return;
 
         string json;
@@ -74,7 +75,8 @@ public static class CustomBossRetries
             ModHelper.Warning<CustomBossChallenge>($"Could not save round {save.round} of the custom game: {e.Message}");
             json = "";
         }
-        Saves[save.round] = (save, new RoundSnapshot(save.round, CustomBossState.HighestDefeatedTier, json));
+        Saves[save.round] = (save, new RoundSnapshot(save.round, CustomBossState.HighestDefeatedTier, json,
+            Api.BossHooks.SnapshotStates()));
 
         var spawnRounds = options.EffectiveSpawnRounds;
         foreach (var round in Saves.Keys.Where(r => !TierMath.KeepSnapshot(spawnRounds, save.round, r)).ToList())
@@ -145,7 +147,7 @@ public static class CustomBossRetries
         if (!Saves.TryGetValue(round, out var entry) || InGame.instance?.bridge == null) return;
 
         ModHelper.Msg<CustomBossChallenge>($"Retrying from round {round} for free");
-        CustomBossState.ResumeWith(entry.Snapshot.DefeatedTiers);
+        CustomBossState.ResumeWith(entry.Snapshot.DefeatedTiers, entry.Snapshot.BossStates);
         InGame.instance.bridge.ContinueFromCheckpoint(entry.Save, new KonFuze(0), isRetryLastRound, false);
     }
 

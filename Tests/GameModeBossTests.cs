@@ -167,12 +167,27 @@ public class MissedTierTest : GameModeBossTest
 
     protected override IEnumerator Run()
     {
-        yield return BeatenAfterItsRound();
+        // Apopalypse's next round can start while tier 1 lies dying, and the game ends the match then although a player
+        // could not be there (the match would have ended at tier 2's own round). That is 1 game in 40, so such a game is
+        // played again, up to three times, and said so in the log (#482)
+        for (var attempt = 1; ; attempt++)
+        {
+            lostWhileDying = false;
+            yield return BeatenAfterItsRound();
+            if (!lostWhileDying) break;
+            if (attempt == 3) Fail("The round was lost three times to one that started while tier 1 lay dying");
+            Log($"attempt {attempt}: the round was lost to one that started while tier 1 lay dying, played again");
+            yield return ToMainMenu();
+            CustomBossState.Clear();
+        }
+
         yield return ToMainMenu();
         CustomBossState.Clear();
         yield return BeatenBeforeItsRound();
         yield return ToMainMenu();
     }
+
+    private bool lostWhileDying;
 
     /// <summary>Tier 1 still lives as round 42 starts and is beaten in it: tier 2 comes at once, on round 42</summary>
     private IEnumerator BeatenAfterItsRound()
@@ -190,11 +205,50 @@ public class MissedTierTest : GameModeBossTest
             "Tier 1 is alive as round 42 starts");
         var round = spawner.spawnedRound;
 
-        // Its round back, then tier 1 beaten
-        manager.spawnRounds[1] = tier2;
-        Hit(manager.CurrentBoss!);
-        yield return WaitUntil(() => manager.CurrentBoss is { } boss && TierMath.TierOf(boss.bloonModel.id) == 2, "Tier 2 never came");
-        AssertEquals(spawner.spawnedRound, round, "Round being sent when tier 2 came: still its own");
+        // Hit until it is beaten. Its round is back for the hit that does it only: with the round back and tier 1 still
+        // alive, as after a hit that didn't land, the game ends the match.
+        // At the tests' fast forward a frame of the test is 60 of the game's: Apopalypse's next round, short as a random
+        // round can be, sent its bloons and cost all 5000 lives between two looks while tier 1 lay dying (#482)
+        bridge.SetFastForward(false);
+        var misses = 0;
+        yield return WaitUntil(() =>
+        {
+            if (manager.CurrentBoss is not { } boss || boss.health <= 0) return true;
+            manager.spawnRounds[1] = tier2;
+            round = spawner.spawnedRound;
+            Hit(boss);
+            if (boss.health <= 0) return true;
+            manager.spawnRounds[1] = HiddenRound;
+            misses++;
+            return false;
+        }, "Tier 1 was not beaten", watch: true);
+        Log($"tier 1 beaten on round {round + 1}, after {misses} hits that didn't");
+        // Tier 2 comes once tier 1 has left the map, on the round being sent then: the one it was beaten in, or a later one
+        // when a short round of Apopalypse's ended and the next began while tier 1 still lay dying (#482)
+        var lastWithTier1 = round;
+        var lastState = "";
+        yield return WaitUntil(() =>
+        {
+            var state = $"round sent {spawner.spawnedRound + 1}, boss {(manager.CurrentBoss is { } b ? $"{b.bloonModel.id} health {b.health} destroyed {b.IsDestroyed}" : "none")}, tiers beaten {CustomBossState.HighestDefeatedTier}, current tier {manager.currentBossTier}, tier 2 round {manager.spawnRounds[1] + 1}, lives {bridge.GetHealth()}, game over {bridge.Simulation.GameOver}";
+            if (state != lastState) Log("after the hit: " + (lastState = state));
+            if (manager.CurrentBoss is not { } boss) return false;
+            if (TierMath.TierOf(boss.bloonModel.id) != 2)
+            {
+                lastWithTier1 = spawner.spawnedRound;
+                return false;
+            }
+            return true;
+        }, "Tier 2 never came", watch: true, lostIsFine: () => manager.CurrentBoss is { } dying && dying.health <= 0 && TierMath.TierOf(dying.bloonModel.id) == 1);
+        if (lostWhileDying) yield break;
+        // Tier 1 left the map and the next round began between two looks: tier 2 then rightly came on that round, as when its
+        // own is missed, but the round this test is about was not played. It is played again, as when lost (#482)
+        if (spawner.spawnedRound != lastWithTier1 && lastWithTier1 == round)
+        {
+            lostWhileDying = true;
+            yield break;
+        }
+        if (lastWithTier1 != round) Log($"tier 1 was still on the map as round {lastWithTier1 + 1} began");
+        AssertEquals(spawner.spawnedRound, lastWithTier1, "Round being sent when tier 2 came: the last one tier 1 was on the map in");
         yield return OneBoss();
     }
 
@@ -225,11 +279,14 @@ public class MissedTierTest : GameModeBossTest
         yield return OneBoss();
     }
 
+    /// <summary>A round the match doesn't get to</summary>
+    private const int HiddenRound = 98;
+
     /// <summary>Hides tier 2's round from the game; returns it, as the game counts rounds</summary>
     private static int HideRound(Il2CppAssets.Scripts.Simulation.Track.BossBloonManager manager)
     {
         var round = manager.spawnRounds[1];
-        manager.spawnRounds[1] = 98;
+        manager.spawnRounds[1] = HiddenRound;
         return round;
     }
 
@@ -239,24 +296,54 @@ public class MissedTierTest : GameModeBossTest
         AssertEquals(InGame.instance.GetBloons().Count(b => b.bloonModel.isBoss), 1, "Bosses on the map");
     }
 
-    /// <summary>Plays on, with rounds started and other bloons cleared, until <paramref name="done"/></summary>
-    private IEnumerator WaitUntil(Func<bool> done, string failure)
+    /// <summary>
+    /// Plays on, with rounds started and other bloons cleared, until <paramref name="done"/>. <paramref name="watch"/>
+    /// looks every frame and starts no round: in the tests' fast forward a tenth of a second is 60 simulation frames, in
+    /// which a round could start and be taken for the one the boss came on
+    /// </summary>
+    private IEnumerator WaitUntil(Func<bool> done, string failure, bool watch = false, Func<bool>? lostIsFine = null)
     {
         var bridge = InGame.instance.bridge;
         var start = Time.realtimeSinceStartup;
+        // The match as of the look before, which still has what it was lost to
+        var before = "nothing yet";
         while (!done())
         {
-            if (bridge.Simulation.GameOver) Fail($"{failure}: lost on round {bridge.GetCurrentRound() + 1}");
+            if (bridge.Simulation.GameOver)
+            {
+                if (lostIsFine?.Invoke() == true)
+                {
+                    lostWhileDying = true;
+                    yield break;
+                }
+
+                Fail($"{failure}: lost with round {bridge.Simulation.map.spawner.spawnedRound + 1} sent. Before: {before}. After: {State()}");
+            }
+
             if (Time.realtimeSinceStartup - start > TimeoutSeconds)
                 Fail($"{failure}: round {bridge.Simulation.map.spawner.spawnedRound + 1}, tiers {CustomBossState.HighestDefeatedTier}");
-            if (!bridge.AreRoundsActive()) bridge.StartRound();
+            if (!watch && !bridge.AreRoundsActive()) bridge.StartRound();
             NoAutoPlay();
+            before = State();
             foreach (var bloon in InGame.instance.GetBloons().ToArray())
             {
                 if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
             }
-            yield return new WaitForSecondsRealtime(0.1f);
+            yield return watch ? null : new WaitForSecondsRealtime(0.1f);
         }
+    }
+
+    /// <summary>What a lost match is explained with: lives, rounds, tiers and the bloons on the map</summary>
+    private static string State()
+    {
+        var spawner = InGame.instance.bridge.Simulation.map.spawner;
+        var bloons = InGame.instance.GetBloons().ToArray()
+            .GroupBy(bloon => bloon.bloonModel.isBoss
+                ? $"{bloon.bloonModel.id} with {bloon.health} health at {bloon.distanceTraveled:0}"
+                : bloon.bloonModel.id)
+            .Select(group => $"{group.Count()} {group.Key}");
+        return $"{InGame.instance.GetHealth()} lives, round {spawner.spawnedRound + 1} sent, " +
+               $"{CustomBossState.HighestDefeatedTier} tiers beaten, on the map: {string.Join(", ", bloons)}";
     }
 
     private static void Hit(Il2CppAssets.Scripts.Simulation.Bloons.Bloon boss)

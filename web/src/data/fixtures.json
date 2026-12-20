@@ -1658,13 +1658,14 @@
         {
           "kind": "TiersClose",
           "args": [
-            "995-996, 996-997, 997-998, 998-999, 999-1000"
+            "995-996, 996-997, 997-998, 998-999, 999-1000",
+            false
           ]
         }
       ]
     },
     {
-      "code": "CBC3:q1bKV7KqVnLKLy5WslIKyy8qSa1Q0lEKyUwtAgpYQFgg2VSQvEJOZXKGjk5QYl5Kfq5rTmZJqk5efl5xKhDpBHg4Rka5poIFdVwyE3Pz81KSEpOzwcqUanWUkoEW1dYCAA",
+      "code": "CBC3:q1bKV7KqVnLKLy5WslIKyy8qSa1Q0lEKyUwtAgpYQFgg2VSQvEJOZXKGjk5QYl5Kfq5rTmZJqo6hUV5-XnEqEOkEeDhGRrmmgoV1XDITc_PzUpISk7PBCpVqdZSSgVbV1gIA",
       "options": {
         "Boss": "Vortex",
         "Elite": false,
@@ -2730,7 +2731,462 @@
         {
           "kind": "TiersClose",
           "args": [
-            "80-81"
+            "80-81",
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CBC1:q1bKV7KqVgouSCzPC8ovzUspVrJSMjHQUTAzUKrVUUoGSRaXJBaVBJXmpALlqpWKQKqUrIwta2trAQ",
+      "options": {
+        "Boss": "Bloonarius",
+        "Elite": false,
+        "SkullMode": "Vanilla",
+        "SkullCount": 3,
+        "CustomSkulls": "75, 50, 25",
+        "Tiers": 5,
+        "SpeedPerTier": 0,
+        "HealthPerTier": 0,
+        "SpawnRounds": "40, 60",
+        "BossEventRounds": false
+      },
+      "challenge": {
+        "name": "",
+        "map": "Tutorial",
+        "difficulty": "Medium",
+        "mode": "Standard",
+        "cash": -1,
+        "lives": -1,
+        "maxLives": -1,
+        "round": 39,
+        "bossSpeed": 1.0,
+        "bossHealth": 1.0,
+        "bloonSpeed": 1.0,
+        "moabSpeed": 1.0,
+        "bloonHealth": 1.0,
+        "moabHealth": 1.0,
+        "regrowRate": 1.0,
+        "allCamo": false,
+        "allRegen": false,
+        "allFortified": false,
+        "maxParagons": -1,
+        "maxTowers": -1,
+        "disableMK": false,
+        "disableSelling": false,
+        "disablePowers": false,
+        "noContinues": false,
+        "disableDoubleCash": false,
+        "disableFastTrack": false,
+        "noInstaReward": true,
+        "abilityCooldown": 1.0,
+        "removableCost": 1.0,
+        "leastCash": -1,
+        "leastTiers": -1,
+        "towers": {},
+        "blockedTiers": {},
+        "paragonLocked": []
+      },
+      "spawnRounds": [
+        40,
+        60,
+        80,
+        100,
+        120
+      ],
+      "endRound": 140,
+      "tiers": [
+        {
+          "round": 40,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "20k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 60,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "75k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 80,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "350k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 100,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "750k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 120,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "3M",
+          "capped": false,
+          "skulls": 3
+        }
+      ],
+      "skulls": [
+        "75%",
+        "50%",
+        "25%"
+      ],
+      "playProblem": null,
+      "difficulty": 1,
+      "warnings": [
+        {
+          "kind": "StartRoundClose",
+          "args": [
+            39,
+            1,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CBC1:q1bKV7KqVgouSCzPC8ovzUspVrJSMjHQUTAzUKrVUUoGSRaXJBaVBJXmpALlqpWKQKqUrEwMamtrAQ",
+      "options": {
+        "Boss": "Bloonarius",
+        "Elite": false,
+        "SkullMode": "Vanilla",
+        "SkullCount": 3,
+        "CustomSkulls": "75, 50, 25",
+        "Tiers": 5,
+        "SpeedPerTier": 0,
+        "HealthPerTier": 0,
+        "SpawnRounds": "40, 60",
+        "BossEventRounds": false
+      },
+      "challenge": {
+        "name": "",
+        "map": "Tutorial",
+        "difficulty": "Medium",
+        "mode": "Standard",
+        "cash": -1,
+        "lives": -1,
+        "maxLives": -1,
+        "round": 40,
+        "bossSpeed": 1.0,
+        "bossHealth": 1.0,
+        "bloonSpeed": 1.0,
+        "moabSpeed": 1.0,
+        "bloonHealth": 1.0,
+        "moabHealth": 1.0,
+        "regrowRate": 1.0,
+        "allCamo": false,
+        "allRegen": false,
+        "allFortified": false,
+        "maxParagons": -1,
+        "maxTowers": -1,
+        "disableMK": false,
+        "disableSelling": false,
+        "disablePowers": false,
+        "noContinues": false,
+        "disableDoubleCash": false,
+        "disableFastTrack": false,
+        "noInstaReward": true,
+        "abilityCooldown": 1.0,
+        "removableCost": 1.0,
+        "leastCash": -1,
+        "leastTiers": -1,
+        "towers": {},
+        "blockedTiers": {},
+        "paragonLocked": []
+      },
+      "spawnRounds": [
+        40,
+        60,
+        80,
+        100,
+        120
+      ],
+      "endRound": 140,
+      "tiers": [
+        {
+          "round": 40,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "20k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 60,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "75k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 80,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "350k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 100,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "750k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 120,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "3M",
+          "capped": false,
+          "skulls": 3
+        }
+      ],
+      "skulls": [
+        "75%",
+        "50%",
+        "25%"
+      ],
+      "playProblem": null,
+      "difficulty": 1,
+      "warnings": []
+    },
+    {
+      "code": "CBC1:q1bKV7KqVgouSCzPC8ovzUspVrJSMjHQUTAzUKrVUUoGSRaXJBaVBJXmpALlqpWKQKqUrEwMa2trAQ",
+      "options": {
+        "Boss": "Bloonarius",
+        "Elite": false,
+        "SkullMode": "Vanilla",
+        "SkullCount": 3,
+        "CustomSkulls": "75, 50, 25",
+        "Tiers": 5,
+        "SpeedPerTier": 0,
+        "HealthPerTier": 0,
+        "SpawnRounds": "40, 60",
+        "BossEventRounds": false
+      },
+      "challenge": {
+        "name": "",
+        "map": "Tutorial",
+        "difficulty": "Medium",
+        "mode": "Standard",
+        "cash": -1,
+        "lives": -1,
+        "maxLives": -1,
+        "round": 41,
+        "bossSpeed": 1.0,
+        "bossHealth": 1.0,
+        "bloonSpeed": 1.0,
+        "moabSpeed": 1.0,
+        "bloonHealth": 1.0,
+        "moabHealth": 1.0,
+        "regrowRate": 1.0,
+        "allCamo": false,
+        "allRegen": false,
+        "allFortified": false,
+        "maxParagons": -1,
+        "maxTowers": -1,
+        "disableMK": false,
+        "disableSelling": false,
+        "disablePowers": false,
+        "noContinues": false,
+        "disableDoubleCash": false,
+        "disableFastTrack": false,
+        "noInstaReward": true,
+        "abilityCooldown": 1.0,
+        "removableCost": 1.0,
+        "leastCash": -1,
+        "leastTiers": -1,
+        "towers": {},
+        "blockedTiers": {},
+        "paragonLocked": []
+      },
+      "spawnRounds": [
+        40,
+        60,
+        80,
+        100,
+        120
+      ],
+      "endRound": 140,
+      "tiers": [
+        {
+          "round": 40,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "20k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 60,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "75k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 80,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "350k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 100,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "750k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 120,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "3M",
+          "capped": false,
+          "skulls": 3
+        }
+      ],
+      "skulls": [
+        "75%",
+        "50%",
+        "25%"
+      ],
+      "playProblem": "yes",
+      "difficulty": 1,
+      "warnings": []
+    },
+    {
+      "code": "CBC1:q1bKV7KqVgouSCzPC8ovzUspVrJSMtZRMDJWqtVRSgbK1dYCAA",
+      "options": {
+        "Boss": "Bloonarius",
+        "Elite": false,
+        "SkullMode": "Vanilla",
+        "SkullCount": 3,
+        "CustomSkulls": "75, 50, 25",
+        "Tiers": 5,
+        "SpeedPerTier": 0,
+        "HealthPerTier": 0,
+        "SpawnRounds": "3, 23",
+        "BossEventRounds": false
+      },
+      "challenge": {
+        "name": "",
+        "map": "Tutorial",
+        "difficulty": "Medium",
+        "mode": "Standard",
+        "cash": -1,
+        "lives": -1,
+        "maxLives": -1,
+        "round": -1,
+        "bossSpeed": 1.0,
+        "bossHealth": 1.0,
+        "bloonSpeed": 1.0,
+        "moabSpeed": 1.0,
+        "bloonHealth": 1.0,
+        "moabHealth": 1.0,
+        "regrowRate": 1.0,
+        "allCamo": false,
+        "allRegen": false,
+        "allFortified": false,
+        "maxParagons": -1,
+        "maxTowers": -1,
+        "disableMK": false,
+        "disableSelling": false,
+        "disablePowers": false,
+        "noContinues": false,
+        "disableDoubleCash": false,
+        "disableFastTrack": false,
+        "noInstaReward": true,
+        "abilityCooldown": 1.0,
+        "removableCost": 1.0,
+        "leastCash": -1,
+        "leastTiers": -1,
+        "towers": {},
+        "blockedTiers": {},
+        "paragonLocked": []
+      },
+      "spawnRounds": [
+        3,
+        23,
+        43,
+        63,
+        83
+      ],
+      "endRound": 103,
+      "tiers": [
+        {
+          "round": 3,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "20k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 23,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "75k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 43,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "350k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 63,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "750k",
+          "capped": false,
+          "skulls": 3
+        },
+        {
+          "round": 83,
+          "speed": 1.0,
+          "healthFactor": 1.0,
+          "health": "3M",
+          "capped": false,
+          "skulls": 3
+        }
+      ],
+      "skulls": [
+        "75%",
+        "50%",
+        "25%"
+      ],
+      "playProblem": null,
+      "difficulty": 2,
+      "warnings": [
+        {
+          "kind": "StartRoundClose",
+          "args": [
+            1,
+            2,
+            3
           ]
         }
       ]

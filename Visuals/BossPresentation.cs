@@ -51,6 +51,30 @@ public static class BossPresentation
     public static void ShowMapEffects(BossType boss)
     {
         MysteryMapFx.Hide();
+        // A boss from a mod may put a look of its own in place of its host's effects (#25, #372); one that has none shows
+        // its host's, as a game boss does
+        if (Config.BossList.IsModBoss(boss))
+        {
+            if (MapRoot() is not { } root) return;
+            var effects = Effects(root);
+            // Switched off while a boss was a secret (#283): the boss's look takes the place of the ones shown
+            if (shown is {Boss: null} hidden && hidden.Map == root.GetInstanceID())
+            {
+                foreach (var effect in effects) effect.SetActive(!effect.name.EndsWith(AmbientSuffix) || AmbientEffectsEnabled);
+                shown = null;
+            }
+            var ownLook = Api.BossLooks.ShowMapLook(boss, root, effects, TrackSuffix);
+            // The look may have switched the game's effects off, also one that then threw: the host's are put back in full
+            // when they come again, also for the same map and boss as before (#419)
+            shown = null;
+            if (ownLook) return;
+            boss = Config.BossList.Host(boss);
+        }
+        else
+        {
+            Api.BossLooks.HideMapLooks();
+        }
+
         try
         {
             var loader = UI.instance?.mapLoader;
@@ -102,6 +126,8 @@ public static class BossPresentation
     {
         try
         {
+            // A mod boss's look on the map would give a boss away too (#25)
+            Api.BossLooks.HideMapLooks();
             var map = MapRoot();
             if (map == null) return;
             var effects = Effects(map);
@@ -142,10 +168,10 @@ public static class BossPresentation
     /// The player's Ambient Map Effects setting (accessibility, BTD6 58.0): with it off, the game puts the boss's
     /// ambient effect on the map switched off, and so does the mod
     /// </summary>
-    private static bool AmbientEffectsEnabled =>
+    internal static bool AmbientEffectsEnabled =>
         Game.Player?.Data?.accessibilitySettings?.AmbientMapEffectsEnabled ?? true;
 
-    private static Transform? MapRoot() =>
+    internal static Transform? MapRoot() =>
         UI.instance?.mapLoader?.bossAmbientFx?.transform.parent ?? GameObject.Find("Map")?.transform;
 
     /// <summary>The boss effects the map has: its children named like the game's ambient and track effects</summary>

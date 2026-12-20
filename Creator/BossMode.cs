@@ -65,8 +65,11 @@ public static class BossMode
     /// </summary>
     public static void Enter()
     {
-        if (!Store.TryLoad(out var options, out var dcm) || dcm == null)
+        // A last setup with a mod's boss that isn't available starts from the defaults. The editor writes the last setup
+        // again at the first change, so the setup is kept among the saved ones first (#25, #373).
+        if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.ModBossProblem(options, dcm.mode) != null)
         {
+            if (dcm != null) KeepUnplayable(options, dcm);
             options = BossOptions.NewSetup;
             dcm = DefaultDcm(options);
         }
@@ -74,6 +77,25 @@ public static class BossMode
         Enter(options, dcm);
         TellAboutNewerFiles();
         Menus.WhatsNew.ShowIfNew();
+    }
+
+    /// <summary>
+    /// Puts a setup that can't be played now (its boss's mod is missing or off) among the saved setups, unless one by that
+    /// name is there: starting the Boss Creator from the defaults would write over the last setup, and the setup is the
+    /// player's. Never throws; a full or unreadable list keeps nothing.
+    /// </summary>
+    internal static bool KeepUnplayable(BossOptions options, DailyChallengeModel dcm)
+    {
+        try
+        {
+            if (Saved.IsTooNew || Saved.Contains(SavedSetupsStore.NameOf(options, dcm))) return false;
+            return Saved.Save(options, dcm) == SavedSetupsStore.SaveResult.Saved;
+        }
+        catch (System.Exception e)
+        {
+            ModHelper.Warning<CustomBossChallenge>($"Couldn't keep the last setup among the saved ones: {e.Message}");
+            return false;
+        }
     }
 
     /// <summary>
@@ -192,7 +214,7 @@ public static class BossMode
     /// The challenge name a new setup gets, e.g. "Custom Lych" or "Custom Elite Lych"
     /// </summary>
     public static string DefaultName(Il2CppAssets.Scripts.Data.Boss.BossType boss, bool elite = false) =>
-        DefaultNames.For(PlayerNameTexts, boss.ToString(), elite);
+        DefaultNames.For(PlayerNameTexts, BossList.Name(boss), elite);
 
     /// <summary>
     /// The name a setup with a different boss per tier gets
@@ -252,7 +274,7 @@ public static class BossMode
     /// </summary>
     public static bool IsDefaultName(string? name) =>
         RandomNames.IsGenerated(name) || DefaultNames.IsDefault(name, AllNameTexts.Append(PlayerNameTexts),
-            System.Enum.GetValues<Il2CppAssets.Scripts.Data.Boss.BossType>().Select(boss => boss.ToString()));
+            BossList.AllNames);
 
     /// <summary>
     /// What a describing name for the setup looks at
@@ -264,7 +286,7 @@ public static class BossMode
         var modifiers = dcm?.bloonModifiers;
         return new NameTraits
         {
-            Boss = options.Mixed ? "" : options.Elite ? $"Elite {options.Boss}" : options.Boss.ToString(),
+            Boss = options.Mixed ? "" : options.Elite ? $"Elite {BossList.Name(options.Boss)}" : BossList.Name(options.Boss),
             Elite = bosses.All(boss => boss.Elite),
             Tiers = options.Tiers,
             BossSpeed = (int) System.Math.Round((modifiers?.bossSpeedMultiplier ?? 1) * 100),
@@ -274,7 +296,7 @@ public static class BossMode
             NoSkulls = tiers.All(tier => options.TierSkullPercents(tier) is {Length: 0}),
             AllFortified = modifiers?.allFortified ?? false,
             SameBoss = options.Mixed && !options.HasRandom && bosses.Select(boss => boss.Boss).Distinct().Count() == 1
-                ? bosses[0].Boss.ToString()
+                ? BossList.Name(bosses[0].Boss)
                 : null
         };
     }

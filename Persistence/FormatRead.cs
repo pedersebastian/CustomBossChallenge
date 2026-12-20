@@ -44,7 +44,7 @@ internal static class FormatJson
     {
         Formatting = Formatting.Indented,
         DateParseHandling = DateParseHandling.None,
-        Converters = {new StringEnumConverter()}
+        Converters = {new BossNameConverter()}
     };
 
     public static readonly JsonSerializerSettings Plain = new()

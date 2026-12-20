@@ -38,7 +38,8 @@ public static class CodeFormat
     /// value it doesn't know as a broken code. Version 6 has a Boss Health or a tier's own health that version 5 and
     /// older would change (#250): below 10 %, above 2000 %, or a tier's on a step of 5. Version 7 has the bosses a game
     /// picked for its Random tiers, which the Boss Creator still shows as Random (#270): older readers would show the
-    /// bosses instead.
+    /// bosses instead. Version 8 has a boss a mod adds (#363), for the setup or a tier: older versions ask
+    /// for an update instead of reading a boss they don't know.
     /// <br/>
     /// Every version compares the options with the same defaults, Boss Event Rounds off, though a new setup has it on
     /// (#251): a code means the same setup in every version that reads it.
@@ -50,11 +51,12 @@ public static class CodeFormat
     public const string Version5Prefix = "CBC5:";
     public const string Version6Prefix = "CBC6:";
     public const string Version7Prefix = "CBC7:";
+    public const string Version8Prefix = "CBC8:";
 
     /// <summary>
     /// The prefixes this version reads
     /// </summary>
-    public static readonly string[] KnownPrefixes = [Prefix, Version2Prefix, Version3Prefix, Version4Prefix, Version5Prefix, Version6Prefix, Version7Prefix];
+    public static readonly string[] KnownPrefixes = [Prefix, Version2Prefix, Version3Prefix, Version4Prefix, Version5Prefix, Version6Prefix, Version7Prefix, Version8Prefix];
 
     /// <summary>
     /// The Boss Health range readers of version 5 and older keep a value in, as a multiplier, and the step they put a
@@ -125,8 +127,18 @@ public static class CodeFormat
     private static string LinkedCode(string? text)
     {
         var trimmed = (text ?? "").Trim();
-        // Every layer, so the result has none left and looking again finds the same
-        while (trimmed.Length >= 2 && trimmed.StartsWith('<') && trimmed.EndsWith('>')) trimmed = trimmed[1..^1].Trim();
+        // Every layer, so the result has none left and looking again finds the same. Two indexes and one cut: a new string
+        // for each layer cost a second for 80 000 of them, on the main thread of a paste (#479)
+        int start = 0, end = trimmed.Length;
+        while (end - start >= 2 && trimmed[start] == '<' && trimmed[end - 1] == '>')
+        {
+            start++;
+            end--;
+            while (start < end && char.IsWhiteSpace(trimmed[start])) start++;
+            while (end > start && char.IsWhiteSpace(trimmed[end - 1])) end--;
+        }
+
+        trimmed = trimmed[start..end];
         var hash = trimmed.LastIndexOf('#');
         if (hash < 0) return trimmed;
 
@@ -180,6 +192,11 @@ public static class CodeFormat
     public const int MaxLength = 20000;
 
     /// <summary>
+    /// What a pasted text may have around the code, such as a website address and brackets: more is not a code with a link
+    /// </summary>
+    public const int MaxLinkLength = 2000;
+
+    /// <summary>
     /// Longest text a code may unpack to, so a small code can't blow up into a huge one
     /// </summary>
     public const int MaxJsonLength = 1_000_000;
@@ -214,6 +231,8 @@ public static class CodeFormat
         problem = CodeProblem.Invalid;
         error = null;
 
+        // A text far longer than a code with its link around it is refused before it is looked into (#479)
+        if (code != null && code.Length > MaxLength + MaxLinkLength) return false;
         code = ExtractCode(code);
         if (code.Length == 0 || code.Length > MaxLength) return false;
         if (!Array.Exists(KnownPrefixes, prefix => code.StartsWith(prefix, StringComparison.Ordinal)))
@@ -429,7 +448,7 @@ public static class CodeFormat
     private static readonly System.Text.RegularExpressions.Regex IntText = new(@"^[ \t\r\n]*[+-]?[0-9]+[ \t\r\n]*$");
 
     /// <summary>An enum's name as text; a number in text, or names joined by commas, are not one</summary>
-    private static readonly System.Text.RegularExpressions.Regex EnumText = new(@"^[ \t\r\n]*[A-Za-z]+[ \t\r\n]*$");
+    private static readonly System.Text.RegularExpressions.Regex EnumText = new(@"^[ \t\r\n]*[A-Za-z][A-Za-z0-9]*[ \t\r\n]*$");
 
     /// <summary>
     /// The options of a code (its "o"), each with the JSON type it must have; a value of another type throws a

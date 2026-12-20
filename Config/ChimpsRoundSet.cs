@@ -6,9 +6,10 @@ using Newtonsoft.Json;
 namespace CustomBossChallenge.Config;
 
 /// <summary>
-/// The rounds of the CHIMPS boss events (#139), <see cref="BossOptions.ChimpsEventRoundSet"/>. NK sends these sets
-/// with the events, so the game itself doesn't have them; the mod brings copies in RoundSets/, in the game's own
-/// format:
+/// The round sets the mod brings itself, in RoundSets/, in the game's own format, and the ones a mod boss brings (#371,
+/// <c>ModCustomBoss.RoundSetJson</c>): the rounds of the CHIMPS boss events (#139),
+/// <see cref="BossOptions.ChimpsEventRoundSet"/>. NK sends the CHIMPS sets with the events, so the game itself doesn't
+/// have them; the mod's copies are:
 /// <list type="bullet">
 /// <item>chimpsbloonarius.json from Blooncyclopedia's dump of the set (JSON:Bloons_TD_6/Rounds/chimpsbloonarius)</item>
 /// <item>chimpsboss.json from BTD6 API Explorer's dump (github.com/HalfHydra/BTD6-API-Explorer,
@@ -31,10 +32,22 @@ public static class ChimpsRoundSet
     public sealed record Round(int Number, bool AddToRound, IReadOnlyList<Group> Groups);
 
     private static readonly Dictionary<string, IReadOnlyList<Round>> Sets = new();
+    private static readonly Dictionary<string, (string Json, IReadOnlyList<Round> Rounds)> BossSets = new();
 
-    /// <summary>Every round of the mod's copy of <paramref name="set"/>, in order, read once</summary>
+    /// <summary>
+    /// Every round of the mod's copy of <paramref name="set"/>, in order, read once. A mod boss's own set comes from the
+    /// boss (<see cref="BossRegistry"/>); it is parsed again only when what the boss gives has changed.
+    /// </summary>
     public static IReadOnlyList<Round> Rounds(string set)
     {
+        if (BossRegistry.Default.BossWithRoundSet(set) is { } boss && BossRegistry.Default.RoundSetJsonOf(boss.Id) is { } json)
+        {
+            if (BossSets.TryGetValue(set, out var kept) && kept.Json == json) return kept.Rounds;
+            var parsed = Parse(json);
+            BossSets[set] = (json, parsed);
+            return parsed;
+        }
+
         if (Sets.TryGetValue(set, out var rounds)) return rounds;
         var resource = ResourceName(set);
         using var stream = typeof(ChimpsRoundSet).Assembly.GetManifestResourceStream(resource) ??

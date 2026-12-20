@@ -326,7 +326,7 @@ public class KeyboardTest : CustomBossTest
     }
 
     /// <summary>
-    /// Presses Tab until <paramref name="name"/> has the keyboard
+    /// Presses Tab until <c>name</c> has the keyboard
     /// </summary>
     /// <summary>
     /// Enter opens every dropdown stop, an open list keeps the arrows and Esc to itself, and Back with the tier picker

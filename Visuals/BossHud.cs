@@ -1,3 +1,4 @@
+using CustomBossChallenge.Api;
 using System;
 using System.Collections.Generic;
 using BTD_Mod_Helper.Api.Components;
@@ -78,7 +79,7 @@ public static class BossHud
     /// <summary>
     /// The small boss portrait the game's boss panel uses, like "LychBtn"
     /// </summary>
-    public static string HudIcon(BossType boss) => boss switch
+    public static string HudIcon(BossType boss, bool elite = false) => boss switch
     {
         BossType.Bloonarius => VanillaSprites.BloonariusBtn,
         BossType.Lych => VanillaSprites.LychBtn,
@@ -87,13 +88,16 @@ public static class BossHud
         BossType.Phayze => VanillaSprites.PhayzeBtn,
         BossType.Blastapopoulos => VanillaSprites.BlastapopoulosBtn,
         BossType.Diamondback => VanillaSprites.DiamondbackBtn,
+        // A boss from a mod brings its own icon, or has its host's (#372)
+        _ when BossList.IsMissing(boss) => VanillaSprites.BossChallenge,
+        _ when BossList.IsModBoss(boss) => Api.BossLooks.HudIcon(boss, elite) ?? HudIcon(BossList.Host(boss), elite),
         _ => Menus.BossEditorSection.MissingSprite(boss, "HUD icon")
     };
 
     /// <summary>
     /// A boss's name for the banner, e.g. "Elite Lych", with Elite where the language puts it, like "Lych Élite"
     /// </summary>
-    public static string Name(BossType boss, bool elite) => elite ? Texts.EliteBoss.T(boss) : boss.ToString();
+    public static string Name(BossType boss, bool elite) => elite ? Texts.EliteBoss.T(BossList.Name(boss)) : BossList.Name(boss);
 
     private static BossOptions? MixedOptions =>
         CustomBossState.IsActive && CustomBossState.ActiveOptions is {Mixed: true} options ? options : null;
@@ -106,12 +110,16 @@ public static class BossHud
     /// </summary>
     public static void ShowPortraits(BossUI ui)
     {
-        var options = MixedOptions;
+        // Also a game with only a mod's boss, which the game's panel would show as the boss it is made from (#25)
+        var options = CustomBossState.IsActive && CustomBossState.ActiveOptions is { } active && MixedBosses.SetsType(active)
+            ? active
+            : null;
         var manager = Manager;
         if (options == null || manager == null) return;
 
         var tier = MixedBosses.ShownTier(manager, options);
-        var icon = MixedBosses.IsSecret(manager, options, tier) ? VanillaSprites.RandomIcon : HudIcon(options.BossOf(tier).Boss);
+        var (boss, elite) = options.BossOf(tier);
+        var icon = MixedBosses.IsSecret(manager, options, tier) ? VanillaSprites.RandomIcon : HudIcon(boss, elite);
         if (ui.bossImg != null) ui.bossImg.SetSprite(icon);
         if (ui.arriveBossImg != null) ui.arriveBossImg.SetSprite(icon);
     }
@@ -162,7 +170,9 @@ public static class BossHud
             var broken = text[..(colon + 1)] + "\n" + text[(colon + 1)..].TrimStart();
             if (FittedScale(box, broken) > FittedScale(box, text)) text = broken;
         }
-        box.SetText(text);
+        // The game lays its Arabic countdown out right to left, which turns the text around once more: it is given
+        // reversed, as the game keeps its own, or it shows backwards (#432)
+        box.SetText(LanguageText.RightToLeft && box.isRightToLeftText ? RichText.ForRightToLeft(text) : text);
     }
 
     /// <summary>How far the text has to shrink from the box's largest size to fit it, at most 1</summary>

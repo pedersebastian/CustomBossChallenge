@@ -1,3 +1,4 @@
+using CustomBossChallenge.Api;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -172,7 +173,7 @@ public sealed class TierBossPicker
             label.Text.raycastTarget = false;
             Choices[choice] = button;
             // Each boss has the i that tells what it does, in the corner opposite the tick; Random has none (#305)
-            if (Enum.TryParse<BossType>(choice, out var boss))
+            if (Enum.TryParse<BossType>(choice, out var boss) && Texts.BossTip(boss) != null)
             {
                 InfoButtons[choice] = EditorRows.AddBossInfo(button.transform, boss, ChoiceSize * BossEditorSection.BossInfoShare);
             }
@@ -340,7 +341,7 @@ public sealed class TierBossPicker
     {
         var options = Creator.BossMode.Options;
         var entry = options.EntryOf(Tier);
-        return entry.FollowsSetup ? entry with {Boss = options.Boss.ToString(), Elite = options.Elite} : entry;
+        return entry.FollowsSetup ? entry with {Boss = BossList.Name(options.Boss), Elite = options.Elite} : entry;
     }
 
     /// <summary>
@@ -354,7 +355,7 @@ public sealed class TierBossPicker
         {
             button.Image.SetSprite(choice == TierBossMath.Random
                 ? VanillaSprites.RandomIcon
-                : BossEditorSection.Portrait(Enum.Parse<BossType>(choice), shown.Elite));
+                : BossEditorSection.Portrait(BossList.TryParse(choice, out var boss) ? boss : BossType.Bloonarius, shown.Elite));
             button.transform.Find(BossEditorSection.SelectedMarker)?.gameObject.SetActive(choice == ticked);
             if (choice == TierBossMath.Random) BossEditorSection.ShowEliteGlow(button, shown.Elite);
         }

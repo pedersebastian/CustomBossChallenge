@@ -1,3 +1,4 @@
+using CustomBossChallenge.Api;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -324,7 +325,7 @@ public sealed class BossEditorSection
         BossTypeRow = bossRow;
         // Measured from the control area's left edge; a game update with more bosses gets smaller buttons (#170)
         var left = EditorRows.ControlX - EditorRows.ControlWidth / 2;
-        var bosses = Enum.GetValues<BossType>();
+        var bosses = BossList.Available;
         var size = BossRowMath.ButtonSize(bosses.Length, EditorRows.ControlWidth);
         for (var i = 0; i < bosses.Length; i++)
         {
@@ -346,7 +347,8 @@ public sealed class BossEditorSection
             marker.Image.raycastTarget = false;
 
             // A small i in the corner opposite the tick: what the boss does and what counters it (#305)
-            BossInfoButtons[type] = EditorRows.AddBossInfo(button.transform, type, size * BossInfoShare);
+            // A boss from another mod has no text of ours and no description of the game's, so it gets none
+            if (Texts.BossTip(type) != null) BossInfoButtons[type] = EditorRows.AddBossInfo(button.transform, type, size * BossInfoShare);
         }
 
         Elite =ModHelperCheckbox.Create(new Info("Elite", left + BossRowMath.EliteTickX(bosses.Length, EditorRows.ControlWidth), 0, 150, 150)
@@ -936,6 +938,13 @@ public sealed class BossEditorSection
             return;
         }
 
+        if (ModBossProblem(options, dcm.mode) is { } off)
+        {
+            ModHelper.Msg<CustomBossChallenge>("Pasted a share code with a mod boss that isn't available");
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
+            return;
+        }
+
         PopupScreen.instance.SafelyQueue(screen => screen.ShowPopup(PopupScreen.Placement.menuCenter, Texts.ShareCode.T(),
             LanguageText.ForGameText($"{Texts.LoadCodeQuestion.T()}\n\n{Summary(options, dcm)}"),
             listeners.Of(() =>
@@ -1148,6 +1157,13 @@ public sealed class BossEditorSection
             return;
         }
 
+        if (ModBossProblem(options, dcm.mode) is { } off)
+        {
+            ModHelper.Msg<CustomBossChallenge>($"The saved setup '{name}' has a mod boss that isn't available");
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
+            return;
+        }
+
         PopupScreen.instance.SafelyQueue(screen => screen.ShowPopup(PopupScreen.Placement.menuCenter, Texts.SavedSetups.T(),
             LanguageText.ForGameText($"{Texts.LoadSetupQuestion.T()}\n\n{Summary(options, dcm)}"),
             listeners.Of(() =>
@@ -1228,6 +1244,14 @@ public sealed class BossEditorSection
     {
         if (!TryReadRecent(out var options, out var dcm) || dcm == null) return;
 
+        // Like a saved setup and a pasted code: its boss's mod may be gone since it was played
+        if (ModBossProblem(options, dcm.mode) is { } off)
+        {
+            ModHelper.Msg<CustomBossChallenge>("The recent setup has a mod boss that isn't available");
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
+            return;
+        }
+
         PopupScreen.instance.SafelyQueue(screen => screen.ShowPopup(PopupScreen.Placement.menuCenter, Texts.RecentlyPlayed.T(),
             LanguageText.ForGameText($"{Texts.LoadSetupQuestion.T()}\n\n{Summary(options, dcm)}"),
             listeners.Of(() =>
@@ -1287,7 +1311,7 @@ public sealed class BossEditorSection
     /// A setup in one line for the log, e.g. "'Custom Vortex', Elite Vortex, 7 tiers, Logs, Hard, Standard"
     /// </summary>
     public static string Describe(BossOptions options, DailyChallengeModel dcm) =>
-        $"'{dcm.name}', {(options.Elite ? "Elite " : "")}{options.Boss}, {options.Tiers} tiers" +
+        $"'{dcm.name}', {(options.Elite ? "Elite " : "")}{BossList.Name(options.Boss)}, {options.Tiers} tiers" +
         (options.Mixed ? $" ({options.TierBosses})" : "") +
         (options.UsesBossEventRoundsIn(dcm.mode) ? $", boss event rounds {options.BaseEventRoundSetIn(dcm.mode)}" : "") +
         $", {dcm.map}, {dcm.difficulty}, {dcm.mode}";
@@ -1653,7 +1677,7 @@ public sealed class BossEditorSection
     /// Standard
     /// </summary>
     private static string StartingTierBosses(BossOptions options, TierBoss values) =>
-        TierBossMath.Resolve(null, options.Boss.ToString(), options.Elite, TierMath.MaxTiers, _ => 0, values);
+        TierBossMath.Resolve(null, BossList.Name(options.Boss), options.Elite, TierMath.MaxTiers, _ => 0, values);
 
     /// <summary>
     /// Boss Speed and Boss Health in percent, in the challenge and on their sliders, and the skulls
@@ -1704,7 +1728,7 @@ public sealed class BossEditorSection
         // A boss a game picked at random steps on from Random, which the tier shows, without giving the boss away (#270)
         var entry = options.EntryOf(tier);
         var from = options.WasRandom(tier) ? entry with {Boss = TierBossMath.Random} : entry;
-        var next = TierBossMath.Step(from, options.Boss.ToString(), options.Elite, direction);
+        var next = TierBossMath.Step(from, BossList.Name(options.Boss), options.Elite, direction);
         BossHistory.RecordChange(Editor, TierStopName(tier));
         BossMode.Options = options.WithoutRandomMark(tier) with {TierBosses = TierBossMath.With(options.TierBosses, tier, next)};
         ShowBoss();
@@ -2110,14 +2134,16 @@ public sealed class BossEditorSection
 
         var dcm = Editor.dcm;
         var problem = PlayProblem(dcm, options);
+        if (problem == null)
+        {
+            RecordPlayed(setup ?? options, dcm);
+            problem = BossGameLauncher.Launch(dcm, options, setup);
+        }
+
         if (problem != null)
         {
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(LanguageText.ForGameText(problem), null));
-            return;
         }
-
-        RecordPlayed(setup ?? options, dcm);
-        BossGameLauncher.Launch(dcm, options, setup);
     }
 
     /// <summary>
@@ -2126,6 +2152,7 @@ public sealed class BossEditorSection
     /// <param name="unsupportedModes">The modes Play refuses, <see cref="UnsupportedModes"/> unless a test gives its own</param>
     public static string? PlayProblem(DailyChallengeModel dcm, BossOptions options, string[]? unsupportedModes = null)
     {
+        if (ModBossProblem(options, dcm.mode) is { } off) return off;
         if ((unsupportedModes ?? UnsupportedModes).Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
 
         // Starting after the first tier's round skips it; starting on it is fine (#232)
@@ -2187,6 +2214,13 @@ public sealed class BossEditorSection
         glow.gameObject.SetActive(on);
     }
 
+    /// <summary>
+    /// Why a setup with a boss a mod added can't be loaded or played, or null when it can (#363): the boss isn't
+    /// available, which the boss says in its own words when it has some (a boss that is off in Mod Settings, or one that this
+    /// version doesn't have it), or its own check of the setup finds a problem
+    /// </summary>
+    public static string? ModBossProblem(BossOptions options, string? mode) => Api.BossApi.ProblemOf(options, mode);
+
     public static string Portrait(BossType boss, bool elite) => (boss, elite) switch
     {
         (BossType.Bloonarius, false) => VanillaSprites.BloonariusPortrait,
@@ -2203,6 +2237,9 @@ public sealed class BossEditorSection
         (BossType.Blastapopoulos, true) => VanillaSprites.BlastapopoulosPortraitElite,
         (BossType.Diamondback, false) => VanillaSprites.DiamondbackPortrait,
         (BossType.Diamondback, true) => VanillaSprites.DiamondbackPortraitElite,
+        // A boss from a mod brings its own portrait, or has its host's (#372)
+        _ when BossList.IsMissing(boss) => VanillaSprites.BossChallenge,
+        _ when BossList.IsModBoss(boss) => Api.BossLooks.Portrait(boss, elite) ?? Portrait(BossList.Host(boss), elite),
         _ => MissingSprite(boss, "portrait")
     };
 

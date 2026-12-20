@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using BTD_Mod_Helper.Api.Components;
 using BTD_Mod_Helper.Api.Enums;
+using CustomBossChallenge.Api;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.ServerEvents;
@@ -499,7 +500,10 @@ public sealed class TierStrip
             var source = options.SourceId(tier);
             if (game == null || !game.DoesBloonExist(source) || options.EntryOf(tier).IsRandom) continue;
             var model = game.GetBloon(source);
-            bases[tier - 1] = new TierBase(model.maxHealth, model.speed);
+            // A mod boss with its own health and speed for tiers 6-10 (#467): its health is divided by the extra tiers'
+            // factor, which the cards and warnings multiply back
+            bases[tier - 1] = new TierBase(ExtraTierTables.HealthBase(options, tier) ?? model.maxHealth,
+                ExtraTierTables.SpeedBase(options, tier) ?? model.speed);
         }
 
         var facts = new SetupFacts {Options = options, TierBases = bases};

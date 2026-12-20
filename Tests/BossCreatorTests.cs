@@ -88,7 +88,8 @@ public class BossCreatorTest : CustomBossTest
         var reset = LayoutChecks.ScreenRect(editor!.transform.Find("Reset")!.GetComponentInChildren<Button>());
         Assert(!LayoutChecks.Overlap(play, reset),
             $"Play ({LayoutChecks.Describe(play)}) overlaps Reset ({LayoutChecks.Describe(reset)})");
-        AssertEquals(section.BossButtons.Count, Enum.GetValues<BossType>().Length, "Boss buttons");
+        // The game's bosses, and the installed mods' (#363)
+        AssertEquals(section.BossButtons.Count, Config.BossList.Available.Count(), "Boss buttons");
         yield return BossInfos(section);
         AssertEquals(editor!.chalName.text, BossMode.DefaultName(BossType.Bloonarius), "Default challenge name");
         // The end round always follows the last tier, so the editor's own field is hidden
@@ -418,7 +419,7 @@ public class BossCreatorTest : CustomBossTest
         yield return WaitForPopup(p => popup = p);
         Assert(popup.body.Shows(Texts.CodeInvalid.T()), $"Invalid code popup: {popup.body.Shown()}");
         yield return ClosePopup(popup, true);
-        clipboard = "CBC8:abc";
+        clipboard = "CBC9:abc";
         section.PasteCode.Button.onClick.Invoke();
         yield return WaitForPopup(p => popup = p);
         Assert(popup.body.Shows(Texts.CodeTooNew.T()), $"Newer code popup: {popup.body.Shown()}");
@@ -625,7 +626,7 @@ public class BossCreatorTest : CustomBossTest
     private IEnumerator BossInfos(BossEditorSection section)
     {
         var bosses = Enum.GetValues<BossType>();
-        AssertEquals(section.BossInfoButtons.Count, bosses.Length, "An i on every boss");
+        AssertEquals(section.BossInfoButtons.Count, Config.BossList.Available.Count(boss => Texts.BossTip(boss) != null), "An i on every game boss");
         Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
         var picked = BossMode.Options.Boss;
         foreach (var boss in bosses)
@@ -721,6 +722,21 @@ public class BossCreatorTest : CustomBossTest
         AssertEquals(BossHistory.UndoCount, 1, "Load is one Undo step");
         section.UndoButton.Button.onClick.Invoke();
         AssertEquals(BossMode.Options, phayze, "Undo goes back to the setup before Load");
+
+        // One with a boss whose mod is gone says so and loads nothing, as a saved setup and a code do (#373)
+        var vortexCode = recent.All.First(entry => entry.Name == "Recent Vortex").Code;
+        BossList.Resolve("Mistbloon", out var missing);
+        recent.Add("Recent Mistbloon", SetupCode.Encode(new BossOptions {Boss = missing}.Sanitized(), editor.dcm), DateTime.UtcNow);
+        section.ShowRecentSetups();
+        section.RecentList.Dropdown.value = 0;
+        section.LoadRecent.Button.onClick.Invoke();
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shows(Texts.ModBossMissing.T("Mistbloon")), $"Missing boss popup: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+        AssertEquals(BossMode.Options, phayze, "A setup that can't be played isn't loaded");
+        recent.Add("Recent Vortex", vortexCode, DateTime.UtcNow);
+        recent.Add("Recent Lych", lychCode, DateTime.UtcNow);
+        section.ShowRecentSetups();
 
         // Save copies it into Saved Setups under its name
         Assert(!BossMode.Saved.Contains("Recent Vortex"), "Not saved before");

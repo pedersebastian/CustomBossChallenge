@@ -13,7 +13,10 @@ public static class FormatPlaceholders
     /// <summary>The private-use letters that stand in for the placeholders, one each</summary>
     private const char First = '', Last = '';
 
-    private static readonly Regex Placeholder = new(@"\{\d+(?:,-?\d+)?(?::[^{}]*)?\}", RegexOptions.CultureInvariant);
+    private const string One = @"\{\d+(?:,-?\d+)?(?::[^{}]*)?\}";
+
+    /// <summary>A placeholder, or placeholders joined by a slash like <c>{0}/{1}</c>, which read as one number</summary>
+    private static readonly Regex Placeholder = new($"{One}(?:/{One})*", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// <paramref name="text"/> with each placeholder as one private-use letter; <paramref name="hidden"/> has them in

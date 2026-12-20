@@ -66,7 +66,7 @@ public class Settings : ModSettings
 
     public static readonly ModSettingCategory Updates = new(UpdatesName)
     {
-        order = 2,
+        order = 3,
         collapsed = false,
         icon = VanillaSprites.GiftBoxIcon
     };

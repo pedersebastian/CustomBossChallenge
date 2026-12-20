@@ -1,0 +1,15 @@
+<Project>
+    <!--
+        CustomBossChallenge.xml is released next to the DLL for boss mods' authors (#400). The compiler writes a comment
+        for everything, the mod's insides too, so an author's editor would show internal types and Config.* as if they
+        were part of the API. tools/Filter-ApiDocs.fsx keeps only the boss API. It runs on a Release build, the one that
+        is released, on the file in obj/ right after it is written, so the copies in bin/ and Mods are the filtered one.
+        A Debug build keeps everything, for this repository's own editors.
+    -->
+    <Target Name="FilterApiDocs" AfterTargets="CoreCompile"
+            Condition="'$(Configuration)' == 'Release' And '$(GenerateDocumentationFile)' == 'true'"
+            Inputs="@(IntermediateAssembly)" Outputs="$(IntermediateOutputPath)FilterApiDocs.done">
+        <Exec Command="dotnet fsi &quot;$(MSBuildThisFileDirectory)Filter-ApiDocs.fsx&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;@(DocFileItem->'%(FullPath)')&quot;" />
+        <Touch Files="$(IntermediateOutputPath)FilterApiDocs.done" AlwaysCreate="true" />
+    </Target>
+</Project>

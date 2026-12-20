@@ -24,13 +24,14 @@ public static class SetupCode
     public const string Version5Prefix = CodeFormat.Version5Prefix;
     public const string Version6Prefix = CodeFormat.Version6Prefix;
     public const string Version7Prefix = CodeFormat.Version7Prefix;
+    public const string Version8Prefix = CodeFormat.Version8Prefix;
     public const int PrefixLength = CodeFormat.PrefixLength;
     public const int MaxLength = CodeFormat.MaxLength;
     public const int MaxJsonLength = CodeFormat.MaxJsonLength;
 
     private static readonly JsonSerializer OptionsSerializer = JsonSerializer.Create(new JsonSerializerSettings
     {
-        Converters = {new StringEnumConverter()}
+        Converters = {new BossNameConverter()}
     });
 
     public static string Encode(BossOptions options, DailyChallengeModel dcm)
@@ -45,13 +46,19 @@ public static class SetupCode
     /// <paramref name="dcm"/>
     /// </summary>
     public static string PrefixFor(BossOptions options, DailyChallengeModel? dcm = null) =>
-        NeedsVersion7(options) ? Version7Prefix
+        NeedsVersion8(options) ? Version8Prefix
+        : NeedsVersion7(options) ? Version7Prefix
         : NeedsVersion6(options, dcm) ? Version6Prefix
         : NeedsVersion5(options) ? Version5Prefix
         : NeedsVersion4(options) ? Version4Prefix
         : NeedsVersion3(options) ? Version3Prefix
         : NeedsVersion2(options) ? Version2Prefix
         : Prefix;
+
+    /// <summary>
+    /// Whether the code has a boss that version 7 readers don't know: one a mod added (#363)
+    /// </summary>
+    public static bool NeedsVersion8(BossOptions options) => options.UsesModBoss;
 
     /// <summary>
     /// Whether the code holds the bosses a game picked for its Random tiers (#270), which version 6 readers drop

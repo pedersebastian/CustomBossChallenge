@@ -4,7 +4,8 @@
 # show a passing in-game test run of this version and code. Works in Windows PowerShell 5.1 and PowerShell 7.
 param(
     [Parameter(Mandatory = $true)] [string] $Tag,
-    [string] $Root
+    [string] $Root,
+    [string[]] $Receipts = @("TestResults/ingame.json", "TestResults/ingame-testboss.json")
 )
 
 if (-not $Root) { $Root = Join-Path $PSScriptRoot "../.." }
@@ -36,9 +37,34 @@ if (-not $ownSection -and -not $hasUnreleased) {
     Report "CHANGELOG.md" "nothing under Unreleased and no section for $Tag, so the release would have no notes"
 }
 
+# A release can't promise more than it is: a "Since CBC 2.18.0" in the docs of the 2.17.0 release, or a boss in this repository
+# (the test boss, the template) that asks for a newer CBC than the release, is a mistake that nothing else would notice (the
+# test boss can't run on a CBC that says it is too old, and a boss mod that copies the template can't either)
+if ($Tag -match '^\d+\.\d+\.\d+$') {
+    $release = [version]$Tag
+    $toldNewer = New-Object System.Collections.Generic.HashSet[string]
+    $sources = @(Get-ChildItem -Path (Join-Path $Root "Api") -Recurse -Filter *.cs -File) +
+        @(Get-ChildItem -Path (Join-Path $Root "docs") -Filter *.md -File) +
+        @(Get-ChildItem -Path (Join-Path $Root "TestBoss"), (Join-Path $Root "templates") -Recurse -Filter *.cs -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\/](bin|obj)[\/]' })
+    foreach ($source in $sources) {
+        $relative = $source.FullName.Substring((Resolve-Path $Root).Path.Length).TrimStart([char[]]@([char]92, [char]47)).Replace([string][char]92, '/')
+        $text = [System.IO.File]::ReadAllText($source.FullName)
+        foreach ($found in [regex]::Matches($text, 'Since CBC (\d+\.\d+\.\d+)|MinCbcVersion\s*=>\s*"(\d+\.\d+\.\d+)"')) {
+            $said = if ($found.Groups[1].Success) { $found.Groups[1].Value } else { $found.Groups[2].Value }
+            if ([version]$said -gt $release -and $toldNewer.Add("$relative/$said")) {
+                Report $relative "says CBC $said, which is newer than the release ${Tag}: '$($found.Value)'"
+            }
+        }
+    }
+}
+
 # The in-game tests can't run on GitHub, so a release needs their report: a passing run of every test, on this
 # version and this code (TestRunReport.cs writes it, Get-SourceHash.ps1 says what "this code" is)
-$reportFile = "TestResults/ingame.json"
+# Other mods in the repo have receipts of their own (the test boss's, #375); the first receipt is the mod's, whose version is
+# the tag's.
+$mainReceipt = $Receipts[0]
+foreach ($reportFile in $Receipts) {
 $reportPath = Join-Path $Root $reportFile
 $rerun = "run the in-game tests on a Debug build and commit $reportFile with the version (see CONTRIBUTING.md)"
 if (-not (Test-Path $reportPath)) {
@@ -63,13 +89,14 @@ if (-not (Test-Path $reportPath)) {
     if ($onRequest.Count -gt 0) {
         Write-Host "Not part of a normal run, run on their own when needed: $($onRequest -join ', ')"
     }
-    if ($report.modVersion -ne $Tag) {
+    if ($reportFile -eq $mainReceipt -and $report.modVersion -ne $Tag) {
         Report $reportFile "the in-game tests ran on version $($report.modVersion), not $Tag; $rerun"
     }
     $sourceHash = & (Join-Path $PSScriptRoot "Get-SourceHash.ps1") -Root $Root
     if ($report.sourceHash -ne $sourceHash) {
         Report $reportFile "the mod's code changed after the in-game tests ran (commit $($report.commit)); $rerun"
     }
+}
 }
 
 # The README's pictures are made by hand before a release (tools/screenshots/Make-Screenshots.ps1, #269): only a
@@ -86,4 +113,4 @@ if ($errors.Count -gt 0) {
     Write-Host "$($errors.Count) release problem(s)"
     exit 1
 }
-Write-Host "Release $Tag matches ModHelperData.cs, CHANGELOG.md and a passing in-game test run ($($report.passed) tests, game $($report.gameVersion))"
+Write-Host "Release $Tag matches ModHelperData.cs, CHANGELOG.md and a passing in-game test run of $($Receipts -join " and ") (game $($report.gameVersion))"

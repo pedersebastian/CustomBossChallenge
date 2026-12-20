@@ -1,6 +1,8 @@
 # Prints a SHA-256 of the mod's own source: every file that ends up in the DLL or the Thunderstore package, and the
 # ones that decide how it is built. The in-game tests count too, since they are built into the DLL; docs, the website,
-# CI and the unit and property tests don't. CHANGELOG.md and LICENSE are left out: the release rotates CHANGELOG.md
+# CI and the unit and property tests don't. The test boss (TestBoss/, #369) counts,
+# on purpose: it is not part of the DLL, but the boss API's in-game tests run against it, so a change to it has to make them
+# run again (its .cs and .csproj files match the rules below, and nothing skips the folder). CHANGELOG.md and LICENSE are left out: the release rotates CHANGELOG.md
 # after the tests ran, and neither changes what the mod does. Debug builds embed it (CustomBossChallenge.csproj), the in-game tests write it to TestResults/ingame.json and
 # Check-Release.ps1 compares it with the tagged code, so a release is refused when the code changed after the tests
 # ran. Text files count with LF line endings, so a Windows checkout and CI's Linux checkout agree. Works in Windows
@@ -15,13 +17,16 @@ $Root = (Resolve-Path $Root).Path.TrimEnd('\', '/')
 
 # Never looked into: build output and tools anywhere, and the folders at the top that aren't the mod
 $skipAnywhere = @("bin", "obj", ".git", ".vs", ".idea", "node_modules")
-$skipAtTop = @("UnitTests", "PropertyTests", "web", "UnityProject", "docs", "tools", ".github", ".claude")
+$skipAtTop = @("UnitTests", "PropertyTests", "web", "UnityProject", "docs", "tools", "templates", ".github", ".claude")
 
 # Every file the csproj builds into the DLL by name, like the CHIMPS round sets in Config/RoundSets (#169), so a new
 # embedded file counts without a rule of its own. Wildcards (the website's data, only in Debug builds) are left to the
 # rules below.
 $embedded = @{}
-[xml] $project = Get-Content -Raw (Join-Path $Root "CustomBossChallenge.csproj")
+# A boss mod's repository (#375) has a project of its own; the hash is made the same way
+$projectFile = Join-Path $Root "CustomBossChallenge.csproj"
+if (-not (Test-Path $projectFile)) { $projectFile = @(Get-ChildItem -Path $Root -Filter *.csproj -File)[0].FullName }
+[xml] $project = Get-Content -Raw $projectFile
 foreach ($item in $project.SelectNodes("//*[local-name()='EmbeddedResource'][@Include]")) {
     foreach ($include in $item.Include.Split(';')) {
         $path = $include.Trim().Replace('\', '/')

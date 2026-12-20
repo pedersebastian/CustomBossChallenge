@@ -116,14 +116,20 @@ public class LeakTest : RulesPanelTestBase
         yield return new WaitForSecondsRealtime(1);
         var unload = Resources.UnloadUnusedAssets();
         while (!unload.isDone) yield return null;
-        for (var i = 0; i < 6; i++)
+        // Collects until the game's memory stops going down: after a long run (the full suite) six collections left
+        // MBs of garbage, which looked like 5-6 MB kept per visit; collected in between, the same visits kept nothing
+        var game = double.MaxValue;
+        for (var i = 0; i < 40; i++)
         {
             GC.Collect();
             GC.WaitForPendingFinalizers();
             Il2CppSystem.GC.Collect();
             yield return null;
+            var now = Il2CppSystem.GC.GetTotalMemory(false) / 1048576.0;
+            if (i >= 5 && now > game - 0.05) break;
+            game = Math.Min(game, now);
         }
 
-        found(GC.GetTotalMemory(true) / 1048576.0, Il2CppSystem.GC.GetTotalMemory(false) / 1048576.0);
+        found(GC.GetTotalMemory(true) / 1048576.0, Math.Min(game, Il2CppSystem.GC.GetTotalMemory(false) / 1048576.0));
     }
 }

@@ -74,7 +74,8 @@ public sealed record SetupFacts
 }
 
 /// <summary>
-/// Health and speed of a boss model as the game has it
+/// Health and speed of a boss model as the game has it. For a tier above 5 of a mod boss with its own health table (#467) the
+/// health is the table's divided by the extra tiers' factor, which the warnings multiply back.
 /// </summary>
 public readonly record struct TierBase(double Health, double Speed);
 
@@ -84,7 +85,8 @@ public enum SetupWarning
     StartRoundClose,
 
     /// <summary>
-    /// A tier comes only a few rounds after the one before, like rounds 80 and 81. Args: the rounds, like "80-81".
+    /// A tier comes only a few rounds after the one before, like rounds 80 and 81. Args: the rounds, like "80-81", and
+    /// whether the mode is Apopalypse, where the random rounds can be so short that the match ends on its own (#481).
     /// </summary>
     TiersClose,
 
@@ -140,13 +142,16 @@ public static class SetupWarnings
         var tiers = TierMath.ClampTiers(options.Tiers);
 
         var bossRound = options.EffectiveSpawnRounds[0];
-        var left = bossRound - facts.StartRound;
+        // The Boss Creator's default start round is -1: the game starts on its first round (#480)
+        var startRound = Math.Max(facts.StartRound, 1);
+        var left = bossRound - startRound;
         if (left > 0 && left < CloseRounds)
-            warnings.Add(new Warning(SetupWarning.StartRoundClose, facts.StartRound, left, bossRound));
+            warnings.Add(new Warning(SetupWarning.StartRoundClose, startRound, left, bossRound));
 
         var close = CloseTiers(options);
         if (close.Count > 0)
-            warnings.Add(new Warning(SetupWarning.TiersClose, string.Join(", ", close.Select(pair => $"{pair.Before}-{pair.After}"))));
+            warnings.Add(new Warning(SetupWarning.TiersClose, string.Join(", ", close.Select(pair => $"{pair.Before}-{pair.After}")),
+                facts.Mode == BossOptions.ApopalypseMode));
 
         var cap = TierMath.MaxModelHealth(facts.BossHealth);
         // The game multiplies the capped model by Boss Health, as the Tier Preview shows it (#330)

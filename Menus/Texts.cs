@@ -4,7 +4,7 @@ using BTD_Mod_Helper.Api;
 namespace CustomBossChallenge.Menus;
 
 /// <summary>
-/// Every text the mod shows, registered as Mod Helper localization keys. Use <see cref="T"/> to get the text in the
+/// Every text the mod shows, registered as Mod Helper localization keys. Use <see cref="T(string)"/> to get the text in the
 /// player's language; translations live in Localization/[Language].json.
 /// </summary>
 public static class Texts
@@ -279,6 +279,8 @@ public static class Texts
         "Load this setup? Your current setup will be replaced.");
     public static readonly string CodeInvalid = Key(nameof(CodeInvalid),
         "The clipboard doesn't contain a Boss Creator code. Copy the whole code, starting with CBC.");
+    public static readonly string ModBossMissing = Key(nameof(ModBossMissing),
+        "This setup has the boss {0}, which isn't available. Its mod may be missing or switched off.");
     public static readonly string CodeTooNew = Key(nameof(CodeTooNew),
         "This code comes from a newer version of Custom Boss Challenge. Update the mod to load it.");
 
@@ -348,6 +350,9 @@ public static class Texts
         "The game starts on round {0}, only {1} rounds before the first boss on round {2}.");
     public static readonly string TiersClose = Key(nameof(TiersClose),
         "Tiers come only a few rounds apart on rounds {0}, which leaves little time to beat each one.");
+    /// <summary>Added to <see cref="TiersClose"/> in Apopalypse (#481)</summary>
+    public static readonly string TiersCloseApopalypse = Key(nameof(TiersCloseApopalypse),
+        "In Apopalypse the rounds are random and can be very short, so the match can end on its own before you can hit a tier.");
     public static readonly string SameTiers = Key(nameof(SameTiers),
         "Tiers {0} end up the same: their speed and health have reached the game's limits.");
     public static readonly string HardSetup = Key(nameof(HardSetup),
@@ -427,7 +432,9 @@ public static class Texts
         Config.SetupWarning.StartRoundClose => StartRoundClose.T(warning.Args[0], warning.Args[1], warning.Args[2]),
         // The limit is on the boss model and leaves room for Boss Health, which is applied on top like in the game
         Config.SetupWarning.HealthCapped => HealthCap.T(TierStrip.FormatHealth((double) warning.Args[0])),
-        Config.SetupWarning.TiersClose => TiersClose.T(warning.Args[0]),
+        Config.SetupWarning.TiersClose => warning.Args is [_, true]
+            ? $"{TiersClose.T(warning.Args[0])} {TiersCloseApopalypse.T()}"
+            : TiersClose.T(warning.Args[0]),
         Config.SetupWarning.SameTiers => SameTiers.T(warning.Args[0]),
         Config.SetupWarning.ChimpsEventRounds => warning.Args is [Config.ChimpsRounds.Earlier]
             ? ChimpsEventRoundsEarlier.T()

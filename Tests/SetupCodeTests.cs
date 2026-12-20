@@ -117,9 +117,9 @@ public class SetupCodeTest : CustomBossTest
         Assert(SetupCode.TryDecode(SetupCode.Pack(SetupCode.Contents(code)), out var asVersion1, out _, out _),
             "The same contents must also read as version 1");
         AssertEquals(asVersion1, options, "Options read as version 1");
-        Assert(!SetupCode.TryDecode("CBC8:" + code[SetupCode.PrefixLength..], out _, out _, out var version8),
-            "A version 8 code must not decode");
-        AssertEquals(version8, CodeProblem.TooNew, "Problem of a version 8 code");
+        Assert(!SetupCode.TryDecode("CBC9:" + code[SetupCode.PrefixLength..], out _, out _, out var version9),
+            "A version 9 code must not decode");
+        AssertEquals(version9, CodeProblem.TooNew, "Problem of a version 9 code");
 
         // Boss Health or a tier's own health version 5 would change makes a version 6 code (#250); one it keeps doesn't
         var plain = new BossOptions();
@@ -209,8 +209,13 @@ public class MaliciousCodeTest : CustomBossTest
             $"A code with extreme values must still load: {problem}");
         AssertEquals(options.Tiers, TierMath.MaxTiers, "Tiers");
         AssertEquals(options.Boss, new BossOptions().Boss, "Unknown boss number");
-        Assert(!SetupCode.TryDecode(SetupCode.Pack("{\"o\":{\"Boss\":\"NotABoss\"},\"c\":{}}"), out _, out _, out _),
-            "A boss this version doesn't know must not load");
+        // A name that no boss can have doesn't load; one that could be a boss's loads as a boss whose mod is missing, which
+        // can't be played (#373)
+        Assert(!SetupCode.TryDecode(SetupCode.Pack("{\"o\":{\"Boss\":\"Not A Boss\"},\"c\":{}}"), out _, out _, out _),
+            "A name no boss can have must not load");
+        Assert(SetupCode.TryDecode(SetupCode.Pack("{\"o\":{\"Boss\":\"NotABoss\"},\"c\":{}}"), out var missing, out var missingDcm, out _) &&
+               BossList.IsMissing(missing.Boss), "A boss this version doesn't know loads as a missing boss");
+        Assert(Menus.BossEditorSection.PlayProblem(missingDcm!, missing) != null, "Which can't be played");
         var defaults = DailyChallengeModel.CreateDefaultEditorModel();
         var modifiers = dcm!.bloonModifiers;
         AssertEquals(modifiers.bossSpeedMultiplier, ChallengeLimits.MaxBossSpeed, "Boss speed");

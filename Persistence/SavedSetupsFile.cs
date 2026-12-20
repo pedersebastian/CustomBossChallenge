@@ -42,7 +42,7 @@ public sealed class SavedSetupsFile
 
     /// <summary>
     /// The setups that could be read; none while the file comes from a newer version of the mod, or while it can't be
-    /// read at all just now (<paramref name="Unreadable"/>), e.g. because another program has it locked. Neither may be
+    /// read at all just now (<c>Unreadable</c>), e.g. because another program has it locked. Neither may be
     /// written over: the setups in it would be lost (#327).
     /// </summary>
     public (List<SavedSetup> Setups, bool TooNew, bool Unreadable) Read()

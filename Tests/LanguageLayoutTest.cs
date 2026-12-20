@@ -115,14 +115,14 @@ public class LanguageLayoutTest : CustomBossTest
         var card = section.Strip.Cards[1];
         Log($"{name}: tier 2's speed {Describe(InkRect(card.Speed.Text))} and health {Describe(InkRect(card.Health.Text))}, " +
             $"tier {Describe(InkRect(card.Tier.Text))} and round {Describe(InkRect(card.Round.Text))}");
-        yield return Screenshot("creator");
+        yield return LanguageScreenshot("creator");
 
         var picker = section.OpenPicker(4);
         if (picker == null) Fail($"{name}: the tier picker did not open");
         Canvas.ForceUpdateCanvases();
         yield return null;
         CheckTexts(picker!.Panel.transform, "tier picker");
-        yield return Screenshot("picker");
+        yield return LanguageScreenshot("picker");
         picker.Hide();
 
         section.SetAdvanced(false);
@@ -135,7 +135,7 @@ public class LanguageLayoutTest : CustomBossTest
         var browser = PastEventsBrowser.Current;
         if (browser == null) Fail($"{name}: Past Events did not open");
         CheckTexts(browser!.Panel.transform, "Past Events");
-        yield return Screenshot("past-events");
+        yield return LanguageScreenshot("past-events");
         browser.Hide();
 
         Object.FindObjectOfType<CommonForegroundScreen>().backBtn.onClick.Invoke();
@@ -294,11 +294,7 @@ public class LanguageLayoutTest : CustomBossTest
         }
     }
 
-    private IEnumerator Screenshot(string what)
-    {
-        var folder = System.Environment.GetEnvironmentVariable("CBC_SCREENSHOTS");
-        if (!string.IsNullOrWhiteSpace(folder)) yield return ScreenshotTour.Capture(folder, $"languages-{language}-{what}");
-    }
+    private IEnumerator LanguageScreenshot(string what) => Screenshot($"languages-{language}-{what}");
 
     private void Expect(bool condition, string problem)
     {

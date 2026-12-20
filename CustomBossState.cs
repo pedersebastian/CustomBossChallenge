@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.ServerEvents;
@@ -115,13 +116,20 @@ public static class CustomBossState
 
     /// <summary>
     /// Called right before a retry or a continued game loads a snapshot, with the tiers that were defeated when it
-    /// was taken
+    /// was taken and what its bosses saved with it
     /// </summary>
-    public static void ResumeWith(int defeatedTiers)
+    public static void ResumeWith(int defeatedTiers, IReadOnlyDictionary<string, string>? bossStates = null)
     {
         HighestDefeatedTier = defeatedTiers;
         resumeTiers = defeatedTiers;
+        resumeBossStates = bossStates;
     }
+
+    private static IReadOnlyDictionary<string, string>? resumeBossStates;
+
+    /// <summary>What the boss saved with the snapshot being loaded, or null when none is</summary>
+    internal static string? ResumedBossState(string boss) =>
+        Resuming && resumeBossStates != null && resumeBossStates.TryGetValue(boss, out var state) ? state : null;
 
     /// <summary>
     /// The first round after a retry has started, so a later restart starts over

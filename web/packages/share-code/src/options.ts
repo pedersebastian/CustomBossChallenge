@@ -10,6 +10,8 @@ import {
   normalizeRounds,
   spawnRounds,
 } from "./math/tiers";
+import { isBossName } from "./bossName";
+import { canonicalBossName } from "./modBosses";
 import { clamp, toLowerAscii } from "./math/dotnet";
 import { FOLLOWS, RANDOM, normalizeTierBosses, parseTierList, tierEntry, tierPercents, withTier, type TierBoss } from "./math/tierBosses";
 
@@ -19,6 +21,7 @@ export type SkullMode = (typeof SKULL_MODES)[number];
 /** The skull modes as the Boss Creator names them (Texts.SkullsVanilla, SkullsEvenlySpaced, SkullsCustom) (#114) */
 export const SKULL_MODE_NAMES: Record<SkullMode, string> = { Vanilla: "Vanilla", EvenlySpaced: "Evenly Spaced", Custom: "Custom %" };
 
+/** The game's bosses, in the order of its BossType: the ones the Studio and Random offer */
 export const BOSSES = DATA.bosses;
 
 /**
@@ -110,13 +113,15 @@ function toNullableString(value: Json, name: string): string | null {
   throw new OptionTypeError(`${name} is not text`);
 }
 
-function toEnum(value: Json, names: readonly string[], name: string): string | number {
+function toEnum(value: Json, names: readonly string[], name: string, otherNames = false): string | number {
   if (typeof value === "string") {
-    // CodeFormat.EnumText: letters only, with the same white space around them as IntText
-    const text = /^[ \t\r\n]*[A-Za-z]+[ \t\r\n]*$/.test(value) ? toLowerAscii(value.replace(/[ \t\r\n]/g, "")) : null;
-    const found = names.find((candidate) => toLowerAscii(candidate) === text);
-    if (found === undefined) throw new OptionTypeError(`${name} '${value}' is unknown`);
-    return found;
+    // CodeFormat.EnumText: letters and digits, with the same white space around them as IntText
+    const text = ENUM_TEXT.test(value) ? value.replace(/[ \t\r\n]/g, "") : null;
+    const found = names.find((candidate) => text !== null && toLowerAscii(candidate) === toLowerAscii(text));
+    if (found !== undefined) return found;
+    // A boss no mod here adds keeps its name, so a code with one reads back as it was (#373, #374)
+    if (otherNames && text !== null && isBossName(text)) return canonicalBossName(text);
+    throw new OptionTypeError(`${name} '${value}' is unknown`);
   }
   // A number is the enum's value; an undefined one is replaced by sanitize
   return toInt(value, name);
@@ -132,7 +137,7 @@ const OPTION_TYPES: Record<string, string> = {
 /** A whole number in text, only ASCII digits and spaces, like CodeFormat.IntText */
 const INT_TEXT = /^[ \t\r\n]*[+-]?[0-9]+[ \t\r\n]*$/;
 /** An enum's name in text, like CodeFormat.EnumText */
-const ENUM_TEXT = /^[ \t\r\n]*[A-Za-z]+[ \t\r\n]*$/;
+const ENUM_TEXT = /^[ \t\r\n]*[A-Za-z][A-Za-z0-9]*[ \t\r\n]*$/;
 
 const isInt32 = (value: Json): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= -2_147_483_648 && value <= 2_147_483_647;
@@ -180,7 +185,7 @@ export function readOptions(json: JsonObject): RawOptions {
     return value;
   };
   return {
-    Boss: toEnum(get("Boss"), BOSSES, "Boss"),
+    Boss: toEnum(get("Boss"), BOSSES, "Boss", true),
     Elite: boolean(get("Elite"), "Elite"),
     SkullMode: toEnum(get("SkullMode"), SKULL_MODES, "SkullMode"),
     SkullCount: toInt(get("SkullCount"), "SkullCount"),
@@ -323,9 +328,24 @@ export const entryOf = (options: BossOptions, tier: number): TierBoss =>
 /** The boss and Elite of a tier; a Random tier has the setup's boss until the game starts (BossOptions.BossOf) */
 export function bossOf(options: BossOptions, tier: number): { boss: string; elite: boolean } {
   const entry = entryOf(options, tier);
-  return entry.boss === null || entry.boss === "Random" || !BOSSES.includes(entry.boss)
+  return entry.boss === null || entry.boss === "Random"
     ? { boss: options.Boss, elite: options.Elite }
     : { boss: entry.boss, elite: entry.elite };
+}
+
+/** Whether a boss is one a mod adds (#363): any name that isn't one of the game's bosses */
+export const isModBoss = (boss: string): boolean => !BOSSES.includes(boss);
+
+/**
+ * Whether the setup has a boss a mod adds, for itself or one of the tiers it plays (BossOptions.UsesModBoss); its codes
+ * are CBC8
+ */
+export function usesModBoss(options: BossOptions): boolean {
+  if (isModBoss(options.Boss)) return true;
+  for (let tier = 1; tier <= clampTiers(options.Tiers); tier++) {
+    if (isModBoss(bossOf(options, tier).boss)) return true;
+  }
+  return false;
 }
 
 /** The boss a tier has in Advanced Mode, e.g. "Elite Lych" or "Random" */

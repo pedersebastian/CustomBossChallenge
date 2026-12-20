@@ -26,16 +26,19 @@ public static class TestRunReport
 
     private static readonly SortedDictionary<string, string> Skipped = new(StringComparer.Ordinal);
     private static readonly SortedDictionary<string, string> NeedsOwnRun = new(StringComparer.Ordinal);
+    private static readonly List<Assembly> Watched = [];
     private static bool watching;
 
     /// <summary>
-    /// Called as tests start; the first call waits for the game to quit
+    /// Called as tests start, with the assembly the test is in (a boss mod's own tests have a receipt of their own, with
+    /// the mod's own source hash, #375); the first call waits for the game to quit
     /// </summary>
-    public static void Watch()
+    public static void Watch(Assembly tests)
     {
+        if (!Watched.Contains(tests)) Watched.Add(tests);
         if (watching) return;
         watching = true;
-        MelonEvents.OnApplicationQuit.Subscribe(Write, unsubscribeOnFirstInvocation: true);
+        MelonEvents.OnApplicationQuit.Subscribe(WriteAll, unsubscribeOnFirstInvocation: true);
     }
 
     /// <summary>
@@ -49,31 +52,42 @@ public static class TestRunReport
     /// </summary>
     public static void OnRequest(string test, string reason) => NeedsOwnRun[test] = reason;
 
-    private static void Write()
+    private static void WriteAll()
     {
+        foreach (var assembly in Watched) Write(assembly);
+    }
+
+    /// <summary>
+    /// The metadata a mod's csproj gives its DLL (CustomBossChallenge.csproj, or tools/BossModTests.targets for a boss mod):
+    /// <c>CBC.RepoRoot</c>, <c>CBC.SourceHash</c>, <c>CBC.Commit</c>, <c>CBC.Dirty</c>, and <c>CBC.Receipt</c> for where the
+    /// receipt goes below the repo, when it isn't <see cref="RelativePath"/>
+    /// </summary>
+    private static void Write(Assembly assembly)
+    {
+        var name = assembly.GetName().Name;
         try
         {
-            var metadata = typeof(TestRunReport).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            var metadata = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .Where(attribute => attribute.Key.StartsWith("CBC."))
                 .ToDictionary(attribute => attribute.Key, attribute => attribute.Value ?? "");
             if (!metadata.TryGetValue("CBC.RepoRoot", out var root) || string.IsNullOrEmpty(root))
             {
-                ModHelper.Msg<CustomBossChallenge>($"{RelativePath} not written: only Debug builds know their source");
+                ModHelper.Msg<CustomBossChallenge>($"{name}: no receipt written: only Debug builds know their source");
                 return;
             }
 
-            var tests = ModContent.GetInstance<CustomBossChallenge>().Content.OfType<ModTest>()
-                .Where(test => test.IsAvailable).ToList();
+            var tests = ModContent.GetContent<ModTest>().Where(test => test.GetType().Assembly == assembly && test.IsAvailable).ToList();
             var notRun = tests.Count(test => !test.Completed);
             if (notRun > 0)
             {
-                ModHelper.Msg<CustomBossChallenge>($"{RelativePath} not written: {notRun} of {tests.Count} test(s) didn't run");
+                ModHelper.Msg<CustomBossChallenge>($"{name}: no receipt written: {notRun} of {tests.Count} test(s) didn't run");
                 return;
             }
 
             var report = new JObject
             {
-                ["modVersion"] = ModHelperData.Version,
+                ["mod"] = name,
+                ["modVersion"] = assembly == typeof(TestRunReport).Assembly ? ModHelperData.Version : assembly.GetName().Version?.ToString(3) ?? "",
                 ["gameVersion"] = UnityEngine.Application.version,
                 ["commit"] = metadata.GetValueOrDefault("CBC.Commit", ""),
                 ["dirty"] = metadata.GetValueOrDefault("CBC.Dirty", "") == "true",
@@ -89,14 +103,14 @@ public static class TestRunReport
                 ["finished"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
             };
 
-            var path = Path.Combine(root, RelativePath);
+            var path = Path.Combine(root, metadata.GetValueOrDefault("CBC.Receipt", RelativePath));
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, report.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n");
             ModHelper.Msg<CustomBossChallenge>($"wrote {path}");
         }
         catch (Exception e)
         {
-            ModHelper.Error<CustomBossChallenge>($"{RelativePath} not written: {e}");
+            ModHelper.Error<CustomBossChallenge>($"{name}: no receipt written: {e}");
         }
     }
 }

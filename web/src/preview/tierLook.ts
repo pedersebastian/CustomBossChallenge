@@ -3,6 +3,7 @@
 
 import { TIER_LOOK } from "../data/types";
 import { VANILLA_TIERS } from "@cbc/share-code/tiers";
+import { byBossName } from "@cbc/share-code";
 
 export interface TierGlow {
   /** The tier's colour, e.g. #9BFF2E */
@@ -25,7 +26,7 @@ export function tierGlow(boss: string, tier: number): TierGlow | null {
   const curve = TIER_LOOK.tiers.find((entry) => entry.tier === tier);
   if (!curve) return null;
 
-  const theme = TIER_LOOK.themes[boss] ?? TIER_LOOK.defaultTheme;
+  const theme = byBossName(TIER_LOOK.themes, boss) ?? TIER_LOOK.defaultTheme;
   // Like TierLook.Pulse: the strength times 1 ± the amplitude
   const swing = (alpha: number): [number, number] => [alpha * (1 - curve.pulseAmplitude), Math.min(alpha * (1 + curve.pulseAmplitude), 1)];
   return {

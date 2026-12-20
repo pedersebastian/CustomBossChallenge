@@ -136,9 +136,22 @@ public sealed record BossOptions
     public string BaseEventRoundSet => BossEventRoundSet(BossOf(1).Boss);
 
     /// <summary>
-    /// The name of a boss's own round set in the game's mergeable round sets, the same for Elite, e.g. "bloonarius"
+    /// The name of a boss's own round set, the same for Elite: in the game's mergeable round sets for the game's bosses,
+    /// e.g. "bloonarius". A mod boss with a round set of its own (<c>ModCustomBoss.RoundSetJson</c>) has it under its
+    /// name in lower case, which the game doesn't have: <see cref="IsModRoundSet"/>. One without plays its host's.
     /// </summary>
-    public static string BossEventRoundSet(BossType boss) => boss.ToString().ToLowerInvariant();
+    public static string BossEventRoundSet(BossType boss)
+    {
+        var name = BossList.Name(boss).ToLowerInvariant();
+        if (!BossList.IsModBoss(boss) || BossRegistry.Default.BossWithRoundSet(name) != null) return name;
+        return BossList.Name(BossList.Host(boss)).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Whether <paramref name="name"/> is a round set the mod brings itself, which the game can't merge: the CHIMPS
+    /// boss events' and a mod boss's own
+    /// </summary>
+    public static bool IsModRoundSet(string? name) => IsChimpsEventRoundSet(name) || BossRegistry.Default.BossWithRoundSet(name) != null;
 
     /// <summary>The game mode of CHIMPS in the game's challenge models</summary>
     public const string ChimpsMode = "Clicks";
@@ -209,7 +222,7 @@ public sealed record BossOptions
         var defaults = new BossOptions();
         return this with
         {
-            Boss = System.Enum.IsDefined(Boss) ? Boss : defaults.Boss,
+            Boss = BossList.IsKnown(Boss) ? Boss : defaults.Boss,
             SkullMode = System.Enum.IsDefined(SkullMode) ? SkullMode : defaults.SkullMode,
             ChimpsRounds = System.Enum.IsDefined(ChimpsRounds) ? ChimpsRounds : defaults.ChimpsRounds,
             SkullCount = System.Math.Clamp(SkullCount, 0, SkullMath.MaxSkulls),
@@ -260,7 +273,7 @@ public sealed record BossOptions
     public (BossType Boss, bool Elite) BossOf(int tier)
     {
         var entry = EntryOf(tier);
-        if (entry.FollowsSetup || entry.IsRandom || !System.Enum.TryParse<BossType>(entry.Boss, out var boss))
+        if (entry.FollowsSetup || entry.IsRandom || !BossList.TryParse(entry.Boss, out var boss))
         {
             return (Boss, Elite);
         }
@@ -282,6 +295,20 @@ public sealed record BossOptions
     /// </summary>
     public float[]? TierSkullPercents(int tier) => EntryOf(tier).SkullPercents ?? SkullPercents;
 
+    /// <summary>
+    /// Whether the setup has a boss a mod added (#363) for itself or one of its tiers, which only
+    /// plays when that boss is on (<see cref="BossList.IsAvailable"/>)
+    /// </summary>
+    [JsonIgnore]
+    public bool UsesModBoss =>
+        BossList.IsModBoss(Boss) || Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossList.IsModBoss(BossOf(tier).Boss));
+
+    /// <summary>
+    /// Whether the boss plays a tier: as the boss of a tier, or as the setup's boss for a tier that follows it or is
+    /// Random. A setup's boss that every tier replaces plays nothing, and its hooks aren't called (#423).
+    /// </summary>
+    public bool Uses(BossType boss) => Enumerable.Range(1, TierMath.ClampTiers(Tiers)).Any(tier => BossOf(tier).Boss == boss);
+
     /// <summary>Whether a tier will get a random boss when the game starts</summary>
     [JsonIgnore]
     public bool HasRandom => Mixed && TierBossMath.HasRandom(TierBosses, Tiers);
@@ -291,10 +318,12 @@ public sealed record BossOptions
     /// and <see cref="RandomTiers"/> remembers which they were, along with the tiers it already had: bosses a code kept
     /// from an earlier game (#270). Options without different bosses per tier come back as they are.
     /// </summary>
-    public BossOptions ResolveRandom(System.Random random) => Mixed
+    /// <param name="accepts">Whether a setup can be played: a boss it turns down is left out of the draw (#405)</param>
+    public BossOptions ResolveRandom(System.Random random, System.Func<BossOptions, bool>? accepts = null) => Mixed
         ? this with
         {
-            TierBosses = TierBossMath.Resolve(TierBosses, Boss.ToString(), Elite, Tiers, random.Next),
+            TierBosses = TierBossMath.Resolve(TierBosses, BossList.Name(Boss), Elite, Tiers, random.Next,
+                accepts: accepts == null ? null : list => accepts(this with {TierBosses = list})),
             RandomTiers = TierBossMath.MergeTierLists(RandomTiers, TierBossMath.RandomTiers(TierBosses, Tiers))
         }
         : this;
@@ -321,7 +350,7 @@ public sealed record BossOptions
     /// <summary>
     /// The bloon id of a boss at the given tier, e.g. "VortexElite3"
     /// </summary>
-    public static string BossIdOf(BossType boss, bool elite, int tier) => $"{boss}{(elite ? "Elite" : "")}{tier}";
+    public static string BossIdOf(BossType boss, bool elite, int tier) => $"{BossList.Name(boss)}{(elite ? "Elite" : "")}{tier}";
 }
 
 /// <summary>

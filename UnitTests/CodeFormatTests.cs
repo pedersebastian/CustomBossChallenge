@@ -49,7 +49,7 @@ public class CodeFormatTests
 
     private static readonly JsonSerializer OptionsSerializer = JsonSerializer.Create(new JsonSerializerSettings
     {
-        Converters = {new StringEnumConverter()}
+        Converters = {new BossNameConverter()}
     });
 
     /// <summary>The options as SetupCode.TryDecode reads them</summary>
@@ -258,6 +258,7 @@ public class CodeFormatTests
     [InlineData(CodeFormat.Version5Prefix)]
     [InlineData(CodeFormat.Version6Prefix)]
     [InlineData(CodeFormat.Version7Prefix)]
+    [InlineData(CodeFormat.Version8Prefix)]
     public void Every_known_version_is_read(string prefix)
     {
         Assert.True(CodeFormat.TryUnpack(CodeFormat.Pack("{\"o\":{},\"c\":{}}", prefix), out _, out var problem, out _));
@@ -267,7 +268,7 @@ public class CodeFormatTests
     [Fact]
     public void A_link_to_a_newer_code_still_says_it_is_too_new()
     {
-        Assert.False(CodeFormat.TryUnpack(CodeFormat.WebsiteUrl + "#code=CBC8:abc", out _, out var problem, out _));
+        Assert.False(CodeFormat.TryUnpack(CodeFormat.WebsiteUrl + "#code=CBC9:abc", out _, out var problem, out _));
         Assert.Equal(CodeProblem.TooNew, problem);
     }
 

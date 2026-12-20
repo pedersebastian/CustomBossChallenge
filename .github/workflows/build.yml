@@ -35,6 +35,7 @@ on:
 env:
   PROJECT_NAME: CustomBossChallenge
   DLL_NAME: CustomBossChallenge.dll
+  XML_NAME: CustomBossChallenge.xml
 
   BLOONSTD6: ./BloonsTD6
   MOD_HELPER_NAME: Btd6ModHelper
@@ -148,6 +149,24 @@ jobs:
       - name: Build
         run: dotnet build -c Release -p:BloonsTD6="../$BLOONSTD6" "$PROJECT_NAME/$PROJECT_NAME.csproj"
 
+      # The released XML tells only of the boss API (tools/ApiDocs.targets): never of Config or the mod's insides
+      - name: Check the API documentation
+        run: |
+          xml="$PROJECT_NAME/bin/Release/$XML_NAME"
+          grep -q 'name="T:CustomBossChallenge.Api.ModCustomBoss"' "$xml" || { echo "::error::$XML_NAME has no ModCustomBoss"; exit 1; }
+          if grep -o 'name="[A-Z]:[^"]*"' "$xml" | grep -v 'name="[A-Z]:CustomBossChallenge\.Api\.'; then
+            echo "::error::$XML_NAME documents more than the boss API"; exit 1
+          fi
+
+      # The boss mod template and the C# examples of docs/boss-mods.md and docs/boss-recipes.md, built against the DLL just
+      # made (btd6.targets is in the working folder, where the template expects it one level up): an example that no
+      # longer compiles fails here, not for the first mod maker who copies it
+      - name: Build the boss mod template and the examples of the docs
+        shell: pwsh
+        run: |
+          & (Join-Path $env:PROJECT_NAME ".github/scripts/Check-DocSnippets.ps1") -Destination . -BloonsTD6 (Resolve-Path $env:BLOONSTD6).Path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Say what the mod was built with
         id: built_with
         env:
@@ -170,7 +189,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.DLL_NAME }}
-          path: ${{ env.BLOONSTD6 }}/Mods/${{ env.DLL_NAME }}
+          path: |
+            ${{ env.BLOONSTD6 }}/Mods/${{ env.DLL_NAME }}
+            ${{ env.BLOONSTD6 }}/Mods/${{ env.XML_NAME }}
+          if-no-files-found: error
 
   # Only for a release, once the checks and the build passed; the only job that can write to the repository. Every file
   # it packs comes from the tagged commit: the DLL from the build job, the rest from its own checkout. One release at a
@@ -348,7 +370,9 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          files: ${{ env.PROJECT_NAME }}/bin/Release/${{ env.DLL_NAME }}
+          files: |
+            ${{ env.PROJECT_NAME }}/bin/Release/${{ env.DLL_NAME }}
+            ${{ env.PROJECT_NAME }}/bin/Release/${{ env.XML_NAME }}
           body: |
             ${{ steps.changelog_read.outputs.changes || steps.changelog_rotate.outputs.release-notes || env.RELEASE_DESC }}
 

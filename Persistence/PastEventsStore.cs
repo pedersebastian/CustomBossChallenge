@@ -176,8 +176,11 @@ public sealed class PastEventsStore
             }
             return read.Value;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
+            // Not only a file that can't be opened: a damaged or hand-edited cache can fail in the read too, and the built-in
+            // copy must still be used then (#479). It stays unreadable here, so the next download replaces it.
+            cacheReadable = false;
             warn($"Ignoring the cached boss events in {CachePath}: {e.Message}");
             return null;
         }

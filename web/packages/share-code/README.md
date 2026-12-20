@@ -1,7 +1,7 @@
 # @cbc/share-code
 
 Read, check and make share codes for the [Custom Boss Challenge](https://github.com/pedersebastian/CustomBossChallenge)
-BTD6 mod: the `CBC1:` to `CBC7:` codes the Boss Creator copies and pastes. A code read here gives the same setup the
+BTD6 mod: the `CBC1:` to `CBC8:` codes the Boss Creator copies and pastes. A code read here gives the same setup the
 mod loads, and a code made here loads in the mod unchanged.
 
 The [website](https://pedersebastian.github.io/CustomBossChallenge/) uses this package for every code it reads and makes.
@@ -50,8 +50,11 @@ console.log(read.ok && read.options.Tiers); // 7
 `encode(options, challenge?)` brings the options into the Boss Creator's ranges first (`normalized`), writes only what
 differs from the defaults (`defaultOptions`), and picks the oldest prefix that holds it (`prefixFor`): `CBC2:` for speed or health per
 tier, `CBC3:` for a boss per tier, `CBC4:` for Boss Event Rounds, `CBC5:` for the boss's own event rounds in CHIMPS, `CBC6:` for a Boss Health or a tier's own health below 10 %, above
-2000 % or (a tier's) on a step of 5, and `CBC7:` for the bosses a game picked for its Random tiers (`RandomTiers`), which
-show as Random until they arrive. Only `CBC7:` codes keep `RandomTiers` when read. Codes compare the options with Boss Event Rounds off, though a new setup has it on. Pass the game's JSON of a challenge, for example
+2000 % or (a tier's) on a step of 5, `CBC7:` for the bosses a game picked for its Random tiers (`RandomTiers`), which
+show as Random until they arrive, and `CBC8:` for a boss another mod adds (#363): a name outside the game's seven is kept as it is, in the `Boss` option and in
+the tier bosses (`isBossName` says which names a boss can have), and the package writes it back unchanged. `registerModBoss(name, rating)`
+tells it a mod boss's difficulty numbers; a boss nobody registered counts as an average one (`modBossRating`). The package no longer has
+`MOD_BOSSES`, `KNOWN_BOSSES` or `usesGildebloon`: ask `isModBoss` and `usesModBoss`. Only `CBC7:` and newer codes keep `RandomTiers` when read. Codes compare the options with Boss Event Rounds off, though a new setup has it on. Pass the game's JSON of a challenge, for example
 `result.json` from `decode`, to keep its rules; without one, the code uses the game's new challenge.
 
 ## Change a code

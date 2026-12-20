@@ -21,8 +21,8 @@ public class MixedBossModelTest : CustomBossTest
 {
     protected override IEnumerator Run()
     {
-        AssertEquals(string.Join(",", TierBossMath.Bosses), string.Join(",", Enum.GetNames<BossType>()),
-            "TierBossMath.Bosses must be the game's bosses in order");
+        AssertEquals(string.Join(",", TierBossMath.VanillaBosses), string.Join(",", Enum.GetNames<BossType>()),
+            "TierBossMath.VanillaBosses must be the game's bosses in order");
 
         var options = new BossOptions
             {Boss = BossType.Vortex, Elite = true, Tiers = 8, TierBosses = "Lych,,Random,PhayzeElite,,Diamondback,LychElite"}.Sanitized();
@@ -90,7 +90,9 @@ public class MixedBossCodeTest : CustomBossTest
         // Random (#270); a game of it keeps them, and the tier stays a secret until its boss arrives
         var picked = options.ResolveRandom(new System.Random(3));
         var pickedCode = SetupCode.Encode(picked, dcm);
-        Assert(pickedCode.StartsWith(SetupCode.Version7Prefix), $"The bosses a game picked must be a version 7 code: {pickedCode}");
+        // Version 8 when Random picked a boss a mod adds (#363)
+        Assert(pickedCode.StartsWith(SetupCode.PrefixFor(picked)) && CodeFormat.HoldsRandomTiers(pickedCode),
+            $"The bosses a game picked must be a version 7 code: {pickedCode}");
         Assert(SetupCode.TryDecode(pickedCode, out var readPicked, out _, out _), "The version 7 code did not load");
         AssertEquals(readPicked, picked, "The bosses a game picked, read from the code");
         Assert(readPicked.WasRandom(3) && !readPicked.HasRandom, $"Tier 3 was Random and has its boss: {readPicked.TierBosses}");
@@ -171,10 +173,17 @@ public class MixedBossGameTest : CustomBossTest
         var skulls = Array.Empty<float>();
         var passed = 0;
         var start = Time.realtimeSinceStartup;
+        var logged = start;
         while (!InGame.instance.bridge.Simulation.gameWon)
         {
             if (InGame.instance.bridge.Simulation.GameOver) Fail($"The game was lost on round {InGame.instance.bridge.GetCurrentRound() + 1}, tier {highestTier}");
-            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"No victory after {TimeoutSeconds}s; highest tier {highestTier}");
+            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"No victory after {TimeoutSeconds}s; highest tier {highestTier}. {RankedTimerTest.Where()}");
+            // The whole test takes about a minute: a match that stands still says what it looks like, every 10 s (#482)
+            if (Time.realtimeSinceStartup - start > 90 && Time.realtimeSinceStartup - logged > 10)
+            {
+                logged = Time.realtimeSinceStartup;
+                Log($"still playing tier {highestTier} after {logged - start:0}s: {RankedTimerTest.Where()}");
+            }
 
             if (manager.CurrentBossTier > highestTier && manager.CurrentBoss != null)
             {
@@ -205,7 +214,7 @@ public class MixedBossGameTest : CustomBossTest
                 presentation = null;
                 var effects = Visuals.BossPresentation.MapEffects;
                 Log($"tier {tier}: map effects {string.Join(", ", effects)}, music {Visuals.BossPresentation.MusicPlaying}");
-                Assert(effects.Length > 0 && effects.All(effect => effect.StartsWith(presentedBoss.ToString())),
+                Assert(effects.Length > 0 && effects.All(effect => effect.StartsWith(BossList.Name(presentedBoss))),
                     $"Tier {tier}'s map effects are {presentedBoss}'s: {string.Join(", ", effects)}");
                 Assert(Visuals.MysteryMapFx.Ambient == null && Visuals.MysteryMapFx.Track == null,
                     $"Tier {tier} arrived: no mystery effects (#285)");
@@ -217,7 +226,7 @@ public class MixedBossGameTest : CustomBossTest
                 defeated = CustomBossState.HighestDefeatedTier;
                 beaten = (InGame.instance.bridge.GetCurrentRound(), defeated);
                 nextRoundAt = null;
-                var beatenBoss = options.BossOf(defeated).Boss.ToString();
+                var beatenBoss = BossList.Name(options.BossOf(defeated).Boss);
                 Assert(Visuals.BossPresentation.MapEffects.All(effect => effect.StartsWith(beatenBoss)),
                     $"Right after tier {defeated} is beaten the map keeps {beatenBoss}'s effects: {BossPresentationTest.Names()}");
             }
@@ -229,7 +238,7 @@ public class MixedBossGameTest : CustomBossTest
                     beaten = null;
                     // A Random boss keeps its secret: the map has no boss effects until it arrives (#283)
                     var secret = options.WasRandom(beatenTier + 1) && manager.CurrentBoss == null;
-                    var next = options.BossOf(beatenTier + 1).Boss.ToString();
+                    var next = BossList.Name(options.BossOf(beatenTier + 1).Boss);
                     var effects = BossPresentationTest.Names();
                     Log($"tier {beatenTier} beaten on round {round + 1}, round {InGame.instance.bridge.GetCurrentRound() + 1}: {effects}" +
                         (manager.CurrentBoss == null ? ", next boss not here yet" : ""));
@@ -318,8 +327,12 @@ public class MixedBossGameTest : CustomBossTest
 
         var banner = AssertNotNull(Visuals.BossHud.Banner, $"No banner for tier {tier}")!;
         Assert(banner.gameObject.activeSelf, $"The banner shows when tier {tier} arrives");
-        AssertEquals(Visuals.BossHud.BannerText!.Text.Shown(), ScreenText.Plain(Texts.TierArrives.T(tier, Visuals.BossHud.Name(boss, elite))),
-            "Banner text");
+        var shownBanner = Visuals.BossHud.BannerText!.Text.Shown();
+        var expectedBanner = ScreenText.Plain(Texts.TierArrives.T(tier, Visuals.BossHud.Name(boss, elite)));
+        // Mod Helper's ModHelperText.SetText puts a space between Japanese or Chinese and a Latin word ("エリート Vortex") that
+        // the translation doesn't have (setting TMP_Text.text directly leaves it out): compared without spaces
+        AssertEquals(ScreenText.WithoutSpaces(shownBanner), ScreenText.WithoutSpaces(expectedBanner),
+            $"Banner text of tier {tier}: shown '{shownBanner}', expected '{expectedBanner}'");
 
         if (!Visuals.BossHud.LineupShown) return;
         for (var i = 0; i < Visuals.BossHud.Cells.Count; i++)
@@ -368,7 +381,9 @@ public class MixedBossLineupTest : CustomBossTest
             button!.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup? popup = null;
             yield return WaitForPopup(found => popup = found);
-            Assert(clipboard.StartsWith(SetupCode.Version7Prefix), $"A version 7 code was copied: {clipboard}");
+            // Version 8 when Random picked a boss a mod adds (#363)
+            Assert(clipboard.StartsWith(SetupCode.PrefixFor(played)) && CodeFormat.HoldsRandomTiers(clipboard),
+                $"A version 7 code was copied: {clipboard}");
             Assert(SetupCode.TryDecode(clipboard, out var read, out var readDcm, out _), "The copied code loads");
             AssertEquals(read, played, "The copied code has the bosses Random picked");
             AssertEquals(readDcm?.startRules.round, 38, "The copied code has the game's rules");
@@ -422,7 +437,7 @@ public class MixedBossRandomTest : CustomBossTest
 
         AssertEquals(CustomBossState.ActiveOptions, resolved, "A restart keeps the bosses");
         var model = InGame.instance.bridge.Simulation.model;
-        AssertEquals(model.bossBloonType, resolved.BossOf(1).Boss.ToString(), "After a restart the game is tier 1's boss again");
+        AssertEquals(model.bossBloonType, BossList.Name(resolved.BossOf(1).Boss), "After a restart the game is tier 1's boss again");
         AssertEquals(model.bossEliteMode, resolved.BossOf(1).Elite, "Elite after a restart");
         yield return ToMainMenu();
     }
@@ -475,7 +490,7 @@ public class MixedBossSecretTest : CustomBossTest
             var manager = InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
             manager.SpawnBoss(1, false);
             yield return new WaitForSecondsRealtime(1.5f);
-            var first = resolved.BossOf(1).Boss.ToString();
+            var first = BossList.Name(resolved.BossOf(1).Boss);
             Assert(!Patches.MixedBosses.PresentedHidden, "The map shows the boss effects once tier 1 arrives");
             Assert(Visuals.BossPresentation.MapEffects.Length > 0 && Visuals.BossPresentation.MapEffects.All(effect => effect.StartsWith(first)),
                 $"Tier 1's map effects are {first}'s: {BossPresentationTest.Names()}");

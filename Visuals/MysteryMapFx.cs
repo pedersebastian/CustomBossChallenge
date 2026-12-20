@@ -365,7 +365,7 @@ public static class MysteryMapFx
 
     /// <summary>
     /// The game's array of <paramref name="count"/> <typeparamref name="T"/> holding <paramref name="bytes"/>, copied in
-    /// one block: one by one goes through the interop for each (17 s for Gildebloon's pile, #25). An Il2Cpp array's
+    /// one block: one by one goes through the interop for each (17 s for a big mesh, #25). An Il2Cpp array's
     /// elements start after its header of four pointers.
     /// </summary>
     private static Il2CppStructArray<T> ToIl2Cpp<T>(byte[] bytes, int count) where T : unmanaged

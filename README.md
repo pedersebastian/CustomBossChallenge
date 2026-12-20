@@ -378,6 +378,11 @@ How to build the mod from source and run its automated tests is described in
 [Updating for a new BTD6 version](https://github.com/pedersebastian/CustomBossChallenge/blob/master/CONTRIBUTING.md#updating-for-a-new-btd6-version);
 a check every three hours opens an issue for it the day the update comes out.
 
+## For mod authors
+
+Another mod can add its own boss to the Boss Creator:
+[making a boss mod](https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-mods.md).
+
 ## AI disclaimer
 
 This mod was made with the help of AI. Most of the code, tests, documentation and translations were written by

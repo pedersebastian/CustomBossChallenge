@@ -12,6 +12,17 @@
 
     <ItemGroup>
         <Compile Include="..\Config\BossOptions.cs" Link="Mod\BossOptions.cs" />
+        <Compile Include="..\Config\BossList.cs" Link="Mod\BossList.cs" />
+        <Compile Include="..\Config\BossRegistry.cs" Link="Mod\BossRegistry.cs" />
+        <Compile Include="..\Api\CbcApi.cs" Link="Mod\CbcApi.cs" />
+        <Compile Include="..\Api\BossTimer.cs" Link="Mod\BossTimer.cs" />
+        <Compile Include="..\Api\TimedEffects.cs" Link="Mod\TimedEffects.cs" />
+        <Compile Include="..\Api\HitHistory.cs" Link="Mod\HitHistory.cs" />
+        <Compile Include="..\Api\HookStats.cs" Link="Mod\HookStats.cs" />
+        <Compile Include="..\Api\AnnounceQueue.cs" Link="Mod\AnnounceQueue.cs" />
+        <Compile Include="..\Api\SpawnPlan.cs" Link="Mod\SpawnPlan.cs" />
+        <Compile Include="..\ModHelperData.cs" Link="Mod\ModHelperData.cs" />
+        <Compile Include="..\Persistence\BossNameConverter.cs" Link="Mod\BossNameConverter.cs" />
         <Compile Include="..\Config\BossRoundsMath.cs" Link="Mod\BossRoundsMath.cs" />
         <Compile Include="..\Config\BossRowMath.cs" Link="Mod\BossRowMath.cs" />
         <Compile Include="..\Config\Changelog.cs" Link="Mod\Changelog.cs" />
@@ -23,6 +34,7 @@
         <Compile Include="..\Config\PastEventFilter.cs" Link="Mod\PastEventFilter.cs" />
         <Compile Include="..\Config\PastEventRules.cs" Link="Mod\PastEventRules.cs" />
         <Compile Include="..\Config\HealthSteps.cs" Link="Mod\HealthSteps.cs" />
+        <Compile Include="..\Config\HookFailures.cs" Link="Mod\HookFailures.cs" />
         <Compile Include="..\Config\FormatPlaceholders.cs" Link="Mod\FormatPlaceholders.cs" />
         <Compile Include="..\Config\KeyboardShortcuts.cs" Link="Mod\KeyboardShortcuts.cs" />
         <Compile Include="..\Config\NameField.cs" Link="Mod\NameField.cs" />
@@ -40,6 +52,7 @@
         <Compile Include="..\Config\TierLook.cs" Link="Mod\TierLook.cs" />
         <Compile Include="..\Visuals\MysteryMeshData.cs" Link="Mod\MysteryMeshData.cs" />
         <Compile Include="..\Config\TierMath.cs" Link="Mod\TierMath.cs" />
+        <Compile Include="..\Config\StrictNumber.cs" Link="Mod\StrictNumber.cs" />
         <Compile Include="..\Config\TierBossMath.cs" Link="Mod\TierBossMath.cs" />
         <Compile Include="..\Config\UndoHistory.cs" Link="Mod\UndoHistory.cs" />
         <Compile Include="..\Persistence\CodeFormat.cs" Link="Mod\CodeFormat.cs" />

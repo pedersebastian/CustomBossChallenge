@@ -56,6 +56,19 @@ public class SaveFormatTests
     }
 
     [Fact]
+    public void Continue_keeps_what_a_boss_saved_with_a_round_and_needs_no_new_version()
+    {
+        var old = Read(ContinueFormat.Read(Fixture("continue-v3-2.10.0.json")));
+        Assert.All(old.Snapshots, snapshot => Assert.Null(snapshot.BossStates));
+        Assert.DoesNotContain("BossStates", ContinueFormat.Write(old.Options, old.Challenge, old.Snapshots));
+
+        var first = old.Snapshots[0] with {BossStates = new() {["SomeBoss"] = "v1|2|350"}};
+        var file = Read(ContinueFormat.Read(ContinueFormat.Write(old.Options, old.Challenge, [first])));
+        Assert.Equal(old.Version, file.Version);
+        Assert.Equal("v1|2|350", file.Snapshots[0].BossStates!["SomeBoss"]);
+    }
+
+    [Fact]
     public void Continue_v2_from_2_9_has_a_boss_per_tier()
     {
         var file = Read(ContinueFormat.Read(Fixture("continue-v2-2.9.0.json")));
@@ -74,13 +87,72 @@ public class SaveFormatTests
     public void Continue_v3_from_2_10_has_boss_event_rounds()
     {
         var file = Read(ContinueFormat.Read(Fixture("continue-v3-2.10.0.json")));
-        Assert.Equal(ContinueFormat.Version, file.Version);
+        Assert.Equal(ContinueFormat.BossEventRoundsVersion, file.Version);
         Assert.True(file.Options.UsesBossEventRounds);
         Assert.Equal("phayze", file.Options.BaseEventRoundSet);
         Assert.Equal((BossType.Blastapopoulos, false), file.Options.BossOf(2));
         Assert.True(file.Options.WasRandom(2));
         Assert.False(file.Options.WasRandom(1));
         Assert.Equal(5, file.Options.SpeedPerTier);
+    }
+
+    [Fact]
+    public void Continue_v4_from_2_17_has_a_mod_boss_by_name()
+    {
+        var file = Read(ContinueFormat.Read(Fixture("continue-v4-2.17.0.json")));
+        Assert.Equal(ContinueFormat.ModBossVersion, file.Version);
+        Assert.True(file.Options.UsesModBoss);
+        // Its mod isn't in the unit tests, so it is kept by name (#373)
+        Assert.Equal("Moonbloon", BossList.Name(file.Options.Boss));
+        Assert.Equal((BossType.Lych, true), file.Options.BossOf(2));
+        Assert.Equal("vault=120", file.Snapshots[0].BossStates!["Moonbloon"]);
+    }
+
+    [Fact]
+    public void LastSetup_v3_from_2_17_has_a_mod_boss_by_name()
+    {
+        var file = Read(LastSetupFormat.Read(Fixture("lastsetup-v3-2.17.0.json")));
+        Assert.Equal("Moonbloon", BossList.Name(file.Options.Boss));
+        Assert.True(file.Options.Elite);
+    }
+
+    // The newest file versions 2.16.1 reads, the last release before mod bosses (#418). A file it would read as its own
+    // but can't (a mod boss's name) it moves aside or writes over, so a setup with a mod boss must be written above these.
+    private const int ContinueBeforeModBosses = 3;
+    private const int LastSetupBeforeModBosses = 2;
+
+    public static IEnumerable<object[]> ModBossSetups() =>
+    [
+        [new BossOptions {Boss = StandInBoss.Boss}],
+        [new BossOptions {Boss = StandInBoss.Boss, Elite = true, BossEventRounds = true}],
+        [new BossOptions {TierBosses = "Lych," + StandInBoss.Name, Tiers = 2}],
+        [new BossOptions {Boss = StandInBoss.Boss, TierBosses = "Lych,Vortex", Tiers = 2, BossEventRounds = true}],
+        [new BossOptions {TierBosses = ",Latebloon", Tiers = 2}]
+    ];
+
+    [Theory]
+    [MemberData(nameof(ModBossSetups))]
+    public void A_setup_with_a_mod_boss_is_written_above_what_older_versions_read(BossOptions options)
+    {
+        Assert.True(options.UsesModBoss);
+        var game = Read(ContinueFormat.Read(ContinueFormat.Write(options, "{}", [new RoundSnapshot(40, 0, "{}")])));
+        Assert.Equal(ContinueFormat.ModBossVersion, game.Version);
+        Assert.True(game.Version > ContinueBeforeModBosses);
+        Assert.Equal(options, game.Options);
+
+        var text = LastSetupFormat.Write(options, "{}");
+        Assert.Matches($"\"Version\": {LastSetupFormat.ModBossVersion}[,\r\n]", text);
+        Assert.True(LastSetupFormat.ModBossVersion > LastSetupBeforeModBosses);
+        Assert.Equal(options, Read(LastSetupFormat.Read(text)).Options);
+    }
+
+    [Fact]
+    public void A_setup_of_game_bosses_keeps_the_versions_older_versions_read()
+    {
+        var options = new BossOptions {TierBosses = "Lych,Vortex", Tiers = 2};
+        Assert.False(options.UsesModBoss);
+        Assert.True(ContinueFormat.VersionFor(options) <= ContinueBeforeModBosses);
+        Assert.Matches($"\"Version\": {LastSetupFormat.GameBossVersion}[,\r\n]", LastSetupFormat.Write(options, "{}"));
     }
 
     [Fact]
@@ -173,8 +245,9 @@ public class SaveFormatTests
     [
         [new BossOptions {Boss = BossType.Dreadbloon, Tiers = 8, SpawnRounds = "40, 60, 80, 90, 100, 110, 120, 130"}, ContinueFormat.SingleBossVersion],
         [new BossOptions {TierBosses = "Lych,VortexElite", Tiers = 2}, ContinueFormat.MixedVersion],
-        [new BossOptions {Boss = BossType.Bloonarius, BossEventRounds = true}, ContinueFormat.Version],
-        [new BossOptions {TierBosses = ",Phayze", Tiers = 2, RandomTiers = "2", BossEventRounds = true}, ContinueFormat.Version]
+        [new BossOptions {Boss = BossType.Bloonarius, BossEventRounds = true}, ContinueFormat.BossEventRoundsVersion],
+        [new BossOptions {TierBosses = ",Phayze", Tiers = 2, RandomTiers = "2", BossEventRounds = true}, ContinueFormat.BossEventRoundsVersion],
+        [new BossOptions {TierBosses = StandInBoss.Name + ",Phayze", Tiers = 2, BossEventRounds = true}, ContinueFormat.ModBossVersion]
     ];
 
     [Theory]
