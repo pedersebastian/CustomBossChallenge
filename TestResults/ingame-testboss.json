@@ -1,0 +1,15 @@
+{
+  "mod": "CustomBossChallenge.TestBoss",
+  "modVersion": "1.0.0",
+  "gameVersion": "58.2",
+  "commit": "d9d73c173eaa56f3c2d9592437a25b5485a454dc",
+  "dirty": true,
+  "sourceHash": "5e4ca36549707384245e0195a005fc21ebdbd121e58ba1103d542d2c5bfe18df",
+  "suite": "full",
+  "language": "English",
+  "passed": 4,
+  "failed": [],
+  "skipped": {},
+  "onRequest": {},
+  "finished": "2026-12-20T18:41:06Z"
+}
