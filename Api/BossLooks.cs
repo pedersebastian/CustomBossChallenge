@@ -186,12 +186,12 @@ internal static class BossLooks
     }
 
     /// <summary>The boss's icon for the boss panel, or null for its host's</summary>
-    internal static string? HudIcon(BossType boss)
+    internal static string? HudIcon(BossType boss, bool elite)
     {
         if (!BossList.IsModBoss(boss) || LooksOf(boss) is not { } looks) return null;
         try
         {
-            return looks.HudIconSprite() is {Length: > 0} sprite ? sprite : null;
+            return looks.HudIconSprite(elite) is {Length: > 0} sprite ? sprite : null;
         }
         catch (Exception e)
         {

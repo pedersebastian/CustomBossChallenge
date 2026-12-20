@@ -44,7 +44,7 @@ small icon on the boss panel is `HudIconSprite`:
 ```csharp
 public override string? PortraitSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
 
-public override string? HudIconSprite() => ModContent.GetTextureGUID<ModMain>("Portrait");
+public override string? HudIconSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
 ```
 
 Without one the boss has its host's picture. More in [Pictures, assets and texts](boss-mods.md#pictures-assets-and-texts).

@@ -11,7 +11,7 @@ import { GAME } from "../src/data/types";
 describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
   it("takes a boss's name", () => expect(isBossName("Moonbloon")).toBe(true));
   // #420: a boss named Default would take the game's own round set, "default"
-  for (const name of ["Random", "Default", "default", "ChimpsBoss", "SpikeElite", "Spike2", ""]) {
+  for (const name of ["Random", "Default", "default", "ChimpsBoss", "SpikeElite", "Spike2", "Tombstone", "minilych", ""]) {
     it(`refuses "${name}"`, () => expect(isBossName(name)).toBe(false));
   }
 });

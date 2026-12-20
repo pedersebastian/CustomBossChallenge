@@ -32,7 +32,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
 
     /// <summary>
     /// The game's boss it is made from, and plays as wherever the game needs a boss of its own (the boss data and the
-    /// boss event rounds). Bloonarius has no boss panel of its own and is the simplest.
+    /// boss event rounds). Bloonarius has no boss panel of its own and is the simplest. Diamondback can't be one: its body is
+    /// bloons of the game's own, which CBC makes no copies of.
     /// </summary>
     public abstract BossType Host { get; }
 
@@ -295,8 +296,8 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// </summary>
     public virtual string? PortraitSprite(bool elite) => null;
 
-    /// <summary>The sprite for the small icon on the boss panel in a match, or null for the host's</summary>
-    public virtual string? HudIconSprite() => null;
+    /// <summary>The sprite for the small icon on the boss panel in a match, or null for the host's; the host has one for both</summary>
+    public virtual string? HudIconSprite(bool elite) => null;
 
     /// <summary>
     /// Puts the boss's own look on the map and switches the host's boss effects off (<c>context.Effects</c>); return true. Return

@@ -90,6 +90,9 @@ public sealed class BossRegistryTests
     [InlineData("Default")]
     [InlineData("default")]
     [InlineData("AVeryLongNameThatGoesOnAndOnAndOn")]
+    [InlineData("Tombstone")]
+    [InlineData("minilych")]
+    [InlineData("DiamondbackHead")]
     public void Names_that_would_break_ids_tokens_or_codes_are_refused(string? name)
     {
         Assert.NotNull(BossRegistry.NameProblem(name));
@@ -105,6 +108,7 @@ public sealed class BossRegistryTests
     [InlineData("SpikeTwo")]
     [InlineData("Spike2Two")]
     [InlineData("Elite2Boss")]
+    [InlineData("Tombstones")]
     public void Ordinary_names_are_fine(string name) => Assert.Null(BossRegistry.NameProblem(name));
 
     [Fact]
@@ -128,6 +132,19 @@ public sealed class BossRegistryTests
         var (info, problem) = new BossRegistry().Register("Spike", (BossType) 77);
         Assert.Null(info);
         Assert.NotNull(problem);
+    }
+
+    [Fact]
+    public void Every_boss_but_Diamondback_can_be_a_host()
+    {
+        // A boss the game gets later is not a host until someone has tried it, so the list is spelled out here too
+        var hosts = Enum.GetValues<BossType>().Where(host => new BossRegistry().Register("Spike", host).Boss != null);
+        Assert.Equal([BossType.Bloonarius, BossType.Lych, BossType.Vortex, BossType.Dreadbloon, BossType.Phayze, BossType.Blastapopoulos], hosts);
+
+        var (info, problem) = new BossRegistry().Register("Spike", BossType.Diamondback);
+        Assert.Null(info);
+        Assert.Contains("Diamondback", problem);
+        Assert.Contains("Blastapopoulos", problem);
     }
 
     [Fact]

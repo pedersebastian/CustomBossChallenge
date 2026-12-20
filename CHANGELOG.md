@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **For mod makers**: rules of the boss API that would be hard to bring in once it is out. `HudIconSprite(bool elite)` is asked
+  for the normal and the Elite boss, like `PortraitSprite`. A boss can't have `Diamondback` as its host (its body is the
+  game's own bloons, not copies) or a name the game's bosses use for theirs (`Tombstone`, `MiniLych`...), and the log says so.
+  `Seed` is another for each boss of a match, so two bosses that draw at the same round don't get the same numbers.
 - **For mod makers** (#467): a boss mod can shape tiers 6 to 10. `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed` and `EliteExtraTierSpeed` give its own health and speed for them (five numbers each, null keeps CBC's rule of 1.5 times the health for each tier), `ChangeExtraTier(BossExtraTierContext)` is called once for each extra tier to change its model, and `AmplifiesExtraTiers => false` leaves the abilities as tier 5 has them. The setup warnings, tier cards and website use the tables' health; the website data a boss mod writes (`BossWebData`) has the extra tiers when it gives tables. Needs CBC 2.18.0.
 - **For mod makers**: a boss mod's test fails by itself when a hook of a boss threw. CBC catches what a hook throws and logs it, so a test that only asked `HookCalls(boss, ...) > 0` passed for a hook that threw in every call (CBC counts a call before it makes it). `HookErrors(boss, hook)` says how many calls threw, and a test that makes hooks throw on purpose sets `ExpectsHookFailures`.
 - **Tests for the boss API** (nothing for players): the test boss counts for itself what the docs promise (`OnSkull`, a frame that never goes back, a `BossTimer`, a `Freeze` and a `LockSelling` that the game's own tower shows and that run out, `OnMatchEnd` before the next `OnMatchStart` of a retry and a continued game, the same seed and draw in all of them) and `TestBossFullContractsTest` plays it through, so a change to the API that breaks one fails a test even when CBC's own hook counts look right.

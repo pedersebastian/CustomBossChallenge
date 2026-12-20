@@ -48,7 +48,7 @@ internal static class BossHooks
 
     private static Entry[] active = [];
 
-    /// <summary>The seed of the match the bosses are in (<see cref="BossMatchContext.Seed"/>)</summary>
+    /// <summary>The seed of the match the bosses are in, which each boss's own is made from (<see cref="CbcApi.SeedFor"/>)</summary>
     private static int matchSeed;
 
     /// <summary>The boss manager of the match the bosses are in, for the contexts that don't get one with their event</summary>
@@ -175,7 +175,7 @@ internal static class BossHooks
             entry.Match.Setup = setup;
             entry.Tick.Setup = entry.Tier.Setup = entry.Skull.Setup = entry.OwnedLeak.Setup = setup;
             entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
-            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = entry.Skull.Seed = matchSeed;
+            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = entry.Skull.Seed = CbcApi.SeedFor(matchSeed, entry.Name);
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
     }

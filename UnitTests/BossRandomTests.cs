@@ -47,6 +47,22 @@ public class BossRandomTests
     }
 
     [Fact]
+    public void Two_bosses_of_a_match_do_not_draw_the_same()
+    {
+        var seeds = Enumerable.Range(1, 100).Select(match => (One: CbcApi.SeedFor(match, "Alpha"), Two: CbcApi.SeedFor(match, "Beta"))).ToList();
+        Assert.All(seeds, pair => Assert.NotEqual(Draw(pair.One, 7), Draw(pair.Two, 7)));
+        Assert.All(seeds, pair => Assert.True(pair.One > 0 && pair.Two > 0));
+        Assert.Equal(200, seeds.SelectMany(pair => new[] {pair.One, pair.Two}).Distinct().Count());
+    }
+
+    [Fact]
+    public void The_seed_of_a_boss_is_the_same_in_every_version()
+    {
+        // A continued game only has the match's seed: with other numbers here it would play on differently after an update
+        Assert.Equal((1562354576, 88867), (CbcApi.SeedFor(12345, "MyBoss"), CbcApi.RandomAt(CbcApi.SeedFor(12345, "MyBoss"), 7, 2).Next(1_000_000)));
+    }
+
+    [Fact]
     public void The_seed_key_is_not_a_name_a_boss_can_have()
     {
         Assert.NotNull(CbcApi.NameProblem(CbcApi.SeedKey));

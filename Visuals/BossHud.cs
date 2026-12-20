@@ -79,7 +79,7 @@ public static class BossHud
     /// <summary>
     /// The small boss portrait the game's boss panel uses, like "LychBtn"
     /// </summary>
-    public static string HudIcon(BossType boss) => boss switch
+    public static string HudIcon(BossType boss, bool elite = false) => boss switch
     {
         BossType.Bloonarius => VanillaSprites.BloonariusBtn,
         BossType.Lych => VanillaSprites.LychBtn,
@@ -90,7 +90,7 @@ public static class BossHud
         BossType.Diamondback => VanillaSprites.DiamondbackBtn,
         // A boss from a mod brings its own icon, or has its host's (#372)
         _ when BossList.IsMissing(boss) => VanillaSprites.BossChallenge,
-        _ when BossList.IsModBoss(boss) => Api.BossLooks.HudIcon(boss) ?? HudIcon(BossList.Host(boss)),
+        _ when BossList.IsModBoss(boss) => Api.BossLooks.HudIcon(boss, elite) ?? HudIcon(BossList.Host(boss), elite),
         _ => Menus.BossEditorSection.MissingSprite(boss, "HUD icon")
     };
 
@@ -118,7 +118,8 @@ public static class BossHud
         if (options == null || manager == null) return;
 
         var tier = MixedBosses.ShownTier(manager, options);
-        var icon = MixedBosses.IsSecret(manager, options, tier) ? VanillaSprites.RandomIcon : HudIcon(options.BossOf(tier).Boss);
+        var (boss, elite) = options.BossOf(tier);
+        var icon = MixedBosses.IsSecret(manager, options, tier) ? VanillaSprites.RandomIcon : HudIcon(boss, elite);
         if (ui.bossImg != null) ui.bossImg.SetSprite(icon);
         if (ui.arriveBossImg != null) ui.arriveBossImg.SetSprite(icon);
     }

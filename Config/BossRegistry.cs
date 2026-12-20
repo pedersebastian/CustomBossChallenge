@@ -96,7 +96,7 @@ public sealed class BossRegistry
         string? source = null, BossRating? rating = null, object? tag = null, Func<string?>? roundSetJson = null, int randomWeight = 1)
     {
         if (NameProblem(name) is { } problem) return (null, problem);
-        if (!Enum.IsDefined(host)) return (null, $"its host boss {(int) host} is not one of the game's bosses");
+        if (HostProblem(host) is { } hostProblem) return (null, hostProblem);
 
         lock (gate)
         {
@@ -168,9 +168,22 @@ public sealed class BossRegistry
     }
 
     /// <summary>
+    /// The game's bosses a mod boss can be made from. A list and not every boss the game has: CBC copies the host's tiers, and
+    /// Diamondback's body is bloons of its own (DiamondbackHead1, DiamondbackMiddle1...), which stay the game's, so a boss that
+    /// changed its body would change the game's Diamondback too. A boss the game gets later isn't known to work either. Adding
+    /// one here breaks no boss; taking one away would.
+    /// </summary>
+    public static readonly IReadOnlyList<BossType> Hosts =
+        [BossType.Bloonarius, BossType.Lych, BossType.Vortex, BossType.Dreadbloon, BossType.Phayze, BossType.Blastapopoulos];
+
+    /// <summary>What is wrong with a boss's host, or null</summary>
+    public static string? HostProblem(BossType host) =>
+        Hosts.Contains(host) ? null : $"its host {host} can't be one, only {string.Join(", ", Hosts)} can";
+
+    /// <summary>
     /// What is wrong with a boss's name, or null. A name goes into model ids ("LychElite3"), tier tokens
     /// ("Lych,TestBossElite@120/80") and share codes, so it is letters and digits, starts with a letter, doesn't end
-    /// with a digit (the tier follows it) or with "Elite", and is not "Random".
+    /// with a digit (the tier follows it) or with "Elite", and is not "Random" or a name the game's own models have.
     /// </summary>
     public static string? NameProblem(string? name)
     {
@@ -189,8 +202,20 @@ public sealed class BossRegistry
         if (string.Equals(name, DefaultRoundSet, StringComparison.OrdinalIgnoreCase)) return $"{name} is the name of the game's own round set";
         // The name in lower case is the name of the boss's round set, and the CHIMPS events' sets have theirs
         if (BossOptions.IsChimpsEventRoundSet(name.ToLowerInvariant())) return $"{name} is the name of a round set of CBC's own";
+        // The boss's tier 1 would be the game's own Tombstone1, and CBC adds no model that is already there
+        if (GameBloonNames.Contains(name)) return $"{name} is the name of one of the game's own bloons";
         return null;
     }
+
+    /// <summary>
+    /// The names before the tier in the bloons the game's bosses bring (BTD6 58.2), which a boss's own models would collide
+    /// with; BossApiRegistrationTest checks that the list has all of them
+    /// </summary>
+    public static readonly IReadOnlySet<string> GameBloonNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "DiamondbackDiamondBloon", "DiamondbackHead", "DiamondbackMiddle", "DiamondbackTail", "DreadRockBloon",
+        "DreadRockBloonStandard", "MiniLych", "Tombstone"
+    };
 
     /// <summary>The name of the game's own round set, which a boss's round set (its name in lower case) must not take</summary>
     public const string DefaultRoundSet = "default";
