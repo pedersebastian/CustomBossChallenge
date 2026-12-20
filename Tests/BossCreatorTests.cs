@@ -723,6 +723,21 @@ public class BossCreatorTest : CustomBossTest
         section.UndoButton.Button.onClick.Invoke();
         AssertEquals(BossMode.Options, phayze, "Undo goes back to the setup before Load");
 
+        // One with a boss whose mod is gone says so and loads nothing, as a saved setup and a code do (#373)
+        var vortexCode = recent.All.First(entry => entry.Name == "Recent Vortex").Code;
+        BossList.Resolve("Mistbloon", out var missing);
+        recent.Add("Recent Mistbloon", SetupCode.Encode(new BossOptions {Boss = missing}.Sanitized(), editor.dcm), DateTime.UtcNow);
+        section.ShowRecentSetups();
+        section.RecentList.Dropdown.value = 0;
+        section.LoadRecent.Button.onClick.Invoke();
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shows(Texts.ModBossMissing.T("Mistbloon")), $"Missing boss popup: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+        AssertEquals(BossMode.Options, phayze, "A setup that can't be played isn't loaded");
+        recent.Add("Recent Vortex", vortexCode, DateTime.UtcNow);
+        recent.Add("Recent Lych", lychCode, DateTime.UtcNow);
+        section.ShowRecentSetups();
+
         // Save copies it into Saved Setups under its name
         Assert(!BossMode.Saved.Contains("Recent Vortex"), "Not saved before");
         section.RecentList.Dropdown.value = 1;

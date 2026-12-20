@@ -1244,6 +1244,14 @@ public sealed class BossEditorSection
     {
         if (!TryReadRecent(out var options, out var dcm) || dcm == null) return;
 
+        // Like a saved setup and a pasted code: its boss's mod may be gone since it was played
+        if (ModBossProblem(options, dcm.mode) is { } off)
+        {
+            ModHelper.Msg<CustomBossChallenge>("The recent setup has a mod boss that isn't available");
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(off, null));
+            return;
+        }
+
         PopupScreen.instance.SafelyQueue(screen => screen.ShowPopup(PopupScreen.Placement.menuCenter, Texts.RecentlyPlayed.T(),
             LanguageText.ForGameText($"{Texts.LoadSetupQuestion.T()}\n\n{Summary(options, dcm)}"),
             listeners.Of(() =>
