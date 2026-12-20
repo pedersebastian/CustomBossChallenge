@@ -4,16 +4,52 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { byBossName, isBossName, modBossRating } from "@cbc/share-code";
+import {
+  byBossName,
+  canonicalBossName,
+  isBossName,
+  modBossRating,
+  registeredModBosses,
+  registerModBoss,
+  type ModBossRating,
+} from "@cbc/share-code";
 import { loadModBosses, MOD_BOSSES, modBossData, type ModBossData } from "../src/data/modBosses";
 import { GAME } from "../src/data/types";
 
 describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
   it("takes a boss's name", () => expect(isBossName("Moonbloon")).toBe(true));
+  // The first and last of the letters and digits a name can have
+  for (const name of ["Aaz", "Zaz09z"]) {
+    it(`takes "${name}"`, () => expect(isBossName(name)).toBe(true));
+  }
   // #420: a boss named Default would take the game's own round set, "default"
   for (const name of ["Random", "Default", "default", "ChimpsBoss", "SpikeElite", "Spike2", "Tombstone", "minilych", ""]) {
     it(`refuses "${name}"`, () => expect(isBossName(name)).toBe(false));
   }
+  it("refuses no name at all", () => {
+    expect(isBossName(null)).toBe(false);
+    expect(isBossName(undefined)).toBe(false);
+  });
+});
+
+describe("registerModBoss (#363)", () => {
+  const rating: ModBossRating = { weight: 1.25, skullWeight: 0.3, skulls: 3, eliteSkulls: 6 };
+
+  it("keeps the name as the boss's mod writes it, and the boss's rating", () => {
+    registerModBoss("Registerbloon", rating);
+    expect(canonicalBossName("REGISTERBLOON")).toBe("Registerbloon");
+    expect(modBossRating("registerbloon")).toEqual(rating);
+    expect(registeredModBosses()).toContain("Registerbloon");
+  });
+
+  it("leaves a name nobody registered as it is, without a rating", () => {
+    expect(canonicalBossName("NOBODYBLOON")).toBe("NOBODYBLOON");
+    expect(modBossRating("Nobodybloon")).toBeUndefined();
+  });
+
+  it("refuses a name a boss can't have, and says which", () => {
+    expect(() => registerModBoss("Ends1", rating)).toThrow("Ends1 can't be the name of a boss");
+  });
 });
 
 describe("byBossName (#424)", () => {

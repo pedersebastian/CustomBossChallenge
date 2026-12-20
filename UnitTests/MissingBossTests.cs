@@ -117,4 +117,17 @@ public sealed class MissingBossTests
         Assert.True(JsonConvert.DeserializeObject<BossOptions>("{\"Boss\":\"Absentbloon\"}", Settings)!.UsesModBoss);
         Assert.True(new BossOptions {Tiers = 2, TierBosses = "Lych,Absenttier"}.UsesModBoss);
     }
+
+    /// <summary>
+    /// A mod boss only goes by its name: its number in a file is no boss at all, neither the mod's nor one of the game's,
+    /// as a number never was one before the API
+    /// </summary>
+    [Fact]
+    public void A_mod_bosss_number_in_a_file_is_no_boss()
+    {
+        var read = JsonConvert.DeserializeObject<BossOptions>($"{{\"Boss\":{(int) StandInBoss.Boss}}}", Settings)!.Boss;
+        Assert.NotEqual(StandInBoss.Boss, read);
+        Assert.False(BossList.IsModBoss(read));
+        Assert.False(System.Enum.IsDefined(read));
+    }
 }

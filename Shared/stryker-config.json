@@ -16,7 +16,17 @@
       "../Config/BossRoundsMath.cs",
       "../Config/BossRowMath.cs",
       "../Config/DifficultyRating.cs",
-      "../Config/ShownNumber.cs"
+      "../Config/ShownNumber.cs",
+      "../Api/CbcApi.cs",
+      "../Api/BossTimer.cs",
+      "../Api/TimedEffects.cs",
+      "../Api/HitHistory.cs",
+      "../Api/HookStats.cs",
+      "../Api/AnnounceQueue.cs",
+      "../Api/SpawnPlan.cs",
+      "../Config/BossRegistry.cs",
+      "../Config/HookFailures.cs",
+      "../Persistence/BossNameConverter.cs"
     ],
     "reporters": ["html", "progress", "json", "markdown"],
     "thresholds": { "high": 80, "low": 60, "break": 0 }

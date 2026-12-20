@@ -83,4 +83,13 @@ public class BossTimerTests
         Assert.True(after.IsDue(5360));
         Assert.False(after.IsDue(5359));
     }
+
+    [Fact]
+    public void A_stopped_timer_has_no_seconds_left()
+    {
+        var timer = new BossTimer();
+        timer.Start(0, 10);
+        timer.Stop();
+        Assert.Equal(0, timer.SecondsLeft(60));
+    }
 }

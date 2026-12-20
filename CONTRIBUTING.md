@@ -141,9 +141,12 @@ format, or look at the weekly report.
   again in a test (`vi.resetModules()` and `await import(...)`): Stryker then counts that test as covering all the code
   that runs when those modules load, and tries those mutants against it alone, so hundreds survive. To swap a global a
   module uses as it loads, stub it in `vi.hoisted` instead (see `web/test/skull-labels.test.ts`).
-- **Mod math** (Stryker.NET): the pure math in `Config/` (`TierMath`, `TierBossMath`, `SkullMath`, `RankedTime`,
-  `ParagonMath.Slider`, `HealthSteps`, `BossRoundsMath`, `BossRowMath`, `DifficultyRating`, `ShownNumber`), built from
-  `Shared/` and checked by `UnitTests` and `PropertyTests`. No game needed. Settings and the file list in
+- **Mod math and the boss API** (Stryker.NET): the pure math in `Config/` (`TierMath`, `TierBossMath`, `SkullMath`,
+  `RankedTime`, `ParagonMath.Slider`, `HealthSteps`, `BossRoundsMath`, `BossRowMath`, `DifficultyRating`,
+  `ShownNumber`), and the parts of the boss API that don't need the game: what a boss mod relies on and can't change
+  after a release (`CbcApi`, `BossTimer`, `TimedEffects`, `HitHistory`, `HookStats`, `AnnounceQueue`, `SpawnPlan`,
+  `BossRegistry`, `HookFailures`, and `BossNameConverter`, which keeps a missing boss's name in a save). They are built
+  from `Shared/` and checked by `UnitTests` and `PropertyTests`. No game needed. Settings and the file list in
   `Shared/stryker-config.json`, the tool's version in `Shared/.config/dotnet-tools.json`. In `Shared/`:
 
   ```
@@ -175,7 +178,7 @@ uploads each HTML report as an artifact. It never fails on a low score. Its last
 the run's summary. When a file has survivors it didn't have, a run on master comments on the open issue *Mutation
 score dropped*, or opens it, listing them. A survivor is known by its file, mutator and code, so one that only moved
 to another line isn't new, and nor is one the run before didn't measure (a RuntimeError, which Stryker gives now and
-then). Survivors also come and go with no change at all (#317, #381, #486), so a file's new survivors only count when the file, a test or a Stryker setting changed since the run before (`git diff --name-only`); otherwise the table says "noise" and no issue is opened. A score that fell without new survivors only shows in the table. Work through the list, then close the issue: the next drop opens a new one. When a survivor matters, add a
+then). Survivors also come and go with no change at all (#317, #381, #486), so a file's new survivors only count when the file, or a test or a Stryker setting of its own half, changed since the run before (`git diff --name-only`): a change to the C# tests says nothing about the website's survivors, nor the other way round (#498); otherwise the table says "noise" and no issue is opened. A score that fell without new survivors only shows in the table. Work through the list, then close the issue: the next drop opens a new one. When a survivor matters, add a
 test that fails on it; when it doesn't (an equivalent mutant, a log text, a guard that can't be reached), leave it, or
 file an issue if it needs a closer look.
 

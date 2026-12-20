@@ -218,6 +218,73 @@ public sealed class BossRegistryTests
         Assert.Equal("Spike", registry.Name(info!.Id));
         Assert.DoesNotContain(((int) info.Id).ToString(), BossOptions.BossIdOf(info.Id, true, 3));
     }
+
+    /// <summary>A mod boss's id is never one of the game's and never given twice, also with a placeholder in between (#373)</summary>
+    [Fact]
+    public void Every_mod_boss_gets_an_id_of_its_own_above_the_games()
+    {
+        var registry = new BossRegistry();
+        var first = registry.Register("Firstbloon", BossType.Lych).Boss!;
+        var missing = registry.Resolve("Missingbloon")!;
+        var second = registry.Register("Secondbloon", BossType.Vortex).Boss!;
+        var third = registry.Register("Thirdbloon", BossType.Phayze).Boss!;
+
+        BossType[] ids = [first.Id, missing.Id, second.Id, third.Id];
+        Assert.All(ids, id => Assert.True((int) id >= BossRegistry.FirstModId, $"{id} is below {BossRegistry.FirstModId}"));
+        Assert.Equal(ids.Length, ids.Distinct().Count());
+    }
+
+    [Fact]
+    public void A_boss_nobody_registered_is_not_available()
+    {
+        Assert.False(new BossRegistry().IsAvailable((BossType) 4321));
+    }
+
+    /// <summary>The log says why a boss mod's boss was left out (#363): the reason, not only that there is one</summary>
+    [Theory]
+    [InlineData("", "it has no name")]
+    [InlineData("Frost5", "must not end with a digit")]
+    [InlineData("Random", "is not a name for a boss")]
+    [InlineData("Default", "the game's own round set")]
+    [InlineData("ChimpsBoss", "a round set of CBC's own")]
+    [InlineData("Tombstone", "one of the game's own bloons")]
+    public void A_refused_name_says_why(string name, string reason)
+    {
+        Assert.Contains(reason, BossRegistry.NameProblem(name));
+    }
+
+    [Fact]
+    public void A_refused_host_says_which_can_be_one()
+    {
+        Assert.Contains("only Bloonarius, Lych, Vortex, Dreadbloon, Phayze, Blastapopoulos can", BossRegistry.HostProblem(BossType.Diamondback));
+    }
+
+    /// <summary>The boss mod's author reads in the log what is wrong with an owned id, and what to do (#363)</summary>
+    [Fact]
+    public void Owned_id_problems_say_why()
+    {
+        var registry = new BossRegistry();
+        registry.Register("Alpha", BossType.Vortex);
+        string Message(params (string Boss, string[] Ids)[] bosses) => registry
+            .OwnedIdProblems(bosses.Select(boss => (boss.Boss, (IReadOnlyCollection<string>) boss.Ids)).ToArray())
+            .Single().Message;
+
+        Assert.Equal("The boss Alpha lists an empty id in OwnedBloonIds", Message(("Alpha", [""])));
+        Assert.Equal("The boss Alpha lists Alpha3 in OwnedBloonIds, which is a tier of a boss", Message(("Alpha", ["Alpha3"])));
+        Assert.Equal("The boss Alpha lists Moab in OwnedBloonIds: it takes every bloon with that id, also one that isn't its own. " +
+            "Start the ids of your bloons with the boss's name.", Message(("Alpha", ["Moab"])));
+        Assert.Equal("The bosses Alpha and AlphaTwo both list AlphaTwoMinion in OwnedBloonIds: only the one on the map, or the last " +
+            "there, is asked when it leaks", Message(("Alpha", ["AlphaTwoMinion"]), ("AlphaTwo", ["AlphaTwoMinion"])));
+    }
+
+    [Fact]
+    public void A_taken_name_says_whose_it_is()
+    {
+        var registry = new BossRegistry();
+        registry.Register("Takenbloon", BossType.Lych, source: "First Mod");
+        Assert.Equal("the name Takenbloon is already taken by the boss of First Mod", registry.Register("Takenbloon", BossType.Vortex).Problem);
+        Assert.Equal("the name Lych is one of the game's bosses", registry.Register("Lych", BossType.Vortex).Problem);
+    }
 }
 
 public sealed class CbcApiTests
@@ -381,5 +448,34 @@ public sealed class CbcApiTests
         Assert.Equal("one", registry.RoundSetJsonOf(own!.Id));
         rounds = "two";
         Assert.Equal("two", registry.RoundSetJsonOf(own.Id));
+    }
+
+    /// <summary>A boss mod's author reads in the log which table is wrong, and how (#363)</summary>
+    [Fact]
+    public void A_wrong_table_is_named()
+    {
+        int[] health = [100, 200, 300, 400, 500];
+        float[] speed = [1, 1, 1, 1, 1];
+        Assert.StartsWith("TierHealth needs a number for each of the 5 tiers", CbcApi.TablesProblem(null, health, speed, speed));
+        Assert.StartsWith("EliteTierHealth has a health that is not above zero", CbcApi.TablesProblem(health, [1, 2, 0, 4, 5], speed, speed));
+        Assert.StartsWith("TierSpeed needs a number for each of the 5 tiers", CbcApi.TablesProblem(health, health, null, speed));
+        Assert.StartsWith("EliteTierSpeed needs", CbcApi.TablesProblem(health, health, speed, speed[..4]));
+        Assert.StartsWith("TierSpeed has a speed that is not above zero", CbcApi.TablesProblem(health, health, [1, 1, 0, 1, 1], speed));
+    }
+
+    [Fact]
+    public void A_refused_version_says_why()
+    {
+        Assert.Contains("is not a version of the boss API", CbcApi.Problem(0, null, "2.18.0"));
+        Assert.Contains("update it", CbcApi.Problem(CbcApi.Version + 1, null, "2.18.0"));
+        Assert.Contains("2.x, is not a version", CbcApi.Problem(CbcApi.Version, "2.x", "2.18.0"));
+        Assert.Contains("has spaces around it", CbcApi.NameProblem(" Frost"));
+    }
+
+    /// <summary>A boss mod finds CBC's skin mutator by this name, so it can't change after a release</summary>
+    [Fact]
+    public void The_skin_mutators_name_stays()
+    {
+        Assert.Equal("BossSkinMutator", CbcApi.BossSkinMutator);
     }
 }
