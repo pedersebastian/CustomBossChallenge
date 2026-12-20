@@ -188,7 +188,7 @@ public class BossApiLooksTest : BossApiTest
         public int Screens;
 
         public string? PortraitSprite(bool elite) => Throw ? throw new InvalidOperationException("no portrait") : Portrait;
-        public string? HudIconSprite() => Icon;
+        public string? HudIconSprite(bool elite) => Icon == null || !elite ? Icon : Icon + "-elite";
         public void HideMapLook() => Hidden++;
 
         public bool OnUpdate(BossFrameContext context)
@@ -214,12 +214,14 @@ public class BossApiLooksTest : BossApiTest
             AssertEquals(Menus.BossEditorSection.Portrait(boss, false), Menus.BossEditorSection.Portrait(BossType.Bloonarius, false), "The host's portrait");
             AssertEquals(Menus.BossEditorSection.Portrait(boss, true), Menus.BossEditorSection.Portrait(BossType.Bloonarius, true), "The host's Elite portrait");
             AssertEquals(Visuals.BossHud.HudIcon(boss), Visuals.BossHud.HudIcon(BossType.Bloonarius), "The host's icon");
+            AssertEquals(Visuals.BossHud.HudIcon(boss, true), Visuals.BossHud.HudIcon(BossType.Bloonarius), "The host's icon for the Elite too");
 
             // Its own
             looks.Portrait = "own-portrait";
             looks.Icon = "own-icon";
             AssertEquals(Menus.BossEditorSection.Portrait(boss, false), "own-portrait", "Its portrait");
             AssertEquals(Visuals.BossHud.HudIcon(boss), "own-icon", "Its icon");
+            AssertEquals(Visuals.BossHud.HudIcon(boss, true), "own-icon-elite", "Its Elite's icon");
 
             // One that throws gives the host's, and is logged once
             looks.Throw = true;
@@ -646,6 +648,8 @@ public class BossApiRegistrationTest : CustomBossTest
             ("a game boss's name", new StubBoss {BossName = "lych"}),
             ("a taken name", new StubBoss {BossName = "ALPHA"}),
             ("a host the game doesn't have", new StubBoss {BossName = "Hosted", Host = (BossType) 77}),
+            ("a host that can't be one", new StubBoss {BossName = "Segmented", Host = BossType.Diamondback}),
+            ("a name the game's own bloons have", new StubBoss {BossName = "Tombstone"}),
             // Numbers that would put every setup with it at 1 or 10 stars, and names the models or round sets can't have (#420)
             ("a difficulty weight that is no number", new StubBoss {BossName = "Unrated", DifficultyWeight = double.NaN}),
             ("an endless difficulty weight", new StubBoss {BossName = "Endless", DifficultyWeight = double.PositiveInfinity}),
@@ -662,6 +666,20 @@ public class BossApiRegistrationTest : CustomBossTest
         }
 
         AssertEquals(registry.Ids.Length, count, "Nothing broken got on the list");
+
+        // Every bloon of the game with a tier at the end of its name is a boss or on the list of names a boss can't have, so
+        // one an update brings shows up here
+        var tiered = new List<string>();
+        foreach (var bloon in Il2CppAssets.Scripts.Unity.Game.instance.model.bloons)
+        {
+            var stem = bloon.id.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+            if (stem.EndsWith("Elite")) stem = stem[..^"Elite".Length];
+            // An installed boss mod's boss and minions are its own
+            if (BossRegistry.Default.Infos.Any(boss => stem.StartsWith(boss.Name) && (boss.IsMod || stem == boss.Name))) continue;
+            if (bloon.id.EndsWith('1') && BossRegistry.NameProblem(stem) == null) tiered.Add(bloon.id);
+        }
+
+        Assert(tiered.Count == 0, $"Bloons of the game a boss's name could collide with: {string.Join(", ", tiered)}");
 
         // A boss whose own code throws is refused too, wherever it throws
         var throwing = new ThrowingBoss();

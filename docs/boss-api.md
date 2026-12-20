@@ -139,7 +139,13 @@ What exists after the first slice (`Api/`, `Config/BossRegistry.cs`):
   through it. A mod boss gets a `BossType` value from 1000 up when it registers, in registration order, which can differ
   between runs: nothing may store it, everything stored goes by name. Mod bosses are listed by name after the game's.
 - **Names:** letters and digits, starting with a letter, at most 32 long, not ending with a digit (the tier goes there) or
-  with `Elite`, and not `Random`. Taken names are refused, ignoring case: the first boss keeps it.
+  with `Elite`, and not `Random`, the name of a round set (`Default`, `ChimpsBoss`, `ChimpsBloonarius`) or of a bloon the
+  game's bosses bring (`Tombstone`, `MiniLych`...: the boss's `Tombstone1` would be the game's). Taken names are refused,
+  ignoring case: the first boss keeps it.
+- **Hosts:** `BossRegistry.Hosts`, the game's bosses but Diamondback. Tried in the game (58.2), a boss made from Diamondback
+  plays, but its body is the game's own `DiamondbackHead1`, `DiamondbackMiddle1` and `DiamondbackTail1`, so a boss that changed
+  its body would change the game's too. Refused from the start: letting it in later breaks nobody, the other way would.
+  A boss the game gets later is refused until it is on the list.
 - **`ModCustomBoss : NamedModContent`** is what a boss mod extends. Abstract: `BossName`, `Host`, `ApiVersion`,
   `TierHealth`, `EliteTierHealth`, `TierSpeed`. Optional: `EliteTierSpeed`, `MinCbcVersion`, `IsAvailable`, and the rating
   numbers (`DifficultyWeight`, `SkullWeight`, `OwnSkulls`, `EliteOwnSkulls`). By default CBC makes the models of the five
@@ -304,7 +310,7 @@ A boss shows itself through optional members of `ModCustomBoss`; a boss that say
 the test boss's case. Every call is guarded like the hooks: an exception is logged once for the boss and the call, and
 stops neither the match nor the other bosses.
 
-- **Portrait and icon:** `PortraitSprite(elite)` and `HudIconSprite()` give a sprite (a texture GUID, e.g.
+- **Portrait and icon:** `PortraitSprite(elite)` and `HudIconSprite(elite)` give a sprite (a texture GUID, e.g.
   `ModContent.GetTextureGUID<YourMod>("Portrait")`: only the boss's own mod can find its textures). CBC shows them in the
   Boss Creator, the tier picker, the boss panel and the end screens; null, nothing or an exception means the host's.
   The buttons, the Boss Creator row and the secret die (`MixedBosses.IsSecret`) stay CBC's, so a Random boss is a die
@@ -492,5 +498,4 @@ problems were fixed before the API is released. As nothing was released yet, the
 - **Docs and template:** the full `using` lines, the difficulty table, the order of the hooks, localization keys with the
   mod's name in front (`MyBossMod-Key` in `Localization/<Language>.json`), `SpawnBloons`' spacing, the Debug DLL that stays
   in `Mods`, and the template's `Localization/English.json`, `SetupProblem` and `MyBossModSetupTest`.
-- **Left for the release:** Gildebloon's `MinCbcVersion` stays empty until CBC's own version is 2.18.0; set now, the build
-  of this branch (2.16.1) would refuse it.
+- **Left for the release:** nothing in the API. Gildebloon asks for CBC 2.18.0 in its `MinCbcVersion` and `thunderstore.toml`.

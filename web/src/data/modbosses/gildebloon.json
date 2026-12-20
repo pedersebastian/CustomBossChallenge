@@ -5,7 +5,7 @@
   "mod": "Gildebloon",
   "link": "",
   "portraits": [],
-  "minCbcVersion": "",
+  "minCbcVersion": "2.18.0",
   "hidden": true,
   "colour": "#e8b923",
   "rating": {

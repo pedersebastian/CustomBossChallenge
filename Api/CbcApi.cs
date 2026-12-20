@@ -119,6 +119,18 @@ public static class CbcApi
     /// <summary>A seed for a new match</summary>
     internal static int NewSeed() => System.Random.Shared.Next(1, int.MaxValue);
 
+    /// <summary>
+    /// The seed the hooks of one boss get (<see cref="BossMatchContext.Seed"/>), from the match's and the boss's name: two
+    /// bosses of a match that draw for the same position, the round say, would otherwise get the same numbers. Only the match's
+    /// seed is saved, so this must give the same for the same two in every version: a continued game would draw differently.
+    /// </summary>
+    internal static int SeedFor(int matchSeed, string bossName)
+    {
+        // FNV-1a: string.GetHashCode gives another number in each run
+        var hash = bossName.Aggregate(14695981039346656037UL, (sum, letter) => unchecked((sum ^ letter) * 1099511628211UL));
+        return (int) (Mix(hash ^ unchecked((ulong) matchSeed)) % int.MaxValue) + 1;
+    }
+
     /// <summary>The seed a saved text holds, or null when it isn't one</summary>
     internal static int? ParseSeed(string? text) => int.TryParse(text, System.Globalization.NumberStyles.None,
         System.Globalization.CultureInfo.InvariantCulture, out var seed) && seed > 0 ? seed : null;

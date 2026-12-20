@@ -11,7 +11,7 @@ internal interface IBossPresentation
     string? PortraitSprite(bool elite) => null;
 
     /// <summary>A sprite for the small icon on the boss panel, or null for the host's</summary>
-    string? HudIconSprite() => null;
+    string? HudIconSprite(bool elite) => null;
 
     /// <summary>
     /// Shows the boss's own look on the map in place of its host's effects: true when it did, false to have the host's

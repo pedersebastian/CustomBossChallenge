@@ -173,10 +173,17 @@ public class MixedBossGameTest : CustomBossTest
         var skulls = Array.Empty<float>();
         var passed = 0;
         var start = Time.realtimeSinceStartup;
+        var logged = start;
         while (!InGame.instance.bridge.Simulation.gameWon)
         {
             if (InGame.instance.bridge.Simulation.GameOver) Fail($"The game was lost on round {InGame.instance.bridge.GetCurrentRound() + 1}, tier {highestTier}");
-            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"No victory after {TimeoutSeconds}s; highest tier {highestTier}");
+            if (Time.realtimeSinceStartup - start > TimeoutSeconds) Fail($"No victory after {TimeoutSeconds}s; highest tier {highestTier}. {RankedTimerTest.Where()}");
+            // The whole test takes about a minute: a match that stands still says what it looks like, every 10 s (#482)
+            if (Time.realtimeSinceStartup - start > 90 && Time.realtimeSinceStartup - logged > 10)
+            {
+                logged = Time.realtimeSinceStartup;
+                Log($"still playing tier {highestTier} after {logged - start:0}s: {RankedTimerTest.Where()}");
+            }
 
             if (manager.CurrentBossTier > highestTier && manager.CurrentBoss != null)
             {

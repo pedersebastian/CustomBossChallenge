@@ -111,7 +111,7 @@ public class RankedTimerTest : ContinueTestBase
     /// What the match looks like: round, rounds running, the boss with its health, the bloons and the towers with their range
     /// and whether they are frozen, the game's speed. For a round that doesn't end (#482).
     /// </summary>
-    private static string Where()
+    internal static string Where()
     {
         var bridge = InGame.instance.bridge;
         var boss = bridge.Simulation.map.spawner.bossBloonManager.CurrentBoss;

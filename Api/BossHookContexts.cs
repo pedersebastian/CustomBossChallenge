@@ -93,8 +93,9 @@ public sealed class BossMatchContext
     public string? ResumedState { get; internal set; }
 
     /// <summary>
-    /// The match's seed, the same in a retry and a continued game of it. Since CBC 2.18.0. Draw with
-    /// <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that behaves the same after a retry.
+    /// The boss's seed for the match, the same in a retry and a continued game of it, and another for each boss of the match.
+    /// Since CBC 2.18.0. Draw with <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that
+    /// behaves the same after a retry.
     /// </summary>
     public int Seed { get; internal set; }
 
@@ -175,8 +176,9 @@ public sealed class BossTickContext
     public float HealthLastFrame { get; internal set; }
 
     /// <summary>
-    /// The match's seed, the same in a retry and a continued game of it. Since CBC 2.18.0. Draw with
-    /// <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that behaves the same after a retry.
+    /// The boss's seed for the match, the same in a retry and a continued game of it, and another for each boss of the match.
+    /// Since CBC 2.18.0. Draw with <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that
+    /// behaves the same after a retry.
     /// </summary>
     public int Seed { get; internal set; }
 
@@ -300,7 +302,7 @@ public sealed class BossTierContext
     /// <summary>The boss of the tier</summary>
     public Bloon Bloon { get; internal set; } = null!;
 
-    /// <summary>The match's seed, see <see cref="BossMatchContext.Seed"/>. Since CBC 2.18.0.</summary>
+    /// <summary>The boss's seed for the match, see <see cref="BossMatchContext.Seed"/>. Since CBC 2.18.0.</summary>
     public int Seed { get; internal set; }
 
     /// <summary>A random generator that is the same after a retry, see <see cref="CbcApi.RandomAt"/>. Since CBC 2.18.0.</summary>
@@ -352,7 +354,7 @@ public sealed class BossSkullContext
     /// <summary>The setup the match is played with</summary>
     public BossSetup Setup { get; internal set; } = null!;
 
-    /// <summary>The match's seed, see <see cref="BossMatchContext.Seed"/></summary>
+    /// <summary>The boss's seed for the match, see <see cref="BossMatchContext.Seed"/></summary>
     public int Seed { get; internal set; }
 
     /// <summary>A random generator that is the same after a retry, see <see cref="CbcApi.RandomAt"/></summary>

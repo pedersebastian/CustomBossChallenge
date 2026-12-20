@@ -24,7 +24,12 @@ if (-not $Destination) { $Destination = Split-Path -Parent (Split-Path -Parent $
 if ($Name -notmatch '^[A-Za-z][A-Za-z0-9]*$') { throw "Name must be letters and digits, starting with a letter: '$Name'" }
 if ($Name.Length -gt 32) { throw "Name can be at most 32 characters: '$Name'" }
 if ($Name -match '[0-9]$' -or $Name -match 'Elite$') { throw "Name must not end with a digit or 'Elite': '$Name'" }
-if (@('random', 'default', 'chimpsboss', 'chimpsbloonarius') -contains $Name.ToLowerInvariant()) { throw "'$Name' is a reserved name" }
+# The game's bosses, CBC's own words and the bloons the game's bosses bring (BossRegistry.GameBloonNames)
+$reserved = 'random', 'default', 'chimpsboss', 'chimpsbloonarius',
+    'bloonarius', 'lych', 'vortex', 'dreadbloon', 'phayze', 'blastapopoulos', 'diamondback',
+    'diamondbackdiamondbloon', 'diamondbackhead', 'diamondbackmiddle', 'diamondbacktail', 'dreadrockbloon',
+    'dreadrockbloonstandard', 'minilych', 'tombstone'
+if ($reserved -contains $Name) { throw "'$Name' is a reserved name" }
 if ($Name -match 'Mod$') { throw "Name should not end with 'Mod': the mod is called $($Name)Mod" }
 
 $modName = "${Name}Mod"

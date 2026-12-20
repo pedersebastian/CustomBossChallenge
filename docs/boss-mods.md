@@ -44,8 +44,8 @@ What matters in the project:
 
 | Member | What it is |
 |---|---|
-| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random`, `Default`, `ChimpsBoss` or `ChimpsBloonarius` in any case (the last three are round sets' names, and your round set is your name in lower case), without spaces around it, and not a name another boss has. |
-| `Host` | The game boss it is made from, and plays as wherever the game needs one of its own. Bloonarius is the simplest. |
+| `BossName` | The boss's name: what CBC shows, and what setups, share codes and the website store. Never change it once the boss is out. Letters and digits, starting with a letter, at most 32, not ending with a digit or `Elite`, not `Random`, `Default`, `ChimpsBoss` or `ChimpsBloonarius` in any case (the last three are round sets' names, and your round set is your name in lower case) and not a bloon the game's bosses bring (`Tombstone`, `MiniLych`, `DreadRockBloon`, `DiamondbackHead` and its like), without spaces around it, and not a name another boss has. |
+| `Host` | The game boss it is made from, and plays as wherever the game needs one of its own: `Bloonarius` (the simplest), `Lych`, `Vortex`, `Dreadbloon`, `Phayze` or `Blastapopoulos`. CBC refuses `Diamondback`: its body is bloons of the game's own, which CBC makes no copies of. |
 | `ApiVersion` | Write `=> CbcApi.Version`. See [Versions](#versions). |
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
 | `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
@@ -275,8 +275,9 @@ public override void OnSkull(BossSkullContext context)
 
 **Random that survives a retry.** A `System.Random` of your own starts over, or stands somewhere else, after Retry Last
 Round or a continued game, so the boss would act differently the second time. `context.Seed` (in `OnMatchStart`,
-`OnTick`, `OnSpawn`, `OnTierDefeated` and `OnLeak`) is the same in a match and its retries and continued games, and
-`context.RandomAt(position, stream)` gives a generator that is the same for the same seed, position and stream:
+`OnTick`, `OnSpawn`, `OnTierDefeated` and `OnLeak`) is the same in a match and its retries and continued games, and another
+for each boss of a match. `context.RandomAt(position, stream)` gives a generator that is the same for the same seed,
+position and stream:
 
 <!-- snippet: BossSkullContext context -->
 ```csharp
@@ -390,7 +391,7 @@ private static string? ReadFile(string name)
 ```
 
 A picture is a `.png` in your project, which `btd6.targets` embeds. Give CBC its texture GUID; without one the boss has
-its host's picture. `HudIconSprite()` does the same for the small icon on the boss panel.
+its host's picture. `HudIconSprite(bool elite)` does the same for the small icon on the boss panel.
 
 ```csharp
 public override string? PortraitSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
