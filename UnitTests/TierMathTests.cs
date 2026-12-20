@@ -29,6 +29,8 @@ public class TierMathTests
     [InlineData(27, 3, 6, 30)]
     [InlineData(27, 3, 10, 42)]
     [InlineData(-0.3, -0.05, 10, -0.55)]
+    [InlineData(27, 3, 1, 27)]
+    [InlineData(27, 3, 4, 27)]
     public void StepAbove5_adds_a_step_per_tier_above_5(double tier5, double step, int tier, double expected) =>
         Assert.Equal(expected, TierMath.StepAbove5(tier5, step, tier), 9);
 
@@ -39,10 +41,27 @@ public class TierMathTests
         Assert.Equal(-0.9, TierMath.StepAbove5(-0.3, -0.5, 10, -0.9, 0));
         Assert.Equal(5, TierMath.GrowAbove5(18, 0.5, 10, min: 5));
         Assert.Equal(19, TierMath.GrowAbove5(19, 1.35, 5));
+        Assert.Equal(19, TierMath.GrowAbove5(19, 1.35, 3));
         Assert.Equal(19 * 1.35 * 1.35, TierMath.GrowAbove5(19, 1.35, 7), 9);
     }
 
+    /// <summary>
+    /// The limits are for the tiers CBC adds: tier 5 and below keep the game's own value, even one outside them
+    /// </summary>
     [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void StepAbove5_and_GrowAbove5_leave_the_games_tiers_as_they_are(int tier)
+    {
+        Assert.Equal(2, TierMath.StepAbove5(2, -0.25, tier, min: 3));
+        Assert.Equal(-0.3, TierMath.StepAbove5(-0.3, -0.05, tier, -0.9, -0.5));
+        Assert.Equal(18, TierMath.GrowAbove5(18, 0.5, tier, min: 20));
+        Assert.Equal(18, TierMath.GrowAbove5(18, 1.35, tier, max: 10));
+    }
+
+    [Theory]
+    [InlineData(100, 1, 100)]
+    [InlineData(100, 4, 100)]
     [InlineData(100, 5, 100)]
     [InlineData(100, 6, 150)]
     [InlineData(100, 10, 350)]
