@@ -11,8 +11,9 @@ that fell without new survivors (killed mutants of code that was removed) only s
 
 Survivors also come and go between runs with no change in the code (a mutant that times out on a busy runner, a static
 field set once per process: #317, #381, #486). With --changed, a list of the files that changed between the two runs
-(git diff --name-only), a file's new survivors only count when the file itself, a test or a Stryker setting changed;
-otherwise they show in the table as noise and open no issue.
+(git diff --name-only), a file's new survivors only count when the file itself, or a test or a Stryker setting of its
+own part, changed; otherwise they show in the table as noise and open no issue. A change to the C# tests says nothing
+about the website's survivors, nor the other way round (#498).
 
 python Compare-Mutation.py --current DIR [--previous DIR] [--changed FILE] [--workspace DIR] --summary FILE --drop FILE
 """
@@ -24,18 +25,35 @@ import os
 import posixpath
 import sys
 
-# (name, report in the artifact folder)
-PARTS = [
-    ("Share code and preview", "mutation-report-website/mutation.json"),
-    ("Config math", "mutation-report-config-math/mutation-report.json"),
-]
-
 KILLED = {"Killed", "Timeout"}
 NOT_KILLED = {"Survived", "NoCoverage"}
 
-# What a change to makes every file's survivors count: the tests and the Stryker settings (paths in the repository)
-TEST_PATHS = ("web/test/", "web/packages/share-code/test/", "UnitTests/", "PropertyTests/")
-SETTINGS = ("web/stryker.config.mjs", "web/vitest.stryker.config.mjs", "web/scripts/mutation.mjs", "Shared/stryker-config.json")
+
+class Part:
+    """One Stryker run of the workflow: its report in the artifact folder, and the tests and Stryker settings (paths in
+    the repository) whose change makes every survivor of its files count"""
+
+    def __init__(self, name, report, tests, settings):
+        self.name = name
+        self.report = report
+        self.tests = tests
+        self.settings = settings
+
+
+PARTS = [
+    Part(
+        "Share code and preview",
+        "mutation-report-website/mutation.json",
+        ("web/test/", "web/packages/share-code/test/"),
+        ("web/stryker.config.mjs", "web/vitest.stryker.config.mjs", "web/scripts/mutation.mjs"),
+    ),
+    Part(
+        "Config math and boss API",
+        "mutation-report-config-math/mutation-report.json",
+        ("UnitTests/", "PropertyTests/"),
+        ("Shared/stryker-config.json", "Shared/CustomBossChallenge.Shared.csproj"),
+    ),
+]
 
 # At most this many new survivors are listed per file, so a large drop still fits in one issue comment
 MAX_LISTED = 25
@@ -106,14 +124,14 @@ def code(text, limit=80):
     return "`" + text.replace("`", "'") + "`" if text else "(nothing)"
 
 
-def can_count(path, changed):
-    """Whether new survivors in this file count: it, a test or a Stryker setting changed since the run before. changed
-    is None when it isn't known, and then they always do."""
+def can_count(path, part, changed):
+    """Whether new survivors in this file of the part count: it, or a test or a Stryker setting of the part, changed
+    since the run before. changed is None when it isn't known, and then they always do."""
     if changed is None:
         return True
     if path in changed or "web/" + path in changed:
         return True
-    return any(name.startswith(TEST_PATHS) or name in SETTINGS for name in changed)
+    return any(name.startswith(part.tests) or name in part.settings for name in changed)
 
 
 def compare(current_dir, previous_dir, workspace, changed=None):
@@ -122,7 +140,8 @@ def compare(current_dir, previous_dir, workspace, changed=None):
     drop = []
     if previous_dir is None:
         summary += ["No earlier run to compare with: this is the first, or its reports have expired.", ""]
-    for name, report in PARTS:
+    for part in PARTS:
+        name, report = part.name, part.report
         current = read_report(os.path.join(current_dir, report), workspace)
         previous = read_report(os.path.join(previous_dir, report), workspace) if previous_dir else None
         if current is None:
@@ -143,7 +162,7 @@ def compare(current_dir, previous_dir, workspace, changed=None):
             known = before_entry[2] + before_entry[4] if before_entry else collections.Counter()
             new = survivors - known if previous else collections.Counter()
             noise = 0
-            if new and not can_count(path, changed):
+            if new and not can_count(path, part, changed):
                 noise = sum(new.values())
                 new = collections.Counter()
             if now is None:

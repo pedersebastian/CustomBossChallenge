@@ -68,4 +68,21 @@ public class HookStatsTests
         stats.Clear();
         Assert.Null(stats.Line("Frost", 1, PerSecond, null));
     }
+
+    /// <summary>A clock that gives no ticks per second makes no time, not a division by zero</summary>
+    [Fact]
+    public void A_clock_without_ticks_gives_no_time()
+    {
+        var stats = new HookStats();
+        stats.Record("Frost", "OnTick", 10);
+        Assert.Contains("OnTick 1x, 0 us each", stats.Line("Frost", 1, 0, null)!);
+    }
+
+    [Fact]
+    public void A_state_as_long_as_what_is_shown_is_not_cut()
+    {
+        var state = new string('x', HookStats.StateShown);
+        Assert.Equal($"\"{state}\"", HookStats.Shown(state));
+        Assert.Equal($"\"{state}\"...", HookStats.Shown(state + "y"));
+    }
 }

@@ -45,7 +45,7 @@ jobs:
           if-no-files-found: warn
 
   config-math:
-    name: Config math (Stryker.NET)
+    name: Config math and boss API (Stryker.NET)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -59,7 +59,7 @@ jobs:
         working-directory: Shared
         run: dotnet tool restore
 
-      - name: Mutate the math in Config/, checked by UnitTests and PropertyTests
+      - name: Mutate the math in Config/ and the boss API's pure parts, checked by UnitTests and PropertyTests
         working-directory: Shared
         run: dotnet stryker --output "$GITHUB_WORKSPACE/StrykerOutput"
 

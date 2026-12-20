@@ -55,4 +55,35 @@ public class HitHistoryTests
         history.Clear();
         Assert.Equal(0, history.Sum(5, 10));
     }
+
+    /// <summary>Late in a game the frame numbers are large: what was lost lately still counts</summary>
+    [Fact]
+    public void Late_in_a_game_the_recent_hits_still_count()
+    {
+        var history = new HitHistory();
+        const long hourIn = 60L * 60 * 60;
+        history.Record(hourIn, 40);
+        history.Record(hourIn + 30, 2);
+        Assert.Equal(42, history.Sum(hourIn + 30, 5));
+        Assert.Equal(40, history.Biggest(hourIn + 30, 5));
+    }
+
+    [Fact]
+    public void The_same_frame_again_is_not_time_going_backwards()
+    {
+        var history = new HitHistory();
+        history.Record(100, 30);
+        history.Record(100, 0);
+        Assert.Equal(30, history.Sum(100, 1));
+    }
+
+    [Fact]
+    public void A_hit_exactly_the_seconds_back_is_out()
+    {
+        var history = new HitHistory();
+        history.Record(10, 7);
+        history.Record(130, 1);
+        Assert.Equal(1, history.Sum(130, 2));
+        Assert.Equal(1, history.Biggest(130, 2));
+    }
 }

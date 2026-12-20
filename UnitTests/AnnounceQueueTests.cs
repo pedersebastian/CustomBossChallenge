@@ -109,4 +109,26 @@ public class AnnounceQueueTests
         Assert.True(queue.IsEmpty);
         Assert.Null(queue.Current(1));
     }
+
+    /// <summary>A boss mod that gives no time (NaN) gets the default three seconds, not a message that never ends</summary>
+    [Fact]
+    public void A_message_without_a_time_shows_for_three_seconds()
+    {
+        var queue = new AnnounceQueue();
+        queue.Add("No time", float.NaN);
+        Assert.False(queue.IsEmpty);
+        Assert.NotNull(queue.Current(0));
+        Assert.NotNull(queue.Current(2.9f));
+        Assert.Null(queue.Current(3));
+    }
+
+    [Fact]
+    public void The_fades_take_their_own_time_however_long_the_message()
+    {
+        var queue = new AnnounceQueue();
+        queue.Add("Fades", 4);
+        queue.Current(10);
+        Assert.Equal(0.5f, queue.Current(10 + AnnounceQueue.FadeSeconds / 2)!.Value.Alpha, 3);
+        Assert.Equal(0.5f, queue.Current(14 - AnnounceQueue.FadeSeconds / 2)!.Value.Alpha, 3);
+    }
 }
