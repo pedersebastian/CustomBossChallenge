@@ -2,9 +2,9 @@
   "mod": "CustomBossChallenge",
   "modVersion": "2.18.0",
   "gameVersion": "58.2",
-  "commit": "d9d73c173eaa56f3c2d9592437a25b5485a454dc",
-  "dirty": true,
-  "sourceHash": "5e4ca36549707384245e0195a005fc21ebdbd121e58ba1103d542d2c5bfe18df",
+  "commit": "fdd35a056faa3817a65735a51b98e63fe0c9ce1e",
+  "dirty": false,
+  "sourceHash": "ff415d200777c16953c66ac1637f442afaf67cd89fb6320a888a414508b99efd",
   "suite": "full",
   "language": "English",
   "passed": 112,
@@ -15,5 +15,5 @@
     "FailedTestCleanupATest": "fails on purpose; needs CBC_FAILURE_CLEANUP=1, see FailedTestCleanupATest",
     "FailedTestCleanupBTest": "needs CBC_FAILURE_CLEANUP=1, see FailedTestCleanupATest"
   },
-  "finished": "2026-12-20T18:39:18Z"
+  "finished": "2026-12-20T19:23:57Z"
 }
