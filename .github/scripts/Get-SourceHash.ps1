@@ -2,10 +2,12 @@
 # ones that decide how it is built. The in-game tests count too, since they are built into the DLL; docs, the website,
 # CI and the unit and property tests don't. The test boss (TestBoss/, #369) counts,
 # on purpose: it is not part of the DLL, but the boss API's in-game tests run against it, so a change to it has to make them
-# run again (its .cs and .csproj files match the rules below, and nothing skips the folder). CHANGELOG.md and LICENSE are left out: the release rotates CHANGELOG.md
-# after the tests ran, and neither changes what the mod does. Debug builds embed it (CustomBossChallenge.csproj), the in-game tests write it to TestResults/ingame.json and
-# Check-Release.ps1 compares it with the tagged code, so a release is refused when the code changed after the tests
-# ran. Text files count with LF line endings, so a Windows checkout and CI's Linux checkout agree. Works in Windows
+# run again (its .cs and .csproj files match the rules below, and nothing skips the folder). CHANGELOG.md and LICENSE are left out, also
+# when the csproj embeds them, as CBC does with CHANGELOG.md for What's new (#264): the release rotates
+# CHANGELOG.md after the tests ran, and neither changes what the mod does; the unit tests read CHANGELOG.md on every push.
+# Debug builds embed the hash (CustomBossChallenge.csproj), the in-game tests write it to TestResults/ingame.json and
+# Check-Release.ps1 compares it with the tagged code, so a release is refused when the code changed after the tests ran.
+# Text files count with LF line endings, so a Windows checkout and CI's Linux checkout agree. Works in Windows
 # PowerShell 5.1 and PowerShell 7.
 param(
     [string] $Root
@@ -35,6 +37,8 @@ foreach ($item in $project.SelectNodes("//*[local-name()='EmbeddedResource'][@In
 }
 
 function Test-Counts([string] $relative) {
+    # Before the embedded files, or CHANGELOG.md would count as one of them
+    if (@("CHANGELOG.md", "LICENSE") -contains $relative) { return $false }
     if ($embedded.ContainsKey($relative)) { return $true }
     $extension = [System.IO.Path]::GetExtension($relative).ToLowerInvariant()
     switch ($extension) {
