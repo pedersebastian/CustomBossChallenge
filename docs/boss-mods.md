@@ -261,11 +261,14 @@ games are never co-op, and never ranked.
 
 **Towers near the boss.** `context.TowersNear(boss, radius)` (or `TowersNear(x, y, radius)`) gives the towers within a
 distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an effect on one for a time. All four are on
-`BossTickContext` and `BossSkullContext`. CBC keeps the list: it puts each tower back when its time is up and all of them
-when the match ends, so a boss that forgets can't leave a tower frozen (and an effect still on when a round ends does not
-carry over Retry Last Round or Continue: apply it again from a hook), and doing it again to a tower that is frozen only
-makes it last longer. `IsFrozen` and `IsSellingLocked` ask. The seconds are counted in simulation frames, like
-`BossTimer`. Since CBC 2.18.0: set `MinCbcVersion`.
+`BossTickContext` and `BossSkullContext`. `TowersNear` also gives the towers that other towers make, such as an
+Engineer's sentries: each is a tower of its own at its own place, so sentries within the distance are included even when
+their Engineer isn't. Freezing them too may be just what your boss wants, but one that counts the towers it hits, or tells
+the player how many it froze, counts the sentries as well. CBC keeps track of the effects: it puts each tower back when
+its time is up and all of them when the match ends, so a boss that forgets can't leave a tower frozen (and an effect
+still on when a round ends does not carry over Retry Last Round or Continue: apply it again from a hook), and doing it
+again to a tower that is frozen only makes it last longer. `IsFrozen` and `IsSellingLocked` ask. The seconds are counted
+in simulation frames, like `BossTimer`. Since CBC 2.18.0: set `MinCbcVersion`.
 
 ```csharp
 public override void OnSkull(BossSkullContext context)
@@ -311,6 +314,23 @@ left. A timer is a field of yours and isn't saved: after a retry it is as new. T
 with it in the first `OnTick`, which has the frame in the simulation. The match, tier and skull contexts and the owned
 bloon's have `Frame` too (the simulation's frame, the same count), so a timer can be started or read from `OnSkull`,
 `SaveState` and the rest. `BossTimer.Frames(seconds)` and `BossTimer.FramesPerSecond` are there for the rest. Since CBC 2.18.0: set `MinCbcVersion` when you use it.
+
+**Time in `OnUpdate`.** `OnUpdate` comes once for each frame the game draws, outside the simulation, so its visuals go by
+Unity's clock, `UnityEngine.Time`. Fast forward sets `Time.timeScale`, and `Time.deltaTime` already has it in it:
+
+- `Time.deltaTime` as it is, with nothing multiplied in, for an animation that follows the game's speed. Multiplied by
+  `Time.timeScale` as well, it plays at the speed squared: at the tests' 10 times fast forward, 100 times as fast as at
+  normal speed instead of 10. At normal speed the two are the same, so it is easy to miss.
+- `Time.unscaledDeltaTime` for what should run at the same pace at any speed. It also runs while the game is paused.
+- `Time.timeScale` is 0 while the game is paused and after a defeat, so an effect then needs the unscaled time.
+
+**The boss's display is shared.** The game keeps a boss's display, the object it draws the boss with, and gives it to
+the next boss that uses the same one. Whatever your mod changes on it, such as the scale or place of a part or a renderer
+it hides, the next boss gets too, unless you put it back when your boss leaves the map; CBC can't do that for you, as it
+doesn't know what you changed. Tiers 6 to 10 are made from tier 5, so in Advanced Mode a mod boss at tier 5 and its host
+boss at tier 6 share a display: test that case, and watch for a while. In one test the host boss at tier 6 had its own
+size 2 seconds after it arrived and the mod boss's change 9 seconds after. In that test the next match had a new display,
+but don't count on it.
 
 **Hits.** There is no damage hook, so CBC adds up the health your boss loses each frame for you. In `OnTick`:
 `HealthLost` (this frame), `HealthLostShare` (it as a share of `MaxHealth`, like 0.05), `HealthShare`,
