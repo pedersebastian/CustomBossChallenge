@@ -127,3 +127,5 @@ if ($problems.Count -gt 0) {
     exit 1
 }
 Write-Host "The boss mod template is ready to be built and released on GitHub."
+# Not the exit code of the last release check above, which was stopped on purpose: GitHub would take it for this script's
+exit 0
