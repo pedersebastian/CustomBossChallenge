@@ -57,6 +57,7 @@ Get-ChildItem -Path $template -Recurse -Force -File |
             $text = $text.Replace('MyBossMod', $modName).Replace('MyBoss', $Name)
             $text = $text.Replace('BossType.Bloonarius', "BossType.$HostBoss")
             $text = $text.Replace('your-github-name', $Owner)
+            $text = $text.Replace('made from Bloonarius.', "made from $HostBoss.")
             [System.IO.File]::WriteAllBytes($newPath, (New-Object System.Text.UTF8Encoding($false)).GetBytes($text))
         }
         else {
@@ -67,6 +68,7 @@ Get-ChildItem -Path $template -Recurse -Force -File |
 Write-Host "Made $target"
 Write-Host "  boss: $Name ($HostBoss), mod: $modName"
 Write-Host "Next: cd `"$target`"; dotnet build"
+Write-Host "Write what your boss does in README.md, ModHelperData.cs (Description) and thunderstore.toml: players read them"
 Write-Host "To build and release it on GitHub: docs/boss-mods.md, `"Building and releasing on GitHub`""
 if (-not (Test-Path (Join-Path $Destination 'btd6.targets'))) {
     Write-Warning "There is no btd6.targets in $Destination. Put the mod in your 'BTD6 Mod Sources' folder, or pass -Destination."

@@ -31,7 +31,7 @@ For short pieces to copy, such as minions at a skull or freezing towers, see [bo
 
 If you copied by hand, rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
 `ModHelperData.cs`, the namespace, the boss class and its `BossName`, the test class, `PROJECT_NAME` and `DLL_NAME` in
-`.github/workflows/build.yml`, `thunderstore.toml` (your GitHub name too) and `CHANGELOG.md`. The two scripts,
+`.github/workflows/build.yml`, `thunderstore.toml` (your GitHub name too), `README.md` and `CHANGELOG.md`. The two scripts,
 `Run-Tests.ps1` and `Check-Release.ps1`, need no changes.
 
 What matters in the project:
@@ -524,7 +524,15 @@ before you tag.
 
 Custom Boss Challenge is released [on GitHub](https://github.com/pedersebastian/CustomBossChallenge/releases), not on
 Thunderstore, so nothing installs it for your players, and the template's workflow makes no Thunderstore package.
-Say in your mod's description that it needs Custom Boss Challenge, with that link.
+The template's `README.md` says how to install both. Before the first release:
+
+- Write what the boss does in `README.md`, and in one line as `Description` in `ModHelperData.cs`, which Mod Helper shows.
+  `README.md` counts as the mod's code for the release check, so write it before you run the tests.
+- Give the repository the topic `btd6-mod` on GitHub (**About**, the cog): Mod Helper's mod browser, in the game and on the
+  web, finds mods by it. It reads `ModHelperData.cs`, so `RepoOwner` and `RepoName` must be the repository's.
+  Until Mod Helper has verified you as a mod maker, only players who turned on its setting for unverified mods see it.
+- Choose a license and add it as `LICENSE`, if others may use your code: the template has none.
+- After a game update, set `WorksOnVersion` in `ModHelperData.cs` to the version you tested.
 
 A setup or share code with your boss says that it needs your boss when a player doesn't have your mod. The website shows
 the boss by name; for it to show numbers and pictures, see

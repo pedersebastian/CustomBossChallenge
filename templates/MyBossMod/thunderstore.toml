@@ -4,7 +4,7 @@
 [package]
 name = "MyBossMod"
 namespace = "your-github-name"
-description = "My boss for Custom Boss Challenge. Needs Custom Boss Challenge."
+description = "MyBoss, a boss for Custom Boss Challenge. Needs Custom Boss Challenge."
 websiteUrl = "https://github.com/your-github-name/MyBossMod"
 
 # The lowest versions the mod runs on. Mod Helper must be at least the one your MinCbcVersion of Custom Boss Challenge

@@ -42,6 +42,18 @@ foreach ($name in "LavaGang-MelonLoader", "doombubbles-Btd6ModHelper") {
     Assert-That ([version]$its -ge [version]$own) "the template's $name ($its) is at least this repository's ($own)"
 }
 
+$pattern = 'WorksOnVersion = "([^"]+)"'
+$own = Get-Pin $Root "ModHelperData.cs" $pattern
+$its = Get-Pin $template "ModHelperData.cs" $pattern
+Assert-That ($its -eq $own) "the template's WorksOnVersion ($its) is this repository's ($own)"
+
+Write-Host "The names New-BossMod.ps1 refuses"
+# The bloons the game's bosses bring: the registry refuses a boss with such a name, so the tool has to as well
+$names = Get-Pin $Root "Config/BossRegistry.cs" '(?s)GameBloonNames = new HashSet<string>\([^)]*\)\s*\{(.*?)\}'
+$refused = Get-Pin $Root "tools/New-BossMod.ps1" "(?s)[$]reserved = (.*?)\r?\nif"
+$missing = @([regex]::Matches($names, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $refused -notmatch "'$_'" })
+Assert-That ($names -match '"' -and $missing.Count -eq 0) "it refuses every name of BossRegistry.GameBloonNames ($($missing -join ', '))"
+
 $work = Join-Path ([System.IO.Path]::GetTempPath()) "cbc-template-$([System.IO.Path]::GetRandomFileName())"
 New-Item -ItemType Directory $work | Out-Null
 try {
@@ -51,11 +63,14 @@ try {
     $files = @(Get-ChildItem -Path $mod -Recurse -Force -File)
     $left = @($files | Where-Object { $_.Name -match 'MyBoss' -or (Read-Text $_.FullName) -match 'MyBoss|your-github-name' } | ForEach-Object { $_.Name })
     Assert-That ($left.Count -eq 0) "no file still says MyBoss or your-github-name ($($left -join ', '))"
-    foreach ($file in ".github/workflows/build.yml", ".github/scripts/Check-Release.ps1", ".github/dependabot.yml", "thunderstore.toml", "CHANGELOG.md") {
+    foreach ($file in ".github/workflows/build.yml", ".github/scripts/Check-Release.ps1", ".github/dependabot.yml", "thunderstore.toml", "CHANGELOG.md", "README.md") {
         Assert-That (Test-Path (Join-Path $mod $file)) "it has $file"
     }
     Assert-That ((Read-Text (Join-Path $mod ".github/workflows/build.yml")) -match '(?m)^\s*DLL_NAME: FrostbiteMod\.dll\s*$') "its workflow releases FrostbiteMod.dll"
     Assert-That ((Read-Text (Join-Path $mod "Frostbite.cs")) -match 'MinCbcVersion => "\d+\.\d+\.\d+"') "its boss has a MinCbcVersion for the workflow to read"
+
+    $readme = Read-Text (Join-Path $mod "README.md")
+    Assert-That ($readme -match 'made from Lych\.' -and $readme -match 'github\.com/some-owner/FrostbiteMod/releases') "its README has its host and where to download it"
 
     Write-Host "Its release check"
     $hashScript = Join-Path $Root ".github/scripts/Get-SourceHash.ps1"
