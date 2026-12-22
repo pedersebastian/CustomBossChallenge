@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Towers;
 using Il2CppAssets.Scripts.Simulation.Track;
@@ -35,21 +36,36 @@ internal static class BossTowerEffects
         return near;
     }
 
-    /// <summary>Turns the effect on for a number of seconds from now</summary>
-    internal static bool Apply(BossBloonManager manager, Tower? tower, int kind, float seconds) =>
-        manager.sim != null && Apply(tower, kind, (long) manager.sim.time.elapsed + BossTimer.Frames(seconds));
+    /// <summary>Turns the effect on for a number of seconds from now, held by the boss</summary>
+    internal static bool Apply(BossBloonManager manager, Tower? tower, int kind, float seconds, BossType boss = default) =>
+        manager.sim != null && Apply(tower, kind, (long) manager.sim.time.elapsed + BossTimer.Frames(seconds), boss);
 
     /// <summary>Turns the effect on for the tower until the frame, or makes the one that is on last until then</summary>
     /// <returns>Whether the effect was off and is on now</returns>
-    internal static bool Apply(Tower? tower, int kind, long untilFrame)
+    internal static bool Apply(Tower? tower, int kind, long untilFrame, BossType boss = default)
     {
         if (tower == null || tower.IsDestroyed) return false;
         var key = tower.Pointer;
-        if (!Effects.Apply(key, kind, untilFrame)) return false;
+        if (!Effects.Apply(key, kind, untilFrame, (int) boss)) return false;
         Towers[key] = tower;
         Set(tower, kind, true);
         return true;
     }
+
+    /// <summary>
+    /// The boss lets go of the tower before the effect's time is up (#512). A boss ends only its own: one that another boss
+    /// holds too stays on until that one lets go or runs out.
+    /// </summary>
+    /// <returns>Whether the effect was on and is off now</returns>
+    internal static bool End(Tower? tower, int kind, BossType boss)
+    {
+        if (tower == null || !Effects.End(tower.Pointer, kind, (int) boss)) return false;
+        Release([(tower.Pointer, kind)]);
+        return true;
+    }
+
+    /// <summary>The boss lets go of every tower</summary>
+    internal static void EndAll(BossType boss) => Release(Effects.EndAll((int) boss));
 
     internal static bool IsOn(Tower tower, int kind) => Effects.IsOn(tower.Pointer, kind);
 
@@ -85,7 +101,11 @@ internal static class BossTowerEffects
         }
         finally
         {
-            foreach (var (tower, kind) in on) Set(tower, kind, true);
+            foreach (var (tower, kind) in on)
+            {
+                // Not one that a boss let go of meanwhile
+                if (IsOn(tower, kind)) Set(tower, kind, true);
+            }
         }
     }
 

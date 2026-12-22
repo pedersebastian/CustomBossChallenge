@@ -229,11 +229,28 @@ public sealed class BossTickContext
     /// without it, so apply it again from a hook. Since CBC 2.18.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
-    public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds);
+    public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds, Boss);
 
     /// <summary>The tower can't be sold for <paramref name="seconds"/>; the same rules as <see cref="Freeze"/>. Since CBC 2.18.0.</summary>
     /// <returns>Whether the tower could be sold before and can't now</returns>
-    public bool LockSelling(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.LockSelling, seconds);
+    public bool LockSelling(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.LockSelling, seconds, Boss);
+
+    /// <summary>
+    /// Ends this boss's freeze of the tower now: it attacks again from this frame. A tower that another boss of the match
+    /// has frozen too stays frozen until that one's time is up. Since CBC 2.19.0.
+    /// </summary>
+    /// <returns>Whether the tower was frozen and isn't now</returns>
+    public bool Unfreeze(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.Freeze, Boss);
+
+    /// <summary>Ends this boss's lock on selling the tower now; the same rules as <see cref="Unfreeze"/>. Since CBC 2.19.0.</summary>
+    /// <returns>Whether the tower couldn't be sold and can now</returns>
+    public bool UnlockSelling(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.LockSelling, Boss);
+
+    /// <summary>
+    /// Ends every freeze and lock on selling that this boss has on towers, such as when it is beaten. What another boss of
+    /// the match has put on stays. Since CBC 2.19.0.
+    /// </summary>
+    public void ReleaseTowers() => BossTowerEffects.EndAll(Boss);
 
     /// <summary>Whether the tower is frozen by a boss now</summary>
     public bool IsFrozen(Tower tower) => BossTowerEffects.IsOn(tower, BossTowerEffects.Freeze);
@@ -302,6 +319,23 @@ public sealed class BossTierContext
     /// </summary>
     public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
         BossSpawns.SpawnOwned(Manager, Bloon, id, count, spacing, offset);
+
+    /// <summary>
+    /// Ends this boss's freeze of the tower now: it attacks again from this frame. A tower that another boss of the match
+    /// has frozen too stays frozen until that one's time is up. Since CBC 2.19.0.
+    /// </summary>
+    /// <returns>Whether the tower was frozen and isn't now</returns>
+    public bool Unfreeze(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.Freeze, Boss);
+
+    /// <summary>Ends this boss's lock on selling the tower now; the same rules as <see cref="Unfreeze"/>. Since CBC 2.19.0.</summary>
+    /// <returns>Whether the tower couldn't be sold and can now</returns>
+    public bool UnlockSelling(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.LockSelling, Boss);
+
+    /// <summary>
+    /// Ends every freeze and lock on selling that this boss has on towers, such as when it is beaten. What another boss of
+    /// the match has put on stays. Since CBC 2.19.0.
+    /// </summary>
+    public void ReleaseTowers() => BossTowerEffects.EndAll(Boss);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.18.0.</summary>
     public Simulation? Sim => Manager?.sim;
@@ -449,11 +483,28 @@ public sealed class BossSkullContext
     /// without it, so apply it again from a hook. Since CBC 2.18.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
-    public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds);
+    public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds, Boss);
 
     /// <summary>The tower can't be sold for <paramref name="seconds"/>; the same rules as <see cref="Freeze"/>. Since CBC 2.18.0.</summary>
     /// <returns>Whether the tower could be sold before and can't now</returns>
-    public bool LockSelling(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.LockSelling, seconds);
+    public bool LockSelling(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.LockSelling, seconds, Boss);
+
+    /// <summary>
+    /// Ends this boss's freeze of the tower now: it attacks again from this frame. A tower that another boss of the match
+    /// has frozen too stays frozen until that one's time is up. Since CBC 2.19.0.
+    /// </summary>
+    /// <returns>Whether the tower was frozen and isn't now</returns>
+    public bool Unfreeze(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.Freeze, Boss);
+
+    /// <summary>Ends this boss's lock on selling the tower now; the same rules as <see cref="Unfreeze"/>. Since CBC 2.19.0.</summary>
+    /// <returns>Whether the tower couldn't be sold and can now</returns>
+    public bool UnlockSelling(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.LockSelling, Boss);
+
+    /// <summary>
+    /// Ends every freeze and lock on selling that this boss has on towers, such as when it is beaten. What another boss of
+    /// the match has put on stays. Since CBC 2.19.0.
+    /// </summary>
+    public void ReleaseTowers() => BossTowerEffects.EndAll(Boss);
 
     /// <summary>Whether the tower is frozen by a boss now</summary>
     public bool IsFrozen(Tower tower) => BossTowerEffects.IsOn(tower, BossTowerEffects.Freeze);

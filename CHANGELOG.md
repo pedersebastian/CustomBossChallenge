@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#514): `DistanceToExit` in `OnTick` and `OnSkull` says how much further a boss can go before it leaks,
   which on most maps is before the end of its path, so a boss that moves itself can stop in time. `docs/boss-recipes.md` has
   a dash.
+- **For mod makers** (#512): a boss can end its `Freeze` and `LockSelling` before their time is up: `Unfreeze`,
+  `UnlockSelling`, and `ReleaseTowers` for all of them at once, also from `OnTierDefeated`. A boss ends only its own: a
+  tower that two bosses of a match have frozen is free when both have let go.
 
 ### Fixed
 
