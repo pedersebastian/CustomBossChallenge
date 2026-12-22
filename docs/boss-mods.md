@@ -345,6 +345,12 @@ after a retry. Since CBC 2.18.0: set `MinCbcVersion`.
 if (context.DamageShareInLast(2) >= 0.10f) Dash(context.OwnBoss!);
 ```
 
+**How far to the exit.** `context.DistanceToExit` (in `OnTick`, for `OwnBoss`, and in `OnSkull`) is how much further along
+its path the boss can go before it leaks, in the same units as `DistanceTraveled`. Use it when your boss moves itself with
+`SetPath`: on most maps a boss leaks before `path.Length`, up to 160 units before, and a boss that leaks loses the match.
+It is 0 without a boss on the map. The boss walks on by itself too, so stop some way before. Since CBC 2.19.0: set
+`MinCbcVersion`.
+
 **The simulation, from any hook.** `Manager`, `Sim` (the match's simulation: towers, bloons, cash and lives) and
 `CurrentBoss` (the boss on the map, whichever boss it is) are on the match, tick, tier and skull contexts, and `Manager`,
 `Sim` and `CurrentBoss` on the leak context too, so you needn't go through `InGame.instance`. They are null when the

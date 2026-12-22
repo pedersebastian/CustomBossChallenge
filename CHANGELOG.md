@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the mod. The template also has a README for players, with how to install both mods. How to is in `docs/boss-mods.md`.
 - **For mod makers** (#513): `TowersNear` can leave out the towers that other towers make, such as an Engineer's sentries:
   `TowersNear(boss, radius, includeSubTowers: false)`. Without it they are included, as before, and the docs now say so.
+- **For mod makers** (#514): `DistanceToExit` in `OnTick` and `OnSkull` says how much further a boss can go before it leaks,
+  which on most maps is before the end of its path, so a boss that moves itself can stop in time. `docs/boss-recipes.md` has
+  a dash.
 
 ### Fixed
 

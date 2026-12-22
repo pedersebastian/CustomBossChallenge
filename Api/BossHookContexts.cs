@@ -152,6 +152,13 @@ public sealed class BossTickContext
     /// <summary>The boss on the map now if it is this one, otherwise null</summary>
     public Bloon? OwnBoss { get; internal set; }
 
+    /// <summary>
+    /// How much further along the track <see cref="OwnBoss"/> can go before it leaks, or 0 without it. Not the same
+    /// as the path's <c>Length</c>: on most maps a boss leaks before that. It walks on by itself too, so a boss that moves
+    /// itself with <c>SetPath</c> should stop a little before. Since CBC 2.19.0.
+    /// </summary>
+    public float DistanceToExit => BossTrack.DistanceToExit(OwnBoss);
+
     /// <summary>The tier of <see cref="OwnBoss"/>, or 0 without one</summary>
     public int Tier { get; internal set; }
 
@@ -386,6 +393,13 @@ public sealed class BossSkullContext
 
     /// <summary>The boss on the map</summary>
     public Bloon Bloon { get; internal set; } = null!;
+
+    /// <summary>
+    /// How much further along the track the boss can go before it leaks. Not the same as the path's
+    /// <c>Length</c>: on most maps a boss leaks before that. It walks on by itself too, so a boss that moves itself with
+    /// <c>SetPath</c> should stop a little before. Since CBC 2.19.0.
+    /// </summary>
+    public float DistanceToExit => BossTrack.DistanceToExit(Bloon);
 
     /// <summary>
     /// The skull it went past, counted from 1 in the order the skulls come: the first is the one at the highest health share
