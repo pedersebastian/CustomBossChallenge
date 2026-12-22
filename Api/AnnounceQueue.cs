@@ -47,14 +47,15 @@ internal sealed class AnnounceQueue
 
     /// <summary>
     /// <paramref name="text"/> cut to <see cref="MaxLength"/>, not in the middle of a surrogate pair (half an emoji shows as
-    /// a box) or of a rich text tag (#478)
+    /// a box) or of a rich text tag (#478). A text that starts with a &lt; that never ends, like "&lt;3 ...", keeps it: cut there,
+    /// nothing would be left, and the message would show as an empty one (#504)
     /// </summary>
     private static string Cut(string text)
     {
         var length = MaxLength;
         if (char.IsHighSurrogate(text[length - 1])) length--;
         var open = text.LastIndexOf('<', length - 1);
-        if (open >= 0 && text.IndexOf('>', open, length - open) < 0) length = open;
+        if (open > 0 && text.IndexOf('>', open, length - open) < 0) length = open;
         return text[..length].TrimEnd();
     }
 

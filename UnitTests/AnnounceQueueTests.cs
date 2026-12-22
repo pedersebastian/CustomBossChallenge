@@ -149,4 +149,14 @@ public class AnnounceQueueTests
         queue.Add(new string('x', AnnounceQueue.MaxLength) + "y", 2);
         Assert.Equal(new string('x', AnnounceQueue.MaxLength), queue.Current(0)!.Value.Text);
     }
+
+    /// <summary>It was cut at the "&lt;", which left an empty message on the screen for its seconds (#504)</summary>
+    [Fact]
+    public void A_long_text_that_starts_with_a_lone_bracket_is_not_cut_to_nothing()
+    {
+        var queue = new AnnounceQueue();
+        var text = "<3 " + new string('x', AnnounceQueue.MaxLength);
+        queue.Add(text, 2);
+        Assert.Equal(text[..AnnounceQueue.MaxLength], queue.Current(0)!.Value.Text);
+    }
 }
