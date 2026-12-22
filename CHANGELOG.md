@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **For mod makers** (#504): `Announce` with a text over 120 characters that starts with a `<` and has no `>` after it, like
   `<3 ...`, shows the text cut to 120 characters. It showed an empty message.
+- **For mod makers**: `Get-SourceHash.ps1` leaves out `CHANGELOG.md` and `LICENSE` also when a mod's project embeds them, so
+  editing the changelog no longer asks for a new run of the in-game tests. A mod that embeds one of them gets another hash
+  than with the script of CBC 2.18.0 and older: run its tests next to a clone on the tag its `MinCbcVersion` names, or its
+  release check refuses the receipt. The hashes of other mods are unchanged.
 
 ## [2.18.0] - 2026-12-20
 

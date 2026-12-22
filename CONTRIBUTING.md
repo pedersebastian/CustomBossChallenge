@@ -296,9 +296,9 @@ fingerprint of the mod's own code from `.github/scripts/Get-SourceHash.ps1`. It 
 DLL or the Thunderstore package: the `.cs` and `.csproj` files (`Tests/` included, since the tests are built into the
 DLL), `Localization/*.json`, the `.json` files in `Config/` (the CHIMPS round sets), every other file the `.csproj`
 builds in as an `EmbeddedResource` by name, `Bundles/*.bundle`, the `.png` files, `README.md` and `thunderstore.toml`,
-plus `global.json`. It leaves out `CHANGELOG.md` and `LICENSE` (the release rotates the CHANGELOG after the tests ran), and
-`UnitTests/`, `PropertyTests/`, `web/`, `docs/`, `tools/` and `.github/`, so changing only those doesn't need a new
-run. A test is skipped when it passes without
+plus `global.json`. It leaves out `CHANGELOG.md`, although it is embedded, and `LICENSE` (the release
+rotates the CHANGELOG after the tests ran), and `UnitTests/`, `PropertyTests/`, `web/`, `docs/`, `tools/` and
+`.github/`, so changing only those doesn't need a new run. A test is skipped when it passes without
 checking what it normally checks (`Skip`), e.g. tests left out by `CBC_SUITE=quick` or `CBC_TESTS`, or `WebDataTest`
 writing its files. `suite` says which kind of run it was: `full`, `quick` or `selected`; a release needs `full`.
 `ContinueAfterCrashTest` needs two starts of the game (`CBC_CRASH_PHASE`, `CBC_CRASH_FOLDER`), so a normal run lists it
