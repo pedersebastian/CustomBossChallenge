@@ -33,6 +33,8 @@ public class SkullCrossedTests
     {
         Assert.Empty(SkullMath.Crossed(Skulls, 0.7f, 0.6f));
         Assert.Empty(SkullMath.Crossed(Skulls, 0.5f, 0.5f));
+        // It was passed in the frame that brought the health to exactly 50 %
+        Assert.Empty(SkullMath.Crossed(Skulls, 0.5f, 0.4f));
     }
 
     [Fact]

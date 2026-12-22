@@ -7,14 +7,22 @@ import { describe, expect, it, vi } from "vitest";
 import {
   byBossName,
   canonicalBossName,
+  defaultOptions,
   isBossName,
   modBossRating,
   registeredModBosses,
   registerModBoss,
+  usesModBoss,
+  type BossOptions,
+  type Challenge,
   type ModBossRating,
 } from "@cbc/share-code";
+import { difficultyPoints } from "@cbc/share-code/difficulty";
+import { setupFacts } from "@cbc/share-code/warnings";
 import { loadModBosses, MOD_BOSSES, modBossData, type ModBossData } from "../src/data/modBosses";
 import { GAME } from "../src/data/types";
+import { tierCards } from "../src/preview/compute";
+import { modBossWarning } from "../src/preview/warnings";
 
 describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
   it("takes a boss's name", () => expect(isBossName("Moonbloon")).toBe(true));
@@ -42,6 +50,16 @@ describe("registerModBoss (#363)", () => {
     expect(registeredModBosses()).toContain("Registerbloon");
   });
 
+  // 8 skulls: 5 more than its own 3, and 2 more than its Elite's 6
+  it.each([
+    [false, 1.25 + 5 * 0.3],
+    [true, 1.25 + 3 + 2 * 0.3],
+  ])("rates it by its own weight and skulls (Elite %s)", (Elite, points) => {
+    registerModBoss("Ratedbloon", rating);
+    const options: BossOptions = { ...defaultOptions(), Boss: "Ratedbloon", Elite, SkullMode: "EvenlySpaced", SkullCount: 8 };
+    expect(difficultyPoints(setupFacts({ options }))).toBeCloseTo(points, 6);
+  });
+
   it("leaves a name nobody registered as it is, without a rating", () => {
     expect(canonicalBossName("NOBODYBLOON")).toBe("NOBODYBLOON");
     expect(modBossRating("Nobodybloon")).toBeUndefined();
@@ -62,6 +80,40 @@ describe("byBossName (#424)", () => {
       expect(byBossName(table, name)).toBeUndefined();
     });
   }
+});
+
+describe("a setup with a mod's boss (#374)", () => {
+  const setup = (changes: Partial<BossOptions>): BossOptions => ({ ...defaultOptions(), ...changes });
+
+  it("uses one when only the setup's boss is, or only the last tier's", () => {
+    expect(usesModBoss(setup({ Boss: "Mk2Boss", Tiers: 1, TierBosses: "Lych" }))).toBe(true);
+    expect(usesModBoss(setup({ Tiers: 2, TierBosses: "Lych,Mk2Boss" }))).toBe(true);
+    expect(usesModBoss(setup({ Tiers: 1, TierBosses: "Lych,Mk2Boss" }))).toBe(false);
+  });
+
+  it("says which mod's bosses it needs", () => {
+    expect(modBossWarning(setup({ Boss: "Mk2Boss" }))).toEqual([
+      "Needs a boss mod: Mk2Boss is added by a mod, and the game plays this setup only with it.",
+    ]);
+    expect(modBossWarning(setup({ Boss: "Mk2Boss", Tiers: 2, TierBosses: ",ZedBoss" }))).toEqual([
+      "Needs a boss mod: Mk2Boss, ZedBoss are added by a mod, and the game plays this setup only with it.",
+    ]);
+    expect(modBossWarning(setup({ Boss: "Lych" }))).toEqual([]);
+  });
+
+  it("shows a boss's own numbers for the tiers after 5, without the 1.5 times for each (#467)", () => {
+    const tiers = Array.from({ length: 6 }, (_, i) => ({ health: 1000 * (i + 1), speed: i + 1, skulls: [0.5] }));
+    GAME.bosses.Sixbloon = { normal: tiers, elite: tiers };
+    try {
+      const cards = tierCards(setup({ Boss: "Sixbloon", Tiers: 7 }), { bossSpeed: 1, bossHealth: 1 } as Challenge);
+      expect(cards[4]).toMatchObject({ healthValue: 5000, speedValue: 5 });
+      expect(cards[5]).toMatchObject({ healthValue: 6000, speedValue: 6 });
+      // It gives none for tier 7, which is tier 5 made stronger twice
+      expect(cards[6]).toMatchObject({ healthValue: 5000 * 1.5 ** 2, speedValue: 5 });
+    } finally {
+      delete GAME.bosses.Sixbloon;
+    }
+  });
 });
 
 describe("loadModBosses (#424)", () => {
