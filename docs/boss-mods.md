@@ -279,6 +279,17 @@ public override void OnSkull(BossSkullContext context)
 }
 ```
 
+**Letting towers go early.** `Unfreeze(tower)` and `UnlockSelling(tower)` end an effect before its time is up: the tower
+attacks, or can be sold, from that same frame. `ReleaseTowers()` ends all of them at once. The three are on
+`BossTickContext`, `BossSkullContext` and `BossTierContext`, so a boss can let go of everything when it is beaten. A boss
+ends only what it has put on itself: a tower that another boss of the match has frozen too stays frozen until that boss
+lets go or its time is up. Since CBC 2.19.0: set `MinCbcVersion`.
+
+```csharp
+// Its hold on the towers ends with it
+public override void OnTierDefeated(BossTierContext context) => context.ReleaseTowers();
+```
+
 **Random that survives a retry.** A `System.Random` of your own starts over, or stands somewhere else, after Retry Last
 Round or a continued game, so the boss would act differently the second time. `context.Seed` (in `OnMatchStart`,
 `OnTick`, `OnSpawn`, `OnTierDefeated` and `OnLeak`) is the same in a match and its retries and continued games, and another
