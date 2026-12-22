@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   push against the CBC release `MinCbcVersion` names, and a tag makes a GitHub release when the tag, the changelog and the
   receipt of the in-game tests match the code. `Run-Tests.ps1` writes that receipt when a clone of CBC's repository is next
   to the mod. The template also has a README for players, with how to install both mods. How to is in `docs/boss-mods.md`.
+- **For mod makers** (#513): `TowersNear` can leave out the towers that other towers make, such as an Engineer's sentries:
+  `TowersNear(boss, radius, includeSubTowers: false)`. Without it they are included, as before, and the docs now say so.
 
 ### Fixed
 

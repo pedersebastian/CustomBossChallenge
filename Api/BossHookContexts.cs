@@ -188,13 +188,31 @@ public sealed class BossTickContext
     /// </summary>
     public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 
-    /// <summary>
-    /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units. Since CBC 2.18.0.
-    /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => BossTowerEffects.Near(Manager, center.Position.X, center.Position.Y, radius);
+    // Overloads, not an optional parameter: that would change the signature compiled boss mods call (#513)
 
-    /// <summary>The towers within <paramref name="radius"/> of a point on the map. Since CBC 2.18.0.</summary>
-    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => BossTowerEffects.Near(Manager, x, y, radius);
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units. Also the towers that
+    /// other towers make, such as an Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => TowersNear(center, radius, true);
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units, with or without the
+    /// towers that other towers make, such as an Engineer's sentries. Since CBC 2.19.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius, bool includeSubTowers) => TowersNear(center.Position.X, center.Position.Y, radius, includeSubTowers);
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a point on the map. Also the towers that other towers make, such as an
+    /// Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => TowersNear(x, y, radius, true);
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a point on the map, with or without the towers that other towers make,
+    /// such as an Engineer's sentries. Since CBC 2.19.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius, bool includeSubTowers) => BossTowerEffects.Near(Manager, x, y, radius, includeSubTowers);
 
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
@@ -382,13 +400,32 @@ public sealed class BossSkullContext
 
     /// <summary>Whether it is the last skull, the one with the least health</summary>
     public bool IsLast => Skull == Skulls;
-    /// <summary>
-    /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units. Since CBC 2.18.0.
-    /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => BossTowerEffects.Near(Manager, center.Position.X, center.Position.Y, radius);
 
-    /// <summary>The towers within <paramref name="radius"/> of a point on the map. Since CBC 2.18.0.</summary>
-    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => BossTowerEffects.Near(Manager, x, y, radius);
+    // Overloads, not an optional parameter: that would change the signature compiled boss mods call (#513)
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units. Also the towers that
+    /// other towers make, such as an Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => TowersNear(center, radius, true);
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units, with or without the
+    /// towers that other towers make, such as an Engineer's sentries. Since CBC 2.19.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius, bool includeSubTowers) => TowersNear(center.Position.X, center.Position.Y, radius, includeSubTowers);
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a point on the map. Also the towers that other towers make, such as an
+    /// Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => TowersNear(x, y, radius, true);
+
+    /// <summary>
+    /// The towers within <paramref name="radius"/> of a point on the map, with or without the towers that other towers make,
+    /// such as an Engineer's sentries. Since CBC 2.19.0.
+    /// </summary>
+    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius, bool includeSubTowers) => BossTowerEffects.Near(Manager, x, y, radius, includeSubTowers);
 
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.

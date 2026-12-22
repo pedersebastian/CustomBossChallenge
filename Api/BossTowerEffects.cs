@@ -18,14 +18,15 @@ internal static class BossTowerEffects
     private static readonly TimedEffects<IntPtr> Effects = new();
     private static readonly Dictionary<IntPtr, Tower> Towers = new();
 
-    /// <summary>The towers within the radius of a point</summary>
-    internal static List<Tower> Near(BossBloonManager manager, float x, float y, float radius)
+    /// <summary>The towers within the radius of a point, with or without those the game calls sub-towers: made by another tower</summary>
+    internal static List<Tower> Near(BossBloonManager manager, float x, float y, float radius, bool includeSubTowers)
     {
         var near = new List<Tower>();
         if (manager.sim == null) return near;
         foreach (var tower in BTD_Mod_Helper.Extensions.Il2CppGenericIEnumerableExt.ToList(manager.sim.towerManager.GetTowers()))
         {
             if (tower == null || tower.IsDestroyed) continue;
+            if (!includeSubTowers && tower.towerModel.isSubTower) continue;
             var dx = tower.Position.X - x;
             var dy = tower.Position.Y - y;
             if (dx * dx + dy * dy <= radius * radius) near.Add(tower);
