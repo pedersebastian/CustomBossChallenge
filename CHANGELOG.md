@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **For mod makers** (#502): a boss mod made from the template builds and releases itself on GitHub. Its workflow builds every
+  push against the CBC release `MinCbcVersion` names, and a tag makes a GitHub release when the tag, the changelog and the
+  receipt of the in-game tests match the code. `Run-Tests.ps1` writes that receipt when a clone of CBC's repository is next
+  to the mod. How to is in `docs/boss-mods.md`.
+
 ## [2.18.0] - 2026-12-20
 
 ### Added

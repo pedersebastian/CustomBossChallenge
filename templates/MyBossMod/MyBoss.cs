@@ -21,6 +21,10 @@ public sealed class MyBoss : ModCustomBoss
     // Write exactly this: the number is copied into your DLL when you build it
     public override int ApiVersion => CbcApi.Version;
 
+    // The oldest Custom Boss Challenge the boss runs on. The build on GitHub is made against this release of it
+    // (.github/workflows/build.yml), so set it to the newest "since CBC x.y.z" of what you use.
+    public override string MinCbcVersion => "2.18.0";
+
     public override IReadOnlyList<int> TierHealth => [20_000, 80_000, 350_000, 1_000_000, 3_000_000];
 
     public override IReadOnlyList<int> EliteTierHealth => [45_000, 200_000, 900_000, 2_500_000, 7_000_000];

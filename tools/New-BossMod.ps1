@@ -33,7 +33,7 @@ if ($reserved -contains $Name) { throw "'$Name' is a reserved name" }
 if ($Name -match 'Mod$') { throw "Name should not end with 'Mod': the mod is called $($Name)Mod" }
 
 $modName = "${Name}Mod"
-$template = Join-Path (Split-Path -Parent $PSScriptRoot) 'templates\MyBossMod'
+$template = Join-Path (Split-Path -Parent $PSScriptRoot) 'templates/MyBossMod'
 $target = Join-Path $Destination $modName
 if (-not (Test-Path $template)) { throw "The template is missing: $template" }
 if (Test-Path $target) { throw "$target already exists" }
@@ -50,7 +50,7 @@ Get-ChildItem -Path $template -Recurse -Force -File |
         New-Item -ItemType Directory -Path (Split-Path -Parent $newPath) -Force | Out-Null
 
         $bytes = [System.IO.File]::ReadAllBytes($_.FullName)
-        if ($_.Extension -in '.cs', '.csproj', '.json', '.ps1', '.md', '.txt', '.gitignore' -or $_.Name -eq '.gitignore') {
+        if ($_.Extension -in '.cs', '.csproj', '.json', '.ps1', '.md', '.txt', '.yml', '.toml', '.gitignore' -or $_.Name -eq '.gitignore') {
             $text = [System.Text.Encoding]::UTF8.GetString($bytes)
             # The template's own to-do, done by this script
             $text = $text.Replace(', and rename what says MyBoss.', '.')
@@ -67,6 +67,10 @@ Get-ChildItem -Path $template -Recurse -Force -File |
 Write-Host "Made $target"
 Write-Host "  boss: $Name ($HostBoss), mod: $modName"
 Write-Host "Next: cd `"$target`"; dotnet build"
+Write-Host "To build and release it on GitHub: docs/boss-mods.md, `"Building and releasing on GitHub`""
 if (-not (Test-Path (Join-Path $Destination 'btd6.targets'))) {
     Write-Warning "There is no btd6.targets in $Destination. Put the mod in your 'BTD6 Mod Sources' folder, or pass -Destination."
+}
+if (-not (Test-Path (Join-Path $Destination 'CustomBossChallenge/tools/BossModTests.targets'))) {
+    Write-Warning "There is no clone of CustomBossChallenge in $Destination. Without one the in-game tests write no receipt, which a release needs: set CbcRepo in $modName.csproj to where this clone is."
 }

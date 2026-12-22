@@ -401,9 +401,10 @@ The website and `@cbc/share-code` know no mod boss by name. Three layers:
 A boss mod tests itself with CBC's tools, and its tests are not part of CBC's suite.
 
 **What an outside author gets (#403):** `BossModTest`, which is in the released DLL, and `Run-Tests.ps1` in
-`templates/MyBossMod`, which they copy with the template ([boss-mods.md](boss-mods.md#testing-in-the-game)). It writes no
-receipt. `Run-InGameTests.ps1`, `tools/BossModTests.targets` and `Get-SourceHash.ps1` below are this repository's own: no
-release has them, and only a mod built next to a CBC source checkout, as Gildebloon is, can use them.
+`templates/MyBossMod`, which they copy with the template ([boss-mods.md](boss-mods.md#testing-in-the-game)).
+`Run-InGameTests.ps1`, `tools/BossModTests.targets` and `Get-SourceHash.ps1` below are this repository's own: no release
+has them. A mod built next to a CBC source checkout can use them, and the template does (#502): its `.csproj` imports the
+targets when the checkout is there, so a full run of `Run-Tests.ps1` writes a receipt, and without it none.
 
 - **Write the tests** as `ModTest` subclasses that inherit `CustomBossChallenge.Api.Testing.BossModTest` instead of `ModTest`.
   It gives each test what CBC's own have: temporary stores for the player's files, the language and speed switches, the
@@ -421,8 +422,12 @@ release has them, and only a mod built next to a CBC source checkout, as Gildebl
 - **A receipt per mod.** Import `tools/BossModTests.targets` in the mod's csproj, after `btd6.targets`: a Debug build then
   carries the source hash, commit and repo folder, and the run writes `TestResults/ingame.json` in the mod's repository
   (`CbcReceipt` changes the path, `CbcRepoRoot` the folder). `Get-SourceHash.ps1 -Root <repo>` is the same fingerprint
-  CBC uses; a mod outside this repository copies that script, or points at it. Checking the receipt before a release is the
-  mod's own to write: `Check-Release.ps1` checks CBC's version and CHANGELOG.
+  CBC uses. `modVersion` in the receipt is the assembly's version, so a mod gives its assembly `ModHelperData.Version`, as the
+  template's `ModMain.cs` does.
+- **Checking it before a release** is for the mod's own `Check-Release.ps1`, which the template has
+  ([boss-mods.md](boss-mods.md#building-and-releasing-on-github)); the one in this repository checks CBC's version and
+  CHANGELOG. The release makes the hash with `Get-SourceHash.ps1` from CBC at the mod's `MinCbcVersion` tag, so **a change to
+  what that script counts** makes the receipts of mods tested next to a newer checkout fail: say so in the CHANGELOG.
 - **Selecting tests.** `CBC_TESTS=<class names>` matches by class name in every mod, so give your classes names that start
   with the mod's (`GildebloonFightTest`, not `FightTest`). A name the test boss or CBC also has runs in both.
 - **A game that hangs.** A test's time limits are checked between frames, so a frame that never ends (a flood of bloons at

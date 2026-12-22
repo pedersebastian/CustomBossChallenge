@@ -458,8 +458,11 @@ It builds the mod (Debug, which has the tests), starts the game without a window
 skipped and failed. The exit code is 0 only when tests ran and none failed or was skipped. `-Tests <class names>` runs only those, and `-Game <folder>` says
 where the game is when the `btd6.targets` above the mod's folder doesn't. The script reads the mod's name and
 `<Dependencies>` from the `.csproj`, so there is nothing to change in it, and only those mods are loaded. The `.csproj`'s
-`AssemblyName` and `ModHelperData.Name` must be the same: the script stops when they aren't. The log also says
-that no receipt was written, which you can ignore.
+`AssemblyName` and `ModHelperData.Name` must be the same: the script stops when they aren't.
+
+A run of all the tests also writes `TestResults/ingame.json`, the receipt a [release](#building-and-releasing-on-github)
+needs. That takes a clone of this repository next to your mod's folder, or where `CbcRepo` in the `.csproj` says; the
+script says at the end whether a receipt was written.
 
 A Debug build copies your DLL, tests and all, to the game's `Mods` folder, and it stays there: the game you play next has
 it. Build Release (`dotnet build -c Release`) before playing, or remove the DLL. The build may warn about
@@ -476,15 +479,50 @@ it. Build Release (`dotnet build -c Release`) before playing, or remove the DLL.
 
 - `ApiVersion => CbcApi.Version` records the API you built against. CBC refuses a boss built for a newer API than it has,
   or for one so old that it no longer runs it. The version only goes up for changes that can break a built mod.
-- If you override or use something added after 2.18.0, set `MinCbcVersion` to the release that added it (its
-  documentation says "since CBC x.y.z").
+- `MinCbcVersion` is the oldest CBC your boss runs on, 2.18.0 in the template. If you override or use something added
+  after that, set it to the release that added it (its documentation says "since CBC x.y.z"). The
+  [build on GitHub](#building-and-releasing-on-github) is made against that release.
 - `CbcApi.CbcVersion` is the version of the running CBC.
+
+## Building and releasing on GitHub
+
+A mod made from the template has a workflow, `.github/workflows/build.yml`. Push the mod's folder to a GitHub repository
+of its own, and every push and pull request is built there, with nothing to set up. It builds against:
+
+| What | Which version |
+|---|---|
+| `CustomBossChallenge.dll` | CBC's GitHub release that `MinCbcVersion` in your boss names (the highest, if you have several bosses) |
+| MelonLoader and Mod Helper | The minimums in your `thunderstore.toml`. Mod Helper must be at least the one that CBC needs: 3.6.9 for 2.18.0 |
+| The game's assemblies | `CI_DEPENDENCIES_REF` in the workflow, a commit of `doombubbles/btd6-ci-dependencies`. Raise it after a game update |
+
+To build against another CBC DLL than the one in `Mods` yourself: `dotnet build -c Release -p:CbcDll=<path to the DLL>`.
+
+A tag like `1.0.0` makes a GitHub release with your DLL and the notes from `CHANGELOG.md`. GitHub can't run the in-game
+tests, so a release needs the receipt of a run on your machine:
+
+1. Raise `Version` in `ModHelperData.cs`, and write what is new under **Unreleased** in `CHANGELOG.md`.
+2. Have a clone of this repository next to your mod's folder, on the tag your `MinCbcVersion` names
+   (`git checkout 2.18.0`): the receipt has a fingerprint of your code, and the release makes it again with that version's
+   script.
+3. Close the game and run `Run-Tests.ps1` without `-Tests`.
+4. Commit everything, `TestResults/ingame.json` too, and check it as the release will:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .github/scripts/Check-Release.ps1 -Tag 1.0.0
+   ```
+5. Push the commit to the default branch, then the tag: `git tag 1.0.0`, `git push origin 1.0.0`.
+
+Nothing is released when the tag isn't `Version`, the changelog has no notes, a test failed or was skipped, or the code
+(also `thunderstore.toml`, a `README.md` and the pictures) changed after the tests ran. Then fix it, delete the tag and
+push it again. After the release the workflow moves the **Unreleased** notes to a section for the version, in a commit on
+the default branch: pull it. If that branch is protected against pushes, name the version's section `## [1.0.0]` yourself
+before you tag.
 
 ## Publishing
 
 Custom Boss Challenge is released [on GitHub](https://github.com/pedersebastian/CustomBossChallenge/releases), not on
-Thunderstore, so nothing installs it for your players. Say in your mod's description that it needs Custom Boss Challenge,
-with that link.
+Thunderstore, so nothing installs it for your players, and the template's workflow makes no Thunderstore package.
+Say in your mod's description that it needs Custom Boss Challenge, with that link.
 
 A setup or share code with your boss says that it needs your boss when a player doesn't have your mod. The website shows
 the boss by name; for it to show numbers and pictures, see

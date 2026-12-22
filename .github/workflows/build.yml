@@ -167,6 +167,15 @@ jobs:
           & (Join-Path $env:PROJECT_NAME ".github/scripts/Check-DocSnippets.ps1") -Destination . -BloonsTD6 (Resolve-Path $env:BLOONSTD6).Path
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # As the template's own workflow builds a boss mod: made with New-BossMod.ps1, against a CBC DLL from outside Mods
+      - name: Build a boss mod made from the template, as on GitHub
+        shell: pwsh
+        run: |
+          & (Join-Path $env:PROJECT_NAME "tools/New-BossMod.ps1") -Name Frostbite -Destination .
+          $cbc = (Resolve-Path "$env:PROJECT_NAME/bin/Release/$env:DLL_NAME").Path
+          dotnet build -c Release "-p:BloonsTD6=$((Resolve-Path $env:BLOONSTD6).Path)" "-p:CbcDll=$cbc" FrostbiteMod/FrostbiteMod.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Say what the mod was built with
         id: built_with
         env:

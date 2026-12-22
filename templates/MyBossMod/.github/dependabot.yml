@@ -1,0 +1,10 @@
+# Weekly pull requests for the actions build.yml uses. Minor and patch updates come in one; major updates get their own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]
