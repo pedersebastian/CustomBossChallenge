@@ -16,6 +16,12 @@ public sealed class MissingBossTests
 {
     private static readonly JsonSerializerSettings Settings = new() {Converters = {new BossNameConverter()}};
 
+    /// <summary>
+    /// A name no test has used, not in an earlier run either: Stryker runs the tests again and again in one process, where
+    /// the shared registry already knows a fixed name after the first time, so nothing tested reading an unknown one
+    /// </summary>
+    private static string NewName() => $"Gone{System.Guid.NewGuid():N}"[..20] + "bloon";
+
     [Fact]
     public void A_name_nobody_registered_becomes_a_placeholder_that_keeps_it()
     {
@@ -129,5 +135,30 @@ public sealed class MissingBossTests
         Assert.NotEqual(StandInBoss.Boss, read);
         Assert.False(BossList.IsModBoss(read));
         Assert.False(System.Enum.IsDefined(read));
+    }
+
+    [Fact]
+    public void A_name_read_for_the_first_time_is_kept_from_a_file()
+    {
+        var name = NewName();
+        var boss = JsonConvert.DeserializeObject<BossOptions>($"{{\"Boss\":\"{name}\"}}", Settings)!.Boss;
+        Assert.True(BossList.IsMissing(boss));
+        Assert.Equal(name, BossList.Name(boss));
+    }
+
+    [Fact]
+    public void A_name_read_for_the_first_time_is_kept_from_a_tier()
+    {
+        var name = NewName();
+        var tier = TierBossMath.Parse($"{name}Elite")[0];
+        Assert.Equal(name, tier.Boss);
+        Assert.True(tier.Elite);
+    }
+
+    [Fact]
+    public void A_mod_boss_is_read_where_there_may_be_none()
+    {
+        Assert.Equal(StandInBoss.Boss, JsonConvert.DeserializeObject<BossType?>($"\"{StandInBoss.Name}\"", Settings));
+        Assert.Null(JsonConvert.DeserializeObject<BossType?>("null", Settings));
     }
 }

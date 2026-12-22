@@ -81,6 +81,15 @@ describe("the warnings, like the C# tests", () => {
     expect(closeTiers(facts.options).map((pair) => `${pair.before}-${pair.after}`).join(", ")).toBe(expected);
   });
 
+  // Apopalypse has rounds of its own that can end the match, which the text adds (#481)
+  it.each([
+    ["Apopalypse", true],
+    ["Standard", false],
+  ])("says whether close tiers are in Apopalypse (%s)", (mode, apopalypse) => {
+    const facts = setupFacts({ mode, options: options({ SpawnRounds: "40, 41", Tiers: 2 }) });
+    expect(setupWarnings(facts).find((w) => w.kind === "TiersClose")?.args).toEqual(["40-41", apopalypse]);
+  });
+
   it.each([
     [1, 2_000_000_000, false],
     [1, 2_000_000_001, true],

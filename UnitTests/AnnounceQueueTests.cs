@@ -131,4 +131,22 @@ public class AnnounceQueueTests
         Assert.Equal(0.5f, queue.Current(10 + AnnounceQueue.FadeSeconds / 2)!.Value.Alpha, 3);
         Assert.Equal(0.5f, queue.Current(14 - AnnounceQueue.FadeSeconds / 2)!.Value.Alpha, 3);
     }
+
+    /// <summary>The longest text there may be isn't cut: Cut would take the "&lt;3" for a tag that doesn't end</summary>
+    [Fact]
+    public void A_text_of_the_longest_length_is_kept_whole()
+    {
+        var queue = new AnnounceQueue();
+        var text = new string('x', AnnounceQueue.MaxLength - 2) + "<3";
+        queue.Add(text, 2);
+        Assert.Equal(text, queue.Current(0)!.Value.Text);
+    }
+
+    [Fact]
+    public void A_text_one_character_too_long_loses_only_that_one()
+    {
+        var queue = new AnnounceQueue();
+        queue.Add(new string('x', AnnounceQueue.MaxLength) + "y", 2);
+        Assert.Equal(new string('x', AnnounceQueue.MaxLength), queue.Current(0)!.Value.Text);
+    }
 }
