@@ -9,6 +9,7 @@ them: it says what every member does and what to look out for. These assume a bo
 - [Play the boss on rounds of its own](#play-the-boss-on-rounds-of-its-own)
 - [Remember something over a retry](#remember-something-over-a-retry)
 - [Freeze the towers near the boss](#freeze-the-towers-near-the-boss)
+- [Dash ahead without leaking](#dash-ahead-without-leaking)
 - [Do something every few seconds](#do-something-every-few-seconds)
 - [Test that a skull is handled](#test-that-a-skull-is-handled)
 - [Change or remove what the host does](#change-or-remove-what-the-host-does)
@@ -111,6 +112,21 @@ public override void OnSkull(BossSkullContext context)
 `LockSelling(tower, seconds)` does the same for selling. Effects still on when a round ends are not carried into Retry Last
 Round or Continue (the round is saved without them): the towers are free then, and a boss that wants them frozen again
 applies the effect again from its hooks.
+
+## Dash ahead without leaking
+
+`SetPath` with a new distance moves the boss along its path. `DistanceToExit` (new in CBC 2.19.0, so set `MinCbcVersion`
+to it) is how far it can go before it leaks, which on most maps is before the path's `Length`:
+
+```csharp
+public override void OnSkull(BossSkullContext context)
+{
+    // 60 ahead, but never closer than 30 to the exit: the boss walks on by itself
+    var ahead = System.Math.Min(60, context.DistanceToExit - 30);
+    if (ahead <= 0) return;
+    context.Bloon.SetPath(context.Bloon.path, context.Bloon.DistanceTraveled + ahead, true);
+}
+```
 
 ## Do something every few seconds
 

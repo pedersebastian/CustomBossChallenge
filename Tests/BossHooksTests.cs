@@ -35,6 +35,9 @@ internal sealed class CountingHooks : IBossHooks
     public bool TickElite;
     public int TicksWithBoss;
     public float MostHealthLost;
+
+    /// <summary>What the last tick said, with the boss on the map or not</summary>
+    public float DistanceToExit = -1;
     public long LastFrame = -1;
     public bool FramesGoUp = true;
     public bool OwnBossWasCurrent = true;
@@ -100,6 +103,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnTick(BossTickContext context)
     {
         Ticks++;
+        DistanceToExit = context.DistanceToExit;
         SawSetup(context.Setup, context.Boss);
         if (context.OwnBoss != null)
         {
