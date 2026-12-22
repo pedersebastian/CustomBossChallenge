@@ -264,11 +264,12 @@ distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an 
 `BossTickContext` and `BossSkullContext`. `TowersNear` also gives the towers that other towers make, such as an
 Engineer's sentries: each is a tower of its own at its own place, so sentries within the distance are included even when
 their Engineer isn't. Freezing them too may be just what your boss wants, but one that counts the towers it hits, or tells
-the player how many it froze, counts the sentries as well. CBC keeps track of the effects: it puts each tower back when
+the player how many it froze, counts the sentries as well. `TowersNear(boss, radius, includeSubTowers: false)` (also with
+`x, y`) leaves them out; it is new in CBC 2.19.0. CBC keeps track of the effects: it puts each tower back when
 its time is up and all of them when the match ends, so a boss that forgets can't leave a tower frozen (and an effect
 still on when a round ends does not carry over Retry Last Round or Continue: apply it again from a hook), and doing it
 again to a tower that is frozen only makes it last longer. `IsFrozen` and `IsSellingLocked` ask. The seconds are counted
-in simulation frames, like `BossTimer`. Since CBC 2.18.0: set `MinCbcVersion`.
+in simulation frames, like `BossTimer`. Since CBC 2.18.0, and 2.19.0 for `includeSubTowers`: set `MinCbcVersion`.
 
 ```csharp
 public override void OnSkull(BossSkullContext context)
