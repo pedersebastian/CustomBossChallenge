@@ -5,6 +5,9 @@
 #   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Tests MyBossModGameTest,MyBossModSetupTest   # only these tests
 #   powershell -ExecutionPolicy Bypass -File Run-Tests.ps1 -Game "D:\Games\BloonsTD6"    # the game somewhere else
 #
+# A run of all the tests also writes TestResults/ingame.json, the receipt a release needs (.github/scripts/Check-Release.ps1),
+# when a clone of Custom Boss Challenge is next to the mod's folder (or where CbcRepo in the .csproj says).
+#
 # Works in Windows PowerShell 5.1 and PowerShell 7. The exit code is 0 only when tests ran and none failed or was skipped.
 param(
     # Test class names to run; all of the mod's without
@@ -99,6 +102,22 @@ foreach ($test in $passed) { Write-Host "  passed  $test" }
 foreach ($test in $skipped) { Write-Host "  skipped $test" }
 foreach ($test in $failed) { Write-Host "  FAILED  $test" }
 Write-Host "$($passed.Count) passed, $($skipped.Count) skipped, $($failed.Count) failed. The log: $log"
+
+# Written by Custom Boss Challenge when the game quits, only for a run of every test on a build that knows its source
+$receipt = Join-Path $PSScriptRoot "TestResults\ingame.json"
+if ((Test-Path $receipt) -and (Get-Item $receipt).LastWriteTime -ge $started) {
+    $suite = ([System.IO.File]::ReadAllText($receipt) | ConvertFrom-Json).suite
+    if ($failed.Count + $skipped.Count -gt 0) { Write-Host "The receipt says so too: a release needs a run where every test passed." }
+    elseif ($suite -eq "full") { Write-Host "The receipt: $receipt. Commit it with the version before a release." }
+    else { Write-Host "The receipt is of a $suite run: a release needs one of all the tests (without -Tests)." }
+}
+else {
+    $cbcRepo = "$(& dotnet msbuild $project[0].FullName -getProperty:CbcRepo)".Trim()
+    if (-not $cbcRepo -or -not (Test-Path (Join-Path $cbcRepo "tools\BossModTests.targets"))) {
+        Write-Host "No receipt was written: that takes a clone of Custom Boss Challenge's repository in $cbcRepo (CbcRepo in the .csproj). Only a release needs it."
+    }
+    else { Write-Host "No receipt was written: the log says why. Only a release needs it." }
+}
 
 if (-not $finished) { Write-Host "The run didn't finish: look in the log for why."; exit 1 }
 if ($passed.Count + $skipped.Count + $failed.Count -eq 0) { Write-Host "No test ran: check the names given with -Tests, and the log."; exit 1 }

@@ -1,0 +1,310 @@
+# Builds the mod on every push and pull request, and releases it on GitHub for a tag like 1.0.0 (or a run by hand with a
+# tag), the way Custom Boss Challenge does. How to make a release is in its docs/boss-mods.md.
+# GenerateActionsWorkflow is false in the csproj, so Mod Helper doesn't write a workflow over this one.
+# - The build is made against the Custom Boss Challenge release that MinCbcVersion in the boss's .cs file names (the
+#   highest, when the mod has several bosses), downloaded from GitHub and passed to the build as CbcDll.
+# - A release is checked first (.github/scripts/Check-Release.ps1), and only built and released when that passes.
+# - Everything the build downloads is pinned. MelonLoader and Mod Helper are the minimum versions in thunderstore.toml,
+#   so the DLL is built against what it says it needs; the game's assemblies are the ci-dependencies commit below. The
+#   job summary and the release notes say what was used.
+# - Third-party actions are pinned to a commit, with the version in a comment, which Dependabot keeps up to date.
+# - Values from outside (the tag) reach run: scripts only through env, never through ${{ }}.
+# - Only the release job can write to the repository. It releases the DLL the build job made from the tagged commit, and
+#   the checks only let a commit on the default branch be released.
+name: Build
+
+on:
+  push:
+    # '**' also matches branch names with a /, which '*' doesn't
+    branches:
+      - '**'
+    tags:
+      - '*'
+  # Never a release
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version to release (e.g. 1.0.0); leave empty to only check that the mod builds'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_NAME: MyBossMod
+  DLL_NAME: MyBossMod.dll
+
+  BLOONSTD6: ./BloonsTD6
+  MOD_HELPER_REPO: gurrenm3/BTD-Mod-Helper
+  CBC_REPO: pedersebastian/CustomBossChallenge
+  CBC_DIR: ./CustomBossChallengeRelease
+
+  # The game's assemblies to build against: a commit of doombubbles/btd6-ci-dependencies ("Update for v58.1")
+  CI_DEPENDENCIES_REF: 1d6c516bcdd1ac064bb67c2a6d4bbaa2eef6de07
+
+  RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
+
+jobs:
+  # What to build against, from the mod's own files
+  versions:
+    name: Versions
+    runs-on: ubuntu-latest
+    outputs:
+      cbc: ${{ steps.read.outputs.cbc }}
+      melonloader: ${{ steps.read.outputs.melonloader }}
+      modhelper: ${{ steps.read.outputs.modhelper }}
+    steps:
+      - name: Clone Repo
+        uses: actions/checkout@v7
+
+      - name: Read MinCbcVersion, and the minimum MelonLoader and Mod Helper from thunderstore.toml
+        id: read
+        run: |
+          melonloader=$(sed -n 's/^LavaGang-MelonLoader *= *"\([^"]*\)".*/\1/p' thunderstore.toml)
+          modhelper=$(sed -n 's/^doombubbles-Btd6ModHelper *= *"\([^"]*\)".*/\1/p' thunderstore.toml)
+          if [ -z "$melonloader" ] || [ -z "$modhelper" ]; then
+            echo "::error file=thunderstore.toml::no LavaGang-MelonLoader or doombubbles-Btd6ModHelper version found"
+            exit 1
+          fi
+          # || true: a grep that finds nothing would end the step before it says what is wrong
+          cbc=$(grep -rhP --include='*.cs' --exclude-dir=Tests '^(?!\s*//).*MinCbcVersion\s*=>\s*"' . |
+            grep -oP 'MinCbcVersion\s*=>\s*"\K\d+\.\d+\.\d+(?=")' | sort -V | tail -n 1 || true)
+          if [ -z "$cbc" ]; then
+            echo "::error::No boss says which Custom Boss Challenge it needs: add MinCbcVersion => \"2.18.0\" to it"
+            exit 1
+          fi
+          {
+            echo "cbc=$cbc"
+            echo "melonloader=$melonloader"
+            echo "modhelper=$modhelper"
+          } >> "$GITHUB_OUTPUT"
+
+  # Only for a release
+  checks:
+    name: Checks
+    needs: versions
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Repo
+        uses: actions/checkout@v7
+        with:
+          path: ${{ env.PROJECT_NAME }}
+          # Every branch and tag, to see where the commit and the tag are
+          fetch-depth: 0
+
+      # Only reviewed code is released, and the tag says which commit the DLL was built from
+      - name: Check that the commit is on the default branch and the tag on the commit
+        working-directory: ${{ env.PROJECT_NAME }}
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -z "$DEFAULT_BRANCH" ]; then
+            echo "::error::The default branch isn't known for this event"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"; then
+            echo "::error::$GITHUB_SHA isn't on $DEFAULT_BRANCH; only a commit on $DEFAULT_BRANCH can be released"
+            exit 1
+          fi
+          tagged=$(git rev-parse -q --verify "refs/tags/$RELEASE_TAG^{commit}" || true)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::The tag $RELEASE_TAG is on $tagged, but this run builds $GITHUB_SHA"
+            exit 1
+          fi
+
+      # For Get-SourceHash.ps1, which the receipt's hash was made with. Next to the mod's folder and never in it: its .cs
+      # files would count as the mod's.
+      - name: Clone Custom Boss Challenge ${{ needs.versions.outputs.cbc }}
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.CBC_REPO }}
+          ref: refs/tags/${{ needs.versions.outputs.cbc }}
+          path: CustomBossChallenge
+
+      - name: Check the tag against ModHelperData.cs, CHANGELOG.md and the in-game test receipt
+        shell: pwsh
+        run: |
+          & "$env:PROJECT_NAME/.github/scripts/Check-Release.ps1" -Tag "$env:RELEASE_TAG" -SourceHashScript CustomBossChallenge/.github/scripts/Get-SourceHash.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  # Builds the DLL with a read-only token, also for a release
+  build:
+    name: Build
+    # Runs when the checks passed, or were skipped because this isn't a release
+    needs: [versions, checks]
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      CBC_VERSION: ${{ needs.versions.outputs.cbc }}
+      MELONLOADER_VERSION: ${{ needs.versions.outputs.melonloader }}
+      MOD_HELPER_VERSION: ${{ needs.versions.outputs.modhelper }}
+    outputs:
+      built-with: ${{ steps.built_with.outputs.text }}
+    steps:
+      - name: Clone Repo
+        uses: actions/checkout@v7
+        with:
+          path: ${{ env.PROJECT_NAME }}
+
+      - name: Download MelonLoader Release
+        uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1.13
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: LavaGang/MelonLoader
+          fileName: MelonLoader.x64.zip
+          tag: v${{ env.MELONLOADER_VERSION }}
+          extract: true
+          extract-path: ${{ env.BLOONSTD6 }}
+
+      - name: Clone Dependencies Repo
+        uses: actions/checkout@v7
+        with:
+          repository: doombubbles/btd6-ci-dependencies
+          ref: ${{ env.CI_DEPENDENCIES_REF }}
+          path: ${{ env.BLOONSTD6 }}/MelonLoader/Il2CppAssemblies
+
+      - name: Download Mod Helper
+        uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1.13
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ env.MOD_HELPER_REPO }}
+          fileName: Btd6ModHelper.dll
+          out-file-path: ${{ env.BLOONSTD6 }}/Mods/
+          tag: ${{ env.MOD_HELPER_VERSION }}
+
+      - name: Download Custom Boss Challenge ${{ needs.versions.outputs.cbc }}
+        uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1.13
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ env.CBC_REPO }}
+          fileName: CustomBossChallenge.*
+          out-file-path: ${{ env.CBC_DIR }}
+          tag: ${{ env.CBC_VERSION }}
+
+      - name: Download btd6.targets
+        run: wget "https://raw.githubusercontent.com/$MOD_HELPER_REPO/$MOD_HELPER_VERSION/BloonsTD6%20Mod%20Helper/btd6.targets"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build -c Release -p:BloonsTD6="../$BLOONSTD6" -p:CbcDll="$GITHUB_WORKSPACE/$CBC_DIR/CustomBossChallenge.dll" "$PROJECT_NAME/$PROJECT_NAME.csproj"
+
+      - name: Say what the mod was built with
+        id: built_with
+        env:
+          DEPENDENCIES_PATH: ${{ env.BLOONSTD6 }}/MelonLoader/Il2CppAssemblies
+        run: |
+          game=$(git -C "$DEPENDENCIES_PATH" log -1 --format=%s)
+          sha=$(git -C "$DEPENDENCIES_PATH" rev-parse --short HEAD)
+          {
+            echo "### Built with"
+            echo ""
+            echo "| What | Version |"
+            echo "|---|---|"
+            echo "| Custom Boss Challenge | $CBC_VERSION |"
+            echo "| MelonLoader | $MELONLOADER_VERSION |"
+            echo "| Mod Helper (and btd6.targets) | $MOD_HELPER_VERSION |"
+            echo "| Game assemblies (btd6-ci-dependencies) | $sha: $game |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "text=Built against Custom Boss Challenge $CBC_VERSION, with MelonLoader $MELONLOADER_VERSION and Mod Helper $MOD_HELPER_VERSION, and the game's assemblies from btd6-ci-dependencies $sha ($game)." >> "$GITHUB_OUTPUT"
+
+      - name: Upload Mod DLL
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.DLL_NAME }}
+          path: ${{ env.BLOONSTD6 }}/Mods/${{ env.DLL_NAME }}
+          if-no-files-found: error
+
+  # Only for a release, once the checks and the build passed; the only job that can write to the repository. One release
+  # at a time, so two runs for the same tag can't race on the CHANGELOG push.
+  release:
+    name: Release
+    needs: [checks, build]
+    if: needs.checks.result == 'success' && needs.build.result == 'success'
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Repo
+        uses: actions/checkout@v7
+        with:
+          path: ${{ env.PROJECT_NAME }}
+          # The whole history: the changelog of a first release links to the changes since the first commit
+          fetch-depth: 0
+
+      - name: Download Mod DLL
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.DLL_NAME }}
+          path: ${{ env.PROJECT_NAME }}/bin/Release
+
+      - name: Look for the tag's own section in the changelog
+        id: changelog_check
+        working-directory: ${{ env.PROJECT_NAME }}
+        run: |
+          # The tag as plain text at the start of a line, not as a pattern
+          if awk -v heading="## [$RELEASE_TAG]" 'index($0, heading) == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
+            echo "has_section=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Read the tag's section of the changelog
+        id: changelog_read
+        if: steps.changelog_check.outputs.has_section == 'true'
+        uses: mindsers/changelog-reader-action@1faaf50aa09d5793d9a100819973df801febfb31 # v2.4.0
+        with:
+          version: ${{ env.RELEASE_TAG }}
+          path: ${{ env.PROJECT_NAME }}/CHANGELOG.md
+
+      - name: Turn the changelog's Unreleased section into the tag's
+        id: changelog_rotate
+        if: steps.changelog_check.outputs.has_section != 'true'
+        uses: baynezy/ChangeLogger.Action@782ea8df5f0669e910de097106a6037147511d2d # 1.2.7.13
+        with:
+          tag: ${{ env.RELEASE_TAG }}
+          log-path: ${{ env.PROJECT_NAME }}/CHANGELOG.md
+          repo-path: ${{ env.PROJECT_NAME }}
+
+      # Fails the release when the push fails, so the notes aren't left under "Unreleased" on the default branch
+      - name: Commit the changelog to the default branch
+        if: steps.changelog_rotate.outcome == 'success'
+        working-directory: ${{ env.PROJECT_NAME }}
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff -- CHANGELOG.md > "$RUNNER_TEMP/changelog.patch"
+          git fetch origin "$DEFAULT_BRANCH"
+          git worktree add --detach "$RUNNER_TEMP/default-branch" FETCH_HEAD
+          cd "$RUNNER_TEMP/default-branch"
+          if [ -s "$RUNNER_TEMP/changelog.patch" ]; then git apply --3way "$RUNNER_TEMP/changelog.patch"; fi
+          git add CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "CHANGELOG.md on $DEFAULT_BRANCH is already up to date; nothing to commit."
+          else
+            git commit -m "Release $RELEASE_TAG"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi
+
+      # A tag made here goes on the commit the DLL was built from; the checks made sure an existing one is on it too
+      - name: Release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ env.PROJECT_NAME }}/bin/Release/${{ env.DLL_NAME }}
+          body: |
+            ${{ steps.changelog_read.outputs.changes || steps.changelog_rotate.outputs.release-notes }}
+
+            ---
+            ${{ needs.build.outputs.built-with }}
+          fail_on_unmatched_files: true

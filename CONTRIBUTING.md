@@ -400,6 +400,10 @@ guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
   players about updates, and `CHANGELOG.md` must have notes for it. `TestResults/ingame.json` must show a full
   suite run (not `CBC_SUITE=quick`) on that version, with none failed or skipped, and its `sourceHash` must match the tagged code,
   so changing the mod's code after the tests ran means running them again. Run it before tagging.
+- **Boss mod template**: `Test-BossModTemplate.ps1` makes a mod with `tools/New-BossMod.ps1`, tries its release check with a
+  right release and with each thing that can be wrong, and compares what the template is built against with this
+  repository. GitHub doesn't run the template's own workflow here, so check a change to it with
+  `actionlint templates/MyBossMod/.github/workflows/build.yml`. `build.yml` builds a mod made from it.
 - **Unit tests**: `dotnet test --project UnitTests`, see above. The in-game tests can't run on GitHub and still have
   to be run locally; the release check only sees their report.
 - **Property tests**: `dotnet test --project PropertyTests`, see above.
@@ -414,11 +418,12 @@ guards (`[GuardPatch]`), so a bug report's `Latest.log` shows it.
 - **Game version**: `node --test "tools/game-version/*.test.mjs"`, the tests of the check for a new BTD6 version,
   see [Updating for a new BTD6 version](#updating-for-a-new-btd6-version).
 
-The first two are PowerShell scripts that also run locally in Windows PowerShell:
+The first three are PowerShell scripts that also run locally in Windows PowerShell:
 
 ```
 powershell -ExecutionPolicy Bypass -File .github/scripts/Check-Localization.ps1
 powershell -ExecutionPolicy Bypass -File .github/scripts/Check-Release.ps1 -Tag 2.3.0
+powershell -ExecutionPolicy Bypass -File .github/scripts/Test-BossModTemplate.ps1
 ```
 
 `.github/workflows/build.yml` builds the mod itself, against the game's assemblies, on every push and every pull
@@ -466,7 +471,8 @@ The job summary and the end of the release notes say which versions were used.
 
 After a game update, set `CI_DEPENDENCIES_REF` in `build.yml` to the commit of `btd6-ci-dependencies` for the new
 game version (its message says it, e.g. "Update for v57.2"). When the mod starts to need a newer MelonLoader or Mod
-Helper, raise the minimum in `thunderstore.toml`; the build follows it.
+Helper, raise the minimum in `thunderstore.toml`; the build follows it. Do both in `templates/MyBossMod` too
+(`.github/workflows/build.yml` and `thunderstore.toml`): the **Boss mod template** check fails until they match.
 
 Some differences between what is tested and what is released are on purpose:
 
@@ -489,8 +495,8 @@ Findings show up under the repository's **Security** tab.
 ### Dependency updates
 
 Dependabot (`.github/dependabot.yml`) opens update PRs every week for the website's npm packages, the NuGet packages
-of `Shared/`, `UnitTests/` and `PropertyTests/`, and the GitHub Actions. Minor and patch updates come as one PR per
-ecosystem, major updates one by one. The mod itself has no NuGet packages to update; it uses the game's and
+of `Shared/`, `UnitTests/` and `PropertyTests/`, and the GitHub Actions, those of the boss mod
+template's workflow included. Minor and patch updates come as one PR per ecosystem, major updates one by one. The mod itself has no NuGet packages to update; it uses the game's and
 MelonLoader's assemblies.
 
 - Merge an update PR when its checks pass. They don't run the in-game tests, so after an update that could reach the
@@ -536,8 +542,8 @@ The issue lists the steps below as tasks; the script reads them from this list, 
    `CBC_PAST_EVENT_CASES=1 dotnet test --project UnitTests`, `CBC_GENERATED_CODES=1 dotnet test --project PropertyTests`
    and `CBC_WEBSITE_CODES=1 npm test` in `web/`. Rebuild the mod (Debug carries the data) and run `npm test`.
 6. Check that an unfinished `Continue.json` from the old version still continues, or is put aside with a message (#13).
-7. When `doombubbles/btd6-ci-dependencies` has the new version, set `CI_DEPENDENCIES_REF` in `build.yml` (see
-   [Releases](#releases)).
+7. When `doombubbles/btd6-ci-dependencies` has the new version, set `CI_DEPENDENCIES_REF` in `build.yml` and in
+   the boss mod template's (see [Releases](#releases)).
 8. Add a changelog entry under **Fixed**, then make a patch release (x.y.**z**).
 
 ## Website

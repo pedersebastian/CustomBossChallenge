@@ -1,0 +1,14 @@
+# The build on GitHub (.github/workflows/build.yml) reads the MelonLoader and Mod Helper to build with from here.
+# The mod is released on GitHub only: Custom Boss Challenge, which it needs, isn't on Thunderstore. A package for
+# Thunderstore would also need [build] and [publish] sections, an icon and a README.
+[package]
+name = "MyBossMod"
+namespace = "your-github-name"
+description = "MyBoss, a boss for Custom Boss Challenge. Needs Custom Boss Challenge."
+websiteUrl = "https://github.com/your-github-name/MyBossMod"
+
+# The lowest versions the mod runs on. Mod Helper must be at least the one your MinCbcVersion of Custom Boss Challenge
+# needs (3.6.9 for 2.18.0), or its DLL can't be built against.
+[package.dependencies]
+LavaGang-MelonLoader = "0.7.2"
+doombubbles-Btd6ModHelper = "3.6.9"
