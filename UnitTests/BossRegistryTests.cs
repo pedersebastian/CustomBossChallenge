@@ -284,6 +284,10 @@ public sealed class BossRegistryTests
         registry.Register("Takenbloon", BossType.Lych, source: "First Mod");
         Assert.Equal("the name Takenbloon is already taken by the boss of First Mod", registry.Register("Takenbloon", BossType.Vortex).Problem);
         Assert.Equal("the name Lych is one of the game's bosses", registry.Register("Lych", BossType.Vortex).Problem);
+
+        registry.Register("Namelessbloon", BossType.Lych);
+        Assert.Equal("the name Namelessbloon is already taken by the boss of another mod",
+            registry.Register("Namelessbloon", BossType.Vortex).Problem);
     }
 }
 
@@ -437,6 +441,7 @@ public sealed class CbcApiTests
         Assert.Equal(rounds, registry.RoundSetJsonOf(own!.Id));
         Assert.Null(registry.RoundSetJsonOf(plain!.Id));
         Assert.Null(registry.RoundSetJsonOf(broken!.Id));
+        Assert.Null(registry.RoundSetJsonOf((BossType) 4321));
     }
 
     [Fact]

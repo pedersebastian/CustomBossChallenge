@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **For mod makers** (#504): `Announce` with a text over 120 characters that starts with a `<` and has no `>` after it, like
+  `<3 ...`, shows the text cut to 120 characters. It showed an empty message.
+
 ## [2.18.0] - 2026-12-20
 
 ### Added

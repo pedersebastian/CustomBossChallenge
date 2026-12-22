@@ -90,4 +90,14 @@ public class DifficultyRatingTests
         Assert.True(DifficultyRating.Points(plain with {BannedTowers = 5, AllTowers = 25}) > points);
         Assert.True(DifficultyRating.Points(plain with {Mode = BossOptions.ChimpsMode, Difficulty = "Hard"}) > points);
     }
+
+    /// <summary>A boss a mod adds is rated by what its mod says (#363): its weight, its own skulls and what each more adds</summary>
+    [Theory]
+    [InlineData(false, 0.75 + 4 * 0.2)]
+    [InlineData(true, 0.75 + 3 + 1 * 0.2)]
+    public void A_mod_boss_is_rated_by_its_own_numbers(bool elite, double points)
+    {
+        var options = new BossOptions {Boss = StandInBoss.Boss, Elite = elite, SkullMode = SkullMode.EvenlySpaced, SkullCount = 8};
+        Assert.Equal(points, DifficultyRating.Points(new SetupFacts {Options = options}), 6);
+    }
 }

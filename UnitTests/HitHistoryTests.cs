@@ -86,4 +86,18 @@ public class HitHistoryTests
         Assert.Equal(1, history.Sum(130, 2));
         Assert.Equal(1, history.Biggest(130, 2));
     }
+
+    /// <summary>
+    /// The sums are the same with the old hits still there, so this looks inside: kept, they would pile up for the whole match
+    /// and every question would go through them all
+    /// </summary>
+    [Fact]
+    public void Hits_older_than_it_remembers_are_let_go()
+    {
+        var history = new HitHistory();
+        history.Record(0, 10);
+        history.Record(BossTimer.Frames(HitHistory.MaxSeconds) + 1, 5);
+        var hits = typeof(HitHistory).GetField("hits", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        Assert.Single((System.Collections.ICollection) hits.GetValue(history)!);
+    }
 }
