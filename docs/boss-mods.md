@@ -30,7 +30,9 @@ For short pieces to copy, such as minions at a skull or freezing towers, see [bo
 3. Start the game. The Boss Creator has your boss (`MyBoss` in the unrenamed template) next to the game's bosses.
 
 If you copied by hand, rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
-`ModHelperData.cs`, the namespace, the boss class and its `BossName`, and the test class. `Run-Tests.ps1` needs no changes.
+`ModHelperData.cs`, the namespace, the boss class and its `BossName`, the test class, `PROJECT_NAME` and `DLL_NAME` in
+`.github/workflows/build.yml`, `thunderstore.toml` (your GitHub name too) and `CHANGELOG.md`. The two scripts,
+`Run-Tests.ps1` and `Check-Release.ps1`, need no changes.
 
 What matters in the project:
 
