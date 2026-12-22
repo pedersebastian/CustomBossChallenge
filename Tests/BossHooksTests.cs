@@ -31,6 +31,9 @@ internal sealed class CountingHooks : IBossHooks
     public readonly List<int> DefeatedTiers = [];
     public readonly List<int> LeakedTiers = [];
     public int Ticks;
+
+    /// <summary>What a test looks at while OnTierDefeated or OnLeak runs</summary>
+    public Action<BossTierContext>? Gone;
     public readonly List<bool> SpawnElite = [];
     public bool TickElite;
     public int TicksWithBoss;
@@ -133,6 +136,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnTierDefeated(BossTierContext context)
     {
         DefeatedTiers.Add(context.Tier);
+        Gone?.Invoke(context);
         SawSetup(context.Setup, context.Boss);
         Enter(nameof(OnTierDefeated));
     }
@@ -140,6 +144,7 @@ internal sealed class CountingHooks : IBossHooks
     public void OnLeak(BossTierContext context)
     {
         LeakedTiers.Add(context.Tier);
+        Gone?.Invoke(context);
         Enter(nameof(OnLeak));
     }
 

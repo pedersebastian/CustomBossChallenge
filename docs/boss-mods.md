@@ -344,6 +344,32 @@ boss at tier 6 share a display: test that case, and watch for a while. In one te
 size 2 seconds after it arrived and the mod boss's change 9 seconds after. In that test the next match had a new display,
 but don't count on it.
 
+**An effect where the boss was.** Start a death or escape effect from `OnTierDefeated` or `OnLeak`: while they run, the
+boss's display is still where it was last seen. Right after, the game takes the display away, far off the map, so in the
+next `OnUpdate` it is too late, and an effect placed by it then plays where nobody sees it. Read the position in the hook,
+and put the effect on `BossScreen.MapRoot()`, not on the display:
+
+```csharp
+using BTD_Mod_Helper.Extensions;
+using UnityEngine;
+
+private void EndEffect(BossTierContext context)
+{
+    if (context.Bloon.GetUnityDisplayNode() is not { } display) return;
+    var effect = new GameObject("MyBossEnd");        // your own effect
+    effect.transform.SetParent(BossScreen.MapRoot(), true);
+    effect.transform.position = display.transform.position;
+}
+
+public override void OnTierDefeated(BossTierContext context) => EndEffect(context);
+
+public override void OnLeak(BossTierContext context) => EndEffect(context);
+```
+
+After a leak the match is over and `Time.timeScale` is 0, so the effect needs unscaled time there. The displays of the
+bloons your boss owns are taken away in the same way, and there is no hook for one that is popped: remember where it was in
+`OnUpdate` while it is alive.
+
 **Hits.** There is no damage hook, so CBC adds up the health your boss loses each frame for you. In `OnTick`:
 `HealthLost` (this frame), `HealthLostShare` (it as a share of `MaxHealth`, like 0.05), `HealthShare`,
 `DamageInLast(seconds)` (the health lost in the last few seconds, at most 60), `DamageShareInLast(seconds)` and

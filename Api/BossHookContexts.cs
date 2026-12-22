@@ -358,7 +358,10 @@ public sealed class BossTierContext
     /// <summary>Whether the tier is the Elite boss</summary>
     public bool Elite { get; internal set; }
 
-    /// <summary>The boss of the tier</summary>
+    /// <summary>
+    /// The boss tier the hook is about. While <c>OnTierDefeated</c> and <c>OnLeak</c> run, its display is still where it was last
+    /// seen on the map, for an effect there; right after, the game takes the display away.
+    /// </summary>
     public Bloon Bloon { get; internal set; } = null!;
 
     /// <summary>The boss's seed for the match, see <see cref="BossMatchContext.Seed"/>. Since CBC 2.18.0.</summary>
