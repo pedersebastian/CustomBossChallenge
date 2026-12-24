@@ -242,6 +242,9 @@ public sealed class BossRegistry
 
     public BossType Host(BossType boss) => byId.TryGetValue(boss, out var info) ? info.Host : boss;
 
+    /// <summary>The name of the game boss the mod boss called <paramref name="name"/> is made from, or null for any other name</summary>
+    public string? HostNameOf(string? name) => Info(name) is {IsMod: true} info ? Name(info.Host) : null;
+
     public bool IsMod(BossType boss) => byId.TryGetValue(boss, out var info) && info.IsMod;
 
     public bool IsKnown(BossType boss) => byId.ContainsKey(boss);
