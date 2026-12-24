@@ -1,7 +1,9 @@
 using BTD_Mod_Helper.Extensions;
 using CustomBossChallenge.Api;
+using CustomBossChallenge.Config;
 using HarmonyLib;
 using Il2CppAssets.Scripts.Simulation.Bloons;
+using Il2CppAssets.Scripts.Simulation.Bloons.Behaviors;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.Patches;
@@ -52,5 +54,21 @@ internal static class Bloon_AddMutator_OwnedBloons
     {
         if (!BossHooks.HasOwned) return true;
         return !(mutator?.id == BossHooks.BossSkinMutator && BossHooks.IsOwned(__instance.bloonModel?.id));
+    }
+}
+
+/// <summary>
+/// Bloons in the boss's skin that are on the map when a round is saved are dressed again when it is loaded, after a retry or
+/// in a continued game, by the name of the match's boss. The game has no skin for a mod boss and threw for each of them
+/// (#522), so they get its host's, as when the boss sent them. Only bloons in a boss's skin come here.
+/// </summary>
+[OptionalPatch]
+[HarmonyPatch(typeof(AddBossSkinMutator), nameof(AddBossSkinMutator.Mutate))]
+internal static class AddBossSkinMutator_Mutate
+{
+    [HarmonyPrefix]
+    internal static void Prefix(AddBossSkinMutator __instance)
+    {
+        if (BossRegistry.Default.HostNameOf(__instance.bossName) is { } host) __instance.bossName = host;
     }
 }

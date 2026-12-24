@@ -74,6 +74,17 @@ public sealed class BossRegistryTests
         Assert.False(registry.TryParse(((int) info.Id).ToString(), out _), "A number is not a name");
     }
 
+    [Fact]
+    public void Only_a_mod_bosss_name_gives_the_name_of_its_host()
+    {
+        var registry = new BossRegistry();
+        registry.Register("Spike", BossType.Vortex);
+        Assert.Equal("Vortex", registry.HostNameOf("Spike"));
+        Assert.Null(registry.HostNameOf("Vortex"));
+        Assert.Null(registry.HostNameOf("Unknown"));
+        Assert.Null(registry.HostNameOf(null));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
