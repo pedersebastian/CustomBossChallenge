@@ -84,6 +84,7 @@ internal static class BossBloonManager_SpawnBoss
     internal static void Postfix(BossBloonManager __instance, int tier)
     {
         MixedBosses.AfterSpawn(__instance, tier);
+        CustomBossRun.Arrived(tier);
         Api.BossHooks.Spawned(__instance, tier);
     }
 }

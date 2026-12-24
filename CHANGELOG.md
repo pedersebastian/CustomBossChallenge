@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Boss DPS and time left** (#86): press **DPS** under the boss's health bar in a custom game to see how fast the boss loses
+  health, and how long the rest takes at that pace.
+- **Statistics after the game** (#72): the victory and defeat screens of a custom game show each tier's rounds, time and lives,
+  and your retries and the time you played. Continue and Retry keep them.
 - **For mod makers** (#502): a boss mod made from the template builds and releases itself on GitHub. Its workflow builds every
   push against the CBC release `MinCbcVersion` names, and a tag makes a GitHub release when the tag, the changelog and the
   receipt of the in-game tests match the code. `Run-Tests.ps1` writes that receipt when a clone of CBC's repository is next

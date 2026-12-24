@@ -75,6 +75,7 @@ public static class CustomBossState
     public static void OnBossDefeated(int tier)
     {
         if (tier > HighestDefeatedTier) HighestDefeatedTier = tier;
+        CustomBossRun.Beaten(tier);
 
         // The last tier wins the game, which leaves nothing to continue
         if (AllTiersDefeated) CustomBossRetries.Forget();
@@ -101,6 +102,7 @@ public static class CustomBossState
         // starts over, and replaces the game that could be continued. Loading a game starts the match twice (new game
         // model, then the boss manager), so the resume is kept until a round starts or the game restarts.
         if (resumeTiers == null) CustomBossRetries.Forget();
+        if (resumeTiers == null) CustomBossRun.Set(null);
         HighestDefeatedTier = resumeTiers ?? 0;
 
         // The bosses of the last match are gone; their displays may be reused

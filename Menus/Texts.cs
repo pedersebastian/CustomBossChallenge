@@ -393,6 +393,14 @@ public static class Texts
     public static readonly string CashUsed = Key(nameof(CashUsed), "Cash Used");
     public static readonly string RankedTime = Key(nameof(RankedTime), "Time");
 
+    // The boss panel's damage per second (#86) and the run statistics on the victory and defeat screens (#72)
+    public static readonly string BossDps = Key(nameof(BossDps), "DPS");
+    public static readonly string BossTimeLeft = Key(nameof(BossTimeLeft), "Time Left");
+    public static readonly string StatsRounds = Key(nameof(StatsRounds), "Rounds");
+    public static readonly string StatsLives = Key(nameof(StatsLives), "Lives");
+    public static readonly string StatsRetries = Key(nameof(StatsRetries), "Retries");
+    public static readonly string StatsPlayTime = Key(nameof(StatsPlayTime), "Play Time");
+
     public static readonly string RulesNoChanges = Key(nameof(RulesNoChanges), "No other changes");
 
     // The What's new popup (#264); its points come from CHANGELOG.md, in English
