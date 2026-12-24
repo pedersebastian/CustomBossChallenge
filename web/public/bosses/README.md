@@ -15,3 +15,6 @@ or for a new boss:
 2. `python -I web/scripts/portraits.py <the scratch folder> web/public/bosses`
 
 `web/test/boss-portraits.test.ts` fails while a boss in `BOSSES` has no portraits here.
+
+`Gildebloon.webp` and `GildebloonElite.webp` are not from the game: they are made with the same script from the pictures in
+`Images/` of the mod [Gildebloon](https://github.com/pedersebastian/Gildebloon), whose boss it is.

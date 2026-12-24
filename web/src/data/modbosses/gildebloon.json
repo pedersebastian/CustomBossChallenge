@@ -3,10 +3,13 @@
   "displayName": "Gildebloon",
   "host": "Bloonarius",
   "mod": "Gildebloon",
-  "link": "",
-  "portraits": [],
+  "link": "https://github.com/pedersebastian/Gildebloon",
+  "portraits": [
+    "Gildebloon.webp",
+    "GildebloonElite.webp"
+  ],
   "minCbcVersion": "2.18.0",
-  "hidden": true,
+  "hidden": false,
   "colour": "#e8b923",
   "rating": {
     "weight": 0.75,

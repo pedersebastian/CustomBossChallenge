@@ -1,6 +1,6 @@
-// The mod's own boss Gildebloon (#25): codes with it are version 8 and read back the same, its numbers are known for
-// the preview, and only the Studio's hidden switch (?experimental=gildebloon) offers it
-import { describe, expect, it } from "vitest";
+// The boss of the mod Gildebloon (#25, #388): codes with it are version 8 and read back the same, its numbers are known for
+// the preview, and the Studio offers it after the game's own bosses
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   BOSSES,
   VERSION5_PREFIX,
@@ -18,12 +18,13 @@ import { CHOICES, RANDOM, TIER_BOSSES, parseTierBosses } from "@cbc/share-code/t
 import { difficultyPoints } from "@cbc/share-code/difficulty";
 import { setupFacts } from "@cbc/share-code/warnings";
 import type { Challenge } from "@cbc/share-code";
+import { modBossData } from "../src/data/modBosses";
 import { GAME } from "../src/data/types";
 import { tierCards } from "../src/preview/compute";
 import { experimentalBosses, studioBosses, studioChoices } from "../src/studio/experimental";
 
 describe("Gildebloon", () => {
-  it("is not offered", () => {
+  it("is not one of the game's own bosses", () => {
     expect(BOSSES).not.toContain("Gildebloon");
     expect(TIER_BOSSES).not.toContain("Gildebloon");
     expect(CHOICES).not.toContain("Gildebloon");
@@ -75,19 +76,36 @@ describe("Gildebloon", () => {
     }
   });
 
-  it("is in the Studio only with the hidden switch, not on the dev server either", () => {
-    expect(experimentalBosses("")).toEqual([]);
-    expect(experimentalBosses("?code=CBC8:abc")).toEqual([]);
-    expect(experimentalBosses("?experimental=gildebloon")).toEqual(["Gildebloon"]);
-    expect(experimentalBosses("?code=x&experimental=Gildebloon")).toEqual(["Gildebloon"]);
-    expect(experimentalBosses("?experimental=other,gildebloon")).toEqual(["Gildebloon"]);
+  it("is in the Studio after the game's bosses, without a switch in the address (#388)", () => {
+    expect(experimentalBosses("?experimental=gildebloon")).toEqual([]);
+    expect(studioBosses([])).toEqual([...BOSSES, "Gildebloon"]);
+    const choices = studioChoices([]);
+    expect(choices).toEqual([...CHOICES.filter((choice) => choice !== RANDOM), "Gildebloon", RANDOM]);
+  });
 
-    expect(studioBosses([])).toEqual(BOSSES);
-    expect(studioBosses(["Gildebloon"])).toEqual([...BOSSES, "Gildebloon"]);
-    expect(studioChoices([])).toEqual(CHOICES);
-    const choices = studioChoices(["Gildebloon"]);
-    expect(choices).toContain("Gildebloon");
-    expect(choices[choices.length - 1]).toBe(RANDOM);
+  it("says where the mod is", () => {
+    expect(modBossData("Gildebloon")).toMatchObject({ link: "https://github.com/pedersebastian/Gildebloon", minCbcVersion: "2.18.0" });
+  });
+
+  describe("a boss marked hidden", () => {
+    const boss = modBossData("Gildebloon")!;
+    beforeEach(() => void (boss.hidden = true));
+    afterEach(() => void (boss.hidden = false));
+
+    it("is in the Studio only with the switch in the address, not on the dev server either", () => {
+      expect(experimentalBosses("")).toEqual([]);
+      expect(experimentalBosses("?code=CBC8:abc")).toEqual([]);
+      expect(experimentalBosses("?experimental=gildebloon")).toEqual(["Gildebloon"]);
+      expect(experimentalBosses("?code=x&experimental=Gildebloon")).toEqual(["Gildebloon"]);
+      expect(experimentalBosses("?experimental=other,gildebloon")).toEqual(["Gildebloon"]);
+
+      expect(studioBosses([])).toEqual(BOSSES);
+      expect(studioBosses(["Gildebloon"])).toEqual([...BOSSES, "Gildebloon"]);
+      expect(studioChoices([])).toEqual(CHOICES);
+      const choices = studioChoices(["Gildebloon"]);
+      expect(choices).toContain("Gildebloon");
+      expect(choices[choices.length - 1]).toBe(RANDOM);
+    });
   });
 
   it("is rated by its own numbers, and any other mod boss as an average one", () => {

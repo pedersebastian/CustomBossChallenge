@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#512): a boss can end its `Freeze` and `LockSelling` before their time is up: `Unfreeze`,
   `UnlockSelling`, and `ReleaseTowers` for all of them at once, also from `OnTierDefeated`. A boss ends only its own: a
   tower that two bosses of a match have frozen is free when both have let go.
+- **The website has Gildebloon** (#388): pick it as the boss in the Studio, with its portrait and its own health, speed and
+  skulls. A setup with it needs the mod [Gildebloon](https://github.com/pedersebastian/Gildebloon).
 
 ### Fixed
 
