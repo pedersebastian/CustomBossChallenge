@@ -17,6 +17,8 @@ interface State {
 const STATES: State[] = [
   ...PAGES.map((path) => ({ name: path, path })),
   { name: "index.html with a code", path: `index.html#code=${CODE_A}` },
+  // Its note links to the mod it needs (#517)
+  { name: "index.html with a boss mod's code", path: "index.html#code=CBC8:q1bKV7KqVnLKLy5WslJyz8xJSU3Kyc_PU6rVUUpWsqqurQUA" },
   { name: "compare.html with two codes", path: `compare.html#a=${CODE_A}&b=${CODE_B}` },
   {
     name: "index.html with What's new open",
