@@ -467,10 +467,11 @@ describe("the Studio page", () => {
       lych.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
       expect(studio.setup().options.Boss).toBe("Vortex");
       bosses()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
-      expect(studio.setup().options.Boss).toBe("Diamondback");
-      expect(bosses().filter((b) => b.tabIndex === 0).map((b) => b.dataset.boss)).toEqual(["Diamondback"]);
+      // The bosses of other mods come after the game's own (#388)
+      expect(studio.setup().options.Boss).toBe("Gildebloon");
+      expect(bosses().filter((b) => b.tabIndex === 0).map((b) => b.dataset.boss)).toEqual(["Gildebloon"]);
       await studio.flush();
-      expect(await decode(studio.code())).toMatchObject({ ok: true, options: { Boss: "Diamondback" } });
+      expect(await decode(studio.code())).toMatchObject({ ok: true, options: { Boss: "Gildebloon" } });
     });
 
     it("opens a code with a boss from a mod it has no data for, by its name, and copies it back unchanged (#374)", async () => {

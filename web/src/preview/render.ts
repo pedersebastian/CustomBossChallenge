@@ -108,12 +108,12 @@ function renderStrength(options: BossOptions, challenge: Challenge): HTMLElement
   });
 }
 
-/** Long boss names may break where their parts meet on a narrow card, not anywhere: "Blasta-popoulos" */
+/** Long boss names may break where their parts meet on a narrow card, not anywhere: "Blasta-popoulos". Any "...bloon" may, a mod's boss too. */
 export const breakable = (name: string): string =>
   name
     .replace("Blastapopoulos", "Blasta­popoulos")
     .replace("Diamondback", "Diamond­back")
-    .replace("Dreadbloon", "Dread­bloon")
+    .replace(/([a-z])bloon\b/g, "$1­bloon")
     .replace("Bloonarius", "Bloon­arius");
 
 /** The boss's portrait (Elite when Elite is on, #206), or ★ with a boss per tier; with more than 5 tiers it glows like the last tier */

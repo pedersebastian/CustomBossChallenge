@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { BOSSES, decode, defaultOptions, type Challenge } from "@cbc/share-code";
 import { h } from "../src/dom";
+import { MOD_BOSSES } from "../src/data/modBosses";
 import { EXAMPLES } from "../src/data/types";
 import { portrait, portraitUrl, setPortrait } from "../src/preview/portrait";
 import { renderSetup, renderTiers } from "../src/preview/render";
@@ -24,7 +25,8 @@ async function challenge(): Promise<Challenge> {
 afterEach(() => document.body.replaceChildren());
 
 describe("the portrait files", () => {
-  for (const boss of BOSSES) {
+  // The game's bosses, and the bosses of other mods whose data file says the site has portraits of them
+  for (const boss of [...BOSSES, ...MOD_BOSSES.filter((mod) => mod.portraits.length > 0).map((mod) => mod.name)]) {
     for (const elite of [false, true]) {
       const file = portraitUrl(boss, elite).replace("./bosses/", "");
       it(`has ${file}, a small WebP`, () => {

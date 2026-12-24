@@ -190,6 +190,8 @@ describe("long boss names", () => {
     expect(breakable("Diamondback")).toBe("Diamond­back");
     expect(breakable("Dreadbloon")).toBe("Dread­bloon");
     expect(breakable("Bloonarius")).toBe("Bloon­arius");
+    expect(breakable("Gildebloon")).toBe("Gilde­bloon");
+    expect(breakable("Elite Dreadbloon")).toBe("Elite Dread­bloon");
     expect(breakable("Elite Lych")).toBe("Elite Lych");
   });
 });
