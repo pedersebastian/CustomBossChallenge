@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Süre",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Kalan süre",
+  "CustomBossChallenge-StatsTitle": "Oyun Özeti",
+  "CustomBossChallenge-StatsBeaten": "Yenilen",
   "CustomBossChallenge-StatsRounds": "Turlar",
   "CustomBossChallenge-StatsLives": "Canlar",
   "CustomBossChallenge-StatsRetries": "Yeniden denemeler",

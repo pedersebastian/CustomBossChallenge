@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "เวลา",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "เวลาที่เหลือ",
+  "CustomBossChallenge-StatsTitle": "สรุปเกม",
+  "CustomBossChallenge-StatsBeaten": "ปราบแล้ว",
   "CustomBossChallenge-StatsRounds": "รอบ",
   "CustomBossChallenge-StatsLives": "ชีวิต",
   "CustomBossChallenge-StatsRetries": "ลองใหม่",

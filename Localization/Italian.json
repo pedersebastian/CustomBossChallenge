@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Tempo",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Tempo rimasto",
+  "CustomBossChallenge-StatsTitle": "Riepilogo partita",
+  "CustomBossChallenge-StatsBeaten": "Sconfitti",
   "CustomBossChallenge-StatsRounds": "Round",
   "CustomBossChallenge-StatsLives": "Vite",
   "CustomBossChallenge-StatsRetries": "Nuovi tentativi",

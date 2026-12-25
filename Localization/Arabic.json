@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "الوقت",
   "CustomBossChallenge-BossDps": "الضرر/ث",
   "CustomBossChallenge-BossTimeLeft": "الوقت المتبقي",
+  "CustomBossChallenge-StatsTitle": "ملخص اللعبة",
+  "CustomBossChallenge-StatsBeaten": "المهزومون",
   "CustomBossChallenge-StatsRounds": "الجولات",
   "CustomBossChallenge-StatsLives": "الأرواح",
   "CustomBossChallenge-StatsRetries": "إعادة المحاولات",

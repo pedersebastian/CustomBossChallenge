@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Tijd",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Resterende tijd",
+  "CustomBossChallenge-StatsTitle": "Speloverzicht",
+  "CustomBossChallenge-StatsBeaten": "Verslagen",
   "CustomBossChallenge-StatsRounds": "Rondes",
   "CustomBossChallenge-StatsLives": "Levens",
   "CustomBossChallenge-StatsRetries": "Nieuwe pogingen",

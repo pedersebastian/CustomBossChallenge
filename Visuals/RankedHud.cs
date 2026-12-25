@@ -157,17 +157,20 @@ public static class RankedHud
         if (now || Time.unscaledTime >= nextCheck)
         {
             nextCheck = Time.unscaledTime + CheckInterval;
-            var hud = Visible ? LeftHud() : null;
+            // The victory screen's summary has the same, and the panel would only show dimmed behind it
+            var hud = Visible && Summary is not {isActiveAndEnabled: true} ? LeftHud() : null;
             if (hud == null)
             {
                 if (Panel != null) Object.Destroy(Panel.gameObject);
                 panel = null;
-                return;
+                if (Summary == null) return;
             }
-
-            if (Panel == null) Build(hud);
-            Place(Panel!, hud);
-            ShowUsed();
+            else
+            {
+                if (Panel == null) Build(hud);
+                Place(Panel!, hud);
+                ShowUsed();
+            }
         }
 
         FollowCard();
@@ -343,7 +346,7 @@ public static class RankedHud
     public static ModHelperPanel? Summary => summary != null ? summary : null;
 
     /// <summary>
-    /// Adds the time of every tier, the total and the upgrade tiers and cash used next to the victory screen's stats
+    /// Adds the total time and the upgrade tiers and cash used next to the victory screen's stats
     /// card. The card moves while the screen animates and is flipped while it turns, so the summary sits on the
     /// screen itself and follows the card (<see cref="FollowCard"/>).
     /// </summary>
@@ -359,13 +362,15 @@ public static class RankedHud
         var height = canvas.rect.height;
         var lineHeight = height * 0.042f;
         var width = height * 0.42f;
-        summary = ModHelperPanel.Create(new Info(SummaryName, 0, 0, width, lineHeight * (lines.Count + 0.5f))
+        var frame = height * 0.017f;
+        var inside = lineHeight * (lines.Count + 0.5f);
+        summary = ModHelperPanel.Create(new Info(SummaryName, 0, 0, width + frame * 2, inside + frame * 2)
         {
             Anchor = new Vector2(0.5f, 0.5f), Pivot = new Vector2(0, 0.5f)
-        }, VanillaSprites.BlueInsertPanelRound);
+        }, VanillaSprites.MainBGPanelBlue);
         summary.transform.SetParent(screen.transform, false);
         summary.transform.SetAsLastSibling();
-        AddLines(summary, lines, width, lineHeight);
+        AddLines(summary.AddPanel(new Info("Lines", 0, 0, width, inside), VanillaSprites.BlueInsertPanelRound), lines, width, lineHeight);
         summaryCard = SummaryCard(screen);
         nextCardCheck = 0;
         FollowCard();
@@ -421,14 +426,12 @@ public static class RankedHud
     }
 
     /// <summary>
-    /// The victory summary's lines: the time of every tier, any penalty, the total, then the upgrade tiers and cash
-    /// used
+    /// The victory summary's lines: any penalty, the total, then the upgrade tiers and cash used. The time of every tier
+    /// is at the other side of the card, in <see cref="RunStatsPanel"/>.
     /// </summary>
     public static List<(string Label, string Value)> SummaryLines(TimeSpan total)
     {
-        var lines = TierTimes()
-            .Select((time, i) => (Texts.TierTime.T(i + 1), time is { } t ? RankedTime.Format(t) : "-"))
-            .ToList();
+        var lines = new List<(string Label, string Value)>();
         if (PenaltyTime > TimeSpan.Zero) lines.Add((Texts.PenaltyTime.T(), "+" + RankedTime.Format(PenaltyTime)));
         lines.Add((Texts.TotalTime.T(), RankedTime.Format(total)));
         lines.Add((Texts.TiersUsed.T(), ShownNumber.Grouped(TiersUsed)));

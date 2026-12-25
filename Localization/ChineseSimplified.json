@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "时间",
   "CustomBossChallenge-BossDps": "每秒伤害",
   "CustomBossChallenge-BossTimeLeft": "剩余时间",
+  "CustomBossChallenge-StatsTitle": "游戏总结",
+  "CustomBossChallenge-StatsBeaten": "已击败",
   "CustomBossChallenge-StatsRounds": "回合",
   "CustomBossChallenge-StatsLives": "生命",
   "CustomBossChallenge-StatsRetries": "重试次数",

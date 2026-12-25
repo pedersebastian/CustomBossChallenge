@@ -250,7 +250,7 @@ public class RunStatsTest : RunTestBase
     {
         var panel = AssertNotNull(screen.transform.Find(RunStatsPanel.Name), $"No statistics on {screen.name}")!;
         var texts = panel.GetComponentsInChildren<TMP_Text>().Select(text => text.Shown()).ToList();
-        var expected = RunStatsPanel.Table().SelectMany(row => row).Where(cell => cell != "")
+        var expected = RunStatsPanel.Table().SelectMany(row => row).Where(cell => cell != "").Prepend(Texts.StatsTitle.T())
             .Concat(RunStatsPanel.Footer().SelectMany(line => new[] {line.Label, line.Value})).Select(ScreenText.Plain).ToList();
         AssertEquals(string.Join(" | ", texts), string.Join(" | ", expected), $"Statistics on {screen.name}");
         AssertEquals(RunStatsPanel.Table().Count, tiers + 1, "A row per tier under the header");

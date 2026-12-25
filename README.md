@@ -71,13 +71,14 @@ To build your own tools for share codes, see the [share-code package](web/packag
 - **Boss DPS and time left** (#86): press **DPS** under the boss's health bar to see how much health it loses per second,
   over the last 10 seconds, and how long the rest takes at that pace. The game remembers whether you left it open.
 - **Statistics after the game** (#72): the victory and defeat screens of a custom game show the round each tier arrived and
-  was beaten on, how long it was alive and the lives you had left, with your retries and the time you played.
+  was beaten on, how long it was alive and the lives you had left, with how many you beat, your retries and the time you
+  played.
 - **Ranked practice** (#83): turn on **Show Ranked Stats** in Mod Settings (Mod Helper's settings for Custom Boss
   Challenge) to race a setup the way the ranked boss events are scored. A panel under your lives and cash shows the
   time, which is how long the bosses were alive, added up, as the events count it, the penalty the events add when a
   round without a boss drags on past its grace time (10 s + 0.25 s per round after its last bloon comes), and the
-  upgrade tiers and cash you used, which Least Tiers and Least Cash events count. When you win, the victory screen also lists the time of every
-  tier. Free retries and Continue keep the time right, as the game saves it. It is off by default, and custom games
+  upgrade tiers and cash you used, which Least Tiers and Least Cash events count. When you win, the victory screen also shows the total, next to the time of
+  every tier in the statistics. Free retries and Continue keep the time right, as the game saves it. It is off by default, and custom games
   stay unranked.
 - **Your setup in the Rules panel** (#140): in a custom game, the pause screen's **Rules** button shows what you
   play against, also after loading a share code or continuing a game. The Boss Creator's sliders are rows of the

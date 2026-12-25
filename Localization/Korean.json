@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "시간",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "남은 시간",
+  "CustomBossChallenge-StatsTitle": "게임 요약",
+  "CustomBossChallenge-StatsBeaten": "처치",
   "CustomBossChallenge-StatsRounds": "라운드",
   "CustomBossChallenge-StatsLives": "생명",
   "CustomBossChallenge-StatsRetries": "재시도",

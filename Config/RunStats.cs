@@ -60,6 +60,9 @@ public sealed record RunStats(IReadOnlyList<TierRun> Tiers, int Retries = 0, dou
     public static string Rounds(TierRun run) =>
         run.Beaten == null ? $"{run.Arrived}-" : run.Beaten == run.Arrived ? $"{run.Arrived}" : $"{run.Arrived}-{run.Beaten}";
 
+    /// <summary>The same once the game has ended: a tier that wasn't beaten lasted until <paramref name="ended"/></summary>
+    public static string RoundsUntil(TierRun run, int ended) => Rounds(run with {Beaten = run.Beaten ?? Math.Max(ended, run.Arrived)});
+
     /// <summary>The time played, as "12:34" or "1:02:03"</summary>
     public static string PlayTime(double seconds)
     {

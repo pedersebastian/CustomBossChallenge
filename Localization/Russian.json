@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Время",
   "CustomBossChallenge-BossDps": "Урон/с",
   "CustomBossChallenge-BossTimeLeft": "Осталось",
+  "CustomBossChallenge-StatsTitle": "Итоги игры",
+  "CustomBossChallenge-StatsBeaten": "Побеждено",
   "CustomBossChallenge-StatsRounds": "Раунды",
   "CustomBossChallenge-StatsLives": "Жизни",
   "CustomBossChallenge-StatsRetries": "Повторы",

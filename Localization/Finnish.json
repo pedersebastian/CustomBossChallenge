@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Aika",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Aikaa jäljellä",
+  "CustomBossChallenge-StatsTitle": "Pelin yhteenveto",
+  "CustomBossChallenge-StatsBeaten": "Voitettu",
   "CustomBossChallenge-StatsRounds": "Kierrokset",
   "CustomBossChallenge-StatsLives": "Elämät",
   "CustomBossChallenge-StatsRetries": "Uudet yritykset",

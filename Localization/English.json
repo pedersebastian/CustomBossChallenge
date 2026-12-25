@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Time",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Time Left",
+  "CustomBossChallenge-StatsTitle": "Game Summary",
+  "CustomBossChallenge-StatsBeaten": "Beaten",
   "CustomBossChallenge-StatsRounds": "Rounds",
   "CustomBossChallenge-StatsLives": "Lives",
   "CustomBossChallenge-StatsRetries": "Retries",

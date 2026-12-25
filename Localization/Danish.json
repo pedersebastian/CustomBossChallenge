@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Tid",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Tid tilbage",
+  "CustomBossChallenge-StatsTitle": "Spiloversigt",
+  "CustomBossChallenge-StatsBeaten": "Besejret",
   "CustomBossChallenge-StatsRounds": "Runder",
   "CustomBossChallenge-StatsLives": "Liv",
   "CustomBossChallenge-StatsRetries": "Nye forsøg",

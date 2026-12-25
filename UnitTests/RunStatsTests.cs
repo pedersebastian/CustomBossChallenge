@@ -19,6 +19,13 @@ public class RunStatsTests
     }
 
     [Fact]
+    public void A_tier_that_was_not_beaten_lasted_until_the_game_ended()
+    {
+        Assert.Equal(["40-43", "60-62"], TwoTiers.Tiers.Select(run => RunStats.RoundsUntil(run, 62)));
+        Assert.Equal("60", RunStats.RoundsUntil(new TierRun(2, 60), 60));
+    }
+
+    [Fact]
     public void A_boss_the_game_puts_back_is_no_new_arrival()
     {
         Assert.Equal(TwoTiers.Tiers, TwoTiers.Arrived(2, 61).Tiers);

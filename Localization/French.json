@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "Temps",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "Temps restant",
+  "CustomBossChallenge-StatsTitle": "Résumé de la partie",
+  "CustomBossChallenge-StatsBeaten": "Vaincus",
   "CustomBossChallenge-StatsRounds": "Manches",
   "CustomBossChallenge-StatsLives": "Vies",
   "CustomBossChallenge-StatsRetries": "Nouvelles tentatives",

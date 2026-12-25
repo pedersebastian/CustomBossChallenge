@@ -213,6 +213,8 @@ CashUsed	76a99be9	76a99be9	76a99be9	76a99be9	76a99be9	76a99be9	76a99be9	76a99be9
 RankedTime	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476	33b93476
 BossDps	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5	caece7f5
 BossTimeLeft	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2	b8f6d4b2
+StatsTitle	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce	13e472ce
+StatsBeaten	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423	3dbd0423
 StatsRounds	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde	e9af9cde
 StatsLives	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35	aaa71c35
 StatsRetries	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c	ef21130c

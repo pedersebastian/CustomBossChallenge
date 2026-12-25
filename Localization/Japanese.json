@@ -211,6 +211,8 @@
   "CustomBossChallenge-RankedTime": "タイム",
   "CustomBossChallenge-BossDps": "DPS",
   "CustomBossChallenge-BossTimeLeft": "残り時間",
+  "CustomBossChallenge-StatsTitle": "ゲーム結果",
+  "CustomBossChallenge-StatsBeaten": "撃破",
   "CustomBossChallenge-StatsRounds": "ラウンド",
   "CustomBossChallenge-StatsLives": "ライフ",
   "CustomBossChallenge-StatsRetries": "リトライ",
