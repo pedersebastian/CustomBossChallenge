@@ -20,12 +20,14 @@ namespace CustomBossChallenge.Tests;
 public abstract class RunTestBase : ContinueTestBase
 {
     /// <summary>On the screen, and over none of its controls</summary>
-    protected void AssertClear(RectTransform ours, string what)
+    /// <param name="behind">What lies behind the screen it is on and can't be clicked, by the start of its name</param>
+    protected void AssertClear(RectTransform ours, string what, string? behind = null)
     {
         var rect = LayoutChecks.ScreenRect(ours);
         Assert(LayoutChecks.Inside(rect, LayoutChecks.Screen), $"{what} is off screen: {LayoutChecks.Describe(rect)}");
         foreach (var (name, other) in LayoutChecks.OtherControls(ours))
         {
+            if (behind != null && name.StartsWith(behind, StringComparison.Ordinal)) continue;
             if (LayoutChecks.Overlap(rect, other)) Fail($"{what} covers {name}: {LayoutChecks.Describe(rect)} / {LayoutChecks.Describe(other)}");
         }
     }
@@ -167,6 +169,10 @@ public class RunStatsTest : RunTestBase
         AssertEquals((Tiers, Stats.Retries), (saved, 1), "In a continued game");
         Assert(Stats.Seconds >= seconds, "With its time");
 
+        // A saved tower comes back as the game makes it, without the strength the test gave its model
+        foreach (var tower in InGame.instance.GetTowers().ToArray()) tower.Destroy();
+        yield return new WaitForSecondsRealtime(0.5f);
+        ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
         yield return PlayUntil(() => InGame.instance.bridge.Simulation.gameWon, "Victory");
         AssertEquals(Stats.Tiers.Count, 2, "Two tiers");
         Assert(Stats.Tiers.All(run => run.Beaten != null), $"Both beaten: {Tiers}");
@@ -179,6 +185,7 @@ public class RunStatsTest : RunTestBase
         var ranked = AssertNotNull(RankedHud.Summary, "The ranked times")!;
         Assert(!LayoutChecks.Overlap(LayoutChecks.ScreenRect(panel), LayoutChecks.ScreenRect(ranked.RectTransform)), "Next to the ranked times, not over them");
         yield return Picture("stats-victory");
+        yield return OtherSizes(victory!, "stats-victory");
         AssertEquals(Stats.Seconds, ended, "The time stops when the game is won");
         yield return ToMainMenu();
 
@@ -192,7 +199,36 @@ public class RunStatsTest : RunTestBase
         AssertEquals(Tiers, "1:40-/", "Tier 1 arrived and wasn't beaten");
         AssertPanel(defeat!, 1);
         yield return Picture("stats-defeat");
+        yield return OtherSizes(defeat!, "stats-defeat");
         yield return ToMainMenu();
+    }
+
+    /// <summary>
+    /// With pictures only, as it needs a window: the sizes of <c>CBC_RESOLUTIONS</c>, with the run's tiers and with ten
+    /// </summary>
+    private IEnumerator OtherSizes(Component screen, string name)
+    {
+        var sizes = ScreenshotTour.Folder is {Length: > 0} ? ScreenshotTour.Resolutions : [];
+        if (sizes.Length == 0) yield break;
+        var (width, height, mode, run) = (Screen.width, Screen.height, Screen.fullScreenMode, Stats);
+        foreach (var (w, h) in sizes)
+        {
+            Screen.SetResolution(w, h, FullScreenMode.Windowed);
+            yield return new WaitForSecondsRealtime(1.5f);
+            foreach (var tiers in new[] {run.Tiers, Enumerable.Range(1, 10).Select(tier => new TierRun(tier, tier * 20, tier * 20 + 15, 123456)).ToArray()})
+            {
+                CustomBossRun.Set(run with {Tiers = tiers});
+                RunStatsPanel.Show(screen);
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Picture($"{name}-{w}x{h}-{tiers.Count}");
+                AssertPanel(screen, tiers.Count);
+            }
+        }
+        CustomBossRun.Set(run);
+        Screen.SetResolution(width, height, mode);
+        yield return new WaitForSecondsRealtime(1.5f);
+        RunStatsPanel.Show(screen);
+        yield return null;
     }
 
     private void AssertPanel(Component screen, int tiers)
@@ -204,7 +240,7 @@ public class RunStatsTest : RunTestBase
         AssertEquals(string.Join(" | ", texts), string.Join(" | ", expected), $"Statistics on {screen.name}");
         AssertEquals(RunStatsPanel.Table().Count, tiers + 1, "A row per tier under the header");
         Log($"{screen.name}: {string.Join(" | ", texts)}");
-        AssertClear(panel.GetComponent<RectTransform>(), $"The statistics on {screen.name}");
+        AssertClear(panel.GetComponent<RectTransform>(), $"The statistics on {screen.name}", "InGame/");
         var rect = LayoutChecks.ScreenRect(panel.GetComponent<RectTransform>());
         foreach (var text in screen.GetComponentsInChildren<TMP_Text>())
         {

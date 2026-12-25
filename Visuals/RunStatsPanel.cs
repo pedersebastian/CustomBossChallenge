@@ -5,6 +5,7 @@ using BTD_Mod_Helper.Api.Components;
 using BTD_Mod_Helper.Api.Enums;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Menus;
+using Il2CppAssets.Scripts.Unity.UI_New.GameOver;
 using Il2CppTMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -20,6 +21,17 @@ public static class RunStatsPanel
     public const string Name = "CustomBossRunStats";
 
     private const string None = "-";
+
+    private const float Margin = 0.02f;
+    private const float Width = 0.44f;
+    private const float Line = 0.042f;
+    private const float MaxHeight = 0.53f;
+
+    /// <summary>From the middle of the screen to where the panel has to end: the card, and the box of the defeat screen</summary>
+    private const float VictoryHalfWidth = 0.18f;
+    private const float DefeatHalfWidth = 0.385f;
+
+    private const float AboveBanner = 0.445f;
 
     /// <summary>Where the columns are, as shares of the panel's width: tier, rounds, time and lives</summary>
     private static readonly (float Center, float Width)[] Columns = {(0.09f, 0.14f), (0.34f, 0.32f), (0.64f, 0.26f), (0.88f, 0.2f)};
@@ -70,13 +82,20 @@ public static class RunStatsPanel
         // Mod Helper leaves an empty text asset behind for every component (#235)
         using var leftovers = new ModHelperLeftovers();
         var canvas = screen.GetComponentInParent<Canvas>().rootCanvas.GetComponent<RectTransform>().rect;
-        var line = canvas.height * 0.042f;
-        var width = canvas.height * 0.44f;
         var table = Table();
         var footer = Footer();
-        var panel = ModHelperPanel.Create(new Info(Name, canvas.height * 0.03f, 0, width, line * (table.Count + footer.Count + 0.8f))
+        var rows = table.Count + footer.Count + 0.8f;
+        // Smaller where it would reach the middle of a narrow screen, or with many tiers. All in shares of the height, which
+        // the game's screens are sized by
+        var defeat = screen.TryCast<BossDefeatScreen>() != null;
+        var room = canvas.width / canvas.height / 2 - (defeat ? DefeatHalfWidth : VictoryHalfWidth) - Margin;
+        var scale = Math.Clamp(Math.Min(room / Width, MaxHeight / (rows * Line)), 0.4f, 1);
+        var line = canvas.height * Line * scale;
+        var width = canvas.height * Width * scale;
+        // Above the banner of the defeat screen, which is wider than the rest of it; beside the card of the victory screen
+        var panel = ModHelperPanel.Create(new Info(Name, canvas.height * Margin, 0, width, line * rows)
         {
-            Anchor = new Vector2(0, 0.5f), Pivot = new Vector2(0, 0.5f)
+            Anchor = new Vector2(0, defeat ? AboveBanner : 0.5f), Pivot = new Vector2(0, defeat ? 0 : 0.5f)
         }, VanillaSprites.BlueInsertPanelRound);
         panel.transform.SetParent(screen.transform, false);
         panel.transform.SetAsLastSibling();

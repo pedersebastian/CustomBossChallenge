@@ -52,6 +52,7 @@ public static class PaceHud
     private static BossUI? bossUi;
     private static float nextCheck;
     private static bool? drawn;
+    private static float lastBarHeight = float.NaN;
 
     /// <summary>
     /// Called every frame: looks at the boss's health, and every <see cref="CheckInterval"/> at the panel
@@ -67,6 +68,7 @@ public static class PaceHud
             Pace.Clear();
             if (Panel != null) Object.Destroy(Panel.gameObject);
             panel = null;
+            lastBarHeight = float.NaN;
             return;
         }
 
@@ -76,6 +78,8 @@ public static class PaceHud
 
         if (bossUi == null) bossUi = Object.FindObjectOfType<BossUI>();
         if (bossUi == null || bossUi.hpBarImg == null || !bossUi.hpBarImg.isActiveAndEnabled) return;
+        // The health bar slides in from above the screen when a boss comes: the panel comes once it stands still
+        if (Panel == null && !BarStandsStill(bossUi)) return;
         if (Panel == null) Build(bossUi);
         if (drawn != Shown) Fold(Shown);
         Place(bossUi);
@@ -83,6 +87,14 @@ public static class PaceHud
         var (damage, left) = Now;
         Values[0]!.Text.text = damage is { } perSecond ? ShownNumber.Short(perSecond) : None;
         Values[1]!.Text.text = left is { } time ? RunStats.PlayTime(time.TotalSeconds) : None;
+    }
+
+    private static bool BarStandsStill(BossUI ui)
+    {
+        var height = ui.hpBarImg.transform.position.y;
+        var still = Math.Abs(height - lastBarHeight) < 0.01f;
+        lastBarHeight = height;
+        return still;
     }
 
     private static RectTransform Canvas(Component near) =>

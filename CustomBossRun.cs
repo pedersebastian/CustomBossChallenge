@@ -29,8 +29,9 @@ public static class CustomBossRun
 
     internal static void Arrived(int tier)
     {
-        // A boss the game puts back with a saved round didn't arrive now
-        if (CustomBossState.IsActive && !CustomBossState.Resuming) stats = stats.Arrived(tier, Api.BossRounds.Current);
+        // A boss the game puts back with a saved round is in that round's statistics already, which keeps its arrival. Not
+        // told by CustomBossState.Resuming: that is still on when a boss comes as the first round after a retry starts
+        if (CustomBossState.IsActive) stats = stats.Arrived(tier, Api.BossRounds.Current);
     }
 
     internal static void Beaten(int tier)
