@@ -101,11 +101,14 @@ internal static class BossVictoryPatches
         var bloon = obj?.TryCast<Il2CppAssets.Scripts.Simulation.Bloons.Bloon>();
         var model = bloon?.bloonModel;
         if (model == null || !model.isBoss || model.isBossSegment) return;
+        // The game takes one of its own bosses that got through away like a beaten one, once the game is lost: the tier isn't
+        // beaten, so losing to the last boss keeps the free retries and the game to continue
+        if (bloon!.health > 0 && manager.sim is {GameOver: true} && !Api.BossHooks.IsModBossModel(model.id)) return;
         var tier = Config.TierMath.TierOf(model.id);
         if (Api.BossHooks.IsModBossModel(model.id))
         {
             // The game also takes a mod boss away like this when it leaks, with health left: that is a loss, not a defeat
-            // (#25, #370). The game's own bosses are as they were.
+            // (#25, #370).
             if (bloon!.health > 0)
             {
                 Api.BossHooks.Leaked(manager, bloon, tier);

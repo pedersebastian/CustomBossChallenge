@@ -3,6 +3,7 @@ using BTD_Mod_Helper;
 using CustomBossChallenge.Config;
 using HarmonyLib;
 using Il2CppAssets.Scripts.Simulation.Track;
+using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.Patches;
 
@@ -65,6 +66,19 @@ internal static class MissedTiers
 [HarmonyPatch(typeof(BossBloonManager), nameof(BossBloonManager.OnRoundStart))]
 internal static class BossBloonManager_OnRoundStart
 {
+    /// <summary>
+    /// Both before the round's boss comes, which InGame.RoundStart is too late for: the first round played is saved
+    /// without its boss, so a retry goes back to before the round, and the first round after a retry ends the resuming, so
+    /// its boss arrives as in any other round, with its banner
+    /// </summary>
+    [HarmonyPrefix]
+    internal static void Prefix()
+    {
+        if (!CustomBossState.IsActive) return;
+        if (InGame.instance is { } game) CustomBossRetries.OnRoundStarting(game);
+        CustomBossState.OnRoundStart();
+    }
+
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance, int spawnedRound) => MissedTiers.RoundStarted(__instance, spawnedRound);
 }

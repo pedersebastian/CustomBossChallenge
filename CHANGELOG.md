@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Losing to the last boss**: when the last boss got to the exit, the defeat screen offered no free retry and the game
+  could not be continued later, as if it had been won. Both are there now.
+- **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
+  towers. It began in the middle of the round, with the boss on the map.
+- **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.
 - **For mod makers** (#504): `Announce` with a text over 120 characters that starts with a `<` and has no `>` after it, like
