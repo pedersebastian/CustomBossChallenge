@@ -210,7 +210,7 @@ public class RankedTimerTest : ContinueTestBase
         AssertPanel(false, "after switching the setting off");
         RankedHud.ShowRankedStatsOverride = true;
 
-        // The victory screen shows the time of every tier, the total and the tiers and cash used
+        // The victory screen shows the total and the tiers and cash used, next to the statistics with every tier's time
         ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
         yield return PlayUntil(() => InGame.instance.bridge.Simulation.gameWon, "Victory");
         var total = Total;

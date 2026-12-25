@@ -361,8 +361,9 @@ public static class RankedHud
         var lines = SummaryLines(total);
         var height = canvas.rect.height;
         var lineHeight = height * 0.042f;
-        var width = height * 0.42f;
         var frame = height * 0.017f;
+        // With its frame no wider than this, or it reaches the towers of the shop on a 16:9 screen
+        var width = height * 0.42f - frame * 2;
         var inside = lineHeight * (lines.Count + 0.5f);
         summary = ModHelperPanel.Create(new Info(SummaryName, 0, 0, width + frame * 2, inside + frame * 2)
         {
