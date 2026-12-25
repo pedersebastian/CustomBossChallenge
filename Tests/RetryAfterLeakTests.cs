@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Linq;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Menus;
+using Il2CppAssets.Scripts.Simulation.Track;
 using Il2CppAssets.Scripts.Unity.UI_New.GameOver;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using UnityEngine;
@@ -89,5 +91,41 @@ public class RetryBannerTest : ContinueTestBase
         AssertEquals(Visuals.BossHud.BannerText!.Text.Shown(),
             ScreenText.Plain(Texts.TierArrives.T(1, Visuals.BossHud.Name(new BossOptions {TierBosses = "Lych"}.BossOf(1).Boss, false))),
             $"The banner in {when}");
+    }
+}
+
+/// <summary>
+/// A game that starts on a boss round goes back to before that boss when the round is retried: the round waits to be
+/// started, with time to place towers. Its snapshot was taken once the boss had come, so the retry began in the middle of
+/// the round with the boss on the map.
+/// </summary>
+public class RetryFirstBossRoundTest : ContinueTestBase
+{
+    protected override IEnumerator Run()
+    {
+        yield return StartCustomGame(new BossOptions {Tiers = 2, SpawnRounds = "40,60"}, Challenge(40).Build());
+        yield return StartBossRound();
+        yield return new WaitForSecondsRealtime(1);
+
+        CustomBossRetries.RetryFrom(40, true);
+        yield return WaitForResume();
+        var bridge = InGame.instance.bridge;
+        AssertEquals(bridge.GetCurrentRound() + 1, 40, "Round after the retry");
+        Assert(!bridge.AreRoundsActive(), "The round waits to be started again");
+        Assert(Manager.CurrentBoss == null, "The boss hasn't come yet after the retry");
+        AssertEquals(InGame.instance.GetBloons().Count, 0, "Bloons on the map after the retry");
+
+        yield return StartBossRound();
+        AssertEquals(InGame.instance.GetBloons().ToArray().Count(bloon => bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment), 1,
+            "Bosses on the map in the retried round");
+        yield return ToMainMenu();
+    }
+
+    private static BossBloonManager Manager => InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
+
+    private IEnumerator StartBossRound()
+    {
+        InGame.instance.bridge.StartRound();
+        yield return WaitFor(() => Manager.CurrentBoss != null, "The first round's boss", 15);
     }
 }
