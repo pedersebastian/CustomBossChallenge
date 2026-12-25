@@ -243,7 +243,6 @@ internal static class InGame_RoundStart
     internal static void Postfix()
     {
         if (!CustomBossState.IsActive) return;
-        CustomBossState.OnRoundStart();
         MixedBosses.OnRoundStart();
     }
 }

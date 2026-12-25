@@ -65,6 +65,16 @@ internal static class MissedTiers
 [HarmonyPatch(typeof(BossBloonManager), nameof(BossBloonManager.OnRoundStart))]
 internal static class BossBloonManager_OnRoundStart
 {
+    /// <summary>
+    /// The first round after a retry ends the resuming before its boss comes, which InGame.RoundStart is too late for:
+    /// the boss then arrives as in any other round, with its banner
+    /// </summary>
+    [HarmonyPrefix]
+    internal static void Prefix()
+    {
+        if (CustomBossState.IsActive) CustomBossState.OnRoundStart();
+    }
+
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance, int spawnedRound) => MissedTiers.RoundStarted(__instance, spawnedRound);
 }
