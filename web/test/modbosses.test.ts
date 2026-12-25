@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 // The bosses other mods add (#363, #374): the site lists the ones it has a file for (src/data/modbosses/<name>.json, written by the
 // boss mod's tests, which also check that the file is what the mod gives), and knows no boss by name in its code
 
@@ -22,7 +23,8 @@ import { setupFacts } from "@cbc/share-code/warnings";
 import { loadModBosses, MOD_BOSSES, modBossData, type ModBossData } from "../src/data/modBosses";
 import { GAME } from "../src/data/types";
 import { tierCards } from "../src/preview/compute";
-import { modBossWarning } from "../src/preview/warnings";
+import { renderTiers } from "../src/preview/render";
+import { modBossWarning, newestVersion, safeLink, type Note } from "../src/preview/warnings";
 
 describe("isBossName, as the mod's BossRegistry.NameProblem", () => {
   it("takes a boss's name", () => expect(isBossName("Moonbloon")).toBe(true));
@@ -91,14 +93,52 @@ describe("a setup with a mod's boss (#374)", () => {
     expect(usesModBoss(setup({ Tiers: 1, TierBosses: "Lych,Mk2Boss" }))).toBe(false);
   });
 
+  /** What a note reads as, links and all */
+  const text = (notes: Note[]): string[] => notes.map((note) => (typeof note === "string" ? note : note.map((part) => (typeof part === "string" ? part : part.text)).join("")));
+
   it("says which mod's bosses it needs", () => {
-    expect(modBossWarning(setup({ Boss: "Mk2Boss" }))).toEqual([
+    expect(text(modBossWarning(setup({ Boss: "Mk2Boss" })))).toEqual([
       "Needs a boss mod: Mk2Boss is added by a mod, and the game plays this setup only with it.",
     ]);
-    expect(modBossWarning(setup({ Boss: "Mk2Boss", Tiers: 2, TierBosses: ",ZedBoss" }))).toEqual([
+    expect(text(modBossWarning(setup({ Boss: "Mk2Boss", Tiers: 2, TierBosses: ",ZedBoss" })))).toEqual([
       "Needs a boss mod: Mk2Boss, ZedBoss are added by a mod, and the game plays this setup only with it.",
     ]);
     expect(modBossWarning(setup({ Boss: "Lych" }))).toEqual([]);
+  });
+
+  it("links to the mod of each boss whose file says where it is, and says the version it needs (#517)", () => {
+    const gildebloon = { text: "Gildebloon", href: "https://github.com/pedersebastian/Gildebloon" };
+    const needs = ` It needs Custom Boss Challenge ${modBossData("Gildebloon")!.minCbcVersion} or newer.`;
+    expect(modBossWarning(setup({ Boss: "Gildebloon" }))).toEqual([
+      ["Needs a boss mod: ", gildebloon, " is added by a mod, and the game plays this setup only with it.", needs],
+    ]);
+    // One with a file and one without
+    expect(modBossWarning(setup({ Boss: "Mk2Boss", Tiers: 2, TierBosses: ",Gildebloon" }))).toEqual([
+      ["Needs a boss mod: ", "Mk2Boss", ", ", gildebloon, " are added by a mod, and the game plays this setup only with it.", needs],
+    ]);
+  });
+
+  it("puts the link in the note under the Tier Preview, and nothing but text without one", () => {
+    const challenge = { bossSpeed: 1, bossHealth: 1 } as Challenge;
+    const notes = (boss: string): Element => renderTiers(setup({ Boss: boss }), challenge, modBossWarning(setup({ Boss: boss })));
+    const link = notes("Gildebloon").querySelector<HTMLAnchorElement>(".note a")!;
+    expect([link.textContent, link.href, link.target, link.rel]).toEqual([
+      "Gildebloon", "https://github.com/pedersebastian/Gildebloon", "_blank", "noopener",
+    ]);
+    expect(notes("Mk2Boss").querySelectorAll(".note")).toHaveLength(1);
+    expect(notes("Mk2Boss").querySelector(".note a")).toBeNull();
+  });
+
+  it("links to nothing but https pages", () => {
+    expect(safeLink("https://example.com/mod")).toBe("https://example.com/mod");
+    for (const link of [undefined, "", "http://example.com", "javascript:alert(1)", "data:text/html,x", "//example.com", "mod"]) {
+      expect(safeLink(link)).toBeUndefined();
+    }
+  });
+
+  it("knows the newest version, and takes only versions", () => {
+    expect(newestVersion(["2.9.0", "2.18.0", "", "2.18"])).toBe("2.18.0");
+    expect(newestVersion(["", "soon", "<b>3.0.0</b>"])).toBe("");
   });
 
   it("shows a boss's own numbers for the tiers after 5, without the 1.5 times for each (#467)", () => {

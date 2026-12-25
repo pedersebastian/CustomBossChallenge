@@ -32,12 +32,17 @@ internal static class BossSpawns
             return 0;
         }
 
-        var length = boss.path?.Length ?? 0;
+        if (boss.path is not { } path) return 0;
         var round = BossRounds.CurrentIndex;
         var spawned = 0;
-        foreach (var distance in SpawnPlan.Distances(boss.DistanceTraveled, offset, spacing, count, length))
+        foreach (var distance in SpawnPlan.Distances(boss.DistanceTraveled, offset, spacing, count,
+                     BossTrack.EntryOf(path, model.radius), BossTrack.ExitOf(path, model.radius)))
         {
-            if (spawner.Emit(model, round, spawned, distance, false) != null) spawned++;
+            // The game picks the path and counts a new bloon's distance from where bloons come into view, not from the
+            // path's start as DistanceTraveled does, so it is put in its place afterwards (#447)
+            if (spawner.Emit(model, round, spawned, 0, false) is not { } bloon) continue;
+            bloon.SetPath(path, distance, true);
+            spawned++;
         }
         return spawned;
     }
