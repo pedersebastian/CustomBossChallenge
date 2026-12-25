@@ -201,6 +201,21 @@ public class RunStatsTest : RunTestBase
         yield return Picture("stats-defeat");
         yield return OtherSizes(defeat!, "stats-defeat");
         yield return ToMainMenu();
+
+        // Lost to a boss that got through: the game takes it away as it does a beaten one, but it wasn't beaten
+        yield return StartCustomGame(new BossOptions {Tiers = 3, SpawnRounds = "40,60,80"}, Challenge(40).Build());
+        var manager = InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
+        InGame.instance.bridge.StartRound();
+        yield return WaitFor(() => manager.CurrentBoss != null, "The boss that gets through", 15);
+        var boss = manager.CurrentBoss!;
+        boss.SetPath(boss.path, boss.path.Length - 1, true);
+        yield return WaitFor(() => InGame.instance.bridge.Simulation.GameOver, "Defeat by a boss that got through", 30);
+        defeat = null;
+        yield return WaitFor(() => (defeat = Object.FindObjectOfType<BossDefeatScreen>()) != null, "The defeat screen", 30);
+        yield return new WaitForSecondsRealtime(1);
+        AssertEquals(Tiers, "1:40-/", "A boss that got through wasn't beaten");
+        AssertPanel(defeat!, 1);
+        yield return ToMainMenu();
     }
 
     /// <summary>

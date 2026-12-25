@@ -75,7 +75,6 @@ public static class CustomBossState
     public static void OnBossDefeated(int tier)
     {
         if (tier > HighestDefeatedTier) HighestDefeatedTier = tier;
-        CustomBossRun.Beaten(tier);
 
         // The last tier wins the game, which leaves nothing to continue
         if (AllTiersDefeated) CustomBossRetries.Forget();
