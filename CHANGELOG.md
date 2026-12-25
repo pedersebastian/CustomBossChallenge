@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.
+- **For mod makers** (#447): `SpawnOwned` puts the bloons where it is told from the boss. On most maps they were too far
+  ahead, on Monkey Meadow by more than 180, so ones meant to be behind the boss were in front of it, and near the exit they
+  leaked at once. On maps where bosses have a path of their own, such as Balance, they now go down that path too.
 - **For mod makers** (#504): `Announce` with a text over 120 characters that starts with a `<` and has no `>` after it, like
   `<3 ...`, shows the text cut to 120 characters. It showed an empty message.
 - **For mod makers**: `Get-SourceHash.ps1` leaves out `CHANGELOG.md` and `LICENSE` also when a mod's project embeds them, so

@@ -214,9 +214,10 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
   (60 frames a second).
 - `context.SpawnOwned(id, count, spacing, offset)` (tick, tier and skull contexts) puts them on the track next to the boss
   instead: the first `offset` from it (negative behind it, nearer the start; positive ahead) and each next one `spacing`
-  further on. These are distances along the track, not frames, and the bloons are kept on the track. At most 100 a call, and
-  the id must be in your `OwnedBloonIds`: another is refused and the log says so once. It returns how many were spawned.
-  Since CBC 2.18.0: set `MinCbcVersion`.
+  further on. These are distances along the track, not frames. They go down the boss's own path and are kept on the track:
+  one that would be past the exit is put just before it, and leaks a moment later. At most 100 a call, and the id must be in
+  your `OwnedBloonIds`: another is refused and the log says so once. It returns how many were spawned. Since CBC 2.18.0,
+  but on most maps that version puts them too far ahead: set `MinCbcVersion` to 2.19.0.
 
 ```csharp
 // Five minions just behind the boss at each skull

@@ -49,12 +49,12 @@ public class ApiEdgeValueTests
     [Fact]
     public void Spacing_or_offset_that_is_endless_gives_no_distances()
     {
-        Assert.Empty(SpawnPlan.Distances(100, 0, float.PositiveInfinity, 3, 1000));
-        Assert.Empty(SpawnPlan.Distances(100, float.NegativeInfinity, float.PositiveInfinity, 3, 1000));
-        Assert.Empty(SpawnPlan.Distances(100, float.PositiveInfinity, 10, 3, 1000));
-        Assert.Empty(SpawnPlan.Distances(float.NegativeInfinity, 0, 10, 3, 1000));
-        Assert.Empty(SpawnPlan.Distances(100, 0, 10, 3, float.PositiveInfinity));
-        Assert.Equal([450f, 460f, 470f], SpawnPlan.Distances(500, -50, 10, 3, 1000));
+        Assert.Empty(SpawnPlan.Distances(100, 0, float.PositiveInfinity, 3, 0, 1000));
+        Assert.Empty(SpawnPlan.Distances(100, float.NegativeInfinity, float.PositiveInfinity, 3, 0, 1000));
+        Assert.Empty(SpawnPlan.Distances(100, float.PositiveInfinity, 10, 3, 0, 1000));
+        Assert.Empty(SpawnPlan.Distances(float.NegativeInfinity, 0, 10, 3, 0, 1000));
+        Assert.Empty(SpawnPlan.Distances(100, 0, 10, 3, 0, float.PositiveInfinity));
+        Assert.Equal([450f, 460f, 470f], SpawnPlan.Distances(500, -50, 10, 3, 0, 1000));
     }
 
     [Theory]

@@ -91,12 +91,15 @@ public class MixedBossCreatorTest : CustomBossTest
         Assert(picker.Choices[nameof(BossType.Vortex)].transform.Find(BossEditorSection.SelectedMarker).gameObject.activeSelf,
             "The tier's boss is ticked");
 
-        // Every boss has an i that tells what it does without picking it; Random has none (#305)
+        // Every boss of the game has an i that tells what it does without picking it; Random and other mods' bosses have none (#305)
         AssertEquals(picker.InfoButtons.Count, Config.BossList.Available.Count(boss => Texts.BossTip(boss) != null), "An i on every game boss in the picker");
         Assert(!picker.InfoButtons.ContainsKey(TierBossMath.Random), "Random has no i, so a secret boss is never given away");
-        Assert(picker.Choices.Values.All(choice => choice.GetComponentsInChildren<UnityEngine.UI.Button>(true)
-            .Count(b => b.name.StartsWith(EditorRows.BossInfoName, StringComparison.Ordinal)) == (choice == picker.Choices[TierBossMath.Random] ? 0 : 1)),
-            "One i on each boss's button and none on Random's");
+        foreach (var (choice, button) in picker.Choices)
+        {
+            AssertEquals(button.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+                    .Count(b => b.name.StartsWith(EditorRows.BossInfoName, StringComparison.Ordinal)),
+                Enum.TryParse<BossType>(choice, out var type) && Texts.BossTip(type) != null ? 1 : 0, $"The i on the button of {choice}");
+        }
         Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup infoPopup = null!;
         picker.InfoButtons[nameof(BossType.Phayze)].Button.onClick.Invoke();
         yield return WaitForPopup(p => infoPopup = p);

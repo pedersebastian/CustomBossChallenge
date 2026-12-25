@@ -23,6 +23,9 @@ param(
     [string[]] $Mod = @("CustomBossChallenge", "CustomBossChallenge.TestBoss"),
     [string] $Game = "C:\Program Files\Epic Games\BloonsTD6",
     [string] $LogFolder = (Join-Path ([IO.Path]::GetTempPath()) "CBC-languages"),
+    # Minutes the game may go without a line in its log before it is taken as frozen and ended. The longest a healthy test is
+    # silent is about a minute. 0 turns it off.
+    [int] $FrozenAfter = 10,
     # Prints what would run without starting the game
     [switch] $DryRun
 )
@@ -75,6 +78,32 @@ New-Item -ItemType Directory -Force $LogFolder | Out-Null
 & dotnet build (Join-Path $root "TestBoss/CustomBossChallenge.TestBoss.csproj") -c Debug -v quiet --nologo
 if ($LASTEXITCODE -ne 0) { throw "The test boss didn't build" }
 
+# The log's length, read from the file itself: the folder's listing can be behind while the game has it open
+function Get-LogLength {
+    try {
+        $stream = [IO.File]::Open($log, "Open", "Read", "ReadWrite, Delete")
+        try { $stream.Length } finally { $stream.Dispose() }
+    }
+    catch { -1 }
+}
+
+# Waits for the game to end; true when it froze and was ended here. TestWatchdog, inside the game, ends most hangs, but
+# not one that stops every thread, its own too: that once left a run standing for eight hours.
+function Wait-Game([Diagnostics.Process] $process) {
+    $length = Get-LogLength
+    $grew = Get-Date
+    while (-not $process.WaitForExit(5000)) {
+        $now = Get-LogLength
+        if ($now -ne $length) { $length = $now; $grew = Get-Date; continue }
+        if ($FrozenAfter -le 0 -or ((Get-Date) - $grew).TotalMinutes -lt $FrozenAfter) { continue }
+        Write-Host "Nothing in the log for $FrozenAfter minutes: the game is frozen, ending it"
+        $process.Kill()
+        $process.WaitForExit()
+        return $true
+    }
+    $false
+}
+
 $results = foreach ($name in $languages) { foreach ($testedMod in $Mod) {
     $arguments = Get-Arguments $testedMod
     if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue) {
@@ -87,7 +116,7 @@ $results = foreach ($name in $languages) { foreach ($testedMod in $Mod) {
     $started = Get-Date
     Write-Host "$($started.ToString('HH:mm')) $name ($Suite)..."
     try {
-        Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $Game -Wait
+        $froze = Wait-Game (Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $Game -PassThru)
     }
     finally {
         Remove-Item Env:CBC_LANGUAGE, Env:CBC_SUITE, Env:CBC_TESTS -ErrorAction SilentlyContinue
@@ -109,7 +138,9 @@ $results = foreach ($name in $languages) { foreach ($testedMod in $Mod) {
         Passed   = $passed
         Failed   = $failed.Count
         Minutes  = [math]::Round(((Get-Date) - $started).TotalMinutes)
-        Tests    = if ($summary) { $failed -join ", " } else { "the run didn't finish, see $kept" }
+        Tests    = if ($summary) { $failed -join ", " }
+                   elseif ($froze) { "the run didn't finish: frozen in $($ran | Select-Object -Last 1), see $kept" }
+                   else { "the run didn't finish, see $kept" }
     }
 } }
 
