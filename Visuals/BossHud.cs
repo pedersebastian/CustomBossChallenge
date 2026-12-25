@@ -386,7 +386,8 @@ public static class BossHud
         using var leftovers = new ModHelperLeftovers();
         var height = canvas.rect.height * 0.1f;
         var width = height * 7;
-        banner = ModHelperPanel.Create(new Info(BannerName, 0, -canvas.rect.height * 0.24f, width, height)
+        // Under the boss's bars, the DPS below them and the ranked times, on every screen format
+        banner = ModHelperPanel.Create(new Info(BannerName, 0, -canvas.rect.height * 0.315f, width, height)
         {
             Anchor = new Vector2(0.5f, 1), Pivot = new Vector2(0.5f, 0.5f)
         }, VanillaSprites.MainBGPanelBlue);

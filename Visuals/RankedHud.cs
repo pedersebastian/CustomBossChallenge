@@ -290,6 +290,14 @@ public static class RankedHud
 
         var canvas = Canvas(hud);
         var gap = canvas.rect.height * 0.01f * canvas.lossyScale.y;
+
+        // The line-up of many bosses reaches up beside the panel: it goes to the right of it then
+        if (BossHud.Lineup is { } lineup)
+        {
+            lineup.RectTransform.GetWorldCorners(corners);
+            if (corners[2].x > left && corners[1].y > bottom - gap - ours.RectTransform.rect.height * canvas.lossyScale.y)
+                left = corners[2].x + gap;
+        }
         ours.transform.position = new Vector3(left, bottom - gap, ours.transform.position.z);
     }
 

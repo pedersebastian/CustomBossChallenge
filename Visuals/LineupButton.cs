@@ -40,7 +40,8 @@ public static class LineupButton
         // Mod Helper leaves an empty text asset behind for every component (#235)
         using var leftovers = new ModHelperLeftovers();
         var height = screen.GetComponentInParent<Canvas>().rootCanvas.GetComponent<RectTransform>().rect.height;
-        var button = ModHelperButton.Create(new Info(Name, height * 0.04f, height * 0.04f, height * 0.5f, height * 0.09f)
+        // Low enough to be under the defeat screen's Home button, which is above it on a 16:10 screen
+        var button = ModHelperButton.Create(new Info(Name, height * 0.04f, height * 0.015f, height * 0.5f, height * 0.09f)
         {
             Anchor = new Vector2(0, 0), Pivot = new Vector2(0, 0)
         }, VanillaSprites.BlueBtnLong, Listeners.Wrap(Copy));
