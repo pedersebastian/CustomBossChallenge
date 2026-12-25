@@ -11,7 +11,7 @@ import { clampTiers, endRound, maxModelHealth } from "@cbc/share-code/tiers";
 import { normalGame, skulls, tierCards } from "./compute";
 import { renderTimeline } from "./timeline";
 import { eventRoundsText } from "./eventRounds";
-import { warningText, warningTexts } from "./warnings";
+import { type Note, warningText, warningTexts } from "./warnings";
 import { renderDifficulty } from "./difficulty";
 import { renderCurves } from "../compare/chart";
 import { tierPairs } from "../compare/diff";
@@ -145,7 +145,7 @@ export function tierPortrait(options: BossOptions, tier: number, name: string): 
  * The Tier Preview, with the Boss Creator's warnings under it. Without `notes`, as for the Studio's own preview row,
  * which only knows Boss Speed and Boss Health, it says only when tiers are held to the game's health limit.
  */
-export function renderTiers(options: BossOptions, challenge: Challenge, notes?: string[], heading: Heading = "h4"): HTMLElement {
+export function renderTiers(options: BossOptions, challenge: Challenge, notes?: Note[], heading: Heading = "h4"): HTMLElement {
   // Bosses a game picked at random stay a secret until they arrive (#270)
   options = hideRandomPicks(options);
   const cards = tierCards(options, challenge);
@@ -185,15 +185,21 @@ export function renderTiers(options: BossOptions, challenge: Challenge, notes?: 
   }
 
   const wrapper = h("div", { class: "block" }, h(heading, {}, "Tier Preview"), strip);
-  let shown = notes;
+  let shown: Note[] | undefined = notes;
   if (shown === undefined && cards.some((card) => card.capped)) {
     // The mod's own warning: Boss Health below 100 % doesn't lower the limit (SetupWarnings.Check)
     const bossHealth = Math.fround(challenge.bossHealth);
     shown = [warningText({ kind: "HealthCapped", args: [maxModelHealth(bossHealth) * Math.max(bossHealth, 1)] })];
   }
-  for (const note of shown ?? []) wrapper.append(h("p", { class: "note harder" }, note));
+  for (const note of shown ?? []) wrapper.append(h("p", { class: "note harder" }, ...noteParts(note)));
   return wrapper;
 }
+
+/** A note's text, with its links; they open next to the setup, which isn't lost */
+const noteParts = (note: Note): (string | HTMLElement)[] =>
+  (typeof note === "string" ? [note] : note).map((part) =>
+    typeof part === "string" ? part : h("a", { href: part.href, target: "_blank", rel: "noopener" }, part.text),
+  );
 
 /**
  * A preview's heading: h4 under a setup's name (h3), h3 among the Studio's controls, which are under their own h2, so

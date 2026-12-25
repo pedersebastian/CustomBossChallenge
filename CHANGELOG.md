@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tower that two bosses of a match have frozen is free when both have let go.
 - **The website has Gildebloon** (#388): pick it as the boss in the Studio, with its portrait and its own health, speed and
   skulls. A setup with it needs the mod [Gildebloon](https://github.com/pedersebastian/Gildebloon).
+- **The website says where to get a boss's mod** (#517): the note on a setup that needs a boss mod links to the mod, and says
+  which version of Custom Boss Challenge it needs.
 
 ### Fixed
 
