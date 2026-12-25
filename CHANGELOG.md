@@ -39,7 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
   towers. It began in the middle of the round, with the boss on the map.
 - **The ranked times and a long line-up of bosses** no longer cover each other in a game with many different bosses.
-- **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens.
+- **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.
+- **Translations**: the ranked times show the whole name of the upgrade tiers used in French and Russian, and the folded
+  line-up of bosses shows no code in Arabic.
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.

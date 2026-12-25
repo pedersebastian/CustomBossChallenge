@@ -116,7 +116,8 @@ function Wait-Game([Diagnostics.Process] $process) {
 
 $results = foreach ($name in $languages) { foreach ($testedMod in $Mod) {
     $arguments = Get-Arguments $testedMod
-    if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue) {
+    # Windows can go on listing a game that has ended, such as the one before this
+    if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited }) {
         throw "BloonsTD6 is already running: only one game at a time. Stopped before $name."
     }
 

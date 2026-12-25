@@ -313,11 +313,13 @@ public static class RankedHud
         {
             var y = -lineHeight * (i + 0.75f);
             var (label, value) = lines[i];
-            var name = parent.AddText(new Info($"Label{i}", width * 0.06f, y, width * 0.56f, lineHeight)
+            // The upgrade tiers have the longest name in most languages and never more than a few digits
+            var (labelShare, valueShare) = label == Texts.TiersUsed.T() ? (0.68f, 0.18f) : (0.53f, 0.33f);
+            var name = parent.AddText(new Info($"Label{i}", width * 0.06f, y, width * labelShare, lineHeight)
             {
                 Anchor = new Vector2(0, 1), Pivot = new Vector2(0, 0.5f)
             }, "", lineHeight * 0.62f, TextAlignmentOptions.MidlineLeft);
-            var text = parent.AddText(new Info($"Value{i}", -width * 0.06f, y, width * 0.4f, lineHeight)
+            var text = parent.AddText(new Info($"Value{i}", -width * 0.06f, y, width * valueShare, lineHeight)
             {
                 Anchor = new Vector2(1, 1), Pivot = new Vector2(1, 0.5f)
             }, "", lineHeight * 0.62f, TextAlignmentOptions.MidlineRight);

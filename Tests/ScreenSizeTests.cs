@@ -210,6 +210,13 @@ public class GameHudScreensTest : ScreenSizeTestBase
         CheckParts($"{size}, before a boss", parts, Hud);
         CheckTexts($"{size}, before a boss", "the countdown", ui.bossArrivalTxt.rectTransform);
         yield return Picture("hud-countdown", size);
+
+        BossHud.LineupShown = false;
+        BossHud.Update(true);
+        yield return null;
+        CheckTexts($"{size}, before a boss", "the folded line-up", BossHud.Lineup!.RectTransform);
+        yield return Picture("hud-folded", size);
+        BossHud.LineupShown = true;
     }
 
     private IEnumerator Playing(string size, int tier)
@@ -254,7 +261,7 @@ public class EndScreensTest : ScreenSizeTestBase
         RankedHud.ShowRankedStatsOverride = true;
         try
         {
-            yield return Start(new BossOptions {Tiers = 1, SpawnRounds = "40", TierBosses = "Random"});
+            yield return Start(new BossOptions {Tiers = 1, SpawnRounds = "40", TierBosses = "Random"}, "Vortex");
             ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
             var bridge = InGame.instance.bridge;
             bridge.SetFastForward(true);
@@ -271,7 +278,7 @@ public class EndScreensTest : ScreenSizeTestBase
             yield return AtEachSize(size => Screens(size, "victory", victory!));
             yield return ToMainMenu();
 
-            yield return Start(new BossOptions {Tiers = 2, SpawnRounds = "40,60", TierBosses = "Random,Random"});
+            yield return Start(new BossOptions {Tiers = 2, SpawnRounds = "40,60", TierBosses = "Random,Random"}, "Vortex,Phayze");
             var manager = InGame.instance.bridge.Simulation.map.spawner.bossBloonManager;
             InGame.instance.bridge.StartRound();
             yield return WaitFor(() => manager.CurrentBoss != null, "The boss", 15);
@@ -291,11 +298,14 @@ public class EndScreensTest : ScreenSizeTestBase
         }
     }
 
-    /// <summary>A game as the Boss Creator starts one with Random tiers, so the end screens can copy its bosses</summary>
-    private IEnumerator Start(BossOptions setup)
+    /// <summary>
+    /// A game as the Boss Creator starts one with Random tiers, so the end screens can copy its bosses. The picks are always
+    /// the same: Diamondback with little health and the strong tower can hang the game (<see cref="BossModTest.PlaceStrongTower"/>).
+    /// </summary>
+    private IEnumerator Start(BossOptions setup, string picks)
     {
         var dcm = Challenge(40, 0.1f).Build();
-        var options = BossGameLauncher.Resolve(setup);
+        var options = (setup with {TierBosses = picks, RandomTiers = string.Join(",", Enumerable.Range(1, setup.Tiers))}).Sanitized();
         yield return StartCustomGame(options, dcm);
         LastGame.Remember(setup, CustomBossState.ActiveOptions!, dcm);
     }

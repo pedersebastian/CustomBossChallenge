@@ -149,7 +149,7 @@ public static class PaceHud
         panel.RectTransform.sizeDelta = new Vector2(height * (shown ? 14 : 4), height);
         fold!.RectTransform.sizeDelta = new Vector2(height * (shown ? 1 : 3.6f), height);
         fold.RectTransform.anchoredPosition = new Vector2(height * (shown ? 12.85f : 0.2f), 0);
-        fold.Text.text = shown ? TierStrip.HigherMark : $"{Texts.BossDps.T()} {TierStrip.LowerMark}";
+        EditorRows.SetText(fold.Text, shown ? TierStrip.HigherMark : $"{Texts.BossDps.T()} {TierStrip.LowerMark}");
     }
 
     private static Il2CppStructArray<Vector3>? corners;

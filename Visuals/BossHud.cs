@@ -341,7 +341,8 @@ public static class BossHud
         var cell = Cells.Count > 0 ? Cells[0].Panel.RectTransform.sizeDelta.y : 0;
         var header = Fold!.RectTransform.sizeDelta.y;
         rect.sizeDelta = new Vector2(rect.sizeDelta.x, shown ? header + cell * Cells.Count + cell * 0.2f : header);
-        Fold.GetComponentInChildren<TMP_Text>().text = $"{Texts.BossLineup.T()} {(shown ? TierStrip.HigherMark : TierStrip.LowerMark)}";
+        EditorRows.SetText(Fold.GetComponentInChildren<TMP_Text>(),
+            $"{Texts.BossLineup.T()} {(shown ? TierStrip.HigherMark : TierStrip.LowerMark)}");
 
         var alive = manager.CurrentBoss != null ? MixedBosses.ShownTier(manager, options) : 0;
         for (var i = 0; i < Cells.Count; i++)
