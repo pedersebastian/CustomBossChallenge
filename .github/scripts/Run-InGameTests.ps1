@@ -6,7 +6,8 @@
 #   .github/scripts/Run-InGameTests.ps1 -Language Arabic -Suite full
 #   .github/scripts/Run-InGameTests.ps1 -Language English,Norwegian,Japanese,Monkey
 #   .github/scripts/Run-InGameTests.ps1 -Language All                    # the quick suite in every language
-#   .github/scripts/Run-InGameTests.ps1 -Language Arabic -Tests RetryTest  # only these tests (CBC_TESTS)
+#   .github/scripts/Run-InGameTests.ps1 -Language Arabic -Suite full -Tests RetryTest  # only these tests (CBC_TESTS)
+#   .github/scripts/Run-InGameTests.ps1 -Language English -Suite screens # the interface on every screen format
 #
 # Build the mod first (dotnet build), which copies it into the game's Mods folder. The test boss (TestBoss/, #369), the mod
 # the boss API's tests run against, is built here and loaded with it. Only one game may run at a time.
@@ -14,7 +15,8 @@
 param(
     # Languages by their name in the game (LocalizationTest.Languages), Monkey for its joke language, or All
     [Parameter(Mandatory)] [string[]] $Language,
-    [ValidateSet("quick", "full")] [string] $Suite = "quick",
+    # screens: only the tests that look at the interface on every screen format ($screenTests)
+    [ValidateSet("quick", "full", "screens")] [string] $Suite = "quick",
     # Tests to run (CBC_TESTS): with -Suite quick they come on top of the quick suite, with full they are all that runs
     [string[]] $Tests = @(),
     # The mods whose tests run, each in a game of its own (Mod Helper's "test mod <name>"): Custom Boss Challenge's and the test boss's
@@ -31,6 +33,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+$screenTests = @("LayoutTest", "RulesPanelAdvancedTest", "GameHudScreensTest", "EndScreensTest", "PopupScreensTest")
+if ($Suite -eq "screens") {
+    # Chosen tests alone, as with full and -Tests; all of them are Custom Boss Challenge's own
+    $Suite = "full"
+    $Tests = $screenTests + $Tests
+    if (-not $PSBoundParameters.ContainsKey("Mod")) { $Mod = @("CustomBossChallenge") }
+}
 $root = Resolve-Path (Join-Path $PSScriptRoot "../..")
 
 # One list of languages: LocalizationTest's, plus the joke language the mod has no translation for
@@ -106,7 +116,8 @@ function Wait-Game([Diagnostics.Process] $process) {
 
 $results = foreach ($name in $languages) { foreach ($testedMod in $Mod) {
     $arguments = Get-Arguments $testedMod
-    if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue) {
+    # Windows can go on listing a game that has ended, such as the one before this
+    if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited }) {
         throw "BloonsTD6 is already running: only one game at a time. Stopped before $name."
     }
 

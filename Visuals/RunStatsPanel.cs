@@ -41,20 +41,23 @@ public static class RunStatsPanel
 
     /// <summary>From the middle of the screen to where the panel has to end: the card, and the box of the defeat screen</summary>
     private const float VictoryHalfWidth = 0.18f;
-    private const float DefeatHalfWidth = 0.4f;
+    private const float DefeatHalfWidth = 0.415f;
 
     private const float AboveBanner = 0.445f;
 
-    private const float VictoryMaxHeight = 0.56f;
+    private const float VictoryMaxHeight = 0.52f;
     /// <summary>What is left over the banner, with the ribbon above the panel</summary>
     private const float DefeatMaxHeight = 0.5f;
+
+    /// <summary>Smaller than this there is no room for the word "Tier" in every language, only for its number</summary>
+    private const float NumbersOnly = 0.6f;
 
     private static readonly Color Won = new(1f, 0.78f, 0.1f);
     private static readonly Color Lost = new(0.85f, 0.16f, 0.12f);
     private static readonly Color LostRow = new(1f, 0.42f, 0.38f);
 
     /// <summary>Where the columns are, as shares of a row's width: tier, rounds, time and lives</summary>
-    private static readonly (float Center, float Width)[] Columns = {(0.225f, 0.17f), (0.425f, 0.2f), (0.66f, 0.24f), (0.89f, 0.19f)};
+    private static readonly (float Center, float Width)[] Columns = {(0.225f, 0.17f), (0.425f, 0.23f), (0.66f, 0.24f), (0.89f, 0.19f)};
 
     /// <summary>The table: a header, a row per tier that arrived</summary>
     public static List<string[]> Table()
@@ -115,6 +118,10 @@ public static class RunStatsPanel
         var defeat = screen.TryCast<BossDefeatScreen>() != null;
         var room = canvas.width / canvas.height / 2 - (defeat ? DefeatHalfWidth : VictoryHalfWidth) - Margin;
         var scale = Math.Clamp(Math.Min(room / Width, (defeat ? DefeatMaxHeight : VictoryMaxHeight) / (lines * Line)), 0.4f, 1);
+        if (scale < NumbersOnly)
+        {
+            for (var i = 0; i < tiers.Count; i++) table[i + 1][0] = $"{tiers[i].Tier}";
+        }
         var line = canvas.height * Line * scale;
         var width = canvas.height * Width * scale;
         // Above the banner of the defeat screen, which is wider than the rest of it; beside the card of the victory screen
@@ -166,7 +173,7 @@ public static class RunStatsPanel
             var (icon, label, value) = footer[i];
             var tile = Part(panel, $"Tile{i}", Inset + share * (i + 0.5f), share - 0.012f, top, FooterHeight - 0.1f, line,
                 VanillaSprites.BlueInsertPanelRound);
-            Text(tile, "Label", label, 0.5f, 0.9f, 0.74f, line * 0.5f, TextAlignmentOptions.Midline, BossHud.CurrentFrame);
+            Text(tile, "Label", label, 0.5f, 0.95f, 0.74f, line * 0.5f, TextAlignmentOptions.Midline, BossHud.CurrentFrame);
             Icon(tile, "Icon", icon, 0.2f, 0.34f, line * 0.95f);
             Text(tile, "Value", value, 0.64f, 0.6f, 0.34f, line * 0.7f, TextAlignmentOptions.Midline, Color.white);
         }
