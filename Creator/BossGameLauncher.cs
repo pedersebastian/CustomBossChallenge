@@ -84,6 +84,7 @@ public static class BossGameLauncher
         var (latest, save) = game.Latest;
         CustomBossRetries.Restore(game);
         CustomBossState.ResumeWith(latest.DefeatedTiers, latest.BossStates);
+        CustomBossRun.Set(RunStats.Continued(latest.Stats, game.Snapshots.Select(entry => entry.Snapshot.Stats)));
         ModHelper.Msg<CustomBossChallenge>($"Continuing the custom game on round {latest.Round}");
         UI.instance.LoadGame(null, null, save, false, false);
     }

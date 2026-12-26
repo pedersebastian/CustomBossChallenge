@@ -16,8 +16,10 @@ namespace CustomBossChallenge.Persistence;
 /// What mod bosses saved with the round, by boss name. Left out of the file when there is none, and a version of the mod
 /// that doesn't know it reads the rest, so it needs no new file version.
 /// </param>
+/// <param name="Stats">How the run went until then (#72); null in a file of a version that didn't keep it</param>
 public sealed record RoundSnapshot(int Round, int DefeatedTiers, string Json,
-    [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)] Dictionary<string, string>? BossStates = null);
+    [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)] Dictionary<string, string>? BossStates = null,
+    [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)] RunStats? Stats = null);
 
 /// <summary>
 /// Continue.json as it is on disk, read and checked: the challenge and the map saves are still JSON text, which
@@ -102,7 +104,10 @@ public static class ContinueFormat
 
         var options = file.Options.Sanitized();
         var snapshots = file.Snapshots
-            .Select(snapshot => snapshot with {DefeatedTiers = Math.Clamp(snapshot.DefeatedTiers, 0, options.Tiers)})
+            .Select(snapshot => snapshot with
+            {
+                DefeatedTiers = Math.Clamp(snapshot.DefeatedTiers, 0, options.Tiers), Stats = snapshot.Stats?.Sanitized()
+            })
             .ToList();
         return FormatRead<ContinueFile>.Read(new ContinueFile(file.Version, options, file.Challenge, snapshots),
             ChallengeLimits.OptionChanges(file.Options, options));

@@ -76,7 +76,7 @@ public static class CustomBossRetries
             json = "";
         }
         Saves[save.round] = (save, new RoundSnapshot(save.round, CustomBossState.HighestDefeatedTier, json,
-            Api.BossHooks.SnapshotStates()));
+            Api.BossHooks.SnapshotStates(), CustomBossRun.Stats));
 
         var spawnRounds = options.EffectiveSpawnRounds;
         foreach (var round in Saves.Keys.Where(r => !TierMath.KeepSnapshot(spawnRounds, save.round, r)).ToList())
@@ -148,6 +148,10 @@ public static class CustomBossRetries
 
         ModHelper.Msg<CustomBossChallenge>($"Retrying from round {round} for free");
         CustomBossState.ResumeWith(entry.Snapshot.DefeatedTiers, entry.Snapshot.BossStates);
+        CustomBossRun.Retry(entry.Snapshot.Stats);
+        // The file says so too, or a game closed right after the retry would forget it
+        Saves[round] = (entry.Save, entry.Snapshot with {Stats = CustomBossRun.Stats});
+        if (CustomBossState.ActiveOptions is { } options) Persist(options);
         InGame.instance.bridge.ContinueFromCheckpoint(entry.Save, new KonFuze(0), isRetryLastRound, false);
     }
 
