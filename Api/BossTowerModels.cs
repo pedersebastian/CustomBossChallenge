@@ -39,6 +39,8 @@ internal static class BossTowerModels
             {
                 if (projectile.GetBehaviors<DamageModifierForTagModel>().Any(modifier => IsNamed(modifier, name))) continue;
                 projectile.AddBehavior(new DamageModifierForTagModel(name, tag, multiplier, 0, false, true, false));
+                // The game skips the modifiers of a projectile that isn't marked as having any (#532)
+                projectile.hasDamageModifiers = true;
                 changed++;
             }
         }
