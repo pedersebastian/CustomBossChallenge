@@ -48,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#447): `SpawnOwned` puts the bloons where it is told from the boss. On most maps they were too far
   ahead, on Monkey Meadow by more than 180, so ones meant to be behind the boss were in front of it, and near the exit they
   leaked at once. On maps where bosses have a path of their own, such as Balance, they now go down that path too.
+- **For mod makers** (#532): `AddDamageModifierForTag` changes the damage of every projectile it says it changed. On one without
+  a damage modifier of its own, such as a Dart Monkey's, it did nothing. A boss mod that set `hasDamageModifiers` itself can
+  go on doing so.
 - **For mod makers** (#504): `Announce` with a text over 120 characters that starts with a `<` and has no `>` after it, like
   `<3 ...`, shows the text cut to 120 characters. It showed an empty message.
 - **For mod makers**: `Get-SourceHash.ps1` leaves out `CHANGELOG.md` and `LICENSE` also when a mod's project embeds them, so

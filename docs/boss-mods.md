@@ -165,7 +165,9 @@ To change many towers, `context.Towers(where)` gives the match's towers (every u
 multiplier)` makes those towers do `multiplier` times their damage to bloons with `tag`, on every projectile that does
 damage, and does nothing for a projectile that has a modifier of that `name` already, so it is safe to call twice.
 Start `name` with your `BossName`; `tag` is one your boss's models carry. It returns how many projectiles it changed,
-and `HasDamageModifier(tower, name)` asks. Since CBC 2.18.0: set `MinCbcVersion`.
+and `HasDamageModifier(tower, name)` asks. Since CBC 2.18.0: set `MinCbcVersion`. In CBC 2.18.0 it did nothing for a
+projectile without a damage modifier of its own (#532): a boss mod that runs on that version also sets
+`hasDamageModifiers = true` on the projectiles.
 
 ```csharp
 // Acid does double to this boss: its bloons carry the tag "MyBoss"

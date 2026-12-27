@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BTD_Mod_Helper.Extensions;
 using CustomBossChallenge.Api;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Simulation.Towers;
+using Il2CppAssets.Scripts.Unity.UI_New.InGame;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
 namespace CustomBossChallenge.TestBoss;
@@ -96,6 +99,13 @@ public sealed class TestBossFull : ModCustomBoss
     public static bool DartHasModifier { get; private set; }
     public const string ModifierName = "TestBossFullAcid";
 
+    /// <summary>
+    /// Each match with towers on the map: how many of them were frozen or locked at its first tick that saw them. Before the
+    /// match goes on, as a skull the boss passes in it freezes them again.
+    /// </summary>
+    public static List<int> HeldAtStart { get; } = new();
+
+    private bool sawTowers;
     private long lastFrame = -1;
     private readonly BossTimer timer = new();
 
@@ -112,6 +122,7 @@ public sealed class TestBossFull : ModCustomBoss
         Draws.Clear();
         ResumedStates.Clear();
         TouchedTowers.Clear();
+        HeldAtStart.Clear();
     }
 
     public override string? SetupProblem(BossSetup setup) =>
@@ -123,6 +134,7 @@ public sealed class TestBossFull : ModCustomBoss
         Draws.Add((context.Seed, context.RandomAt(7).Next(1_000_000)));
         ResumedStates.Add(context.ResumedState);
         lastFrame = -1;
+        sawTowers = false;
         timer.Stop();
         Resumed = context.ResumedState;
         Spawned = int.TryParse(context.ResumedState, out var spawned) ? spawned : 0;
@@ -140,6 +152,11 @@ public sealed class TestBossFull : ModCustomBoss
         Ticks++;
         if (context.Frame < lastFrame) FrameWentBack = true;
         lastFrame = context.Frame;
+        if (!sawTowers && InGame.instance.GetTowers() is {Count: > 0} towers)
+        {
+            sawTowers = true;
+            HeldAtStart.Add(towers.Count(tower => tower.IsAttackingDisabled || tower.IsSellingBlocked));
+        }
         if (context.OwnBoss != null && timer.Every(context.Frame, TimerSeconds)) TimerFires++;
     }
 
@@ -203,6 +220,9 @@ public sealed class TestBossFull : ModCustomBoss
         foreach (var model in base.CreateModels(gameModel))
         {
             model.leakDamage = LeakDamage;
+            // The tag its damage modifier is for
+            model.tags = new Il2CppStringArray(model.tags.ToArray().Append(BossName).ToArray());
+            model.typedTagsBitmaskInitialized = false;
             yield return model;
         }
     }

@@ -49,7 +49,8 @@ public class TestBossFullContractsTest : BossModTest
             foreach (var weapon in dart.GetAttackModels().SelectMany(attack => attack.weapons))
             {
                 weapon.rate = 1;
-                weapon.projectile.GetDamageModel().damage = 150;
+                // Twice this, with the modifier the boss gives it
+                weapon.projectile.GetDamageModel().damage = 75;
             }
 
             CreateTowerAt(bridge, Vector2.zero, dart, costOverride: 0);
@@ -84,8 +85,8 @@ public class TestBossFullContractsTest : BossModTest
             AssertEquals(TestBossFull.Draws.Count, 2, "The retry is a second match start");
             AssertEquals(TestBossFull.Draws[1], first, "The same seed and the same draw after a retry");
             AssertEquals(TestBossFull.ResumedStates[1], saved, "The state it saved came back");
-            Assert(InGame.instance.GetTowers().All(t => !t.IsAttackingDisabled && !t.IsSellingBlocked),
-                "No tower in the retried round is frozen or locked from the last match");
+            yield return WaitFor(() => TestBossFull.HeldAtStart.Count >= 2, "The retried round's towers at its start", 10);
+            AssertEquals(TestBossFull.HeldAtStart[1], 0, "No tower in the retried round is frozen or locked from the last match");
 
             // A continued game: the same
             yield return ToMainMenu();
