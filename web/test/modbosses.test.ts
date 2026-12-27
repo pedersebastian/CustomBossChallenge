@@ -139,6 +139,10 @@ describe("a setup with a mod's boss (#374)", () => {
   it("knows the newest version, and takes only versions", () => {
     expect(newestVersion(["2.9.0", "2.18.0", "", "2.18"])).toBe("2.18.0");
     expect(newestVersion(["", "soon", "<b>3.0.0</b>"])).toBe("");
+    // Text on one side only, and a part with more than one digit first (#533)
+    expect(newestVersion(["v3.0.0", "2.18.0"])).toBe("2.18.0");
+    expect(newestVersion(["3.0.0-beta", "2.18.0"])).toBe("2.18.0");
+    expect(newestVersion(["10.0.0", "2.18.0"])).toBe("10.0.0");
   });
 
   it("shows a boss's own numbers for the tiers after 5, without the 1.5 times for each (#467)", () => {
