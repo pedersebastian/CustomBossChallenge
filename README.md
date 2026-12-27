@@ -68,7 +68,7 @@ To build your own tools for share codes, see the [share-code package](web/packag
   free retries included. It is kept in `BloonsTD6/UserData/CustomBossChallenge/Continue.json`, separate from the
   game's own saves, and replaced when you win, restart or play a new custom game. If a BTD6 update means it can't be
   continued, Boss Creator says so once and offers **Load Setup** to play the same setup again from the start.
-- **Boss DPS and time left** (#86): press **DPS** under the boss's health bar to see how much health it loses per second,
+- **Boss DPS and time left** (#86): press **Boss DPS** under the boss's health bar to see how much health it loses per second,
   over the last 10 seconds, and how long the rest takes at that pace. The game remembers whether you left it open.
 - **Statistics after the game** (#72): the victory and defeat screens of a custom game show the round each tier arrived and
   was beaten on, how long it was alive and the lives you had left, with how many you beat, your retries and the time you

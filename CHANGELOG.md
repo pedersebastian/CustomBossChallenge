@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Boss DPS and time left** (#86): press **DPS** under the boss's health bar in a custom game to see how fast the boss loses
+- **Boss DPS and time left** (#86): press **Boss DPS** under the boss's health bar in a custom game to see how fast the boss loses
   health, and how long the rest takes at that pace.
 - **Statistics after the game** (#72): the victory and defeat screens of a custom game show each tier's boss, rounds, time and
   lives, and how many you beat, your retries and the time you played. Continue and Retry keep them.

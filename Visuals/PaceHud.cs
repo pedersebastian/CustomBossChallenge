@@ -117,10 +117,10 @@ public static class PaceHud
         panel.transform.SetParent(canvas, false);
         fold = AddText("Fold", height, 0, 0, TextAlignmentOptions.Midline);
         // Left to right: the label and value of the damage, then of the time left, and the fold mark at the end
-        Labels[0] = AddText("Label0", height, 0.3f, 2.9f, TextAlignmentOptions.MidlineLeft);
-        Values[0] = AddText("Value0", height, 3.3f, 2.3f, TextAlignmentOptions.MidlineRight);
-        Labels[1] = AddText("Label1", height, 6.2f, 4.2f, TextAlignmentOptions.MidlineLeft);
-        Values[1] = AddText("Value1", height, 10.5f, 2.2f, TextAlignmentOptions.MidlineRight);
+        Labels[0] = AddText("Label0", height, 0.3f, 4f, TextAlignmentOptions.MidlineLeft);
+        Values[0] = AddText("Value0", height, 4.4f, 2.3f, TextAlignmentOptions.MidlineRight);
+        Labels[1] = AddText("Label1", height, 7.3f, 4.2f, TextAlignmentOptions.MidlineLeft);
+        Values[1] = AddText("Value1", height, 11.6f, 2.2f, TextAlignmentOptions.MidlineRight);
         EditorRows.SetText(Labels[0]!.Text, Texts.BossDps.T());
         EditorRows.SetText(Labels[1]!.Text, Texts.BossTimeLeft.T());
         foreach (var value in Values) EditorRows.SetText(value!.Text, None);
@@ -146,9 +146,9 @@ public static class PaceHud
         drawn = shown;
         var height = panel!.RectTransform.sizeDelta.y;
         foreach (var text in Labels.Concat(Values)) text!.gameObject.SetActive(shown);
-        panel.RectTransform.sizeDelta = new Vector2(height * (shown ? 14 : 4), height);
-        fold!.RectTransform.sizeDelta = new Vector2(height * (shown ? 1 : 3.6f), height);
-        fold.RectTransform.anchoredPosition = new Vector2(height * (shown ? 12.85f : 0.2f), 0);
+        panel.RectTransform.sizeDelta = new Vector2(height * (shown ? 15.1f : 5.4f), height);
+        fold!.RectTransform.sizeDelta = new Vector2(height * (shown ? 1 : 5), height);
+        fold.RectTransform.anchoredPosition = new Vector2(height * (shown ? 13.95f : 0.2f), 0);
         EditorRows.SetText(fold.Text, shown ? TierStrip.HigherMark : $"{Texts.BossDps.T()} {TierStrip.LowerMark}");
     }
 

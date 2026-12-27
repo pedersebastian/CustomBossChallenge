@@ -209,7 +209,7 @@
   "CustomBossChallenge-TiersUsed": "Brugte opgraderingsniveauer",
   "CustomBossChallenge-CashUsed": "Brugte penge",
   "CustomBossChallenge-RankedTime": "Tid",
-  "CustomBossChallenge-BossDps": "DPS",
+  "CustomBossChallenge-BossDps": "Boss-DPS",
   "CustomBossChallenge-BossTimeLeft": "Tid tilbage",
   "CustomBossChallenge-StatsTitle": "Spiloversigt",
   "CustomBossChallenge-StatsBeaten": "Besejret",
