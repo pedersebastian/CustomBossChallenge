@@ -453,7 +453,7 @@ describe("a link to one past event (#271)", () => {
   });
 });
 
-describe("a long list", () => {
+describe("a long list", { timeout: 30_000 }, () => {
   // More events than are made at once: copies of the test events with their own ids, a day apart, newest first
   const MANY = 3 * FIRST_EVENTS + 5;
   const base = cases.events as ({ id: string; start: number; end: number } & Record<string, unknown>)[];
@@ -464,12 +464,14 @@ describe("a long list", () => {
   });
   const MANY_FILE = JSON.stringify({ formatVersion: 1, generated: "2026-11-16T00:00:00.000Z", license: "test", events: many });
   const order = many.map((event) => event.id);
+  /** Waits for the last batch. Not only waitFor's 1 s: on a busy machine the list takes longer, and failed the test (#535) */
+  const allMade = (root: HTMLElement) => vi.waitFor(() => expect(ids(root)).toEqual(order), { timeout: 20_000 });
 
   it("makes the first events at once and the rest in batches after, in the same order", async () => {
     const root = await page(MANY_FILE);
     expect(ids(root)).toEqual(order.slice(0, FIRST_EVENTS));
     expect(root.querySelector(".past-events-count")!.textContent).toBe(`${MANY} of ${MANY}`);
-    await vi.waitFor(() => expect(ids(root)).toEqual(order));
+    await allMade(root);
   });
 
   it("stops the batches of a list the visitor has already changed", async () => {
@@ -482,7 +484,7 @@ describe("a long list", () => {
     expect(ids(root)).toEqual(["Many7"]);
     search.value = "";
     search.dispatchEvent(new Event("input"));
-    await vi.waitFor(() => expect(ids(root)).toEqual(order));
+    await allMade(root);
   });
 
   it("makes every event down to a linked one at once, so it can be shown", async () => {
@@ -493,6 +495,6 @@ describe("a long list", () => {
     const root = await page(MANY_FILE);
     expect(ids(root)).toEqual(order.slice(0, 2 * FIRST_EVENTS + 4));
     expect(root.querySelector(`[data-id="${far}"]`)!.classList.contains("linked")).toBe(true);
-    await vi.waitFor(() => expect(ids(root)).toEqual(order));
+    await allMade(root);
   });
 });
