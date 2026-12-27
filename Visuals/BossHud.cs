@@ -341,7 +341,8 @@ public static class BossHud
         var cell = Cells.Count > 0 ? Cells[0].Panel.RectTransform.sizeDelta.y : 0;
         var header = Fold!.RectTransform.sizeDelta.y;
         rect.sizeDelta = new Vector2(rect.sizeDelta.x, shown ? header + cell * Cells.Count + cell * 0.2f : header);
-        Fold.GetComponentInChildren<TMP_Text>().text = $"{Texts.BossLineup.T()} {(shown ? TierStrip.HigherMark : TierStrip.LowerMark)}";
+        EditorRows.SetText(Fold.GetComponentInChildren<TMP_Text>(),
+            $"{Texts.BossLineup.T()} {(shown ? TierStrip.HigherMark : TierStrip.LowerMark)}");
 
         var alive = manager.CurrentBoss != null ? MixedBosses.ShownTier(manager, options) : 0;
         for (var i = 0; i < Cells.Count; i++)
@@ -386,7 +387,8 @@ public static class BossHud
         using var leftovers = new ModHelperLeftovers();
         var height = canvas.rect.height * 0.1f;
         var width = height * 7;
-        banner = ModHelperPanel.Create(new Info(BannerName, 0, -canvas.rect.height * 0.24f, width, height)
+        // Under the boss's bars, the DPS below them and the ranked times, on every screen format
+        banner = ModHelperPanel.Create(new Info(BannerName, 0, -canvas.rect.height * 0.315f, width, height)
         {
             Anchor = new Vector2(0.5f, 1), Pivot = new Vector2(0.5f, 0.5f)
         }, VanillaSprites.MainBGPanelBlue);

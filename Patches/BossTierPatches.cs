@@ -84,6 +84,7 @@ internal static class BossBloonManager_SpawnBoss
     internal static void Postfix(BossBloonManager __instance, int tier)
     {
         MixedBosses.AfterSpawn(__instance, tier);
+        CustomBossRun.Arrived(tier);
         Api.BossHooks.Spawned(__instance, tier);
     }
 }
@@ -118,6 +119,8 @@ internal static class BossVictoryPatches
             Api.BossHooks.Defeated(manager, bloon, tier);
         }
 
+        // One that got through comes here too, with health left: for the statistics it wasn't beaten (#72)
+        if (bloon!.health <= 0) CustomBossRun.Beaten(tier);
         CustomBossState.OnBossDefeated(tier);
         GuardVictory(manager);
         MissedTiers.BossDestroyed();

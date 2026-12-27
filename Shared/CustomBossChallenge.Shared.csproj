@@ -23,6 +23,8 @@
         <Compile Include="..\Api\SpawnPlan.cs" Link="Mod\SpawnPlan.cs" />
         <Compile Include="..\ModHelperData.cs" Link="Mod\ModHelperData.cs" />
         <Compile Include="..\Persistence\BossNameConverter.cs" Link="Mod\BossNameConverter.cs" />
+        <Compile Include="..\Config\BossPace.cs" Link="Mod\BossPace.cs" />
+        <Compile Include="..\Config\RunStats.cs" Link="Mod\RunStats.cs" />
         <Compile Include="..\Config\BossRoundsMath.cs" Link="Mod\BossRoundsMath.cs" />
         <Compile Include="..\Config\BossRowMath.cs" Link="Mod\BossRowMath.cs" />
         <Compile Include="..\Config\Changelog.cs" Link="Mod\Changelog.cs" />

@@ -210,7 +210,7 @@ public class RankedTimerTest : ContinueTestBase
         AssertPanel(false, "after switching the setting off");
         RankedHud.ShowRankedStatsOverride = true;
 
-        // The victory screen shows the time of every tier, the total and the tiers and cash used
+        // The victory screen shows the total and the tiers and cash used, next to the statistics with every tier's time
         ExtraTierGameTest.PlaceStrongTower(InGame.instance.GetGameModel().GetTowerFromId("DartMonkey"));
         yield return PlayUntil(() => InGame.instance.bridge.Simulation.gameWon, "Victory");
         var total = Total;
@@ -238,8 +238,8 @@ public class RankedTimerTest : ContinueTestBase
         var texts = summary.GetComponentsInChildren<TMP_Text>().Select(text => text.Shown()).ToList();
         var expected = RankedHud.SummaryLines(total).SelectMany(line => new[] {line.Label, line.Value}).Select(ScreenText.Plain).ToList();
         AssertEquals(string.Join(" | ", texts), string.Join(" | ", expected), "Victory summary");
-        AssertEquals(RankedHud.SummaryLines(total).Count, options.Tiers + 3 + (RankedHud.PenaltyTime > TimeSpan.Zero ? 1 : 0),
-            "A line per tier, then total, tiers and cash");
+        AssertEquals(RankedHud.SummaryLines(total).Count, 3 + (RankedHud.PenaltyTime > TimeSpan.Zero ? 1 : 0),
+            "The total, tiers and cash");
         Log($"victory summary: {string.Join(" | ", texts)}");
         if (ScreenshotTour.Folder is { Length: > 0 } folder) yield return ScreenshotTour.Capture(folder, "ranked-victory");
 

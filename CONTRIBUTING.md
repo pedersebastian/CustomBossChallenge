@@ -232,6 +232,9 @@ The in-game tests come in two suites (#246):
   `Run-InGameTests.ps1` refuses a quick run whose added tests take it past 20 minutes: run the full suite then.
 - **Full suite**, under 50 minutes: start the game without `CBC_SUITE` and `CBC_TESTS`. Only its receipt counts
   for a release.
+- **Screen sizes**: `Run-InGameTests.ps1 -Language English -Suite screens` looks at everything the mod shows at 16:9, 16:10,
+  4:3, 21:9 and 32:9, in about 4 minutes: nothing off the screen, covering something else, cut off or too small to read. Run it
+  after moving or adding something on the screen. A new part goes into the test of its screen in `Tests/ScreenSizeTests.cs`.
 - `CBC_TESTS` alone runs only the tests it names, e.g. while working on them.
 
 Fast forward plays 10 times as fast in tests as the players' 3 times (`Tests/TestSpeed.cs`), so the games tests play

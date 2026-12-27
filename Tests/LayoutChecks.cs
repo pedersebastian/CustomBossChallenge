@@ -94,14 +94,30 @@ internal static class LayoutChecks
     public static string Describe(Rect rect) => $"x {rect.xMin:0}-{rect.xMax:0}, y {rect.yMin:0}-{rect.yMax:0}";
 
     /// <summary>
+    /// What <paramref name="part"/> covers with all its images, such as a ribbon that reaches above its panel
+    /// </summary>
+    public static Rect DrawnRect(RectTransform part)
+    {
+        var all = ScreenRect(part);
+        foreach (var image in part.GetComponentsInChildren<UnityEngine.UI.Image>())
+        {
+            if (!image.isActiveAndEnabled) continue;
+            var rect = ScreenRect(image.rectTransform);
+            all = Rect.MinMaxRect(Mathf.Min(all.xMin, rect.xMin), Mathf.Min(all.yMin, rect.yMin),
+                Mathf.Max(all.xMax, rect.xMax), Mathf.Max(all.yMax, rect.yMax));
+        }
+        return all;
+    }
+
+    /// <summary>
     /// Every visible control on the screen that isn't part of <paramref name="ours"/>, on any screen space canvas, so
     /// buttons other mods add on their own canvases count too. Full screen click blockers are left out.
     /// </summary>
-    public static IEnumerable<(string Name, Rect Rect)> OtherControls(Transform ours)
+    public static IEnumerable<(string Name, Rect Rect)> OtherControls(params Transform[] ours)
     {
         foreach (var control in Object.FindObjectsOfType<UnityEngine.UI.Selectable>())
         {
-            if (!control.isActiveAndEnabled || control.transform.IsChildOf(ours)) continue;
+            if (!control.isActiveAndEnabled || System.Array.Exists(ours, own => control.transform.IsChildOf(own))) continue;
 
             var canvas = control.GetComponentInParent<Canvas>()?.rootCanvas;
             if (canvas == null || canvas.renderMode == RenderMode.WorldSpace) continue;
