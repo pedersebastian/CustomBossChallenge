@@ -142,7 +142,7 @@ public static class CustomBossRetries
         // Once can be another program reading the file just then, and the next round makes up for it
         if (failedWrites < 2 || toldNotSaved) return;
         toldNotSaved = true;
-        Visuals.Announcer.Show(Texts.GameNotSaved.T(), 8);
+        Visuals.Announcer.Show(LanguageText.WrittenText(Texts.GameNotSaved), 8);
     }
 
     private static void Persist(BossOptions options)
