@@ -52,6 +52,8 @@ What matters in the project:
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
 | `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
 | `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed`, `EliteExtraTierSpeed` | Optional (CBC 2.18.0): your own numbers for tiers 6 to 10, five each. Left out (null), a tier has 1.5 times the health of the one before it and tier 5's speed. |
+| `BodyColours`, `EliteBodyColours` | Optional (CBC 2.19.0): colours of its own for the host's body, two to eight hex codes from the dark parts to the light ones. See [Colours of its own](#colours-of-its-own). |
+| `BodyModel`, `EliteBodyModel`, `BodyModelSize` | Optional (CBC 2.19.0): a 3D model of its own in place of the host's body, a `.glb` file from Blender. See [A body of its own](#a-body-of-its-own). |
 | `ExtraTierColours` | Optional (CBC 2.19.0): the colours of the glow, the outline and the stars of tiers 6 to 10, five hex codes like `"#FF8800"`. Left out (null), they go from yellow to red. |
 
 A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why. So does the boss's
@@ -497,7 +499,7 @@ them. All of it is new in CBC 2.19.0, except what the paragraphs above date to 2
 | Bloons | `SpawnOwned(...)`, `OwnedBloons()`, `OwnedBloons(id)`, `BloonsNear(boss, radius)`, `BloonsNear(x, y, radius)`, `SetBloonSpeed(bloon, multiplier, seconds)` |
 | The player | `Cash`, `TakeCash(amount)`, `GiveCash(amount)`, `Lives`, `TakeLives(amount)` |
 | The screen | `Announce(text, seconds)`, `ShowText(text, tower)`, `ShowRing(x, y, radius, seconds, color)`, `HideRings()`, `MarkTower(tower, icon, seconds, color)`, `UnmarkTower(tower)`, `ShowEffect("BombShooter", "Contact", x, y)`, `GlowScreen(color, seconds)`, `EndGlow()`, `Panel`, `ShieldBar` |
-| Sounds | `PlaySound("IceMonkey", "Freeze")`, `PlaySound(clip)` |
+| Sounds and music | `PlaySound("IceMonkey", "Freeze")`, `PlaySound(clip)`, `ChangeMusic(track)` |
 | Later | `After(seconds, action)` |
 
 What has a time is counted in simulation frames. CBC takes it back when the time is up, when the tier is over and when the
@@ -589,6 +591,19 @@ A new call for a tower takes the place of the one before. The mark goes when the
 it and how the sound's name begins. If several fit, one is picked each time. `boss sounds IceMonkey` in the console lists the names,
 and `boss sounds IceMonkey Freeze` plays one. For a sound file of your mod's own, give it `GetAudioClipReference<ModMain>("Name")`.
 
+**Music.** Put `MyBossTheme.ogg` in your project (`.wav`, `.mp3` and `.flac` do as well), and name it without the ending. It takes the
+place of the host's music while a tier is on the map, is played again when it is over, and heeds the player's volume. Null keeps the host's.
+`ChangeMusic` changes it along the way, until the tier is over:
+
+```csharp
+public override string? Music(int tier, bool elite) => tier == 5 ? "MyBossFinale" : "MyBossTheme";
+
+public override void OnMatchStart(BossMatchContext context) =>
+    context.Abilities.BelowHealth(0.25f, boss => boss.ChangeMusic("MyBossRage"));
+```
+
+Only use music you may share: your mod's file has it in it.
+
 **An effect.** `context.ShowEffect("BombShooter", "Contact", x, y)` shows one of the game's own explosions and flashes, at a
 point, a tower or a bloon, and as big as you say. It is found like a sound: `boss effects BombShooter` in the console lists the
 names, and `boss effects BombShooter Contact` shows one in the middle of the map. Most have no name in the game, and are called
@@ -669,6 +684,91 @@ public override void OnTick(BossTickContext context)
 }
 ```
 
+## Colours of its own
+
+A boss made from a Lych looks like a Lych. With `BodyColours` it doesn't, and you need neither a model nor a picture (CBC 2.19.0):
+
+```csharp
+// From the darkest parts of the host's body to the lightest: two to eight colours
+public override IReadOnlyList<string>? BodyColours => ["#12062B", "#7A3CFF", "#F6E9FF"];
+
+public override IReadOnlyList<string>? EliteBodyColours => ["#2B0606", "#FF3C3C", "#FFF1E9"];
+```
+
+CBC paints copies of the host's textures by how light each part of them is, so every line and shadow is still there. The host's portrait
+and its icon are painted too, unless you give your own. The effects round the body, such as Bloonarius's drops of slime, keep
+their colour where the game draws them as particles. Start with a dark, a clear and a light colour, and try it on several hosts: they
+differ in how much of the body is dark. Two bosses made from the same host can't be on the map in different colours at the same time:
+both get those of the last one to come.
+
+## A body of its own
+
+A boss can have a 3D model of its own, made in Blender or another program that exports glTF (CBC 2.19.0). Build the file into your DLL
+and name it:
+
+```xml
+<ItemGroup>
+    <EmbeddedResource Include="Models\body.glb" />
+</ItemGroup>
+```
+
+```csharp
+public override string? BodyModel => "body.glb";
+
+// How long or how wide it is on the map, whichever is more; 45, about as Bloonarius, if you leave it out
+public override float BodyModelSize(bool elite) => elite ? 60 : 50;
+```
+
+That is all the code it takes. CBC makes the model at the main menu, hides the host's body, lets the model follow the boss and face
+where it goes, and draws it as the game draws its bloons: three bands of light and a dark line round it, so don't model the line. Tiers
+6 to 10 get their colours on the line and the light round the boss. The boss's portrait and icon are a picture of the model, unless you
+give your own.
+
+**In Blender**
+
+- The front of the model is Blender's front view (-Y), and up is Z. The model's origin goes where the middle of the host's body is.
+- A material's **Base Color** is its colour. **Alpha** under 1, with *Render Method: Blended*, makes it see-through, and **Emission** makes it
+  as bright from every side, for eyes and flames. A picture as Base Color works too, and is shown as it is, without the bands of light.
+- What moves is a part of its own: make each wing an object, and give it the body as its parent (Ctrl+P, *Object*). An Empty can be a
+  parent as well. Skeletons (armatures) and shape keys can't be shown, and CBC says so in the log and leaves the boss with its host's body.
+- An animation is an **action** on each part it moves, by place, rotation or scale. Blender only exports actions that are on a track: *Push
+  Down* in the Action editor. For an animation that moves several parts, give their tracks the same name in the Nonlinear Animation editor.
+- Export with *File > Export > glTF 2.0*: format **glTF Binary (.glb)**, under *Data > Mesh* **Apply Modifiers**, and under *Animation* **Merge
+  Animation: NLA Track Names**, or `Idle` of two parts becomes `Idle` and `Idle.001`. Leave *Compression* off.
+
+[`TestBoss/Models/make-body.py`](../TestBoss/Models/make-body.py) makes a small model with all of this by a script, if you would rather
+read one than click.
+
+**Animations.** Four names are played by CBC, if the model has them:
+
+| Animation | When |
+| --- | --- |
+| `Idle` | Round and round, all the time |
+| `Spawn` | When a tier comes, also after a retry |
+| `Skull` | At each skull |
+| `Death` | When a tier is beaten, in the place where it was. The boss is gone from the match by then, so it has no hooks. |
+
+Your hooks play the rest: `context.PlayAnimation("Attack")` once, over the one that goes round, and `context.LoopAnimation("Rage")` changes
+the one that goes round. `context.ShowBodyPart("Shield", false)` hides a part and all that hangs on it. They answer false when the model
+has nothing of that name.
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) => context.Abilities
+    .Every(8, then =>
+    {
+        then.PlayAnimation("Attack");
+        then.After(0.4f, now => now.TakeLives(10));   // when its jaws close
+    })
+    .BelowHealth(0.3f, then => then.LoopAnimation("Rage"));
+```
+
+**Trying it out.** `boss model MyBoss` in the console tells which parts and animations CBC found, or what is wrong with the file.
+`boss model MyBoss "C:\Models\body.glb"` shows the boss with a file from the disk until the game is closed, so you can export, type it again
+and look, without a build or a restart; `--elite` is for the Elite boss, and `--reset` takes it back. It works at the main menu only: making a model during a match crashes the game.
+
+What towers put on a boss, such as glue and fire, is still the host's, so choose a host of about the same shape. A model of a few
+thousand corners is plenty, as the boss is a few hundred pixels on the screen.
+
 ## Pictures, assets and texts
 
 **Load bundles, meshes and textures in `OnMainMenu`, never in a match: loading one during a match crashes the game.**
@@ -690,7 +790,7 @@ public override string? RoundSetJson => EmbeddedText("rounds.json");
 ```
 
 A picture is a `.png` in your project, which `btd6.targets` embeds. Give CBC its texture GUID; without one the boss has
-its host's picture. `HudIconSprite(bool elite)` does the same for the small icon on the boss panel.
+its host's picture, in the boss's [own colours](#colours-of-its-own) if it has any. `HudIconSprite(bool elite)` does the same for the small icon on the boss panel.
 
 ```csharp
 public override string? PortraitSprite(bool elite) => ModContent.GetTextureGUID<ModMain>("Portrait");
@@ -733,6 +833,7 @@ Mod Helper's console (F8 in the game) has commands that take you straight to wha
 | `boss compare MyBoss` | The health, speed and skulls of its five tiers next to the game's own bosses, for balancing it; `-e` for Elite |
 | `boss sounds IceMonkey-Paragon` | The names of a tower's or bloon's sounds, for `PlaySound`; with a name after it, plays that one |
 | `boss effects BombShooter` | The same for effects, for `ShowEffect` |
+| `boss model MyBoss` | The parts and animations of its `BodyModel`, or what is wrong with it; with a `.glb` file after it, the boss gets that one |
 | `boss set MyBoss Share 0.2` | Another value for a number of your boss that is marked `[Tunable]`; without a value, all of them |
 | `boss state` | What is on the map, what the boss has on itself, and how often each of its hooks was called and threw |
 
@@ -785,7 +886,7 @@ put back all the same, and the popups it left open are closed, so the next test 
 | `PlaceTower("DartMonkey-020", x, y)`, `TowersOnMap`, `SellTower(tower)`, `SelectTower(tower)` | A tower for nothing, and the towers there are; one sold, or selected, as the player does it. |
 | `BloonsOnMap(id)`, `ClearBloons(id)` | The bloons of an id, or all but the boss; the same taken off the map. |
 | `WaitFrames(frames)`, `MatchFrame`, `PlayRound()` | Wait in simulation frames, which a boss's own times are counted in; play the round to its end, when CBC saves it. |
-| `PanelOnScreen(boss)`, `ShieldBarOnScreen`, `ShieldOnScreen`, `TowerTextOnScreen`, `RingsOnMap(boss)`, `MarksOnMap(boss)`, `ScreenGlowNow`, `DrawFrames()` | What the boss shows, after the game has drawn some frames. |
+| `PanelOnScreen(boss)`, `ShieldBarOnScreen`, `ShieldOnScreen`, `TowerTextOnScreen`, `RingsOnMap(boss)`, `MarksOnMap(boss)`, `MusicPlaying`, `ScreenGlowNow`, `DrawFrames()` | What the boss shows, after the game has drawn some frames. |
 | `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)`, `HasSavedGame` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. `SavedBossState` fails the test while no round is saved: wait for `HasSavedGame` first. |
 | `HookCalls(boss, nameof(boss.OnSpawn))`, `HookErrors(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test, and how many of those calls threw. A call that threw is counted in `HookCalls` too, so `HookCalls(...) > 0` alone is no proof that the hook works. **A test fails by itself when a hook of any boss threw** (CBC catches it and logs it); a test that makes hooks throw on purpose sets `protected override bool ExpectsHookFailures => true;`. |
 | `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `CancelPopups()`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. A skipped test isn't counted as passed. |

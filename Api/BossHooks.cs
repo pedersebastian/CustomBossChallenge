@@ -233,6 +233,8 @@ internal static class BossHooks
         Visuals.BossMapRings.Clear();
         Visuals.TowerMarks.Clear();
         Visuals.ScreenGlow.Clear();
+        Visuals.BodyModels.Clear();
+        Visuals.BossMusic.Clear();
         Visuals.Announcer.Clear();
         var ending = active;
         active = [];
@@ -310,6 +312,7 @@ internal static class BossHooks
         Visuals.BossMapRings.Step(current, frame);
         Visuals.TowerMarks.Step(current, frame);
         Visuals.ScreenGlow.Step(current, frame);
+        Visuals.BossMusic.Step(OnMap);
         OwnedBloons.Step(OwnedPopped);
         var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)
@@ -373,6 +376,7 @@ internal static class BossHooks
         context.Tier = manager.CurrentBossTier;
         context.Elite = elite;
         context.Skulls = shares.Length;
+        Visuals.BodyModels.Play(own, Visuals.BodyModels.Skull);
         foreach (var skull in crossed)
         {
             context.Skull = skull;
@@ -406,6 +410,7 @@ internal static class BossHooks
     internal static void Defeated(BossBloonManager? manager, Bloon boss, int tier)
     {
         TierEvent(manager, boss, tier, nameof(IBossHooks.OnTierDefeated), (hooks, context) => hooks.OnTierDefeated(context));
+        Visuals.BodyModels.Defeated(boss);
     }
 
     /// <summary>A mod boss left the map with health left</summary>

@@ -29,7 +29,7 @@ $QuickLimit = 20
 
 function Get-SlowTests {
     # [FullSuiteOnly("...")] right above a class, maybe with other attributes between them
-    $pattern = '\[FullSuiteOnly\("[^"]*"\)\]\s*(?:\[[^\]]*\]\s*)*(?:public\s+|internal\s+)?(?:sealed\s+)?class\s+(\w+)'
+    $pattern = '\[FullSuiteOnly\("[^"]*"\)\]\s*(?:\[[^\]]*\]\s*)*(?:public\s+|internal\s+)?(?:sealed\s+)?(?:partial\s+)?class\s+(\w+)'
     Get-ChildItem (Join-Path $root "Tests") -Filter *.cs | ForEach-Object {
         [regex]::Matches((Get-Content $_.FullName -Raw), $pattern) | ForEach-Object { $_.Groups[1].Value }
     }

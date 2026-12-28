@@ -5,6 +5,7 @@
 2.18.0 F:CustomBossChallenge.Api.CbcApi.Version
 2.19.0 F:CustomBossChallenge.Api.MapTextLook.Gold
 2.19.0 F:CustomBossChallenge.Api.MapTextLook.Orange
+2.19.0 F:CustomBossChallenge.Api.ModCustomBoss.DefaultBodyModelSize
 2.19.0 M:CustomBossChallenge.Api.BossAbilities.AtEachSkull(System.Action{CustomBossChallenge.Api.BossContext})
 2.19.0 M:CustomBossChallenge.Api.BossAbilities.AtLastSkull(System.Action{CustomBossChallenge.Api.BossContext})
 2.19.0 M:CustomBossChallenge.Api.BossAbilities.AtSkull(System.Int32,System.Action{CustomBossChallenge.Api.BossContext})
@@ -24,6 +25,7 @@
 2.19.0 M:CustomBossChallenge.Api.BossContext.Announce(System.String,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.BloonsNear(Il2CppAssets.Scripts.Simulation.Bloons.Bloon,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.BloonsNear(System.Single,System.Single,System.Single)
+2.19.0 M:CustomBossChallenge.Api.BossContext.ChangeMusic(System.String)
 2.19.0 M:CustomBossChallenge.Api.BossContext.Dash(System.Single,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.DestroyTower(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.DrainShield(System.Single)
@@ -40,10 +42,12 @@
 2.19.0 M:CustomBossChallenge.Api.BossContext.LockAbilities(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.LockSelling(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.LockUpgrades(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
+2.19.0 M:CustomBossChallenge.Api.BossContext.LoopAnimation(System.String)
 2.19.0 M:CustomBossChallenge.Api.BossContext.MakeInvulnerable(System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.MarkTower(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.String,System.Single,UnityEngine.Color)
 2.19.0 M:CustomBossChallenge.Api.BossContext.OwnedBloons
 2.19.0 M:CustomBossChallenge.Api.BossContext.OwnedBloons(System.String)
+2.19.0 M:CustomBossChallenge.Api.BossContext.PlayAnimation(System.String)
 2.19.0 M:CustomBossChallenge.Api.BossContext.PlaySound(Il2CppNinjaKiwi.Common.ResourceUtils.AudioClipReference,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.PlaySound(System.String,System.String,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.RandomAt(System.Int64,System.Int32)
@@ -52,6 +56,7 @@
 2.19.0 M:CustomBossChallenge.Api.BossContext.ResetSpeed
 2.19.0 M:CustomBossChallenge.Api.BossContext.SetBloonSpeed(Il2CppAssets.Scripts.Simulation.Bloons.Bloon,System.Single,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.SetSpeed(System.Single,System.Single)
+2.19.0 M:CustomBossChallenge.Api.BossContext.ShowBodyPart(System.String,System.Boolean)
 2.19.0 M:CustomBossChallenge.Api.BossContext.ShowEffect(System.String,System.String,Il2CppAssets.Scripts.Simulation.Bloons.Bloon,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.ShowEffect(System.String,System.String,Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.ShowEffect(System.String,System.String,System.Single,System.Single,System.Single)
@@ -165,6 +170,7 @@
 2.18.0 M:CustomBossChallenge.Api.CbcText.Shape(System.String)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.AddModel(Il2CppAssets.Scripts.Models.GameModel,Il2CppAssets.Scripts.Models.Bloons.BloonModel)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.AddToGameModel(Il2CppAssets.Scripts.Models.GameModel)
+2.19.0 M:CustomBossChallenge.Api.ModCustomBoss.BodyModelSize(System.Boolean)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.ChangeExtraTier(CustomBossChallenge.Api.BossExtraTierContext)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.ChangeMatchModel(CustomBossChallenge.Api.BossModelContext)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.CreateModels(Il2CppAssets.Scripts.Models.GameModel)
@@ -174,6 +180,7 @@
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.HostModelId(System.Boolean,System.Int32)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.HudIconSprite(System.Boolean)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.ModelId(System.Boolean,System.Int32)
+2.19.0 M:CustomBossChallenge.Api.ModCustomBoss.Music(System.Int32,System.Boolean)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.OnDefeatScreen(CustomBossChallenge.Api.BossScreenContext)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.OnLeak(CustomBossChallenge.Api.BossTierContext)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.OnMainMenu
@@ -196,6 +203,9 @@
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.ShowMapLook(CustomBossChallenge.Api.BossMapContext)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.SkullsOf(Il2CppAssets.Scripts.Models.Bloons.BloonModel)
 2.18.0 M:CustomBossChallenge.Api.ModCustomBoss.TryParseModelId(System.String,System.Boolean@,System.Int32@)
+2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.AnimationLooping(CustomBossChallenge.Api.ModCustomBoss)
+2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.AnimationPlaying(CustomBossChallenge.Api.ModCustomBoss)
+2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.AnimationsStarted(CustomBossChallenge.Api.ModCustomBoss)
 2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.AssertEquals(System.Object,System.Object,System.String)
 2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.BeatBoss(System.Single)
 2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.BloonsOnMap(System.String)
@@ -215,6 +225,7 @@
 2.18.0 M:CustomBossChallenge.Api.Testing.BossModTest.LoseAndOpenDefeatScreen(System.Action{Il2CppAssets.Scripts.Unity.UI_New.GameOver.BossDefeatScreen})
 2.18.0 M:CustomBossChallenge.Api.Testing.BossModTest.MakeStrong(Il2CppAssets.Scripts.Models.Towers.TowerModel)
 2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.MarksOnMap(CustomBossChallenge.Api.ModCustomBoss)
+2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.ModelOnMap(CustomBossChallenge.Api.ModCustomBoss)
 2.18.0 M:CustomBossChallenge.Api.Testing.BossModTest.OpenBossCreator
 2.19.0 M:CustomBossChallenge.Api.Testing.BossModTest.PanelOnScreen(CustomBossChallenge.Api.ModCustomBoss)
 2.18.0 M:CustomBossChallenge.Api.Testing.BossModTest.PickBossInCreator(CustomBossChallenge.Api.ModCustomBoss)
@@ -383,9 +394,13 @@
 2.18.0 P:CustomBossChallenge.Api.CbcApi.Tiers
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.AmplifiesExtraTiers
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.ApiVersion
+2.19.0 P:CustomBossChallenge.Api.ModCustomBoss.BodyColours
+2.19.0 P:CustomBossChallenge.Api.ModCustomBoss.BodyModel
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.Boss
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.BossName
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.DifficultyWeight
+2.19.0 P:CustomBossChallenge.Api.ModCustomBoss.EliteBodyColours
+2.19.0 P:CustomBossChallenge.Api.ModCustomBoss.EliteBodyModel
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.EliteExtraTierHealth
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.EliteExtraTierSpeed
 2.18.0 P:CustomBossChallenge.Api.ModCustomBoss.EliteOwnSkulls
@@ -430,6 +445,7 @@
 2.18.0 P:CustomBossChallenge.Api.Testing.BossModTest.ExpectsHookFailures
 2.18.0 P:CustomBossChallenge.Api.Testing.BossModTest.HasSavedGame
 2.19.0 P:CustomBossChallenge.Api.Testing.BossModTest.MatchFrame
+2.19.0 P:CustomBossChallenge.Api.Testing.BossModTest.MusicPlaying
 2.19.0 P:CustomBossChallenge.Api.Testing.BossModTest.ScreenGlowNow
 2.19.0 P:CustomBossChallenge.Api.Testing.BossModTest.ShieldBarOnScreen
 2.19.0 P:CustomBossChallenge.Api.Testing.BossModTest.ShieldOnScreen

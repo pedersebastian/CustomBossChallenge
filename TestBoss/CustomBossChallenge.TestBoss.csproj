@@ -40,6 +40,10 @@
         <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFiles="$(BloonsTD6)\$(OutputFolder)\$(ProjectName).dll"
               Retries="3" RetryDelayMilliseconds="250"/>
     </Target>
+    <ItemGroup>
+        <EmbeddedResource Include="Models\body.glb" />
+        <EmbeddedResource Include="Sounds\*.wav" />
+    </ItemGroup>
     <!-- Its tests use more of CBC than the boss API, so a Release build leaves it out, as docs/boss-api.md says -->
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
         <Compile Remove="*Test.cs" />

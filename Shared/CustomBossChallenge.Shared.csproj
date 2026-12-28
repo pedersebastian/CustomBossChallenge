@@ -60,6 +60,11 @@
         <Compile Include="..\Api\TunableAttribute.cs" Link="Mod\TunableAttribute.cs" />
         <Compile Include="..\Config\SkullMath.cs" Link="Mod\SkullMath.cs" />
         <Compile Include="..\Config\TierLook.cs" Link="Mod\TierLook.cs" />
+        <Compile Include="..\Visuals\Models\GlbModel.cs" Link="Mod\GlbModel.cs" />
+        <Compile Include="..\Visuals\Models\GlbFile.cs" Link="Mod\GlbFile.cs" />
+        <Compile Include="..\Visuals\Models\GlbPlayer.cs" Link="Mod\GlbPlayer.cs" />
+        <Compile Include="..\Visuals\Models\ToonShade.cs" Link="Mod\ToonShade.cs" />
+        <Compile Include="..\Config\BodyColours.cs" Link="Mod\BodyColours.cs" />
         <Compile Include="..\Visuals\MysteryMeshData.cs" Link="Mod\MysteryMeshData.cs" />
         <Compile Include="..\Config\TierMath.cs" Link="Mod\TierMath.cs" />
         <Compile Include="..\Config\StrictNumber.cs" Link="Mod\StrictNumber.cs" />

@@ -87,6 +87,42 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     public virtual IReadOnlyList<string>? ExtraTierColours => null;
 
     /// <summary>
+    /// The colours of the boss's body, so it doesn't look like its host: two to eight hex codes, from the dark parts of the host's
+    /// body to the light ones, like <c>["#1A0B2E", "#7A3CFF", "#F3E8FF"]</c>. CBC paints a copy of the host's textures with them, and
+    /// its portrait unless you give a <see cref="PortraitSprite"/>. Null, the default, keeps the host's own colours. Since CBC
+    /// 2.19.0: set <see cref="MinCbcVersion"/> when you override it.
+    /// </summary>
+    public virtual IReadOnlyList<string>? BodyColours => null;
+
+    /// <summary>The colours of the Elite boss's body, the normal one's by default. Since CBC 2.19.0.</summary>
+    public virtual IReadOnlyList<string>? EliteBodyColours => BodyColours;
+
+    /// <summary>
+    /// How big <see cref="BodyModelSize"/> is by default: about as wide as Bloonarius, on the scale of the towers' reach. Since CBC 2.19.0.
+    /// </summary>
+    public const float DefaultBodyModelSize = 45;
+
+    /// <summary>
+    /// A 3D model of the boss's own, shown in place of its host's body: the name of a .glb file that is built into your mod's DLL
+    /// (<c>&lt;EmbeddedResource Include="Models\body.glb" /&gt;</c>), as Blender exports it. Null, the default, keeps the host's body. CBC
+    /// reads it at the main menu, draws it as the game draws its bloons, lets it follow the boss, and plays its animations with the names
+    /// <c>Idle</c>, round and round, <c>Spawn</c>, <c>Skull</c> and <c>Death</c>; others are played with
+    /// <see cref="BossContext.PlayAnimation"/>. It can't have a skeleton or shape keys. A file that can't be shown leaves the boss
+    /// with its host's body and a line in the log. Since CBC 2.19.0: set <see cref="MinCbcVersion"/> when you override it.
+    /// </summary>
+    public virtual string? BodyModel => null;
+
+    /// <summary>The model of the Elite boss, the normal one's by default. Since CBC 2.19.0.</summary>
+    public virtual string? EliteBodyModel => BodyModel;
+
+    /// <summary>
+    /// How big the <see cref="BodyModel"/> is on the map: how long or how wide, whichever is more, with towers' reach as the
+    /// scale (a Dart Monkey's is 32). <see cref="DefaultBodyModelSize"/> by default. Tiers 6 to 10 are a little bigger, as the game's bosses are then.
+    /// Since CBC 2.19.0.
+    /// </summary>
+    public virtual float BodyModelSize(bool elite) => DefaultBodyModelSize;
+
+    /// <summary>
     /// Whether CBC makes the abilities of tiers 6 to 10 stronger than tier 5's, as it does for the game's own bosses: more
     /// spawned bloons, longer stuns, bigger armour and shields and so on, found from the kinds of behaviour the boss's models
     /// have. A boss made from a host has the host's. True by default; say false to leave every ability as tier 5 has it, or to
@@ -350,6 +386,11 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
         return null;
     }
 
+    /// <summary>The sound files that Mod Helper found in the boss's mod, by their names without the ending</summary>
+    internal System.Collections.Generic.IReadOnlyCollection<string> OwnAudioNames => mod?.AudioClips?.Keys ?? (System.Collections.Generic.IReadOnlyCollection<string>) [];
+
+    internal UnityEngine.AudioClip? OwnAudio(string name) => mod?.AudioClips?.GetValueOrDefault(name) is { } clip && clip != null ? clip : null;
+
     /// <summary>
     /// Runs a part of a hook so that what it fails at is logged, once for each part, and doesn't stop the rest of the hook: for
     /// one that does several things, such as an <see cref="OnUpdate"/> with a body and a panel. Since CBC 2.19.0.
@@ -360,6 +401,14 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     // ---- Presentation (#372). All optional: a boss that says nothing looks like its host. Every call is guarded like the
     // hooks. Loading an asset (a bundle, a mesh, a texture) during a match crashes the game: do it in OnMainMenu, the only
     // safe time, and keep what was loaded. ----
+
+    /// <summary>
+    /// The music while a tier of the boss is on the map, in place of its host's: the name of a sound file in your mod without its ending,
+    /// <c>MyBossTheme</c> for <c>MyBossTheme.ogg</c>. It is played again when it is over, at the volume the player has set. Null, the
+    /// default, keeps the host's music. <see cref="BossContext.ChangeMusic"/> changes it along the way. Since CBC 2.19.0: set
+    /// <see cref="MinCbcVersion"/> when you override it.
+    /// </summary>
+    public virtual string? Music(int tier, bool elite) => null;
 
     /// <summary>
     /// The sprite (a texture GUID, e.g. <c>ModContent.GetTextureGUID&lt;YourMod&gt;("Portrait")</c>) for the boss's portrait in

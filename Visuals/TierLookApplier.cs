@@ -364,14 +364,23 @@ public static class TierLookApplier
 
         foreach (var material in renderer.sharedMaterials)
         {
-            if (material == null || material.shader == null || material.renderQueue >= (int) RenderQueue.GeometryLast) continue;
-            var name = material.shader.name;
-            if (name.Contains("Outline") && !name.Contains("SimpleUnlitOutline") || name.Contains("Stencil") ||
-                name.Contains("Overlay") || name.Contains("Shadow")) continue;
-            if (Texture(material) != null) return material;
+            if (material != null && IsBody(material)) return material;
         }
 
         return null;
+    }
+
+    /// <summary>Whether a material draws a body, and not an outline, a shadow, or something over it such as fire</summary>
+    internal static bool IsBody(Material material) =>
+        material.shader != null && material.renderQueue < (int) RenderQueue.GeometryLast && DrawsBody(material);
+
+    /// <summary>The same, of one that can be seen through too</summary>
+    internal static bool DrawsBody(Material material)
+    {
+        var name = material.shader.name;
+        if (name.Contains("Outline") && !name.Contains("SimpleUnlitOutline") || name.Contains("Stencil") ||
+            name.Contains("Overlay") || name.Contains("Shadow")) return false;
+        return Texture(material) != null;
     }
 
     private static Texture? Texture(Material material)

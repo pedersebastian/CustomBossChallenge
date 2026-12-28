@@ -176,7 +176,9 @@ internal static class BossLooks
         if (!BossList.IsModBoss(boss) || LooksOf(boss) is not { } looks) return null;
         try
         {
-            return looks.PortraitSprite(elite) is {Length: > 0} sprite ? sprite : null;
+            return looks.PortraitSprite(elite) is {Length: > 0} sprite
+                ? sprite
+                : Visuals.BodyPortraits.Of(boss, elite, Menus.BossEditorSection.Portrait(BossList.Host(boss), elite));
         }
         catch (Exception e)
         {
@@ -191,7 +193,9 @@ internal static class BossLooks
         if (!BossList.IsModBoss(boss) || LooksOf(boss) is not { } looks) return null;
         try
         {
-            return looks.HudIconSprite(elite) is {Length: > 0} sprite ? sprite : null;
+            return looks.HudIconSprite(elite) is {Length: > 0} sprite
+                ? sprite
+                : Visuals.BodyPortraits.Of(boss, elite, Visuals.BossHud.HudIcon(BossList.Host(boss), elite));
         }
         catch (Exception e)
         {

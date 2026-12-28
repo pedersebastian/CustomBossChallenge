@@ -46,8 +46,17 @@ public class CustomBossChallenge : BloonsTD6Mod
         // Loading from a bundle during a match crashes the game; at the main menu it works, like TierGlow's shader. The mod
         // bosses load what they need now (#372).
         Api.BossLooks.MainMenu();
+        Guarded("boss models", Visuals.BodyModels.Prepare);
+        Visuals.BodyPortraits.Prepare();
         Visuals.MysteryMapFx.Load();
         Persistence.PastEvents.Start();
+    }
+
+    /// <summary>After the game's own update: a body that came in it is painted before it is drawn, and a model is where the boss is now</summary>
+    public override void OnLateUpdate()
+    {
+        Guarded("boss colours", Visuals.BodyPainter.Update);
+        Guarded("boss models", Visuals.BodyModels.Update);
     }
 
     public override void OnUpdate()
@@ -56,6 +65,8 @@ public class CustomBossChallenge : BloonsTD6Mod
         Guarded("main menu button", Menus.MainMenuButton.UpdatePosition);
         Guarded("Boss Creator keys", Menus.BossCreatorKeys.Update);
         Guarded("past events", Persistence.PastEvents.Update);
+        // First, as the look of tiers 6 to 10 copies the body's texture; and again before the frame is drawn, below
+        Guarded("boss colours", Visuals.BodyPainter.Update);
         Guarded("tier look", Visuals.TierLookApplier.Update);
         Guarded("boss panel", () =>
         {

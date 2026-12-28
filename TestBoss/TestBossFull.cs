@@ -142,8 +142,10 @@ public sealed class TestBossFull : ModCustomBoss
     public static void Forget()
     {
         Popped = 0;
+        Model = null;
         AddAbilities = null;
         AtStart = null;
+        Track = null;
         ChangeModel = null;
         NeverSkips = NeverSlowed = false;
         Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = PlacedAhead = 0;
@@ -254,6 +256,22 @@ public sealed class TestBossFull : ModCustomBoss
     public override string? RoundSetJson =>
         $"{{\"rounds\":[{{\"roundNumber\":{OwnRound},\"addToRound\":false,\"bloonGroups\":" +
         $"[{{\"bloon\":\"{OwnRoundBloon}\",\"count\":{OwnRoundCount},\"start\":0,\"duration\":3}}]}}]}}";
+
+    public override IReadOnlyList<string>? BodyColours => ["#12062B", "#7A3CFF", "#F6E9FF"];
+
+    /// <summary>A model of its own for the tests that ask for it; CBC looks at it at the main menu</summary>
+    public static string? Model { get; set; }
+
+    public override string? BodyModel => Model;
+
+    /// <summary>Music of its own for the tests that ask for it; the host's otherwise</summary>
+    public static Func<int, bool, string?>? Track { get; set; }
+
+    public override string? Music(int tier, bool elite) => Track?.Invoke(tier, elite);
+
+    public override float BodyModelSize(bool elite) => elite ? 80 : 60;
+
+    public override IReadOnlyList<string>? EliteBodyColours => ["#2B0606", "#FF3C3C", "#FFF1E9"];
 
     protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
     {

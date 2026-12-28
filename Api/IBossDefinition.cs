@@ -40,6 +40,12 @@ internal interface IBossDefinition : IBossHooks, IBossPresentation
     /// <summary>The colours of the look of tiers 6 to 10, like "#FF8800", or null for CBC's own</summary>
     IReadOnlyList<string>? ExtraTierColours => null;
 
+    /// <summary>The colours of the body of normal tiers, from dark to light, or null for the host's own</summary>
+    IReadOnlyList<string>? BodyColours => null;
+
+    /// <summary>The colours of the body of Elite tiers</summary>
+    IReadOnlyList<string>? EliteBodyColours => null;
+
     /// <summary>Whether CBC makes the abilities of tiers 6 to 10 stronger, as it does for the game's bosses (#467)</summary>
     bool AmplifiesExtraTiers => true;
 

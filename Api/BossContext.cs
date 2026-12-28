@@ -121,6 +121,13 @@ public abstract class BossContext
         BossSounds.Play(clip, clip is null ? "" : clip.AssetGUID, volume);
 
     /// <summary>
+    /// Changes the music while the boss is on the map, for one that gets angry: the name of a sound file in your mod, as in
+    /// <see cref="ModCustomBoss.Music"/>, or null for what it came with. The next tier comes with its own again.
+    /// </summary>
+    /// <returns>Whether it plays: the boss's music is on, and the mod has the file</returns>
+    public bool ChangeMusic(string? track) => Visuals.BossMusic.Change(Boss, track);
+
+    /// <summary>
     /// Shows one of the game's own effects on the map, such as an explosion: <c>ShowEffect("BombShooter", "Contact", x, y)</c>. It is only
     /// to look at, and goes by itself. A player who has turned effects down or off in the game's settings sees it smaller or not at
     /// all, so it never says something on its own that the player must know.
@@ -141,6 +148,25 @@ public abstract class BossContext
     /// <summary>The same where a bloon or the boss is now; it doesn't follow it</summary>
     public bool ShowEffect(string from, string name, Bloon bloon, float scale = 1) =>
         bloon is {IsDestroyed: false} && ShowEffect(from, name, bloon.Position.X, bloon.Position.Y, scale);
+
+    /// <summary>
+    /// Plays an animation of the boss's <see cref="ModCustomBoss.BodyModel"/> once, over the one that goes round and in place of one that
+    /// plays. Parts it doesn't move go on as they were.
+    /// </summary>
+    /// <param name="animation">Its name in the file, whatever the case</param>
+    /// <returns>Whether it plays: the boss is on the map, has a model, and the model has it</returns>
+    public bool PlayAnimation(string animation) => Visuals.BodyModels.Play(OwnBoss, animation);
+
+    /// <summary>Changes the animation of the boss's model that goes round and round, <c>Idle</c> at first; null for none</summary>
+    /// <returns>Whether the model has it</returns>
+    public bool LoopAnimation(string? animation) => Visuals.BodyModels.Loop(OwnBoss, animation);
+
+    /// <summary>
+    /// Shows or hides a part of the boss's model, with all that hangs on it: a shield that breaks, a crown for the later tiers. The next
+    /// tier has all of its parts again.
+    /// </summary>
+    /// <returns>Whether the model has the part</returns>
+    public bool ShowBodyPart(string part, bool shown) => Visuals.BodyModels.Show(OwnBoss, part, shown);
 
     /// <summary>
     /// Lets a colour come in from the edges of the screen for <paramref name="seconds"/>, behind the buttons and the numbers: something

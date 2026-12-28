@@ -261,6 +261,15 @@ public static class CbcApi
             : ColourProblem(colours, "ExtraTierColours");
     }
 
+    /// <summary>What is wrong with the colours of a body, or null</summary>
+    internal static string? BodyColoursProblem(System.Collections.Generic.IReadOnlyList<string>? colours)
+    {
+        if (colours == null) return null;
+        return colours.Count is < Config.BodyColours.Fewest or > Config.BodyColours.Most
+            ? $"BodyColours needs {Config.BodyColours.Fewest} to {Config.BodyColours.Most} colours, from the dark parts to the light ones, or null"
+            : ColourProblem(colours, "BodyColours");
+    }
+
     private static string? ColourProblem(System.Collections.Generic.IReadOnlyList<string> colours, string of)
     {
         var wrong = colours.FirstOrDefault(colour => colour is not {Length: 7} || colour[0] != '#' || !colour.Skip(1).All(System.Uri.IsHexDigit));
