@@ -149,11 +149,32 @@ public static class TierMath
         rounds.Length == 0 ? FirstSpawnRound : rounds[TimeLimit(rounds, round).Tier - 1];
 
     /// <summary>
-    /// Whether the snapshot taken for <paramref name="round"/> is still needed once <paramref name="latest"/> was
-    /// taken: only the latest round and the rounds tiers arrive on can ever be retried or continued
+    /// The snapshot in <paramref name="saved"/> that Retry From Checkpoint goes back to from <paramref name="lostRound"/>, or
+    /// null: the one for the round the tier arrived on, or the last one before it. In Apopalypse, where rounds overlap, the
+    /// tier's round can end before the one ahead of it, and then no snapshot was ever taken for it. The lost round itself is
+    /// what Retry Last Round goes back to.
     /// </summary>
-    public static bool KeepSnapshot(int[] spawnRounds, int latest, int round) =>
-        round == latest || spawnRounds.Contains(round);
+    public static int? CheckpointSnapshot(int[] spawnRounds, int lostRound, IReadOnlyCollection<int> saved)
+    {
+        var round = CheckpointRound(spawnRounds, lostRound);
+        if (!saved.Contains(round))
+        {
+            var before = saved.Where(r => r < round && r <= lostRound).ToList();
+            if (before.Count == 0) return null;
+            round = before.Max();
+        }
+
+        return round == lostRound ? null : round;
+    }
+
+    /// <summary>
+    /// Whether the snapshot taken for <paramref name="round"/> is still needed once <paramref name="latest"/> was
+    /// taken: only the latest round and the rounds tiers arrive on can ever be retried or continued, and the last round
+    /// before a tier's own when that one was passed without a snapshot (<see cref="CheckpointSnapshot"/>)
+    /// </summary>
+    public static bool KeepSnapshot(int[] spawnRounds, int latest, int round, IReadOnlyCollection<int> saved) =>
+        round == latest || spawnRounds.Contains(round) ||
+        spawnRounds.Any(spawn => round < spawn && spawn < latest && !saved.Contains(spawn) && !saved.Any(r => r > round && r < spawn));
 
     /// <summary>
     /// Whether every tier, the last one included, has the same number of rounds before time runs out

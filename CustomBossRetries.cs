@@ -79,7 +79,7 @@ public static class CustomBossRetries
             Api.BossHooks.SnapshotStates(), CustomBossRun.Stats));
 
         var spawnRounds = options.EffectiveSpawnRounds;
-        foreach (var round in Saves.Keys.Where(r => !TierMath.KeepSnapshot(spawnRounds, save.round, r)).ToList())
+        foreach (var round in Saves.Keys.Where(r => !TierMath.KeepSnapshot(spawnRounds, save.round, r, Saves.Keys)).ToList())
         {
             Saves.Remove(round);
         }
@@ -128,14 +128,11 @@ public static class CustomBossRetries
     public static bool HasLastRound(int lostRound) => Saves.ContainsKey(lostRound);
 
     /// <summary>
-    /// The round the tier being played on <paramref name="lostRound"/> arrived on, or null when there is no snapshot
-    /// for it or it is the lost round itself, which Retry Last Round already covers
+    /// The round the tier being played on <paramref name="lostRound"/> arrived on, or the last one before it with a snapshot;
+    /// null when there is none or it is the lost round itself, which Retry Last Round already covers
     /// </summary>
-    public static int? CheckpointRound(int[] spawnRounds, int lostRound)
-    {
-        var round = TierMath.CheckpointRound(spawnRounds, lostRound);
-        return round != lostRound && Saves.ContainsKey(round) ? round : null;
-    }
+    public static int? CheckpointRound(int[] spawnRounds, int lostRound) =>
+        TierMath.CheckpointSnapshot(spawnRounds, lostRound, Saves.Keys);
 
     public static MapSaveDataModel? SaveFor(int round) => Saves.TryGetValue(round, out var entry) ? entry.Save : null;
 
