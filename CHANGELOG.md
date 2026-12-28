@@ -82,6 +82,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   line-up of bosses shows no code in Arabic.
 - **Apopalypse**: the defeat screen always has Retry From Checkpoint when a tier was passed. Rounds overlap there, and when a tier's
   round ended before the one ahead of it, the button was gone. It goes back to the round before the tier's then.
+- **Ctrl+Z and Ctrl+Y in a tier's window**: they undo and redo what you change there, Reset Tier too. They did nothing until the
+  window was closed.
+- **Spawn Rounds and Skull Health typed with a Japanese, Chinese or Arabic keyboard**: its digits and commas are understood. The
+  list lost them without a word.
+- **Past Events** stays where you had scrolled to when new events come from the website while you look at the list.
+- **Recently Played** shows the dates in the game's language, not in that of Windows.
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.

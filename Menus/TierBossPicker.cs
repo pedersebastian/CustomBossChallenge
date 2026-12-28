@@ -223,6 +223,7 @@ public sealed class TierBossPicker
             VanillaSprites.BlueInsertPanelRound, null, 70, TMP_InputField.CharacterValidation.None,
             TextAlignmentOptions.Center, SkullMath.DefaultCustom, 10);
         CustomSkulls.transform.SetParent(customSkullsRow.transform, false);
+        CustomSkulls.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => FieldText.Plain(added));
         CustomSkulls.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(text =>
         {
             // Show what was understood; a list without any valid percentage keeps the previous skulls
@@ -405,6 +406,27 @@ public sealed class TierBossPicker
         Show();
         // The button hides, so the keyboard frame goes on to Close
         if (focused && !ResetTier.gameObject.activeInHierarchy) Move(1);
+    }
+
+    /// <summary>
+    /// Undoes or redoes a change with the picker open, as outside it: Reset Tier and the sliders are steps like any other
+    /// </summary>
+    public void StepHistory(bool undo)
+    {
+        var editor = section.Editor;
+        if (!(undo ? Creator.BossHistory.Undo(editor) : Creator.BossHistory.Redo(editor))) return;
+        section.ShowHistory();
+
+        // The step may have been the one that added the tier, or gave the tiers bosses of their own
+        var options = Creator.BossMode.Options;
+        if (!options.Mixed || Tier > options.Tiers)
+        {
+            Hide();
+            return;
+        }
+
+        Show();
+        if (Focused >= 0 && !Stops[Focused].activeInHierarchy) Move(1);
     }
 
     private void SetElite(bool elite)

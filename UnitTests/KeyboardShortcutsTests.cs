@@ -30,6 +30,16 @@ public class KeyboardShortcutsTests
     }
 
     [Theory]
+    [InlineData(ShortcutKey.Z, true, false, KeyAction.Undo)]
+    [InlineData(ShortcutKey.Z, true, true, KeyAction.Redo)]
+    [InlineData(ShortcutKey.Y, true, false, KeyAction.Redo)]
+    [InlineData(ShortcutKey.Y, true, true, null)]
+    [InlineData(ShortcutKey.Z, false, false, null)]
+    [InlineData(ShortcutKey.S, true, false, null)]
+    public void Undo_and_Redo_are_known_apart_from_the_other_keys(ShortcutKey key, bool ctrl, bool shift, KeyAction? expected) =>
+        Assert.Equal(expected, KeyboardShortcuts.HistoryStep(new KeyPress(key, ctrl, shift)));
+
+    [Theory]
     [InlineData(ShortcutKey.C)]
     [InlineData(ShortcutKey.V)]
     [InlineData(ShortcutKey.S)]

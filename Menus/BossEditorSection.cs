@@ -873,11 +873,12 @@ public sealed class BossEditorSection
     }
 
     /// <summary>
-    /// Tab moves to the next field instead of typing a tab, and Enter applies the value and moves on as well
+    /// Tab moves to the next field instead of typing a tab, Enter applies the value and moves on as well, and digits and
+    /// commas of other scripts are typed as the plain ones
     /// </summary>
     private void FollowKeyboard(ModHelperInputField field)
     {
-        field.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => added == '\t' ? '\0' : added);
+        field.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => added == '\t' ? '\0' : FieldText.Plain(added));
         field.InputField.onSubmit.AddListener(Listeners.Wrap<string>(_ => BossCreatorKeys.Submitted(this, field.InputField)));
         // onEndEdit applies the value; Esc restores the text from before the edit first, so it is applied unchanged
         field.InputField.restoreOriginalTextOnEscape = true;
@@ -1204,8 +1205,12 @@ public sealed class BossEditorSection
     /// An entry of the Recently Played list: when it was played, short, then the name. The time comes first so a long
     /// name is what gets cut with "…", not the time.
     /// </summary>
-    public static string RecentLine(RecentSetup recent) =>
-        $"{recent.Played.ToLocalTime():d MMM HH:mm} · {PlainText(recent.Name)}";
+    public static string RecentLine(RecentSetup recent)
+    {
+        // In the game's language like the other dates, not in Windows'
+        var played = recent.Played.ToLocalTime();
+        return $"{Texts.Date(played)} {played.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)} · {PlainText(recent.Name)}";
+    }
 
     /// <summary>
     /// Records the setup the player pressed Play on. A file that can't be written never stops the game.

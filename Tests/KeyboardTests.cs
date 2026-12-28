@@ -363,11 +363,29 @@ public class KeyboardTest : CustomBossTest
             yield return Unfocus();
         }
 
-        // Back with a tier's picker open
+        // Ctrl+Z in a tier's picker takes back a change made there, and Ctrl+Y makes it again
         section.SetAdvanced(true);
         yield return null;
-        AssertNotNull(section.OpenPicker(1), "The tier picker didn't open");
+        var picker = AssertNotNull(section.OpenPicker(1), "The tier picker didn't open")!;
         yield return null;
+        picker.Speed.Slider.value = 150;
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 150, "The tier's speed");
+        picker.Reset();
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 100, "The tier's speed after Reset Tier");
+        BossCreatorKeys.HandleInPicker(picker, new KeyPress(ShortcutKey.Z, Ctrl: true));
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 150, "Ctrl+Z after Reset Tier");
+        AssertEquals(picker.Speed.Slider.value, 150f, "The picker shows it");
+        AssertEquals(TierBossPicker.Current, picker, "The picker stays open");
+        BossCreatorKeys.HandleInPicker(picker, new KeyPress(ShortcutKey.Y, Ctrl: true));
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 100, "Ctrl+Y after Ctrl+Z");
+
+        // Digits and commas of a Japanese or Chinese keyboard are typed as the plain ones
+        var rounds = section.SpawnRounds.InputField.text;
+        section.SpawnRounds.InputField.text = "４０，６０";
+        AssertEquals(section.SpawnRounds.InputField.text, "40,60", "Full width digits typed in Spawn Rounds");
+        section.SpawnRounds.InputField.text = rounds;
+
+        // Back with a tier's picker open
         Object.FindObjectOfType<CommonForegroundScreen>().backBtn.onClick.Invoke();
         yield return WaitFor(() => !BossMode.Active, "Leaving the Boss Creator with the picker open");
         yield return null;

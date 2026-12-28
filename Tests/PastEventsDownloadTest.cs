@@ -51,7 +51,8 @@ public class PastEventsDownloadTest : CustomBossTest
 
             var builtIn = PastEventsFormat.Gunzip(
                 typeof(PastEvents).Assembly.GetManifestResourceStream(PastEventsFormat.ResourceName)!);
-            var website = new FakeWebsite(() => WithNewEvent(builtIn));
+            var bodies = WithNewEvent(builtIn);
+            var website = new FakeWebsite(() => bodies);
             PastEvents.Client = () => new HttpClient(website);
 
             // Not allowed: the built-in copy, and the website is never asked
@@ -100,6 +101,20 @@ public class PastEventsDownloadTest : CustomBossTest
             var upToDate = Texts.PastEventsUpToDate.T(Texts.Date(PastEvents.Current!.Generated.UtcDateTime));
             Assert(section.PastEventsStatus.Text.Shows(upToDate),
                 $"The row says the list is up to date: {section.PastEventsStatus.Text.Shown()}");
+
+            // Events that come while the player looks at the list leave it where it was, and the keyboard too
+            var browser = section.OpenPastEvents();
+            yield return null;
+            var looking = browser.Shown.Skip(20).First(e => e.Standard != null);
+            AssertNotNull(browser.ButtonFor(looking, false), "The event scrolls into view");
+            var before = browser.Rows.Where(row => row.Index >= 0).Select(row => browser.Shown[row.Index].Id).ToHashSet();
+            bodies = WithNewEvent(bodies);
+            yield return Download(true);
+            yield return WaitFor(() => browser.Shown.Count == builtInCount + 2, "The new events reaching the open list");
+            var after = browser.Rows.Where(row => row.Index >= 0).Select(row => browser.Shown[row.Index].Id).ToList();
+            Assert(after.Contains(looking.Id) && after.Count(before.Contains) >= after.Count - 1,
+                $"The list stays where it was: {string.Join(", ", after)}, before {string.Join(", ", before)}");
+            browser.Hide();
             MenuManager.instance.Back();
             yield return ToMainMenu();
         }
@@ -133,7 +148,7 @@ public class PastEventsDownloadTest : CustomBossTest
         var events = (JArray) bundle["events"]!;
         var newest = (JObject) events.OrderBy(e => (long) e["start"]!).Last().DeepClone();
         var week = (long) TimeSpan.FromDays(7).TotalMilliseconds;
-        newest["id"] = "DownloadTest";
+        newest["id"] = $"DownloadTest{events.Count}";
         newest["name"] = newest["displayName"] = "Download Test";
         newest["start"] = (long) newest["start"]! + week;
         newest["end"] = (long) newest["end"]! + week;
