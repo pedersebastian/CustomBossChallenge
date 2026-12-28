@@ -134,6 +134,29 @@ public class PersistenceTest : CustomBossTest
             Assert(!store.TryLoad(out var broken, out var brokenDcm), "A broken file must not load");
             AssertEquals(broken, new BossOptions(), "Defaults for a broken file");
             AssertEquals(brokenDcm, null, "No challenge for a broken file");
+
+            // What the Boss Creator writes when it closes must not be the end of the player's last setup
+            store.Save(options, dcm);
+            string[] Copies() => Directory.GetFiles(Path.GetDirectoryName(store.FilePath)!, "*.broken");
+            Assert(Copies().Any(copy => File.ReadAllText(copy) == "{ this is not json"), "A file that can't be used is copied before it is written over");
+            AssertNotNull(store.Copy.Take(), "And the player can be told");
+            AssertEquals(store.Copy.Take(), null, "Once");
+            foreach (var copy in Copies()) File.Delete(copy);
+
+            // The same when the file was only locked while the Boss Creator opened
+            var mine = File.ReadAllText(store.FilePath);
+            using (new FileStream(store.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert(!store.TryLoad(out _, out _), "A locked file can't be loaded");
+                store.Save(new BossOptions(), dcm);
+            }
+            AssertEquals(File.ReadAllText(store.FilePath), mine, "A locked file isn't written over");
+            store.Save(new BossOptions(), dcm);
+            AssertEquals(Copies().Length, 1, "A setup that was missed is copied before it is written over");
+            AssertEquals(File.ReadAllText(Copies()[0]), mine, "The copy is the missed setup");
+            foreach (var copy in Copies()) File.Delete(copy);
+            store.Save(options, dcm);
+            AssertEquals(Copies().Length, 0, "Once: later saves are of the setup being edited");
         }
         finally
         {
@@ -166,6 +189,16 @@ public class NewerFilesNoticeTest : CustomBossTest
         yield return ClosePopup(popup, true);
         Assert(!Creator.BossMode.TellAboutNewerFiles(), "Told only once per session");
         AssertEquals(File.ReadAllText(Creator.BossMode.Saved.FilePath), newer, "The newer file is kept as it was");
+
+        // Damaged setups: the player gets the name of the copy, once
+        Assert(!Creator.BossMode.TellAboutKeptCopies(), "Nothing to tell without a damaged file");
+        File.WriteAllText(Creator.BossMode.Saved.FilePath, "{ not json");
+        var copy = Path.GetFileName(BrokenCopy.PathFor(Creator.BossMode.Saved.FilePath));
+        Assert(Creator.BossMode.TellAboutKeptCopies(), "A damaged file is told about");
+        yield return WaitForPopup(found => popup = found);
+        Assert(popup!.body.Shows(copy), $"Popup: {popup.body.Shown()}, expected {copy}");
+        yield return ClosePopup(popup, true);
+        Assert(!Creator.BossMode.TellAboutKeptCopies(), "Told only once");
 
         // A last setup from a newer version is told about too
         File.Delete(Creator.BossMode.Saved.FilePath);

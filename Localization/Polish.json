@@ -80,6 +80,8 @@
   "CustomBossChallenge-SetupsTooNew": "Twoje zapisane ustawienia pochodzą z nowszej wersji Custom Boss Challenge. Zaktualizuj moda, aby z nich korzystać.",
   "CustomBossChallenge-SetupFileError": "Nie udało się zmienić zapisanych ustawień. Sprawdź, czy można zapisywać w UserData/CustomBossChallenge.",
   "CustomBossChallenge-SetupUnreadable": "To zapisane ustawienie jest uszkodzone i nie można go wczytać. Możesz je usunąć.",
+  "CustomBossChallenge-RecentUnreadable": "To ustawienie jest uszkodzone i nie można go wczytać, więc usunięto je z listy.",
+  "CustomBossChallenge-SetupsKeptAside": "Nie udało się wczytać niektórych Twoich ustawień. Plik z nimi zachowano w UserData/CustomBossChallenge jako {0}.",
   "CustomBossChallenge-ShareCode": "Kod udostępniania",
   "CustomBossChallenge-ShareCodeInfo": "Kopiuj umieszcza całą tę konfigurację, opcje bossa i zasady edytora wyzwań, w schowku jako kod, który możesz wkleić na Discordzie, Reddicie lub w wiadomości. Wklej wczytuje kod, który ktoś ci udostępnił.",
   "CustomBossChallenge-CopyCode": "Kopiuj",

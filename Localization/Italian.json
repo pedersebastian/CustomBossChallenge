@@ -80,6 +80,8 @@
   "CustomBossChallenge-SetupsTooNew": "Le tue configurazioni salvate provengono da una versione più recente di Custom Boss Challenge. Aggiorna la mod per usarle.",
   "CustomBossChallenge-SetupFileError": "Non è stato possibile modificare le configurazioni salvate. Controlla che UserData/CustomBossChallenge sia scrivibile.",
   "CustomBossChallenge-SetupUnreadable": "Questa configurazione salvata è danneggiata e non può essere caricata. Puoi eliminarla.",
+  "CustomBossChallenge-RecentUnreadable": "Questa configurazione è danneggiata e non può essere caricata, quindi è stata tolta dall'elenco.",
+  "CustomBossChallenge-SetupsKeptAside": "Alcune delle tue configurazioni non sono state caricate. Il loro file è stato conservato in UserData/CustomBossChallenge come {0}.",
   "CustomBossChallenge-ShareCode": "Codice di condivisione",
   "CustomBossChallenge-ShareCodeInfo": "Copia mette l'intera configurazione, opzioni del boss e regole dell'editor delle sfide, negli appunti come codice da incollare su Discord, Reddit o in un messaggio. Incolla carica un codice che qualcuno ha condiviso con te.",
   "CustomBossChallenge-CopyCode": "Copia",

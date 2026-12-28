@@ -80,6 +80,8 @@
   "CustomBossChallenge-SetupsTooNew": "已儲存的設定來自較新版本的 Custom Boss Challenge。請更新模組後再使用。",
   "CustomBossChallenge-SetupFileError": "無法變更已儲存的設定。請檢查 UserData/CustomBossChallenge 是否可寫入。",
   "CustomBossChallenge-SetupUnreadable": "此已儲存的設定已損壞，無法載入。你可以將其刪除。",
+  "CustomBossChallenge-RecentUnreadable": "此設定已損壞，無法載入，因此已從清單中移除。",
+  "CustomBossChallenge-SetupsKeptAside": "你的部分設定無法載入。包含它們的檔案已保存在 UserData/CustomBossChallenge 中，名為 {0}。",
   "CustomBossChallenge-ShareCode": "分享代碼",
   "CustomBossChallenge-ShareCodeInfo": "複製會把整個設定（首領選項和挑戰編輯器規則）作為代碼放入剪貼簿，你可以把它貼到 Discord、Reddit 或訊息中。貼上會載入別人分享給你的代碼。",
   "CustomBossChallenge-CopyCode": "複製",

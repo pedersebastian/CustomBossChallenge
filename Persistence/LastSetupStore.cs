@@ -27,6 +27,15 @@ public sealed class LastSetupStore
     /// </summary>
     private bool toldTooNew;
 
+    /// <summary>The copy of a file that couldn't be used, for telling the player</summary>
+    public BrokenCopy Copy { get; } = new();
+
+    /// <summary>
+    /// The setup couldn't be read when it was loaded, so the Boss Creator started without it. Once the file can be read
+    /// again, it is still the player's last setup and not one to write over unseen.
+    /// </summary>
+    private bool missed;
+
     public LastSetupStore(string filePath) => FilePath = filePath;
 
     /// <summary>
@@ -36,8 +45,11 @@ public sealed class LastSetupStore
 
     private enum FileState
     {
-        /// <summary>No file, or one this version can write over: its own, or a damaged one</summary>
+        /// <summary>No file, or one this version can write over</summary>
         Writable,
+
+        /// <summary>The file can't be used, so it is copied before it is written over</summary>
+        Damaged,
 
         TooNew,
 
@@ -50,9 +62,12 @@ public sealed class LastSetupStore
         if (!File.Exists(FilePath)) return FileState.Writable;
         try
         {
-            return LastSetupFormat.Read(File.ReadAllText(FilePath)).Problem == FormatProblem.TooNew
-                ? FileState.TooNew
-                : FileState.Writable;
+            return LastSetupFormat.Read(File.ReadAllText(FilePath)).Problem switch
+            {
+                FormatProblem.TooNew => FileState.TooNew,
+                FormatProblem.Invalid => FileState.Damaged,
+                _ => FileState.Writable
+            };
         }
         catch (Exception)
         {
@@ -73,8 +88,13 @@ public sealed class LastSetupStore
             case FileState.Unknown:
                 ModHelper.Warning<CustomBossChallenge>($"Not saving the Boss Creator setup: {FilePath} can't be read right now");
                 return;
+            case FileState.Damaged:
+            case FileState.Writable when missed && File.Exists(FilePath):
+                Copy.Make(FilePath);
+                break;
         }
         SafeFile.WriteAllText(FilePath, LastSetupFormat.Write(options, DcmJson.Serialize(dcm)));
+        missed = false;
     }
 
     private void TellTooNew()
@@ -91,11 +111,24 @@ public sealed class LastSetupStore
     {
         options = new BossOptions();
         dcm = null;
+        missed = false;
         if (!File.Exists(FilePath)) return false;
+
+        string text;
+        try
+        {
+            text = SafeFile.Retry(() => File.ReadAllText(FilePath));
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<CustomBossChallenge>($"Can't read the Boss Creator setup {FilePath} right now: {e.Message}");
+            missed = true;
+            return false;
+        }
 
         try
         {
-            var read = LastSetupFormat.Read(File.ReadAllText(FilePath));
+            var read = LastSetupFormat.Read(text);
             if (read.Problem == FormatProblem.TooNew)
             {
                 TellTooNew();
@@ -103,8 +136,7 @@ public sealed class LastSetupStore
             }
             var file = read.Value ?? throw new InvalidDataException(read.Error);
 
-            dcm = DcmJson.Deserialize(file.Challenge);
-            if (dcm == null) return false;
+            dcm = DcmJson.Deserialize(file.Challenge) ?? throw new InvalidDataException("No challenge");
 
             options = file.Options;
             var changes = read.Changes.ToList();
@@ -115,6 +147,8 @@ public sealed class LastSetupStore
         catch (Exception e)
         {
             ModHelper.Warning<CustomBossChallenge>($"Ignoring unreadable Boss Creator setup {FilePath}: {e.Message}");
+            // The Boss Creator starts from the defaults now and writes them when it closes
+            Copy.Make(FilePath);
             options = new BossOptions();
             dcm = null;
             return false;

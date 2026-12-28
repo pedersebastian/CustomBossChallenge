@@ -335,10 +335,11 @@ public class BossApiMissingTest : CustomBossTest
 
             // The Boss Creator starts from the defaults, but the setup isn't lost: it is among the saved ones, once
             Assert(BossMode.KeepUnplayable(last, dcm), "The setup is kept among the saved ones");
-            Assert(!BossMode.KeepUnplayable(last, dcm), "Not twice");
+            Assert(BossMode.KeepUnplayable(last, dcm), "It is there already");
             AssertEquals(BossMode.Saved.All.Count, 1, "One saved setup");
             Assert(BossMode.Saved.TryLoad(BossMode.Saved.All[0].Name, out var kept, out _, out _), "It loads");
             AssertEquals(BossList.Name(kept.Boss), "Mistbloon", "The saved setup keeps the name");
+            Assert(!BossMode.KeepUnplayable(last with {Tiers = 3}, dcm), "Another setup by the same name isn't the same setup");
         }
         finally
         {

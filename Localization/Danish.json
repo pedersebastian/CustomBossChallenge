@@ -80,6 +80,8 @@
   "CustomBossChallenge-SetupsTooNew": "Dine gemte opsætninger kommer fra en nyere version af Custom Boss Challenge. Opdater modden for at bruge dem.",
   "CustomBossChallenge-SetupFileError": "De gemte opsætninger kunne ikke ændres. Tjek, at der kan skrives i UserData/CustomBossChallenge.",
   "CustomBossChallenge-SetupUnreadable": "Denne gemte opsætning er beskadiget og kan ikke indlæses. Du kan slette den.",
+  "CustomBossChallenge-RecentUnreadable": "Denne opsætning er beskadiget og kan ikke indlæses, så den blev fjernet fra listen.",
+  "CustomBossChallenge-SetupsKeptAside": "Nogle af dine opsætninger kunne ikke indlæses. Filen med dem blev gemt i UserData/CustomBossChallenge som {0}.",
   "CustomBossChallenge-ShareCode": "Delingskode",
   "CustomBossChallenge-ShareCodeInfo": "Kopiér lægger hele denne opsætning, bossindstillinger og Challenge Editor-regler, i udklipsholderen som en kode, du kan indsætte på Discord, Reddit eller i en besked. Indsæt indlæser en kode, som nogen har delt med dig.",
   "CustomBossChallenge-CopyCode": "Kopiér",

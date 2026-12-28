@@ -74,6 +74,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Losing to the last boss**: when the last boss got to the exit, the defeat screen offered no free retry and the game
   could not be continued later, as if it had been won. Both are there now.
+- **Your last setup is not lost** when its file is damaged or another program had it open while the Boss Creator opened: a copy
+  of the file is kept before the default setup takes its place. So is the setup of a boss whose mod is missing, also when your
+  saved setups are full, and the Boss Creator says which boss it was.
+- **Damaged setup files**: the Boss Creator tells you that some setups couldn't be loaded and what the copy of their file is
+  called. Before, only the log did.
+- **A file that another program has open for a moment**, such as a virus scanner, is tried again instead of the save failing.
+- **Recently Played**: a damaged setup is taken off the list when you try to load it, and a setup whose game never started is not
+  added to it.
 - **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
   towers. It began in the middle of the round, with the boss on the map.
 - **The ranked times and a long line-up of bosses** no longer cover each other in a game with many different bosses.

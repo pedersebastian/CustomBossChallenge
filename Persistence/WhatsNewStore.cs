@@ -22,10 +22,17 @@ public sealed class WhatsNewStore
     public WhatsNewStore(string filePath) => FilePath = filePath;
 
     /// <summary>
+    /// The file is there but couldn't be read just now, e.g. because another program has it open, so it isn't known what
+    /// was seen
+    /// </summary>
+    public bool Unreadable { get; private set; }
+
+    /// <summary>
     /// The version last seen; null without a file, or with one that can't be read
     /// </summary>
     public string? Load()
     {
+        Unreadable = false;
         try
         {
             if (!File.Exists(FilePath)) return null;
@@ -33,6 +40,7 @@ public sealed class WhatsNewStore
         }
         catch (Exception e)
         {
+            Unreadable = e is IOException or UnauthorizedAccessException;
             ModHelper.Warning<CustomBossChallenge>($"Couldn't read {FilePath}: {e.Message}");
             return null;
         }

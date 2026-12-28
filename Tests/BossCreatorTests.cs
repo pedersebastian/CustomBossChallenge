@@ -758,8 +758,9 @@ public class BossCreatorTest : CustomBossTest
         section.ShowRecentSetups();
         section.LoadRecent.Button.onClick.Invoke();
         yield return WaitForPopup(p => popup = p);
-        Assert(popup.body.Shows(Texts.SetupUnreadable.T()), $"Damaged setup popup: {popup.body.Shown()}");
+        Assert(popup.body.Shows(Texts.RecentUnreadable.T()), $"Damaged setup popup: {popup.body.Shown()}");
         yield return ClosePopup(popup, true);
+        AssertEquals(section.RecentSetups.Count, 0, "A damaged setup is taken off the list");
         File.WriteAllText(recent.FilePath, file);
 
         // A file that can't be written never stops Play: the folder is a file here

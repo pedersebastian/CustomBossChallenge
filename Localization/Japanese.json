@@ -80,6 +80,8 @@
   "CustomBossChallenge-SetupsTooNew": "保存した設定は Custom Boss Challenge の新しいバージョンのものです。使うにはMODを更新してください。",
   "CustomBossChallenge-SetupFileError": "保存した設定を変更できませんでした。UserData/CustomBossChallenge に書き込めるか確認してください。",
   "CustomBossChallenge-SetupUnreadable": "この保存した設定は破損しているため読み込めません。削除できます。",
+  "CustomBossChallenge-RecentUnreadable": "この設定は破損していて読み込めないため、リストから削除されました。",
+  "CustomBossChallenge-SetupsKeptAside": "一部の設定を読み込めませんでした。そのファイルは UserData/CustomBossChallenge に {0} として保存されています。",
   "CustomBossChallenge-ShareCode": "共有コード",
   "CustomBossChallenge-ShareCodeInfo": "コピーすると、ボスのオプションとチャレンジエディターのルールを含むこの設定全体がコードとしてクリップボードに入ります。Discord や Reddit、メッセージにペーストて共有できます。ペーストると、誰かが共有したコードを読み込みます。",
   "CustomBossChallenge-CopyCode": "コピー",

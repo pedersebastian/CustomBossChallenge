@@ -389,7 +389,11 @@ export function readSetup(options: BossOptions, json: JsonObject): { options: Bo
 export function cleanName(name: string, fallback: string): string {
   // eslint-disable-next-line no-control-regex
   let clean = netTrim(name.replace(/[\u0000-\u001f\u007f-\u009f]/g, ""));
-  if (clean.length > DATA.limits.maxNameLength) clean = netTrimEnd(clean.slice(0, DATA.limits.maxNameLength));
+  if (clean.length > DATA.limits.maxNameLength) {
+    // Not in the middle of an emoji, as the mod
+    const max = DATA.limits.maxNameLength;
+    clean = netTrimEnd(clean.slice(0, /[\uD800-\uDBFF]/.test(clean[max - 1]!) ? max - 1 : max));
+  }
   return clean.length > 0 ? clean : fallback;
 }
 

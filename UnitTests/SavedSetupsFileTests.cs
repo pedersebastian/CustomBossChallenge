@@ -50,8 +50,37 @@ public sealed class SavedSetupsFileTests : IDisposable
 
         var copy = Assert.Single(Copies());
         Assert.Equal(text, System.IO.File.ReadAllText(copy));
+        // The player is told once, also when the damaged file is still there the next time the game starts
+        Assert.Equal(Path.GetFileName(copy), file.Copy.Take());
+        Assert.Null(file.Copy.Take());
         Assert.Equal(["Good one", "Good two", "New one"], file.Read().Setups.Select(setup => setup.Name));
         Assert.Single(warnings);
+    }
+
+    [Fact]
+    public void A_damaged_file_that_stays_is_told_about_only_the_first_time()
+    {
+        System.IO.File.WriteAllText(FilePath, "{ not json");
+        var first = File();
+        first.Read();
+        Assert.NotNull(first.Copy.Take());
+
+        var nextStart = File();
+        nextStart.Read();
+        Assert.Null(nextStart.Copy.Take());
+        Assert.Single(Copies());
+    }
+
+    [Fact]
+    public void A_name_cut_in_the_middle_of_an_emoji_is_still_the_same_setup_when_read_back()
+    {
+        var name = Config.ChallengeLimits.CleanName(new string('a', 59) + "😀", "");
+        Assert.Equal(new string('a', 59), name);
+        Assert.Equal(new string('a', 58) + "😀", Config.ChallengeLimits.CleanName(new string('a', 58) + "😀b", ""));
+
+        var file = File();
+        file.Write([New(name)]);
+        Assert.Equal(name, Assert.Single(file.Read().Setups).Name);
     }
 
     [Fact]

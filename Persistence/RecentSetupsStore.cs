@@ -27,6 +27,9 @@ public sealed class RecentSetupsStore
 
     public string FilePath => file.FilePath;
 
+    /// <summary>The copy of a damaged file, for telling the player</summary>
+    public BrokenCopy Copy => file.Copy;
+
     private readonly RecentSetupsFile file;
 
     public RecentSetupsStore(string filePath) =>
@@ -60,6 +63,16 @@ public sealed class RecentSetupsStore
         setups.Insert(0, new RecentSetup {Name = name, Code = code, Played = played});
         file.Write(setups.Take(MaxSetups).ToList());
         return true;
+    }
+
+    /// <summary>
+    /// Takes a setup that can't be read off the list; throws an IOException when the file can't be read or written
+    /// </summary>
+    public void Remove(RecentSetup recent)
+    {
+        var (setups, tooNew, unreadable) = file.Read();
+        if (unreadable) throw new IOException($"{FilePath} can't be read right now, so it isn't written over");
+        if (!tooNew && setups.RemoveAll(setup => setup.Code == recent.Code) > 0) file.Write(setups);
     }
 
     /// <summary>

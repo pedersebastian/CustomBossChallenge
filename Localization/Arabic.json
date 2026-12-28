@@ -80,6 +80,8 @@
   "CustomBossChallenge-SetupsTooNew": "إعداداتك المحفوظة من إصدار أحدث من Custom Boss Challenge. حدّث التعديل لاستخدامها.",
   "CustomBossChallenge-SetupFileError": "تعذّر تغيير الإعدادات المحفوظة. تأكد من إمكانية الكتابة في UserData/CustomBossChallenge.",
   "CustomBossChallenge-SetupUnreadable": "هذا الإعداد المحفوظ تالف ولا يمكن تحميله. يمكنك حذفه.",
+  "CustomBossChallenge-RecentUnreadable": "هذا الإعداد تالف ولا يمكن تحميله، لذلك أُزيل من القائمة.",
+  "CustomBossChallenge-SetupsKeptAside": "تعذّر تحميل بعض إعداداتك. تم الاحتفاظ بملفها في UserData/CustomBossChallenge باسم {0}.",
   "CustomBossChallenge-ShareCode": "رمز المشاركة",
   "CustomBossChallenge-ShareCodeInfo": "يضع النسخ هذا الإعداد بالكامل، أي خيارات الزعيم وقواعد محرر التحديات، في الحافظة كرمز يمكنك لصقه في Discord أو Reddit أو في رسالة. ويحمّل اللصق رمزًا شاركه معك شخص آخر.",
   "CustomBossChallenge-CopyCode": "نسخ",
