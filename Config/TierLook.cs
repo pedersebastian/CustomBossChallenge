@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace CustomBossChallenge.Config;
 
@@ -75,9 +76,25 @@ public static class TierLook
     public static bool HasLook(int tier) => Step(tier) > 0;
 
     /// <summary>
+    /// The colours that bosses of other mods gave, by name
+    /// </summary>
+    private static readonly Dictionary<string, TierColor[]> Own = new();
+
+    /// <summary>
+    /// Gives a boss of another mod its colours of tiers 6 to 10, as hex codes that
+    /// <see cref="Api.CbcApi.ExtraColoursProblem"/> has nothing against; null takes them away
+    /// </summary>
+    internal static void SetOwnTheme(string boss, IReadOnlyList<string>? colours)
+    {
+        if (colours == null) Own.Remove(boss);
+        else Own[boss] = colours.Select(TierColor.FromHex).ToArray();
+    }
+
+    /// <summary>
     /// The colours of tiers 6 to 10 of a boss
     /// </summary>
-    public static IReadOnlyList<TierColor> Theme(string boss) => Themes.TryGetValue(boss, out var theme) ? theme : DefaultTheme;
+    public static IReadOnlyList<TierColor> Theme(string boss) =>
+        Themes.TryGetValue(boss, out var theme) || Own.TryGetValue(boss, out theme) ? theme : DefaultTheme;
 
     /// <summary>
     /// The colour of a tier above 5, or white for tiers 1-5

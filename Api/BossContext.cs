@@ -91,6 +91,108 @@ public abstract class BossContext
     public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>
+    /// Shows a short text on the map for about a second, rising from a point: "Frozen!", "-$500". It is the game's own effect for
+    /// critical hits and cash. Give it the text in the player's language (<c>text.Localize()</c>).
+    /// </summary>
+    /// <returns>Whether it is shown</returns>
+    public bool ShowText(string text, float x, float y, MapTextLook look = MapTextLook.Orange) => BossMapText.Show(Sim, text, x, y, look);
+
+    /// <summary>The same, over a tower</summary>
+    public bool ShowText(string text, Tower tower, MapTextLook look = MapTextLook.Orange) =>
+        tower is {IsDestroyed: false} && ShowText(text, tower.Position.X, tower.Position.Y, look);
+
+    /// <summary>The same, over a bloon or the boss</summary>
+    public bool ShowText(string text, Bloon bloon, MapTextLook look = MapTextLook.Orange) =>
+        bloon is {IsDestroyed: false} && ShowText(text, bloon.Position.X, bloon.Position.Y, look);
+
+    /// <summary>
+    /// Plays one of the game's own sounds, at the volume the player has set: <c>PlaySound("IceMonkey", "Freeze")</c>. More than two of
+    /// one name are not played at once.
+    /// </summary>
+    /// <param name="from">The tower or bloon that makes it in the game, by its id: "IceMonkey-Paragon", "Lych3"</param>
+    /// <param name="name">How the sound's name begins; one of those that fit is picked each time, and of all of them for "". "boss sounds IceMonkey" in Mod
+    /// Helper's console lists the names.</param>
+    /// <param name="volume">0 to 1</param>
+    /// <returns>Whether there is such a sound</returns>
+    public bool PlaySound(string from, string name, float volume = 1) => BossSounds.Play(from, name, volume);
+
+    /// <summary>The same with a sound of your mod's own, as Mod Helper's <c>GetAudioClipReference</c> gives it for a file in the mod</summary>
+    public bool PlaySound(Il2CppNinjaKiwi.Common.ResourceUtils.AudioClipReference clip, float volume = 1) =>
+        BossSounds.Play(clip, clip is null ? "" : clip.AssetGUID, volume);
+
+    /// <summary>
+    /// Shows one of the game's own effects on the map, such as an explosion: <c>ShowEffect("BombShooter", "Contact", x, y)</c>. It is only
+    /// to look at, and goes by itself. A player who has turned effects down or off in the game's settings sees it smaller or not at
+    /// all, so it never says something on its own that the player must know.
+    /// </summary>
+    /// <param name="from">The tower or bloon that makes it in the game, by its id: "MortarMonkey-500", "Bfb"</param>
+    /// <param name="name">How the effect's name begins; one of those that fit is picked each time, and of all of them for "". "boss effects
+    /// MortarMonkey-500" in Mod Helper's console lists the names.</param>
+    /// <param name="x">Where on the map, as <see cref="TowersNear(float, float, float)"/> takes it</param>
+    /// <param name="y">Where on the map</param>
+    /// <param name="scale">How big: 2 for twice what the game makes it</param>
+    /// <returns>Whether there is such an effect</returns>
+    public bool ShowEffect(string from, string name, float x, float y, float scale = 1) => BossEffects.Show(Sim, from, name, x, y, scale);
+
+    /// <summary>The same where a tower stands</summary>
+    public bool ShowEffect(string from, string name, Tower tower, float scale = 1) =>
+        tower is {IsDestroyed: false} && ShowEffect(from, name, tower.Position.X, tower.Position.Y, scale);
+
+    /// <summary>The same where a bloon or the boss is now; it doesn't follow it</summary>
+    public bool ShowEffect(string from, string name, Bloon bloon, float scale = 1) =>
+        bloon is {IsDestroyed: false} && ShowEffect(from, name, bloon.Position.X, bloon.Position.Y, scale);
+
+    /// <summary>
+    /// Lets a colour come in from the edges of the screen for <paramref name="seconds"/>, behind the buttons and the numbers: something
+    /// big is about to happen. How strong it is, is the colour's alpha. It takes a moment to come and to go, one takes over from the last, and
+    /// it goes with the boss. <see cref="float.PositiveInfinity"/> keeps it until <see cref="EndGlow"/>.
+    /// </summary>
+    public bool GlowScreen(UnityEngine.Color color, float seconds) => Visuals.ScreenGlow.Show(Boss, OwnBoss, color, seconds, Frame);
+
+    /// <summary>Lets the boss's <see cref="GlowScreen"/> fade away now</summary>
+    /// <returns>Whether it was on</returns>
+    public bool EndGlow() => Visuals.ScreenGlow.End(Boss);
+
+    /// <summary>
+    /// Draws a ring on the map to warn of an attack: its edge at <paramref name="radius"/>, as <see cref="TowersNear(float, float, float)"/>
+    /// measures it, and a disc in it that has grown to the edge when <paramref name="seconds"/> are over. Do the attack then, with a
+    /// <see cref="BossTimer"/>. It only shows: it goes when its time is up, when the boss is beaten, leaks or the match ends, and isn't
+    /// saved. With <see cref="float.PositiveInfinity"/> it has no disc and stays until <see cref="HideRings"/>.
+    /// </summary>
+    /// <returns>Whether it is shown: not without a width or a time, and not more than 64 at once</returns>
+    public bool ShowRing(float x, float y, float radius, float seconds, UnityEngine.Color color) =>
+        Visuals.BossMapRings.Add(Boss, OwnBoss, null, null, x, y, radius, seconds, Frame, color);
+
+    /// <summary>The same round a tower, a little wider than its foot. It goes when the tower is sold.</summary>
+    public bool ShowRing(Tower tower, float seconds, UnityEngine.Color color) => tower is {IsDestroyed: false} &&
+        Visuals.BossMapRings.Add(Boss, OwnBoss, tower, null, 0, 0, tower.towerModel.radius + 6, seconds, Frame, color);
+
+    /// <summary>The same round a bloon or the boss, which it follows: how far an attack of the boss will reach</summary>
+    public bool ShowRing(Bloon bloon, float radius, float seconds, UnityEngine.Color color) => bloon is {IsDestroyed: false} &&
+        Visuals.BossMapRings.Add(Boss, OwnBoss, null, bloon, 0, 0, radius, seconds, Frame, color);
+
+    /// <summary>Takes away all the rings the boss shows</summary>
+    /// <returns>How many it was</returns>
+    public int HideRings() => Visuals.BossMapRings.Hide(Boss);
+
+    /// <summary>
+    /// Shows that the boss has done something to a tower, and for how long: an icon over it with a ring that runs out, and the tower in the
+    /// same colour. It does nothing to the tower: <c>if (context.Freeze(tower, 3)) context.MarkTower(tower, icon, 3, Color.cyan);</c> A new
+    /// call for a tower takes the place of the one before. It goes with the time, the tower and the boss; <see cref="ReleaseTowers"/> takes
+    /// all of them away as well.
+    /// </summary>
+    /// <param name="icon">The id of a picture, as for <see cref="BossPanel.Icon"/>: one of <c>VanillaSprites</c>, or your mod's own. "" for only
+    /// the ring.</param>
+    /// <param name="seconds">In simulation time; <c>float.PositiveInfinity</c> for a ring that stays whole</param>
+    /// <returns>Whether it is marked</returns>
+    public bool MarkTower(Tower tower, string icon, float seconds, UnityEngine.Color color) =>
+        Visuals.TowerMarks.Put(Boss, OwnBoss, tower, icon ?? "", seconds, Frame, color);
+
+    /// <summary>Takes the boss's mark off a tower</summary>
+    /// <returns>Whether it had one</returns>
+    public bool UnmarkTower(Tower tower) => Visuals.TowerMarks.Remove(Boss, tower);
+
+    /// <summary>
     /// Does something in <paramref name="seconds"/>, counted in simulation frames like a <see cref="BossTimer"/>: an attack after its
     /// warning, or the end of one. Asked for while the boss is on the map, it is dropped if the boss is beaten or leaks before that;
     /// asked for without one, as in <see cref="ModCustomBoss.OnMatchStart"/>, it comes in any case. It is gone with the match and isn't
@@ -104,6 +206,18 @@ public abstract class BossContext
 
     /// <summary>What the boss does later, the same for all its contexts in a match</summary>
     internal DelayedActions<BossContext>? Later { get; set; }
+
+    /// <summary>What the boss shows on the screen in this match</summary>
+    internal BossHooks.Look Look { get; set; } = null!;
+
+    /// <summary>
+    /// A panel of the boss's own under its health bar: an icon, a line of text, a gauge, pips, and a line about the selected tower.
+    /// Off until you set <see cref="BossPanel.Visible"/>, and new for each match.
+    /// </summary>
+    public BossPanel Panel => Look.Panel;
+
+    /// <summary>How the bar of the boss's shield looks, which CBC shows by itself while the boss has one</summary>
+    public BossShieldBar ShieldBar => Look.Shield;
 
     // ---- The boss itself ----
 
@@ -318,6 +432,7 @@ public abstract class BossContext
     {
         BossTowerEffects.EndAll(Boss);
         BossTowerSlows.EndAll(Boss);
+        Visuals.TowerMarks.RemoveAll(Boss);
     }
 
     /// <summary>Whether the tower is frozen by a boss now</summary>
@@ -333,8 +448,8 @@ public abstract class BossContext
     public float FreezeSecondsLeft(Tower tower) => BossTowerEffects.SecondsLeft(tower, BossTowerEffects.Freeze, Frame);
 
     /// <summary>
-    /// Takes a tower off the map for good, as if the boss ate it. <see cref="Freeze"/> is what the player can do something about; warn
-    /// before this, and do it <see cref="After"/> the warning.
+    /// Takes a tower off the map for good, as if the boss ate it. <see cref="Freeze"/> is what the player can do something about; warn with
+    /// <see cref="ShowRing(Tower, float, UnityEngine.Color)"/> first.
     /// </summary>
     /// <param name="tower">The tower</param>
     /// <param name="payBack">The share the player gets back of what it is worth, 0.7 for what most are sold for</param>

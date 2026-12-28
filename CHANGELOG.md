@@ -28,11 +28,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `UnlockSelling`, and `ReleaseTowers` for all of them at once, also from `OnTierDefeated`. A boss ends only its own: a
   tower that two bosses of a match have frozen is free when both have let go.
 - **For mod makers**: everything a boss does to a match works from every hook. The contexts share `BossContext`, so an
-  attack is one method that `OnTick`, `OnSkull` and the rest can call. New in it: a shield that hits take first
-  (`AddShield`, `DrainShield`, `ShieldBroken`), `SetSpeed`, `Dash` that stops before the exit, `Heal`,
+  attack is one method that `OnTick`, `OnSkull` and the rest can call. New in it: a shield that hits take first and CBC
+  shows a bar for (`AddShield`, `DrainShield`, `ShieldBroken`), `SetSpeed`, `Dash` that stops before the exit, `Heal`,
   `MakeInvulnerable`, `SlowTower`, `LockUpgrades`, `LockAbilities`, `TakeCash`, `GiveCash` and `TakeLives`,
   `DestroyTower`, `SetBloonSpeed` for the bloons round it, the boss's own bloons on the map (`OwnedBloons`), the bloons
-  near it, `After(seconds, ...)` for what comes later, and `IsAlive`, which tells a boss that is dying from one that fights.
+  near it, and `IsAlive`, which tells a boss that is dying from one that fights.
+- **For mod makers**: a boss can have a panel under its health bar with `context.Panel` (an icon, a text, a gauge, pips,
+  and a line about the selected tower), a short text on the map with `ShowText`, and rings with `ShowRing` that warn of
+  where an attack will hit. `MarkTower` shows which towers it has frozen, and for how long. CBC draws them, on every
+  screen size. `After(seconds, ...)` does the attack when the warning is over, and `PlaySound` plays any of the game's
+  sounds, `ShowEffect` shows any of its explosions and flashes, and `GlowScreen` lets a colour in from the edges of the
+  screen. `ExtraTierColours` gives tiers 6 to 10 colours of your own.
 - **For mod makers** (#448): say what a boss does once, in `OnMatchStart`: `context.Abilities.AtEachSkull(...)`,
   `.Every(8, ...)`, `.EachRound(...)`, `.WhenHurt(...)`, `.BelowHealth(...)`, `.WhenShieldBroken(...)`. CBC keeps the
   times, and starts them over with each tier. A new hook, `OnRoundStart`, is called for every round, also between tiers.
@@ -47,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PlaceTower`, and a failed `AssertEquals` says both values.
 - **For mod makers**: console commands take you straight to what you want to see: `boss play MyBoss --tier 3`, `boss
   skull`, `boss hurt 10`, `boss spawn 5`, `boss state` and `boss list`. `boss compare MyBoss` puts its health and speed
-  next to the game's bosses. `boss set MyBoss Share 0.2` changes a number marked
+  next to the game's bosses, and `boss sounds Lych1` lists sounds. `boss set MyBoss Share 0.2` changes a number marked
   `[Tunable]` while the game runs, instead of a restart for each guess. F8 opens Mod Helper's console.
 - **For mod makers**: when a Debug build of a boss mod uses something newer than its `MinCbcVersion`, the log says what.
   Players with the older version would get errors in a match.

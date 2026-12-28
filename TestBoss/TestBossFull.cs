@@ -236,6 +236,8 @@ public sealed class TestBossFull : ModCustomBoss
 
     public override IReadOnlyList<float>? ExtraTierSpeed => [1.5f, 1.6f, 1.7f, 1.8f, 1.9f];
 
+    public override IReadOnlyList<string>? ExtraTierColours => ["#20E0C0", "#20A0E0", "#4060FF", "#A040FF", "#FF40C0"];
+
     /// <summary>The extra tiers CBC asked the boss to change</summary>
     public static List<(int Tier, bool Elite)> ExtraTiersChanged { get; } = new();
 

@@ -51,6 +51,19 @@ internal static class BossHooks
         public readonly BossAbilities.Tell TellAbility = (ability, e) => Tell(name, $"the ability {ability}", e);
     }
 
+    /// <summary>What a boss shows on the screen in a match (<see cref="Visuals.BossPanels"/>)</summary>
+    internal sealed record Look(BossType Boss, string Name)
+    {
+        public readonly BossPanel Panel = new();
+        public readonly BossShieldBar Shield = new();
+
+        /// <summary>What the boss can do now, for what is asked outside a hook. It has no manager before the first simulation frame.</summary>
+        public BossTickContext? Context;
+    }
+
+    /// <summary>What the bosses in the match show, in the order of the boss list; empty outside a match</summary>
+    internal static Look[] Looks { get; private set; } = [];
+
     private static Entry[] active = [];
 
     /// <summary>The seed of the match the bosses are in, which each boss's own is made from (<see cref="CbcApi.SeedFor"/>)</summary>
@@ -182,6 +195,7 @@ internal static class BossHooks
         }
 
         active = found.ToArray();
+        Looks = found.Select(entry => new Look(entry.Id, entry.Name)).ToArray();
         matchManager = manager;
         owned = new HashSet<string>(active.SelectMany(entry => entry.Owned));
         foreach (var (key, message) in BossRegistry.Default.OwnedIdProblems(
@@ -193,8 +207,10 @@ internal static class BossHooks
         // A retry and a continued game get the seed the round was saved with; any other match a new one
         matchSeed = CbcApi.ParseSeed(CustomBossState.ResumedBossState(CbcApi.SeedKey)) ?? CbcApi.NewSeed();
         var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
-        foreach (var entry in active)
+        foreach (var (entry, look) in active.Zip(Looks))
         {
+            entry.Match.Look = entry.Tick.Look = entry.Tier.Look = entry.Skull.Look = entry.OwnedLeak.Look = look;
+            look.Context = entry.Tick;
             entry.Match.Later = entry.Tick.Later = entry.Tier.Later = entry.Skull.Later = entry.OwnedLeak.Later = entry.Later;
             entry.Match.Manager = manager;
             entry.Match.Setup = setup;
@@ -214,9 +230,13 @@ internal static class BossHooks
         BossBody.Clear();
         BloonSpeeds.Clear();
         OwnedBloons.Clear();
+        Visuals.BossMapRings.Clear();
+        Visuals.TowerMarks.Clear();
+        Visuals.ScreenGlow.Clear();
         Visuals.Announcer.Clear();
         var ending = active;
         active = [];
+        Looks = [];
         matchManager = null;
         owned = new HashSet<string>();
         OnMap = null;
@@ -287,6 +307,9 @@ internal static class BossHooks
         BossTowerSlows.Expire(frame);
         BossBody.Step(current, frame);
         BloonSpeeds.Step(frame);
+        Visuals.BossMapRings.Step(current, frame);
+        Visuals.TowerMarks.Step(current, frame);
+        Visuals.ScreenGlow.Step(current, frame);
         OwnedBloons.Step(OwnedPopped);
         var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)

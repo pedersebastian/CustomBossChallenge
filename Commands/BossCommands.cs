@@ -342,6 +342,39 @@ public sealed class BossSkullCommand : ModCommand<BossCommand>
     }
 }
 
+/// <summary><c>boss sounds</c>: the names <see cref="BossContext.PlaySound(string, string, float)"/> takes</summary>
+public sealed class BossSoundsCommand : ModCommand<BossCommand>
+{
+    public override string Command => "sounds";
+
+    public override string Help => "Lists the sounds of a tower or bloon, or plays one: what PlaySound in a boss's hooks takes";
+
+    [Value(0, Required = true, MetaName = "from", HelpText = "The tower or bloon, like IceMonkey-Paragon or Lych3")]
+    public string From { get; set; } = "";
+
+    [Value(1, MetaName = "name", HelpText = "The sound to play: how its name begins")]
+    public string? Sound { get; set; }
+
+    public override bool Execute(ref string resultText)
+    {
+        if (BossSounds.Names(From) is not { } names)
+        {
+            resultText = $"The game has no tower or bloon {From}";
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(Sound))
+        {
+            resultText = names.Count == 0 ? $"{From} has no sounds" : string.Join("\n", names);
+            return true;
+        }
+
+        var played = BossSounds.Play(From, Sound, 1);
+        resultText = played ? $"Played {Sound} of {From}" : $"{From} has no sound {Sound}";
+        return played;
+    }
+}
+
 /// <summary><c>boss hurt</c>: the boss hit for a part of its health</summary>
 public sealed class BossHurtCommand : ModCommand<BossCommand>
 {
@@ -401,6 +434,43 @@ public sealed class BossStateCommand : ModCommand<BossCommand>
     }
 
     private static string Seconds(float left) => float.IsPositiveInfinity(left) ? "until it is broken" : $"{left.ToString("0.0", CultureInfo.InvariantCulture)} s left";
+}
+
+/// <summary><c>boss effects</c>: the game's effects that <c>ShowEffect</c> takes, to find the right one by looking</summary>
+public sealed class BossEffectsCommand : ModCommand<BossCommand>
+{
+    public override string Command => "effects";
+
+    public override string Help => "Lists the effects of a tower or bloon, or shows one on the map: what ShowEffect in a boss's hooks takes";
+
+    [Value(0, Required = true, MetaName = "from", HelpText = "The tower or bloon, like MortarMonkey-500 or Bfb")]
+    public string From { get; set; } = "";
+
+    [Value(1, MetaName = "name", HelpText = "The effect to show in the middle of the map: how its name begins")]
+    public string? Effect { get; set; }
+
+    [Option('s', "scale", Default = 1f, HelpText = "How big, 2 for twice the size")]
+    public float Scale { get; set; } = 1;
+
+    public override bool Execute(ref string resultText)
+    {
+        if (BossEffects.Names(From) is not { } names)
+        {
+            resultText = $"The game has no tower or bloon {From}";
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(Effect))
+        {
+            resultText = names.Count == 0 ? $"{From} has no effects" : string.Join("\n", names);
+            return true;
+        }
+
+        if (BossCommand.Manager(ref resultText) is not { } manager) return false;
+        var shown = BossEffects.Show(manager.sim, From, Effect, 0, 0, Scale);
+        resultText = shown ? $"{Effect} of {From} is in the middle of the map" : $"{From} has no effect {Effect}";
+        return shown;
+    }
 }
 
 /// <summary><c>boss set</c>: changes a number of a boss mod that has <see cref="TunableAttribute"/> while the game runs</summary>

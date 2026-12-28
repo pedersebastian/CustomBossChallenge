@@ -80,6 +80,13 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     public virtual IReadOnlyList<float>? EliteExtraTierSpeed => null;
 
     /// <summary>
+    /// The colours of tiers 6 to 10, whose glow, outline and stars CBC draws on every boss: five hex codes like "#FF8800", normal and
+    /// Elite alike, or null, the default, for CBC's yellow to red. Pick ones that stand out from the boss and from each other. Since
+    /// CBC 2.19.0: set <see cref="MinCbcVersion"/> when you override it.
+    /// </summary>
+    public virtual IReadOnlyList<string>? ExtraTierColours => null;
+
+    /// <summary>
     /// Whether CBC makes the abilities of tiers 6 to 10 stronger than tier 5's, as it does for the game's own bosses: more
     /// spawned bloons, longer stuns, bigger armour and shields and so on, found from the kinds of behaviour the boss's models
     /// have. A boss made from a host has the host's. True by default; say false to leave every ability as tier 5 has it, or to

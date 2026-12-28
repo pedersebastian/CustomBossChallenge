@@ -104,6 +104,30 @@ public class TierLookTests
         Assert.NotEqual(new TierColor(1, 1, 1), TierLook.Color("SomeNewBoss", 7));
     }
 
+    [Fact]
+    public void A_mods_boss_has_the_colours_it_gave_and_a_game_boss_keeps_its_own()
+    {
+        var before = TierLook.Color("Lych", 6);
+        string[] colours = ["#112233", "#223344", "#334455", "#445566", "#556677"];
+        TierLook.SetOwnTheme("ColourBoss", colours);
+        TierLook.SetOwnTheme("Lych", colours);
+        try
+        {
+            Assert.Equal("#112233", TierLook.Color("ColourBoss", 6).Hex);
+            Assert.Equal("#556677", TierLook.Color("ColourBoss", 10).Hex);
+            Assert.Equal(new TierColor(1, 1, 1), TierLook.Color("ColourBoss", 5));
+            Assert.Equal(before, TierLook.Color("Lych", 6));
+            Assert.DoesNotContain("ColourBoss", TierLook.Bosses);
+        }
+        finally
+        {
+            TierLook.SetOwnTheme("ColourBoss", null);
+            TierLook.SetOwnTheme("Lych", null);
+        }
+
+        Assert.Equal(TierLook.Theme("SomeNewBoss"), TierLook.Theme("ColourBoss"));
+    }
+
     [Theory]
     [InlineData("#9BFF2E")]
     [InlineData("#000000")]

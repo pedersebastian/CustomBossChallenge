@@ -185,6 +185,8 @@ public class TestBossBodyTest : ToolkitTestBase
         });
         // The match before had a shield too, and a boss may have one without ever using its panel
         yield return InHook(c => c.AddShield(100));
+        yield return DrawFrames();
+        AssertEquals(ShieldOnScreen, 1f, "The shield's bar in the second match");
         yield return InHook(c => c.RemoveShield());
 
         var (safe, skull) = (0f, 0);

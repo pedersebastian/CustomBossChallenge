@@ -266,7 +266,7 @@ boss costs one empty-list check.
 
 **What a boss does from a hook (2.19.0).** The first boss mods had each written the same things by hand: a shield, a
 slower boss, a dash that stops before the exit, a slower tower, a count of their minions, cash taken and given back, the text
-and for `SaveState`. Those are in the API now, by these rules:
+for `SaveState`, and a panel. Those are in the API now, by these rules:
 
 - **One base, `BossContext`.** 2.18.0 had the helpers on some contexts and not on others, so a boss could freeze from `OnTick`
   and `OnSkull` but not from `OnSpawn`. The members that were there in 2.18.0 stay declared on their own context, as `new`
@@ -278,11 +278,18 @@ and for `SaveState`. Those are in the API now, by these rules:
   out of the round's save. A shield without a time is kept, as the game saves it with the boss.
 - **A shield is in the boss's own health**, after the match's Boss Health setting. The game scales a new armour layer by that setting
   itself, so CBC sets the amount after it has.
-- **What comes later belongs to the boss that asked.** `After` goes with the boss body that was on the map
+- **What comes later belongs to the boss that asked.** `After` and the rings of `ShowRing` go with the boss body that was on the map
   when they were asked for, so an attack never lands after its boss is beaten, and never from the next tier. Neither is saved.
 - **Two ways of not being hurt.** At a skull the game puts a mutator on the boss, and `MakeInvulnerable` sets the boss's own
   `isInvunerable`, so the two never end each other. `SetInvulnerableAction.isInvulnerable` says nothing about now: it is true for an
   action that turns it on, whether it has or not.
+- **The game's sounds and effects have names of the mod's making.** A tower's `SoundModel` has a name, a bloon's sound has none, and
+  an explosion's `EffectModel` is called "". `PlaySound` and `ShowEffect` call those after the behaviour that has them, and the
+  console lists them, so a boss needs neither an asset's GUID nor a Unity project.
+- **A mark on a tower paints the tower's own outline**, with a property block that is taken off again: the game uses the body again for the
+  next tower. There is one mark for each tower, whichever boss put it there, so two bosses never leave each other's colour behind.
+- **`ShowEffect` is in the game's category for effects**, which a player can turn down or off. `ShowRing` and `Panel` aren't: they say
+  something the player must know.
 - **Abilities (#448)** are a list of a condition and a method, in `OnMatchStart`. They have no format of their own to save or load: a
   boss is code, and what the two boss mods repeated was timers and flags, not the attacks.
 - **The list of members.** `Api/Members.txt` has every member and the release it came with, written by

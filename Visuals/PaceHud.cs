@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BTD_Mod_Helper.Api.Components;
 using BTD_Mod_Helper.Api.Enums;
@@ -54,6 +55,9 @@ public static class PaceHud
     private static bool? drawn;
     private static float lastBarHeight = float.NaN;
 
+    /// <summary>What is above the panel has changed: it is placed in the next frame, and not up to a quarter of a second later</summary>
+    internal static void PlaceSoon() => nextCheck = 0;
+
     /// <summary>
     /// Called every frame: looks at the boss's health, and every <see cref="CheckInterval"/> at the panel
     /// </summary>
@@ -69,6 +73,7 @@ public static class PaceHud
             if (Panel != null) Object.Destroy(Panel.gameObject);
             panel = null;
             lastBarHeight = float.NaN;
+            Stood.Clear();
             return;
         }
 
@@ -156,7 +161,7 @@ public static class PaceHud
 
     /// <summary>
     /// At the right end of the health bar, under it and the bars some bosses have below it (a shield, Blastapopoulos's
-    /// heat, Diamondback's tail)
+    /// heat, Diamondback's tail, a mod boss's shield). Open it is as wide as the bar, so then it goes under a boss's own panels too.
     /// </summary>
     private static void Place(BossUI ui)
     {
@@ -175,9 +180,61 @@ public static class PaceHud
             }
         }
 
+        foreach (var own in BossPanels.Under(ui, Shown))
+        {
+            own.GetWorldCorners(corners);
+            bottom = Math.Min(bottom, corners[0].y);
+        }
+
         var canvas = Canvas(ui);
         // The skulls on the bar reach a little below it
         var gap = canvas.rect.height * 0.016f * canvas.lossyScale.y;
-        panel!.transform.position = new Vector3(right, bottom - gap, panel.transform.position.z);
+        var top = bottom - gap;
+        if (Shown) top = UnderOthers(canvas, right, top);
+        panel!.transform.position = new Vector3(right, top, panel.transform.position.z);
+    }
+
+    /// <summary>Where each thing on the screen was when it was last looked at</summary>
+    private static readonly Dictionary<IntPtr, Vector3> Stood = new();
+
+    /// <summary>
+    /// A boss mod may have put something of its own under the health bar, which CBC knows nothing of: the open line goes under that
+    /// as well. It is what lies on the canvas itself, is small, and stands still: coins that fly by don't move the line, and neither do
+    /// CBC's own messages, which are gone in a moment.
+    /// </summary>
+    private static float UnderOthers(RectTransform canvas, float right, float top)
+    {
+        var size = Vector2.Scale(panel!.RectTransform.sizeDelta, canvas.lossyScale);
+        var most = Vector2.Scale(new Vector2(canvas.rect.width * 0.7f, canvas.rect.height * 0.15f), canvas.lossyScale);
+        var others = new List<(Vector3 Low, Vector3 High)>();
+        for (var i = 0; i < canvas.childCount; i++)
+        {
+            var child = canvas.GetChild(i);
+            if (child.Pointer == panel.transform.Pointer || !child.gameObject.activeInHierarchy || child.TryCast<RectTransform>() is not { } rect) continue;
+            if (child.name is BossHud.BannerName or Announcer.TextName) continue;
+            rect.GetWorldCorners(corners);
+            var (low, high) = (corners![0], corners[2]);
+            // The box of a text is often much wider than what it says
+            if (child.TryGetComponent<TMP_Text>(out var text))
+            {
+                if (string.IsNullOrEmpty(text.text)) continue;
+                var letters = text.textBounds;
+                (low, high) = (child.TransformPoint(letters.min), child.TransformPoint(letters.max));
+            }
+
+            if (high.x - low.x > most.x || high.y - low.y > most.y || high.x - low.x <= 0 || high.y - low.y <= 0) continue;
+            var still = Stood.TryGetValue(child.Pointer, out var before) && (before - low).sqrMagnitude < size.y * size.y * 1e-4f;
+            Stood[child.Pointer] = low;
+            // Beside the line, or further down than it would ever have to go
+            if (!still || high.x <= right - size.x || low.x >= right || high.y < top - size.y * 5 || low.y >= top) continue;
+            if (child.GetComponentsInChildren<UnityEngine.UI.Graphic>().Any(graphic => graphic.isActiveAndEnabled && graphic.color.a > 0)) others.Add((low, high));
+        }
+
+        foreach (var (low, high) in others.OrderByDescending(other => other.High.y))
+        {
+            if (high.y > top - size.y && low.y < top) top = low.y - size.y * 0.15f;
+        }
+
+        return top;
     }
 }
