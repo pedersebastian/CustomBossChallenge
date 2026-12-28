@@ -256,6 +256,31 @@ public abstract partial class BossModTest
     protected static List<(Tower Tower, float Share)> MarksOnMap(ModCustomBoss boss) => TowerMarks.Shown(MatchFrame)
         .Where(mark => mark.Owner == boss.Boss).Select(mark => (mark.Tower, mark.Share)).ToList();
 
+    /// <summary>
+    /// The music that is played for the boss on the map: the name of your mod's file, or the game's name for the host's. Null when the
+    /// map's own is played. Since CBC 2.19.0.
+    /// </summary>
+    protected static string? MusicPlaying => BossMusic.Now;
+
+    /// <summary>
+    /// The boss's <see cref="ModCustomBoss.BodyModel"/> as it is on the map, with its parts below it by their names in the file; null while
+    /// it isn't there. Since CBC 2.19.0.
+    /// </summary>
+    protected static GameObject? ModelOnMap(ModCustomBoss boss) => BodyModels.Now(boss.Boss)?.Root is { } root && root != null ? root : null;
+
+    /// <summary>The animation that plays on it, over the one that goes round, or null. Since CBC 2.19.0.</summary>
+    protected static string? AnimationPlaying(ModCustomBoss boss) => BodyModels.Now(boss.Boss)?.Playing;
+
+    /// <summary>
+    /// The animations of the boss's model that were started in this session, also those that are over, the last one last: Spawn may have
+    /// been played before a test gets to look. Since CBC 2.19.0.
+    /// </summary>
+    protected static List<string> AnimationsStarted(ModCustomBoss boss) => BodyModels.Log.Where(started => started.Boss == boss.Boss)
+        .Select(started => started.Animation).ToList();
+
+    /// <summary>The animation that goes round, or null. Since CBC 2.19.0.</summary>
+    protected static string? AnimationLooping(ModCustomBoss boss) => BodyModels.Now(boss.Boss)?.Loop;
+
     /// <summary>Lets the game draw some frames, so what the boss shows has followed what it said. Since CBC 2.19.0.</summary>
     protected static IEnumerator DrawFrames(int frames = 3)
     {

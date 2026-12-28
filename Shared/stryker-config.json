@@ -27,6 +27,7 @@
       "../Api/BossState.cs",
       "../Api/BossRoundSet.cs",
       "../Api/DelayedActions.cs",
+      "../Config/BodyColours.cs",
       "../Config/BossRegistry.cs",
       "../Config/HookFailures.cs",
       "../Persistence/BossNameConverter.cs"

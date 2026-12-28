@@ -286,6 +286,20 @@ for `SaveState`, and a panel. Those are in the API now, by these rules:
 - **The game's sounds and effects have names of the mod's making.** A tower's `SoundModel` has a name, a bloon's sound has none, and
   an explosion's `EffectModel` is called "". `PlaySound` and `ShowEffect` call those after the behaviour that has them, and the
   console lists them, so a boss needs neither an asset's GUID nor a Unity project.
+- **`BodyColours` paints the game's own materials** of the host while the boss is on the map, not copies on each part of the body: the game
+  puts its materials back whenever the boss is hurt, comes or goes. The materials it may paint are named after the host, so the
+  sticky bombs and drones that hang on every bloon are left alone. They are given back when another boss comes or the match ends.
+- **A `BodyModel` is not a part of the game's display.** It is an object that follows it: the game uses a display again for the next
+  bloon, and takes it away at once when the boss is beaten. The host's body is kept from being drawn with `forceRenderingOff`, as its
+  animations turn `enabled` back on.
+- **It is read from glTF and not from an asset bundle**, because the game crashes when it loads a mesh from one, and Blender writes glTF by
+  itself. The game's own shaders can't be had for a mod's model: the light is worked out for each corner for twelve ways to face
+  (`ToonShade`) and looked up in a small picture with three bands for each colour. So a wing that turns keeps the light it has at rest.
+- **Skeletons are refused, not ignored.** A skinned mesh without its skeleton would stand there in a pose nobody made.
+- **A boss's `Music` takes the place of its host's right after the game has started that.** The game finds a track by its name in the
+  jukebox, where a mod's file isn't, so the clip can't be given to it beforehand. It must stop what is heard first: the game ignores a
+  new track while one is playing. How long the track is, is told to the game as well, which starts it again after that. Test it with
+  sound: with `--modhelper.noaudio` a wrong order isn't noticed.
 - **A mark on a tower paints the tower's own outline**, with a property block that is taken off again: the game uses the body again for the
   next tower. There is one mark for each tower, whichever boss put it there, so two bosses never leave each other's colour behind.
 - **`ShowEffect` is in the game's category for effects**, which a player can turn down or off. `ShowRing` and `Panel` aren't: they say

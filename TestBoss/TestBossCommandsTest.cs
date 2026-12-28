@@ -23,7 +23,7 @@ public class TestBossCommandsTest : ToolkitTestBase
     protected override IEnumerator RunWithBoss()
     {
         AssertEquals(string.Join(" ", GetContent<ModCommand>().Where(command => command.ParentCommand is BossCommand).Select(command => command.Command).OrderBy(name => name)),
-            "compare effects hurt list play set skull sounds spawn state", "The commands");
+            "compare effects hurt list model play set skull sounds spawn state", "The commands");
         Assert(Do(Command<BossListCommand>()).Contains("TestBossFull, made from"), "The list has the test boss");
         // Without a game there is nothing to do it to
         var skull = Command<BossSkullCommand>();

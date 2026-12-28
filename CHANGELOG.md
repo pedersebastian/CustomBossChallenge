@@ -33,12 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `MakeInvulnerable`, `SlowTower`, `LockUpgrades`, `LockAbilities`, `TakeCash`, `GiveCash` and `TakeLives`,
   `DestroyTower`, `SetBloonSpeed` for the bloons round it, the boss's own bloons on the map (`OwnedBloons`), the bloons
   near it, and `IsAlive`, which tells a boss that is dying from one that fights.
+- **For mod makers**: a boss doesn't have to look like its host any more: `BodyColours => ["#12062B", "#7A3CFF", "#F6E9FF"]`
+  paints the host's body, portrait and icon in your colours, from dark to light, without a model or a picture.
+- **For mod makers**: a boss can have a 3D model of its own: `BodyModel => "body.glb"`, straight from Blender's export. CBC draws it
+  like the game's bloons, lets it follow the boss, and plays its animations `Idle`, `Spawn`, `Skull` and `Death`. `PlayAnimation`,
+  `LoopAnimation` and `ShowBodyPart` do the rest, and `boss model MyBoss body.glb` in the console shows a new file without a
+  restart.
 - **For mod makers**: a boss can have a panel under its health bar with `context.Panel` (an icon, a text, a gauge, pips,
   and a line about the selected tower), a short text on the map with `ShowText`, and rings with `ShowRing` that warn of
   where an attack will hit. `MarkTower` shows which towers it has frozen, and for how long. CBC draws them, on every
   screen size. `After(seconds, ...)` does the attack when the warning is over, and `PlaySound` plays any of the game's
   sounds, `ShowEffect` shows any of its explosions and flashes, and `GlowScreen` lets a colour in from the edges of the
   screen. `ExtraTierColours` gives tiers 6 to 10 colours of your own.
+- **For mod makers**: a boss can have music of its own: `Music(tier, elite) => "MyBossTheme"` for the file
+  `MyBossTheme.ogg` in your mod, and `ChangeMusic("MyBossRage")` when it gets angry.
 - **For mod makers** (#448): say what a boss does once, in `OnMatchStart`: `context.Abilities.AtEachSkull(...)`,
   `.Every(8, ...)`, `.EachRound(...)`, `.WhenHurt(...)`, `.BelowHealth(...)`, `.WhenShieldBroken(...)`. CBC keeps the
   times, and starts them over with each tier. A new hook, `OnRoundStart`, is called for every round, also between tiers.

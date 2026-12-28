@@ -42,6 +42,17 @@ public abstract class BossContractTest : BossModTest
         Assert(boss.IsAvailable, "The boss can be chosen: IsAvailable says no");
         if (ChecksMinCbcVersion && ApiUse.Problem(boss.GetType().Assembly, boss.MinCbcVersion, ApiUse.Members) is { } tooOld) Fail(tooOld);
 
+        foreach (var elite in new[] {false, true})
+        {
+            if (Visuals.BodyModels.Problem(boss.Boss, elite) is { } wrong) Fail($"{(elite ? nameof(boss.EliteBodyModel) : nameof(boss.BodyModel))} can't be shown. {wrong}");
+        }
+
+        foreach (var elite in new[] {false, true})
+        for (var tier = 1; tier <= 10; tier++)
+        {
+            if (Visuals.BossMusic.Problem(boss, elite, tier) is { } wrong) Fail(wrong);
+        }
+
         // The test puts the tier on the map itself, long before the rounds the tiers would come on
         var setup = new BossTestSetup(boss.Boss)
         {

@@ -85,8 +85,8 @@ public class SkullBehaviourTest : CustomBossTest
                 if (!bloon.bloonModel.isBoss && !bloon.bloonModel.isBossSegment) bloon.Destroy();
             }
 
-            yield return new WaitForSecondsRealtime(0.25f);
-            waited += 0.25f;
+            yield return new WaitForSecondsRealtime(0.1f);
+            waited += 0.1f;
 
             var skull = InGame.instance.bridge.GetCurrentBossSkull();
             if (skull > passed)

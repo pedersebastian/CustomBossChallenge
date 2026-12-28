@@ -106,6 +106,8 @@ public static class CustomBossState
 
         // The bosses of the last match are gone; their displays may be reused
         Visuals.TierLookApplier.Clear();
+        Visuals.BodyPainter.Clear();
+        Visuals.BodyModels.Clear();
     }
 
     private static int? resumeTiers;

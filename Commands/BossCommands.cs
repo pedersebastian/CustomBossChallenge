@@ -473,6 +473,63 @@ public sealed class BossEffectsCommand : ModCommand<BossCommand>
     }
 }
 
+/// <summary><c>boss model</c>: tells about a boss's own model, or shows the boss with another file, to look at it without closing the game</summary>
+public sealed class BossModelCommand : ModCommand<BossCommand>
+{
+    public override string Command => "model";
+
+    public override string Help => "Tells what the BodyModel of a boss has: its parts and animations; or gives it a .glb file from the disk until the game is closed";
+
+    [Value(0, Required = true, MetaName = "boss", HelpText = "The boss, as \"boss list\" writes it")]
+    public string Boss { get; set; } = "";
+
+    [Value(1, MetaName = "file", HelpText = "The .glb file to show in its place, just exported; in quotes when the path has spaces")]
+    public string? File { get; set; }
+
+    [Option('e', "elite", HelpText = "The Elite boss's")]
+    public bool Elite { get; set; }
+
+    [Option('r', "reset", HelpText = "Gives it the model its mod says again")]
+    public bool Reset { get; set; }
+
+    public override bool Execute(ref string resultText)
+    {
+        if (GetContent<ModCustomBoss>().FirstOrDefault(boss => boss.BossName.Equals(Boss, StringComparison.OrdinalIgnoreCase)) is not {IsRegistered: true} boss)
+        {
+            resultText = $"There is no boss {Boss}: \"boss list\" says which mods' there are";
+            return false;
+        }
+
+        if ((Reset || !string.IsNullOrEmpty(File)) && InGame.instance != null)
+        {
+            resultText = "Making a model during a match crashes the game: go to the main menu first";
+            return false;
+        }
+
+        if (Reset) Visuals.BodyModels.Reset(boss, Elite);
+        else if (!string.IsNullOrEmpty(File))
+        {
+            if (!System.IO.File.Exists(File))
+            {
+                resultText = $"There is no file {File}";
+                return false;
+            }
+
+            if (Visuals.BodyModels.Try(boss, Elite, File) is { } wrong)
+            {
+                resultText = $"{File} can't be shown. {wrong}";
+                return false;
+            }
+        }
+
+        var problem = Visuals.BodyModels.Problem(boss.Boss, Elite);
+        resultText = Visuals.BodyModels.Of(boss.Boss, Elite) is { } model
+            ? model.ToString()
+            : problem != null ? $"The model of {boss.BossName} can't be shown. {problem}" : $"{boss.BossName} has no BodyModel: it looks like its host";
+        return problem == null;
+    }
+}
+
 /// <summary><c>boss set</c>: changes a number of a boss mod that has <see cref="TunableAttribute"/> while the game runs</summary>
 public sealed class BossSetCommand : ModCommand<BossCommand>
 {

@@ -106,7 +106,10 @@ public static class MixedBosses
 
     internal static void BeforeSpawn(BossBloonManager manager, int tier)
     {
-        if (MixedOptions is { } options) SetType(manager.sim?.model, options, tier);
+        if (MixedOptions is not { } options) return;
+        SetType(manager.sim?.model, options, tier);
+        var (boss, elite) = options.BossOf(tier);
+        Visuals.BossMusic.Arrives(boss, elite, tier);
     }
 
     internal static void AfterSpawn(BossBloonManager manager, int tier)
