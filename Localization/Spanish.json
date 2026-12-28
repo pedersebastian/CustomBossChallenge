@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "Tu partida personalizada {0} ({2} niveles) se quedó en la ronda {1}, pero no se puede continuar con esta versión de BTD6. Carga su configuración para jugarla de nuevo desde el principio, o crea un nuevo jefe.",
   "CustomBossChallenge-UnfinishedGameBroken": "No se pudo leer tu partida personalizada sin terminar y no se puede continuar. El archivo se guardó como {0}.",
   "CustomBossChallenge-UnfinishedGameUnreadable": "No se puede leer tu partida personalizada sin terminar en este momento, quizá porque otro programa tiene el archivo abierto. Espera un momento y vuelve a intentarlo.",
+  "CustomBossChallenge-NewerUnfinishedGame": "Tu partida personalizada sin terminar es de una versión más reciente de Custom Boss Challenge. Se conserva tal cual; actualiza el mod para continuarla.",
+  "CustomBossChallenge-GameNotSaved": "No se puede guardar la partida. Comprueba que se puede escribir en UserData/CustomBossChallenge.",
   "CustomBossChallenge-LoadGameSetup": "Cargar configuración",
   "CustomBossChallenge-ContinueGame": "Continuar",
   "CustomBossChallenge-NewGame": "Nuevo jefe",

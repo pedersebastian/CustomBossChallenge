@@ -85,6 +85,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.
+- **Continue after Retry From Checkpoint**: a game closed right after the retry goes on from the checkpoint. It went on from the
+  round you had lost.
+- **Continue and what you had played**: the time you played on a round you left before it ended counts in the statistics, and a
+  game saved by version 2.18.0 gets its boss tiers in them.
+- **A game you won is not offered again** when its file couldn't be deleted because another program had it open.
+- **When a game can't be saved for Continue** the game says so on the screen. Before, only the log did.
+- **An unfinished game from a newer version of the mod**: the Boss Creator button says that it is kept, and that you need to
+  update the mod to continue it. It just seemed gone.
 - **For mod makers** (#447): `SpawnOwned` puts the bloons where it is told from the boss. On most maps they were too far
   ahead, on Monkey Meadow by more than 180, so ones meant to be behind the boss were in front of it, and near the exit they
   leaked at once. On maps where bosses have a path of their own, such as Balance, they now go down that path too.

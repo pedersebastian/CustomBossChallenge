@@ -35,6 +35,7 @@ public class CustomBossChallenge : BloonsTD6Mod
         // Back at the main menu no match is on: the bosses of the last one are told it is over
         Api.BossHooks.EndMatch();
         Api.BossLooks.LeaveMatch();
+        Guarded("unfinished game", CustomBossRetries.KeepTimePlayed);
         CustomBossRetries.UseOwnStore();
         Menus.LanguageText.ListenForLanguage();
         Patches.ConflictReport.LogOnce();

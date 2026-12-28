@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "Your custom game {0} ({2} tiers) was left on round {1}, but it can't be continued with this version of BTD6. Load its setup to play it again from the start, or make a new boss.",
   "CustomBossChallenge-UnfinishedGameBroken": "Your unfinished custom game couldn't be read and can't be continued. The file was kept as {0}.",
   "CustomBossChallenge-UnfinishedGameUnreadable": "Your unfinished custom game can't be read right now, maybe because another program has it open. Wait a moment and try again.",
+  "CustomBossChallenge-NewerUnfinishedGame": "Your unfinished custom game comes from a newer version of Custom Boss Challenge. It is kept as it is; update the mod to continue it.",
+  "CustomBossChallenge-GameNotSaved": "This game can't be saved. Check that UserData/CustomBossChallenge can be written to.",
   "CustomBossChallenge-LoadGameSetup": "Load Setup",
   "CustomBossChallenge-ContinueGame": "Continue",
   "CustomBossChallenge-NewGame": "New Boss",

@@ -53,17 +53,34 @@ public class RunStatsTests
     }
 
     [Fact]
-    public void The_file_keeps_it_and_an_older_file_has_none()
+    public void The_file_keeps_it()
     {
         var options = new BossOptions();
         var text = ContinueFormat.Write(options, "{}", [
             new RoundSnapshot(41, 0, "{}"), new RoundSnapshot(61, 1, "{}", Stats: TwoTiers with {Retries = 1, Seconds = 12.5})
         ]);
         var snapshots = ContinueFormat.Read(text).Value!.Snapshots;
-        Assert.Null(snapshots[0].Stats);
         Assert.Equal(TwoTiers.Tiers, snapshots[1].Stats!.Tiers);
         Assert.Equal((1, 12.5), (snapshots[1].Stats!.Retries, snapshots[1].Stats!.Seconds));
         Assert.Equal(1, text.Split("\"Stats\"").Length - 1);
+    }
+
+    [Theory]
+    [InlineData(39, 0, "")]
+    // A tier that comes on the round the game goes on with hasn't come yet
+    [InlineData(40, 0, "")]
+    [InlineData(43, 0, "1:40-")]
+    [InlineData(43, 1, "1:40")]
+    [InlineData(47, 1, "1:40 2:44-")]
+    [InlineData(51, 3, "1:40 2:44 3:50")]
+    public void A_file_from_before_it_was_kept_gets_what_the_round_tells(int round, int defeated, string tiers)
+    {
+        var options = new BossOptions {Tiers = 3, SpawnRounds = "40, 44, 50"};
+        var file = ContinueFormat.Read(ContinueFormat.Write(options, "{}", [new RoundSnapshot(round, defeated, "{}")])).Value!;
+        var stats = file.Snapshots.Single().Stats!;
+        Assert.Equal(tiers, string.Join(" ", stats.Tiers.Select(run => $"{run.Tier}:{RunStats.Rounds(run)}")));
+        Assert.All(stats.Tiers, run => Assert.Null(run.Lives));
+        Assert.Equal((0, 0d), (stats.Retries, stats.Seconds));
     }
 
     [Fact]

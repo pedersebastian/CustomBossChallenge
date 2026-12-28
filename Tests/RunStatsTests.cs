@@ -184,6 +184,9 @@ public class RunStatsTest : RunTestBase
         AssertEquals((Tiers, Stats.Retries), (saved, 1), "After a retry");
         Assert(Stats.Seconds >= seconds, "The time played goes on");
 
+        // Closed in the middle of a round: the time played since the last one ended counts too
+        yield return new WaitForSecondsRealtime(2);
+        seconds = Stats.Seconds;
         yield return CloseGame();
         ClickBossCreator();
         Popup? popup = null;

@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "你的自定义游戏 {0}（{2} 个阶段）停在了第 {1} 轮，但无法在此版本的 BTD6 中继续。载入它的设置以从头再玩一次，或创建新的首领。",
   "CustomBossChallenge-UnfinishedGameBroken": "无法读取你未完成的自定义游戏，也无法继续。文件已保存为 {0}。",
   "CustomBossChallenge-UnfinishedGameUnreadable": "现在无法读取你未完成的自定义游戏，可能是其他程序正在使用该文件。请稍等片刻后再试。",
+  "CustomBossChallenge-NewerUnfinishedGame": "你未完成的自定义游戏来自更新版本的 Custom Boss Challenge。它会原样保留；请更新模组后再继续。",
+  "CustomBossChallenge-GameNotSaved": "无法保存这局游戏。请检查 UserData/CustomBossChallenge 是否可写入。",
   "CustomBossChallenge-LoadGameSetup": "载入设置",
   "CustomBossChallenge-ContinueGame": "继续",
   "CustomBossChallenge-NewGame": "新首领",
