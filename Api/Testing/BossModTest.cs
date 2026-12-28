@@ -23,7 +23,7 @@ namespace CustomBossChallenge.Api.Testing;
 /// without them nothing runs, as Mod Helper only starts tests when it is asked to. docs/boss-api.md says how to run a boss
 /// mod's tests.
 /// </summary>
-public abstract class BossModTest : ModTest
+public abstract partial class BossModTest : ModTest
 {
     internal const float MenuTimeout = 60;
 
@@ -60,6 +60,7 @@ public abstract class BossModTest : ModTest
         CustomBossRetries.FailNextSnapshot = false;
         // A boss API test that failed halfway never put these back (its finally doesn't run), and every test after it would see them
         Api.BossHooks.Override = null;
+        Api.BossHooks.ForgetNextTicks();
         System.Environment.SetEnvironmentVariable(BossApiTest.SwitchVariable, null);
         CustomBossChallenge.FailNextUpdate = null;
         Visuals.RankedHud.ShowRankedStatsOverride = null;
@@ -204,9 +205,9 @@ public abstract class BossModTest : ModTest
     protected virtual bool ExpectsHookFailures => false;
 
     /// <summary>
-    /// Starts the custom boss game <paramref name="setup"/> describes on the Tutorial map and waits for it to load: what the Boss
+    /// Starts the custom boss game <paramref name="setup"/> describes, on the Tutorial map unless it says another, and waits for it to load: what the Boss
     /// Creator's Play does, with the model the Boss Challenge screen makes. <paramref name="change"/> changes that model
-    /// first (cash, lives, the starting round, the bloons' speed). Like Play, it refuses a setup with a problem
+    /// first, for what the setup doesn't have. Like Play, it refuses a setup with a problem
     /// (<see cref="SetupProblemOf"/>): the test fails with it, unless <see cref="BossTestSetup.IgnoreProblem"/> is set.
     /// </summary>
     protected IEnumerator StartBossGame(BossTestSetup setup, Action<Il2CppAssets.Scripts.Models.ServerEvents.DailyChallengeModel>? change = null)
@@ -217,6 +218,10 @@ public abstract class BossModTest : ModTest
         if (setup.Mode is { } mode) dcm.mode = mode;
         if (setup.FirstRound is { } round) dcm.startRules.round = round;
         if (setup.Lives is { } lives) dcm.startRules.lives = dcm.startRules.maxLives = lives;
+        if (setup.Map is { } map) dcm.map = map;
+        if (setup.Cash is { } cash) dcm.startRules.cash = cash;
+        if (setup.BossHealth is { } health) dcm.bloonModifiers.healthMultipliers.boss = health;
+        if (setup.BossSpeed is { } speed) dcm.bloonModifiers.bossSpeedMultiplier = speed;
         change?.Invoke(dcm);
         yield return LoadIntoGame(Creator.BossGameLauncher.BuildInGameData(dcm, setup.Options));
     }

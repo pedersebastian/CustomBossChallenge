@@ -145,7 +145,8 @@ format, or look at the weekly report.
   `RankedTime`, `ParagonMath.Slider`, `HealthSteps`, `BossRoundsMath`, `BossRowMath`, `DifficultyRating`,
   `ShownNumber`), and the parts of the boss API that don't need the game: what a boss mod relies on and can't change
   after a release (`CbcApi`, `BossTimer`, `TimedEffects`, `HitHistory`, `HookStats`, `AnnounceQueue`, `SpawnPlan`,
-  `BossRegistry`, `HookFailures`, and `BossNameConverter`, which keeps a missing boss's name in a save). They are built
+  `BossState`, `BossRoundSet`, `DelayedActions`, `BossRegistry`, `HookFailures`, and `BossNameConverter`,
+  which keeps a missing boss's name in a save). They are built
   from `Shared/` and checked by `UnitTests` and `PropertyTests`. No game needed. Settings and the file list in
   `Shared/stryker-config.json`, the tool's version in `Shared/.config/dotnet-tools.json`. In `Shared/`:
 
@@ -430,7 +431,10 @@ powershell -ExecutionPolicy Bypass -File .github/scripts/Test-BossModTemplate.ps
 ```
 
 `.github/workflows/build.yml` builds the mod itself, against the game's assemblies, on every push and every pull
-request, so a change that breaks the mod build fails before it is merged. Only a tag (or a run by hand with a `tag`)
+request, so a change that breaks the mod build fails before it is merged. On the DLL it made it also checks the boss API
+(`Check-ApiMembers.ps1`: every member is in `Api/Members.txt` with the release it came with, and none is gone) and builds the
+examples of the docs (`Check-DocSnippets.ps1`). After adding to the API, build and run
+`pwsh .github/scripts/Check-ApiMembers.ps1 -Update`, and look at the diff. Only a tag (or a run by hand with a `tag`)
 publishes anything.
 
 ### Releases

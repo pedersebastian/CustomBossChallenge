@@ -48,7 +48,7 @@ $Usings = New-Object System.Collections.Generic.SortedSet[string]
 foreach ($u in @(
         "System", "System.Collections", "System.Collections.Generic", "System.Linq", "BTD_Mod_Helper", "BTD_Mod_Helper.Api", "BTD_Mod_Helper.Api.Enums",
         "BTD_Mod_Helper.Extensions", "CustomBossChallenge.Api", "CustomBossChallenge.Api.Testing", "Il2CppAssets.Scripts.Data.Boss",
-        "Il2CppAssets.Scripts.Models", "Il2CppAssets.Scripts.Models.Bloons", "Il2CppAssets.Scripts.Unity",
+        "Il2CppAssets.Scripts.Models", "Il2CppAssets.Scripts.Models.Bloons", "Il2CppAssets.Scripts.Simulation.Towers", "Il2CppAssets.Scripts.Unity",
         "Il2CppAssets.Scripts.Unity.UI_New.InGame")) { [void]$Usings.Add($u) }
 
 $classes = New-Object System.Collections.Generic.List[object]
@@ -158,7 +158,8 @@ Get-ChildItem -Path $template -Recurse -Force -File | Where-Object { $_.FullName
 [System.IO.File]::WriteAllText((Join-Path $target "DocSnippets.g.cs"), $out.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 
 try {
-    $arguments = @("build", "-c", "Release", "-nologo", "-v", "quiet")
+    # Only compiled: a whole build puts its DLL in the game's Mods, where it would be a boss in the player's game
+    $arguments = @("build", "-c", "Release", "-nologo", "-v", "quiet", "-restore", "-t:Compile")
     if ($BloonsTD6) { $arguments += "-p:BloonsTD6=$BloonsTD6" }
     $arguments += (Join-Path $target "MyBossMod.csproj")
     & dotnet @arguments

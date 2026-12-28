@@ -33,6 +33,8 @@ internal static class BossHooks
         public float LastHealth = -1;
         /// <summary>The frame this boss was last on the map, counted from 1, or 0 when it hasn't been</summary>
         public long LastOnMap;
+        /// <summary>The round its last tier came in, or 0</summary>
+        public int ArrivedInRound;
         public readonly HookFailures TickFailures = new();
         public readonly BossMatchContext Match = new() {Boss = id};
         public readonly BossTickContext Tick = new() {Boss = id};
@@ -44,6 +46,9 @@ internal static class BossHooks
         /// <summary>The skulls told for the tier on the map, so one is told once also after the boss heals back over it (#478)</summary>
         public readonly SkullsTold SkullsTold = new();
         public readonly OwnedBloonContext OwnedLeak = new() {Boss = id};
+        public readonly DelayedActions<BossContext> Later = new();
+        public readonly Action<Exception> TellLater = e => Tell(name, "what it does After some seconds", e);
+        public readonly BossAbilities.Tell TellAbility = (ability, e) => Tell(name, $"the ability {ability}", e);
     }
 
     private static Entry[] active = [];
@@ -65,6 +70,22 @@ internal static class BossHooks
     /// </summary>
     internal static Func<BossType, IBossHooks?>? Override { get; set; }
 
+    private static readonly Dictionary<BossType, Action<BossTickContext>> NextTick = new();
+
+    /// <summary>What the boss's SaveState gives now, or null; for the developer console, which changes nothing with it</summary>
+    internal static string? StateOf(BossType boss) =>
+        Array.Find(active, entry => entry.Id == boss) is { } entry && SaveStates()?.TryGetValue(entry.Name, out var state) == true ? state : null;
+
+    /// <summary>Tests only: what the boss was given back at the start of the match it is in</summary>
+    internal static string? ResumedStateOf(BossType boss) => Array.Find(active, entry => entry.Id == boss)?.Match.ResumedState;
+
+    /// <summary>Tests only: runs something once, right after the boss's next OnTick, with its context</summary>
+    internal static void RunNextTick(BossType boss, Action<BossTickContext> act) => NextTick[boss] = act;
+
+    internal static bool WaitsForTick(BossType boss) => NextTick.ContainsKey(boss);
+
+    internal static void ForgetNextTicks() => NextTick.Clear();
+
     /// <summary>The bosses with hooks in the match now</summary>
     internal static IReadOnlyList<BossType> ActiveBosses => active.Select(entry => entry.Id).ToArray();
 
@@ -72,6 +93,9 @@ internal static class BossHooks
     internal static bool HasOwned => owned.Count > 0;
 
     internal static bool IsOwned(string? id) => id != null && owned.Contains(id);
+
+    /// <summary>Whether the boss lists the bloon as its own; several bosses of a match may list the same one</summary>
+    internal static bool IsOwnedBy(BossType boss, string id) => Array.Exists(active, entry => entry.Id == boss && entry.Owned.Contains(id));
 
     private static IBossHooks? HooksOf(BossType boss) =>
         Override?.Invoke(boss) ?? BossApi.Default.Find(boss) as IBossHooks;
@@ -171,11 +195,12 @@ internal static class BossHooks
         var setup = new BossSetup(options, InGameData.CurrentGame?.selectedMode);
         foreach (var entry in active)
         {
+            entry.Match.Later = entry.Tick.Later = entry.Tier.Later = entry.Skull.Later = entry.OwnedLeak.Later = entry.Later;
             entry.Match.Manager = manager;
             entry.Match.Setup = setup;
             entry.Tick.Setup = entry.Tier.Setup = entry.Skull.Setup = entry.OwnedLeak.Setup = setup;
             entry.Match.ResumedState = CustomBossState.ResumedBossState(entry.Name);
-            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = entry.Skull.Seed = CbcApi.SeedFor(matchSeed, entry.Name);
+            entry.Match.Seed = entry.Tick.Seed = entry.Tier.Seed = entry.Skull.Seed = entry.OwnedLeak.Seed = CbcApi.SeedFor(matchSeed, entry.Name);
             Call(entry, nameof(IBossHooks.OnMatchStart), () => entry.Hooks.OnMatchStart(entry.Match));
         }
     }
@@ -185,6 +210,10 @@ internal static class BossHooks
     {
         BossLooks.EndMatch();
         BossTowerEffects.ReleaseAll();
+        BossTowerSlows.ReleaseAll();
+        BossBody.Clear();
+        BloonSpeeds.Clear();
+        OwnedBloons.Clear();
         Visuals.Announcer.Clear();
         var ending = active;
         active = [];
@@ -194,6 +223,9 @@ internal static class BossHooks
         foreach (var entry in ending)
         {
             entry.Match.Manager ??= manager;
+            entry.Match.OwnBoss = null;
+            entry.Match.Tier = 0;
+            entry.Match.Elite = false;
             Call(entry, nameof(IBossHooks.OnMatchEnd), () => entry.Hooks.OnMatchEnd(entry.Match));
         }
     }
@@ -208,6 +240,7 @@ internal static class BossHooks
         foreach (var entry in active)
         {
             string? state = null;
+            SetOnMap(entry, entry.Match, matchManager);
             Call(entry, nameof(IBossHooks.SaveState), () => state = entry.Hooks.SaveState(entry.Match));
             if (HookTrace.Detailed) HookTrace.NoteSaved(entry.Name, state);
             if (state == null) continue;
@@ -251,6 +284,10 @@ internal static class BossHooks
         OnMap = parsed is { } there ? (there.Boss.Id, manager.CurrentBossTier, there.Elite) : null;
         var frame = (long) manager.sim.time.elapsed;
         BossTowerEffects.Expire(frame);
+        BossTowerSlows.Expire(frame);
+        BossBody.Step(current, frame);
+        BloonSpeeds.Step(frame);
+        OwnedBloons.Step(OwnedPopped);
         var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)
         {
@@ -270,8 +307,12 @@ internal static class BossHooks
             context.IsChimps = chimps;
 
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (own != null && entry.Hooks.IgnoresSkullSkips) Patches.HealthPercentTrigger_Trigger.Step(manager, own);
             if (own != null && entry.LastHealth >= 0) CallSkulls(entry, manager, own, parsed!.Value.Elite);
             CallEachFrame(entry, nameof(IBossHooks.OnTick), entry.TickFailures, () => entry.Hooks.OnTick(context));
+            entry.Match.Abilities.Tick(context, entry.TellAbility);
+            entry.Later.Run(frame, context.IsAlive ? own!.Pointer : IntPtr.Zero, context, entry.TellLater);
+            if (NextTick.Count > 0 && NextTick.Remove(entry.Id, out var act)) act(context);
             CustomBossChallenge.UpdateTicks[entry.TickKey] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.TickKey, out var ticks) ? ticks : 0) +
                                                              System.Diagnostics.Stopwatch.GetTimestamp() - start;
             entry.LastHealth = own != null ? (float) own.health : -1;
@@ -300,7 +341,7 @@ internal static class BossHooks
         var shares = entry.SkullShares;
         if (shares == null || shares.Length == 0) return;
 
-        var crossed = entry.SkullsTold.Fresh(manager.CurrentBossTier, SkullMath.Crossed(shares, entry.LastHealth / max, (float) own.health / max));
+        var crossed = entry.SkullsTold.Fresh(manager.CurrentBossTier, SkullMath.CrossedHealth(shares, max, entry.LastHealth, own.health));
         if (crossed.Count == 0) return;
 
         var context = entry.Skull;
@@ -314,24 +355,44 @@ internal static class BossHooks
             context.Skull = skull;
             context.Threshold = shares[skull - 1];
             Call(entry, nameof(IBossHooks.OnSkull), () => entry.Hooks.OnSkull(context), context.Tier);
+            entry.Match.Abilities.AtSkull(context, entry.TellAbility);
         }
     }
 
     /// <summary>A boss tier has spawned: the boss it belongs to is told</summary>
-    internal static void Spawned(BossBloonManager manager, int tier) => TierEvent(manager, manager.CurrentBoss, tier, nameof(IBossHooks.OnSpawn),
-        (hooks, context) => hooks.OnSpawn(context));
+    internal static void Spawned(BossBloonManager manager, int tier)
+    {
+        var spawned = TierEvent(manager, manager.CurrentBoss, tier, nameof(IBossHooks.OnSpawn), (hooks, context) => hooks.OnSpawn(context));
+        if (spawned == null) return;
+        spawned.ArrivedInRound = BossRounds.Current;
+        spawned.Match.Abilities.Arrived(spawned.Tier, spawned.TellAbility);
+    }
+
+    /// <summary>A round has begun, and a boss that comes with it is there</summary>
+    internal static void RoundStarted(BossBloonManager manager)
+    {
+        foreach (var entry in active)
+        {
+            SetOnMap(entry, entry.Match, manager);
+            Call(entry, nameof(IBossHooks.OnRoundStart), () => entry.Hooks.OnRoundStart(entry.Match));
+            if (entry.ArrivedInRound != BossRounds.Current) entry.Match.Abilities.RoundStarted(entry.Match, entry.TellAbility);
+        }
+    }
 
     /// <summary>A mod boss was beaten</summary>
-    internal static void Defeated(BossBloonManager? manager, Bloon boss, int tier) => TierEvent(manager, boss, tier,
-        nameof(IBossHooks.OnTierDefeated), (hooks, context) => hooks.OnTierDefeated(context));
+    internal static void Defeated(BossBloonManager? manager, Bloon boss, int tier)
+    {
+        TierEvent(manager, boss, tier, nameof(IBossHooks.OnTierDefeated), (hooks, context) => hooks.OnTierDefeated(context));
+    }
 
     /// <summary>A mod boss left the map with health left</summary>
     internal static void Leaked(BossBloonManager? manager, Bloon boss, int tier) => TierEvent(manager, boss, tier,
         nameof(IBossHooks.OnLeak), (hooks, context) => hooks.OnLeak(context));
 
-    private static void TierEvent(BossBloonManager? manager, Bloon? boss, int tier, string hook, Action<IBossHooks, BossTierContext> call)
+    /// <returns>The boss that was told, or null when it isn't one of the match's mod bosses</returns>
+    private static Entry? TierEvent(BossBloonManager? manager, Bloon? boss, int tier, string hook, Action<IBossHooks, BossTierContext> call)
     {
-        if (active.Length == 0 || boss?.bloonModel?.id is not { } id || BossRegistry.Default.ParseModelId(id) is not { } parsed) return;
+        if (active.Length == 0 || boss?.bloonModel?.id is not { } id || BossRegistry.Default.ParseModelId(id) is not { } parsed) return null;
 
         foreach (var entry in active)
         {
@@ -342,7 +403,10 @@ internal static class BossHooks
             context.Tier = tier;
             context.Elite = parsed.Elite;
             Call(entry, hook, () => call(entry.Hooks, context), tier);
+            return entry;
         }
+
+        return null;
     }
 
     /// <summary>
@@ -361,14 +425,46 @@ internal static class BossHooks
         var id = bloon.bloonModel?.id;
         if (id == null || !owned.Contains(id)) return false;
 
-        // MaxBy gives the first of equals, so the list's order decides before any of them has been on the map
-        if (active.Where(entry => entry.Owned.Contains(id)).MaxBy(entry => entry.LastOnMap) is not { } owner) return false;
+        if (OwnerOf(id) is not { } owner) return false;
 
         var handled = false;
-        owner.OwnedLeak.Manager = matchManager;
+        // The game takes it off the map right after, which is not a pop
+        OwnedBloons.Leaked(bloon);
+        SetOnMap(owner, owner.OwnedLeak, matchManager);
         owner.OwnedLeak.Bloon = bloon;
+        owner.OwnedLeak.Id = id;
+        owner.OwnedLeak.Position = OwnedBloons.PlaceOf(bloon);
         Call(owner, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled = owner.Hooks.OnOwnedBloonLeaked(owner.OwnedLeak));
         return handled;
+    }
+
+    /// <summary>A bloon that a boss owns was popped: its boss is told</summary>
+    private static void OwnedPopped(Bloon bloon, string id, UnityEngine.Vector2 at)
+    {
+        if (OwnerOf(id) is not { } owner) return;
+        SetOnMap(owner, owner.OwnedLeak, matchManager);
+        owner.OwnedLeak.Bloon = bloon;
+        owner.OwnedLeak.Id = id;
+        owner.OwnedLeak.Position = at;
+        Call(owner, nameof(IBossHooks.OnOwnedBloonPopped), () => owner.Hooks.OnOwnedBloonPopped(owner.OwnedLeak));
+    }
+
+    /// <summary>
+    /// The boss an owned bloon is for: when several list its id the one on the map, or the last of them that was, and the
+    /// first of the boss list before any of them has been (#402). MaxBy gives the first of equals.
+    /// </summary>
+    private static Entry? OwnerOf(string id) => active.Where(entry => entry.Owned.Contains(id)).MaxBy(entry => entry.LastOnMap);
+
+    /// <summary>For a hook that isn't about a tier: the context gets this boss's tier on the map, or none</summary>
+    private static void SetOnMap(Entry entry, BossContext context, BossBloonManager? manager)
+    {
+        context.Manager = manager;
+        var current = manager?.CurrentBoss;
+        var parsed = current?.bloonModel?.id is { } id ? BossRegistry.Default.ParseModelId(id) : null;
+        var own = parsed?.Boss.Id == entry.Id;
+        context.OwnBoss = own ? current : null;
+        context.Tier = own ? manager!.CurrentBossTier : 0;
+        context.Elite = own && parsed!.Value.Elite;
     }
 
     private static bool Call(Entry entry, string hook, Action call, int tier = 0)
@@ -405,6 +501,32 @@ internal static class BossHooks
         Told.Add($"{boss}/{hook}/stopped");
         ModHelper.Warning<CustomBossChallenge>(
             $"The boss {boss} failed in {hook} {HookFailures.Limit} frames in a row: not called again in this match");
+    }
+
+    /// <summary>Whether the bloon is a tier of a boss in the match that does everything at every skull</summary>
+    internal static bool IgnoresSkullSkips(Bloon? bloon) => HooksOf(bloon?.bloonModel)?.IgnoresSkullSkips == true;
+
+    /// <summary>Whether the model is a tier of a boss in the match that nothing slows</summary>
+    internal static bool IgnoresSlows(BloonModel? model) => HooksOf(model)?.IgnoresSlows == true;
+
+    private static IBossHooks? HooksOf(BloonModel? model) =>
+        active.Length > 0 && model?.id is { } id && BossRegistry.Default.ParseModelId(id) is { } parsed
+            ? Array.Find(active, entry => entry.Id == parsed.Boss.Id)?.Hooks
+            : null;
+
+    /// <summary>A part of a boss's hook: what it fails at is told once and goes no further</summary>
+    internal static bool Guard(string boss, string part, Action action)
+    {
+        try
+        {
+            action();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Tell(boss, part, e);
+            return false;
+        }
     }
 
     private static void Tell(string boss, string hook, Exception e)

@@ -8,22 +8,26 @@ using Il2CppAssets.Scripts.Simulation.Track;
 namespace CustomBossChallenge.Api;
 
 /// <summary>
-/// What a boss does to towers for a time (#439): freezing their attacks and locking their selling. CBC keeps the list and
+/// What a boss does to towers for a time (#439): freezing their attacks and locking their selling, upgrades and abilities. CBC keeps the list and
 /// puts each back when its time is up, and all of them when the match ends, so a boss that forgets can't leave a tower frozen.
 /// </summary>
 internal static class BossTowerEffects
 {
     internal const int Freeze = 0;
     internal const int LockSelling = 1;
+    internal const int LockUpgrades = 2;
+    internal const int LockAbilities = 3;
+
+    private static readonly int[] Kinds = [Freeze, LockSelling, LockUpgrades, LockAbilities];
 
     private static readonly TimedEffects<IntPtr> Effects = new();
     private static readonly Dictionary<IntPtr, Tower> Towers = new();
 
     /// <summary>The towers within the radius of a point, with or without those the game calls sub-towers: made by another tower</summary>
-    internal static List<Tower> Near(BossBloonManager manager, float x, float y, float radius, bool includeSubTowers)
+    internal static List<Tower> Near(BossBloonManager? manager, float x, float y, float radius, bool includeSubTowers)
     {
         var near = new List<Tower>();
-        if (manager.sim == null) return near;
+        if (manager?.sim == null) return near;
         foreach (var tower in BTD_Mod_Helper.Extensions.Il2CppGenericIEnumerableExt.ToList(manager.sim.towerManager.GetTowers()))
         {
             if (tower == null || tower.IsDestroyed) continue;
@@ -37,8 +41,8 @@ internal static class BossTowerEffects
     }
 
     /// <summary>Turns the effect on for a number of seconds from now, held by the boss</summary>
-    internal static bool Apply(BossBloonManager manager, Tower? tower, int kind, float seconds, BossType boss = default) =>
-        manager.sim != null && Apply(tower, kind, (long) manager.sim.time.elapsed + BossTimer.Frames(seconds), boss);
+    internal static bool Apply(BossBloonManager? manager, Tower? tower, int kind, float seconds, BossType boss = default) =>
+        manager?.sim != null && Apply(tower, kind, (long) manager.sim.time.elapsed + BossTimer.Frames(seconds), boss);
 
     /// <summary>Turns the effect on for the tower until the frame, or makes the one that is on last until then</summary>
     /// <returns>Whether the effect was off and is on now</returns>
@@ -69,6 +73,14 @@ internal static class BossTowerEffects
 
     internal static bool IsOn(Tower tower, int kind) => Effects.IsOn(tower.Pointer, kind);
 
+    /// <summary>How long the effect is on still, 0 when it isn't and endless when it is for longer than any match</summary>
+    internal static float SecondsLeft(Tower tower, int kind, long frame) => Effects.Until(tower.Pointer, kind) switch
+    {
+        null => 0,
+        >= BossTimer.MaxFrames => float.PositiveInfinity,
+        { } until => Math.Max(0, until - frame) / (float) BossTimer.FramesPerSecond
+    };
+
     /// <summary>Each frame: what has run out is put back</summary>
     internal static void Expire(long frame)
     {
@@ -88,7 +100,7 @@ internal static class BossTowerEffects
         var on = new List<(Tower Tower, int Kind)>();
         foreach (var (key, tower) in Towers)
         {
-            foreach (var kind in new[] {Freeze, LockSelling})
+            foreach (var kind in Kinds)
             {
                 if (Effects.IsOn(key, kind)) on.Add((tower, kind));
             }
@@ -128,7 +140,7 @@ internal static class BossTowerEffects
         // entries of the same tower, and the tower forgotten after the first left the second one on until the match ended
         foreach (var (key, _) in done)
         {
-            if (!Effects.IsOn(key, Freeze) && !Effects.IsOn(key, LockSelling)) Towers.Remove(key);
+            if (!Array.Exists(Kinds, kind => Effects.IsOn(key, kind))) Towers.Remove(key);
         }
     }
 
@@ -137,8 +149,22 @@ internal static class BossTowerEffects
         try
         {
             if (tower.IsDestroyed) return;
-            if (kind == Freeze) tower.SetAttackingDisabled(on);
-            else tower.SetSellingBlocked(on);
+            switch (kind)
+            {
+                case Freeze:
+                    tower.SetAttackingDisabled(on);
+                    break;
+                case LockSelling:
+                    tower.SetSellingBlocked(on);
+                    break;
+                case LockUpgrades:
+                    // The tiers a challenge blocks are the tower's own and stay as they are
+                    tower.SetIsNotUpgradable(on, tower.path1NumBlockedTiers, tower.path2NumBlockedTiers, tower.path3NumBlockedTiers);
+                    break;
+                case LockAbilities:
+                    tower.SetAbilitiesDisabled(on);
+                    break;
+            }
         }
         catch (Exception)
         {

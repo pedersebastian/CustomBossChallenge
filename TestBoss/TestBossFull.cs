@@ -105,12 +105,47 @@ public sealed class TestBossFull : ModCustomBoss
     /// </summary>
     public static List<int> HeldAtStart { get; } = new();
 
+    /// <summary>Changed by "boss set" in a test. Its health is 0.5 and this times its tables', so 0.5 changes nothing</summary>
+    [Tunable] public static float Share { get; set; } = 0.5f;
+
+    /// <summary>What a test adds to the boss's abilities at the next match starts</summary>
+    public static Action<BossAbilities>? AddAbilities { get; set; }
+
+    /// <summary>What a test changes in the models of the next matches</summary>
+    public static Action<BossModelContext>? ChangeModel { get; set; }
+
+    /// <summary>What a test does with the boss's context at the next match starts</summary>
+    public static Action<BossContext>? AtStart { get; set; }
+
+    /// <summary>What <c>OnRoundStart</c> saw: the round, and the tier that was there with it, 0 for none</summary>
+    public static List<(int Round, int Tier)> RoundsStarted { get; } = new();
+
+    public override void OnRoundStart(BossMatchContext context) => RoundsStarted.Add((context.Round, context.OwnBoss != null ? context.Tier : 0));
+
+    /// <summary>The minions popped, told by <c>OnOwnedBloonPopped</c></summary>
+    public static int Popped { get; private set; }
+
+    /// <summary>Whether it does what it does at a skull also when a paragon makes bosses skip one</summary>
+    public static bool NeverSkips { get; set; }
+
+    public override bool IgnoresSkullSkips => NeverSkips;
+
+    /// <summary>Whether nothing slows it, also not an Ice Monkey paragon</summary>
+    public static bool NeverSlowed { get; set; }
+
+    public override bool IgnoresSlows => NeverSlowed;
+
     private bool sawTowers;
     private long lastFrame = -1;
     private readonly BossTimer timer = new();
 
     public static void Forget()
     {
+        Popped = 0;
+        AddAbilities = null;
+        AtStart = null;
+        ChangeModel = null;
+        NeverSkips = NeverSlowed = false;
         Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = PlacedAhead = 0;
         Ticks = TimerFires = FrozenAtSkull = LockedAtSkull = 0;
         ModifiedFirst = ModifiedSecond = -1;
@@ -123,6 +158,7 @@ public sealed class TestBossFull : ModCustomBoss
         ResumedStates.Clear();
         TouchedTowers.Clear();
         HeldAtStart.Clear();
+        RoundsStarted.Clear();
     }
 
     public override string? SetupProblem(BossSetup setup) =>
@@ -138,6 +174,8 @@ public sealed class TestBossFull : ModCustomBoss
         timer.Stop();
         Resumed = context.ResumedState;
         Spawned = int.TryParse(context.ResumedState, out var spawned) ? spawned : 0;
+        AddAbilities?.Invoke(context.Abilities);
+        AtStart?.Invoke(context);
     }
 
     /// <summary>How many minions <see cref="OnSpawn"/> got onto the track ahead of the boss with <c>SpawnOwned</c> (#447)</summary>
@@ -219,7 +257,9 @@ public sealed class TestBossFull : ModCustomBoss
     {
         foreach (var model in base.CreateModels(gameModel))
         {
+            if (Share > 1) throw new InvalidOperationException("Too much of it");
             model.leakDamage = LeakDamage;
+            model.maxHealth = (int) (model.maxHealth * (0.5f + Share));
             // The tag its damage modifier is for
             model.tags = new Il2CppStringArray(model.tags.ToArray().Append(BossName).ToArray());
             model.typedTagsBitmaskInitialized = false;
@@ -247,6 +287,7 @@ public sealed class TestBossFull : ModCustomBoss
         ModifiedFirst = context.AddDamageModifierForTag(tower => tower.baseId == "DartMonkey", ModifierName, BossName, 2f);
         ModifiedSecond = context.AddDamageModifierForTag(tower => tower.baseId == "DartMonkey", ModifierName, BossName, 2f);
         DartHasModifier = context.HasDamageModifier(context.GameModel.GetTowerFromId("DartMonkey"), ModifierName);
+        ChangeModel?.Invoke(context);
     }
 
     public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
@@ -256,6 +297,8 @@ public sealed class TestBossFull : ModCustomBoss
         Leaks++;
         return true;
     }
+
+    public override void OnOwnedBloonPopped(OwnedBloonContext context) => Popped++;
 
     public override bool ShowMapLook(BossMapContext context)
     {

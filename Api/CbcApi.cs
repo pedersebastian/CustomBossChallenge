@@ -167,6 +167,16 @@ public static class CbcApi
     /// <summary>How many tiers above <see cref="Tiers"/> a setup can have: tiers 6 to 10. Since CBC 2.18.0.</summary>
     public static int ExtraTiers => 5;
 
+    /// <summary>
+    /// The entry of a table with one for each tier, such as how many minions each sends: the first is tier 1's. A tier past the
+    /// end gets the last one, so a table of five does for tiers 6 to 10 too. Since CBC 2.19.0.
+    /// </summary>
+    /// <exception cref="System.ArgumentException">The table is empty</exception>
+    public static T ForTier<T>(System.Collections.Generic.IReadOnlyList<T> table, int tier) =>
+        table.Count == 0
+            ? throw new System.ArgumentException("The table has no entry for any tier", nameof(table))
+            : table[System.Math.Clamp(tier, 1, table.Count) - 1];
+
     /// <summary>The highest <c>RandomWeight</c> a boss can have; a higher one counts as this</summary>
     public static int MaxRandomWeight => Config.BossRegistry.MaxRandomWeight;
 

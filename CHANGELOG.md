@@ -27,6 +27,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#512): a boss can end its `Freeze` and `LockSelling` before their time is up: `Unfreeze`,
   `UnlockSelling`, and `ReleaseTowers` for all of them at once, also from `OnTierDefeated`. A boss ends only its own: a
   tower that two bosses of a match have frozen is free when both have let go.
+- **For mod makers**: everything a boss does to a match works from every hook. The contexts share `BossContext`, so an
+  attack is one method that `OnTick`, `OnSkull` and the rest can call. New in it: a shield that hits take first
+  (`AddShield`, `DrainShield`, `ShieldBroken`), `SetSpeed`, `Dash` that stops before the exit, `Heal`,
+  `MakeInvulnerable`, `SlowTower`, `LockUpgrades`, `LockAbilities`, `TakeCash`, `GiveCash` and `TakeLives`,
+  `DestroyTower`, `SetBloonSpeed` for the bloons round it, the boss's own bloons on the map (`OwnedBloons`), the bloons
+  near it, `After(seconds, ...)` for what comes later, and `IsAlive`, which tells a boss that is dying from one that fights.
+- **For mod makers** (#448): say what a boss does once, in `OnMatchStart`: `context.Abilities.AtEachSkull(...)`,
+  `.Every(8, ...)`, `.EachRound(...)`, `.WhenHurt(...)`, `.BelowHealth(...)`, `.WhenShieldBroken(...)`. CBC keeps the
+  times, and starts them over with each tier. A new hook, `OnRoundStart`, is called for every round, also between tiers.
+- **For mod makers**: `BossRoundSet` writes a boss's own rounds in code instead of JSON, `BossModels` makes minions,
+  skulls and tags and takes away what the host does, `BossState` makes the text for `SaveState` and reads it back,
+  `EmbeddedText` reads a file in the mod's DLL, and `Guard` lets the rest of a hook go on when a part of it fails.
+- **For mod makers**: `OnOwnedBloonPopped` is called when one of the boss's own bloons is popped, and
+  `IgnoresSkullSkips` lets a boss do everything at a skull that an Ice Monkey or Sniper Monkey paragon would make it
+  skip. `IgnoresSlows` keeps the Ice Monkey paragon from slowing it.
+- **For mod makers**: `BossContractTest` tests a boss without writing a test: its models, skulls, a retry, a continued
+  game and a victory. Tests of your own have more helpers, such as `SpawnTier`, `InHook`, `GoToSkull`, `BeatBoss` and
+  `PlaceTower`, and a failed `AssertEquals` says both values.
+- **For mod makers**: console commands take you straight to what you want to see: `boss play MyBoss --tier 3`, `boss
+  skull`, `boss hurt 10`, `boss spawn 5`, `boss state` and `boss list`. `boss compare MyBoss` puts its health and speed
+  next to the game's bosses. `boss set MyBoss Share 0.2` changes a number marked
+  `[Tunable]` while the game runs, instead of a restart for each guess. F8 opens Mod Helper's console.
+- **For mod makers**: when a Debug build of a boss mod uses something newer than its `MinCbcVersion`, the log says what.
+  Players with the older version would get errors in a match.
 - **The website has Gildebloon** (#388): pick it as the boss in the Studio, with its portrait and its own health, speed and
   skulls. A setup with it needs the mod [Gildebloon](https://github.com/pedersebastian/Gildebloon).
 - **The website says where to get a boss's mod** (#517): the note on a setup that needs a boss mod links to the mod, and says

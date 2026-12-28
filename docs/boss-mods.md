@@ -1,7 +1,7 @@
 # Making a boss mod
 
-How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.18.0 or newer. Why the API
-is the way it is, is in [boss-api.md](boss-api.md).
+How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.18.0 or newer; what a newer
+one has says so. Why the API is the way it is, is in [boss-api.md](boss-api.md).
 For short pieces to copy, such as minions at a skull or freezing towers, see [boss-recipes.md](boss-recipes.md).
 
 ## What you need
@@ -84,8 +84,21 @@ from 0 to `CbcApi.MaxDifficultyWeight` (2), `SkullWeight` from 0 to `CbcApi.MaxS
 it quick and change nothing in it.
 
 `RoundSetJson` is first asked when the boss is added, before the main menu, and again whenever the rounds are needed.
-Read it from your embedded file each time (see [Pictures, assets and texts](#pictures-assets-and-texts)); don't give
-something you only load later, because a round set that can't be read leaves the whole boss out.
+Write the rounds in code with `BossRoundSet`, or read them from an embedded file
+(see [Pictures, assets and texts](#pictures-assets-and-texts)). Don't give something you only load later, because a round set
+that can't be read leaves the whole boss out.
+
+```csharp
+private static readonly string Rounds = new BossRoundSet()
+    .Round(39).Bloons("White", 40, lasts: 12).Bloons("ZebraCamo", 20, start: 6, lasts: 8)   // all there is on round 39
+    .AddTo(45).Bloons("Purple", 15)                                                         // with what the game has on 45
+    .ToJson();
+
+public override string? RoundSetJson => Rounds;
+```
+
+A round that isn't mentioned stays the game's. The times are in seconds: `start` is when the first bloon of the group comes, and
+`lasts` how long it takes from the first to the last. `BossRoundSet` is new in CBC 2.19.0: set `MinCbcVersion`.
 
 ## The `using` lines
 
@@ -94,12 +107,15 @@ The examples below need these, besides what the template has:
 ```cs
 using BTD_Mod_Helper;                        // ModHelper.Msg, for your own log lines
 using BTD_Mod_Helper.Api;                    // ModContent
+using BTD_Mod_Helper.Api.Enums;              // VanillaSprites
 using BTD_Mod_Helper.Extensions;             // DoesBloonExist, SpawnBloons, AddCash, Localize, GetBloons
 using CustomBossChallenge.Api;               // ModCustomBoss, CbcApi, CbcText and the hooks' contexts
 using Il2CppAssets.Scripts.Data.Boss;        // BossType
 using Il2CppAssets.Scripts.Models;           // GameModel
 using Il2CppAssets.Scripts.Models.Bloons;    // BloonModel
+using Il2CppAssets.Scripts.Simulation.Towers; // Tower
 using Il2CppAssets.Scripts.Unity.UI_New.InGame; // InGame
+using UnityEngine;                           // Color
 ```
 
 The tests also need `using CustomBossChallenge.Api.Testing;` (`BossModTest`, `BossTestSetup`).
@@ -175,6 +191,35 @@ public override void ChangeMatchModel(BossModelContext context) =>
     context.AddDamageModifierForTag(tower => tower.baseId == "MortarMonkey", "MyBossAcid", "MyBoss", 2f);
 ```
 
+**The parts of a model that take several fields** are done whole by `BossModels` (CBC 2.19.0: set `MinCbcVersion`):
+
+| | |
+|---|---|
+| `Copy(gameModel, from, id)` | A copy of one of the game's bloons with an id of your own, in all three fields the game reads it from |
+| `SetSpeed(model, speed)` | The speed, in both fields |
+| `Tint(model, color)` | A colour on a minion's own picture, to tell it from the round's bloons |
+| `AddTag(model, tag)` | A tag, such as the one `AddDamageModifierForTag` looks for |
+| `SetSkulls(model, gameModel, shares, invulnerableSeconds)` | Skulls at your shares of its health in place of the host's. The boss stops at each and can't be hurt for that long. |
+| `RemoveHostAbilities(model)` | Takes away what the host does by itself: its skulls, timers, zones and immunities. It walks, can be hurt, and looks and sounds as before. |
+| `SoundLike(model, gameModel, bloon)` | It pops, is hit and arrives with another bloon's effects and sounds, such as a `"Zomg"`'s |
+| `CopyBehaviors<T>(to, from)` | Another model's behaviours of one type |
+
+```csharp
+// Nothing of the host's but its looks, and four skulls where it can't be hurt for 3 seconds
+protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
+{
+    foreach (var model in base.CreateModels(gameModel))
+    {
+        BossModels.RemoveHostAbilities(model);
+        BossModels.SetSkulls(model, gameModel, [0.8f, 0.6f, 0.4f, 0.2f], 3);
+        yield return model;
+    }
+}
+```
+
+A boss whose skulls don't stop it, with `invulnerableSeconds` 0, goes past several of them with one big hit; `OnSkull` is called
+for each all the same.
+
 ## Minions
 
 A bloon of your own is a model with an id of its own. Add it in `AddToGameModel`, send it in from a hook, and list its id
@@ -211,7 +256,9 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
 - An owned id takes every bloon that has it, the rounds' too: never list a game bloon, and start your ids with your boss's
   name, so no other mod has the same one. With All Camo, All Regrow or All Fortified your boss models' spawn behaviours
   send the variant (such as `MyBossMinionFortified`) if your mod added it, so list that too.
-- A model's id is in three fields the game reads in different places (`id`, `name` and `_name`): set all three, as above.
+- A model's id is in three fields the game reads in different places (`id`, `name` and `_name`): set all three, as above,
+  or make the copy with `BossModels.Copy(gameModel, "Ceramic", Minion)` (CBC 2.19.0).
+- `OnOwnedBloonPopped` is called for each that is popped, and `context.OwnedBloons()` gives the ones on the map now (CBC 2.19.0).
 - `SpawnBloons(id, count, spacing)` sends `count` bloons from the start of the track, `spacing` simulation frames apart
   (60 frames a second).
 - `context.SpawnOwned(id, count, spacing, offset)` (tick, tier and skull contexts) puts them on the track next to the boss
@@ -238,12 +285,14 @@ that match. You need no Harmony patch, and **don't patch the game's damage: it c
 | `ChangeMatchModel(BossModelContext)` | The match's game model is made: change towers or rules for this match only. Not again on a restart. |
 | `ChangeExtraTier(BossExtraTierContext)` | CBC has made tier 6 to 10 of your boss from its tier 5: change `context.Model` for that tier, from `context.StepsAbove5` (CBC 2.18.0). `AmplifiesExtraTiers => false` turns off CBC's own stronger abilities. |
 | `OnMatchStart(BossMatchContext)` | A match starts or restarts. Forget what the last one left, then read `ResumedState`. |
+| `OnRoundStart(BossMatchContext)` | A round begins, with your boss on the map or not: `context.Round` and `context.OwnBoss` say. After `OnSpawn` when a tier comes with it, and again when the round is played again after a retry. Since CBC 2.19.0: set `MinCbcVersion`. |
 | `OnTick(BossTickContext)` | Every simulation frame, whichever boss is on the map. `OwnBoss` and `Tier` say whether yours is; `HealthLost` is what it lost since the last frame. |
 | `OnSpawn(BossTierContext)` | A tier of your boss arrived. Not for a continued game with the boss already on the map: let `OnTick` handle that. |
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
 | `OnLeak(BossTierContext)` | A tier left the map with health left: a leak, not a defeat. |
 | `OnSkull(BossSkullContext)` | A tier of your boss lost enough health to go past a skull. CBC finds it from the boss's health each frame (no damage patch), and a hit past several skulls calls it once for each, in order. `Skull` counts from 1, `Skulls` is how many the setup gave this tier (the Boss Creator can change them), `Threshold` is its share of health and `IsLast` is the last one. Not called for skulls the boss was already past when CBC first saw it, as in a continued game. Since CBC 2.18.0: set `MinCbcVersion`. |
 | `OnOwnedBloonLeaked(OwnedBloonContext)` | A bloon in `OwnedBloonIds` leaked. |
+| `OnOwnedBloonPopped(OwnedBloonContext)` | A bloon in `OwnedBloonIds` was popped and is off the map. Not for one that your mod or a test took away with `Destroy()`. Since CBC 2.19.0: set `MinCbcVersion`. |
 | `SaveState(BossMatchContext)` | CBC saves the round: at the end of every round but the one that wins the game, and as the first round played starts. Return what you need back after a retry or in a continued game, at most `CbcApi.MaxBossStateLength` characters: a longer one isn't saved, the log says so once, and `ResumedState` is null after it. Retry Last Round and Continue go back to the last of these saves, so `ResumedState` is what you returned then; restarting from the checkpoint goes back to the save of the round the tier on the map arrived on. |
 | `OnMatchEnd(BossMatchContext)` | The match is over: called as the next match starts, before its `ChangeMatchModel` and `OnMatchStart` (also on a restart or a retry), or at the main menu. After a defeat it waits for one of those, and it never comes when the game is closed. |
 | `OnUpdate(BossFrameContext)` | Every frame of the game's update, for visuals. Return true while you have something left to put away; you then get frames after the match too, with `InMatch` false, for at most 30 seconds. |
@@ -263,8 +312,8 @@ and `IsRandom(tier)`. `CbcApi.NameOf(boss)`, `CbcApi.IsModBoss(boss)` and `CbcAp
 games are never co-op, and never ranked.
 
 **Towers near the boss.** `context.TowersNear(boss, radius)` (or `TowersNear(x, y, radius)`) gives the towers within a
-distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an effect on one for a time. All four are on
-`BossTickContext` and `BossSkullContext`. `TowersNear` also gives the towers that other towers make, such as an
+distance, and `Freeze(tower, seconds)` and `LockSelling(tower, seconds)` put an effect on one for a time. In CBC 2.18.0 they
+are only on `BossTickContext` and `BossSkullContext`, since 2.19.0 on every context. `TowersNear` also gives the towers that other towers make, such as an
 Engineer's sentries: each is a tower of its own at its own place, so sentries within the distance are included even when
 their Engineer isn't. Freezing them too may be just what your boss wants, but one that counts the towers it hits, or tells
 the player how many it froze, counts the sentries as well. `TowersNear(boss, radius, includeSubTowers: false)` (also with
@@ -283,8 +332,7 @@ public override void OnSkull(BossSkullContext context)
 ```
 
 **Letting towers go early.** `Unfreeze(tower)` and `UnlockSelling(tower)` end an effect before its time is up: the tower
-attacks, or can be sold, from that same frame. `ReleaseTowers()` ends all of them at once. The three are on
-`BossTickContext`, `BossSkullContext` and `BossTierContext`, so a boss can let go of everything when it is beaten. A boss
+attacks, or can be sold, from that same frame. `ReleaseTowers()` ends all of them at once, such as when the boss is beaten. A boss
 ends only what it has put on itself: a tower that another boss of the match has frozen too stays frozen until that boss
 lets go or its time is up. Since CBC 2.19.0: set `MinCbcVersion`.
 
@@ -370,8 +418,8 @@ public override void OnLeak(BossTierContext context) => EndEffect(context);
 ```
 
 After a leak the match is over and `Time.timeScale` is 0, so the effect needs unscaled time there. The displays of the
-bloons your boss owns are taken away in the same way, and there is no hook for one that is popped: remember where it was in
-`OnUpdate` while it is alive.
+bloons your boss owns are taken away in the same way, before `OnOwnedBloonPopped`: remember where it was in `OnUpdate` while
+it is alive.
 
 **Hits.** There is no damage hook, so CBC adds up the health your boss loses each frame for you. In `OnTick`:
 `HealthLost` (this frame), `HealthLostShare` (it as a share of `MaxHealth`, like 0.05), `HealthShare`,
@@ -385,10 +433,10 @@ after a retry. Since CBC 2.18.0: set `MinCbcVersion`.
 if (context.DamageShareInLast(2) >= 0.10f) Dash(context.OwnBoss!);
 ```
 
-**How far to the exit.** `context.DistanceToExit` (in `OnTick`, for `OwnBoss`, and in `OnSkull`) is how much further along
-its path the boss can go before it leaks, in the same units as `DistanceTraveled`. Use it when your boss moves itself with
-`SetPath`: on most maps a boss leaks before `path.Length`, up to 160 units before, and a boss that leaks loses the match.
-It is 0 without a boss on the map. The boss walks on by itself too, so stop some way before. Since CBC 2.19.0: set
+**How far to the exit.** `context.Dash(60)` moves the boss that far along its path at once, and never closer than 20 to the
+exit, or what you say as `stopBefore`. `context.DistanceToExit` is how much further it can go before it leaks, in the same units as
+`DistanceTraveled`, for a boss that moves itself with `SetPath`: on most maps a boss leaks before `path.Length`, up to 160 units
+before, and a boss that leaks loses the match. The boss walks on by itself too, so stop some way before. Since CBC 2.19.0: set
 `MinCbcVersion`.
 
 **The simulation, from any hook.** `Manager`, `Sim` (the match's simulation: towers, bloons, cash and lives) and
@@ -397,16 +445,15 @@ It is 0 without a boss on the map. The boss walks on by itself too, so stop some
 match has no boss manager. Since CBC 2.18.0: set `MinCbcVersion`.
 
 **The round.** `Round` is on the match, tick, tier and skull contexts: the round as the game shows it, 1 for the first, or 0
-when it can't be told. There are no round hooks: a boss that does something when a round starts remembers the last round it
-saw in `OnTick` and acts when `Round` is a new one. Since CBC 2.18.0: set `MinCbcVersion`.
+when it can't be told. Since CBC 2.18.0: set `MinCbcVersion`. Since CBC 2.19.0, `OnRoundStart` is called when a round begins, also
+between two tiers:
 
 ```csharp
-private int lastRound;
-
-public override void OnTick(BossTickContext context)
+// It charges for every round it isn't there, and says what comes
+public override void OnRoundStart(BossMatchContext context)
 {
-    if (context.Round == lastRound) return;
-    lastRound = context.Round;                    // a new round has started
+    if (context.OwnBoss != null) return;
+    if (context.TakeCash(50) > 0) context.Announce("The toll is paid");
 }
 ```
 
@@ -424,13 +471,131 @@ public override void OnSkull(BossSkullContext context) => context.Announce(Wrath
 ```
 
 **The order of a match.** `ChangeMatchModel`, then `OnMatchStart`, then `OnTick` every frame (with `OnUpdate` every frame
-the game draws) until the match ends. In between come `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
+the game draws) until the match ends. In between come `OnRoundStart` for each round, `OnSpawn` when a tier of yours arrives, `OnTierDefeated` or `OnLeak`
 when it goes, `OnOwnedBloonLeaked` for your bloons, and `SaveState` at the end of every round (and as the first round
 starts). `OnMatchEnd` ends it as the next match starts, before that match's `OnMatchStart` (also when the player
 restarts or retries), or at the main menu; never when the game is closed, so don't keep anything for it. Set the environment variable
 `CBC_TRACE_HOOKS=1` and the log says when each hook of each boss is first called in a match. With `CBC_TRACE_HOOKS=2` it also
 times the hooks and logs a line per boss every 10 seconds of the match: the tier on the map, each hook's calls and average
 time in microseconds, and the last state `SaveState` gave (cut at 80 characters). Since CBC 2.18.0.
+
+## What a boss can do to the match
+
+Every hook of a match hands you a context, and they all extend `BossContext`: what is below works the same in `OnTick`, `OnSkull`,
+`OnSpawn`, `OnOwnedBloonLeaked` and the rest, so a method of your own can take a `BossContext` and be called from any of
+them. All of it is new in CBC 2.19.0, except what the paragraphs above date to 2.18.0: set `MinCbcVersion => "2.19.0"`.
+
+| About | Members |
+|---|---|
+| The match | `Boss`, `Setup`, `Manager`, `Sim`, `Round`, `Frame`, `Seed`, `RandomAt(position, stream)`, `BossHealthSetting`, `BossSpeedSetting` |
+| The boss | `OwnBoss`, `Tier`, `Elite`, `IsAlive`, `Health`, `MaxHealth`, `HealthShare`, `Heal(amount)` |
+| Its shield | `AddShield(amount)`, `AddShield(amount, seconds)`, `DrainShield(amount)`, `RemoveShield()`, `Shield`, `MaxShield`, `ShieldSecondsLeft`; in `OnTick` also `ShieldBroken` |
+| Its movement | `SetSpeed(multiplier, seconds)`, `ResetSpeed()`, `SpeedMultiplier`, `Dash(distance, stopBefore)`, `DistanceToExit` |
+| Its safety | `MakeInvulnerable(seconds)`, `EndInvulnerable()`, `IsInvulnerable` |
+| Towers | `TowersNear(...)`, `AllTowers(includeSubTowers)`, `Freeze`, `LockSelling`, `LockUpgrades`, `LockAbilities`, `SlowTower(tower, speed, seconds)`, the `Un...` of each, `ReleaseTowers()`, `IsFrozen`, `FreezeSecondsLeft(tower)`, `IsSellingLocked`, `DestroyTower(tower, payBack)` |
+| Bloons | `SpawnOwned(...)`, `OwnedBloons()`, `OwnedBloons(id)`, `BloonsNear(boss, radius)`, `BloonsNear(x, y, radius)`, `SetBloonSpeed(bloon, multiplier, seconds)` |
+| The player | `Cash`, `TakeCash(amount)`, `GiveCash(amount)`, `Lives`, `TakeLives(amount)` |
+| The screen | `Announce(text, seconds)` |
+| Later | `After(seconds, action)` |
+
+What has a time is counted in simulation frames. CBC takes it back when the time is up, when the tier is over and when the
+match ends; it doesn't carry over Retry Last Round or Continue. A shield without a time is the exception: it is the boss's
+until it is broken, and a continued game has it back. Everything is safe to call without a boss on the map, and then does
+nothing and says so in what it returns.
+
+**A shield.** The amount is in the same measure as `MaxHealth`, so a share of the boss is the same in every setup, whatever
+its Boss Health is. Multiply a number that has nothing to do with `MaxHealth`, such as a point of shield for every dollar it takes, by
+`BossHealthSetting`. Hits take the shield first. The hit that breaks it does no more than that: what was left of the hit
+doesn't go on to the boss's health. `ShieldBroken` in `OnTick`, or the ability `WhenShieldBroken`, tells when it is broken, and
+not when its time is over. `DrainShield` is for one that melts: called every frame with less than 1, it adds up. 
+
+```csharp
+// A tenth of its health on top at each skull, gone after 12 seconds if the towers don't break it first
+public override void OnSkull(BossSkullContext context) => context.AddShield(context.MaxHealth * 0.1f, 12);
+```
+
+**A boss that is beaten is still there.** It lies dying on the map for some seconds, with 0 health, before `OnTierDefeated`.
+In `OnTick`, ask `context.IsAlive` rather than whether `OwnBoss` is null before it attacks, or it goes on after its death.
+
+**Slower and locked towers.** `SlowTower(tower, 0.5f, 5)` halves how often it attacks, on top of its upgrades and buffs, also
+for a paragon. `LockUpgrades` and `LockAbilities` stop the player from upgrading it and from using its abilities while it goes
+on attacking. The rules are `Freeze`'s: a boss ends only its own, and `ReleaseTowers()` ends them all.
+
+**The player's cash.** `TakeCash` takes at most what there is and returns how much it was; `GiveCash` gives exactly as much as you
+say. Neither the setup's income settings nor Double Cash change them. Both are in whole dollars. `TakeLives` costs lives as a leak
+does, and the game is lost at none: `context.TakeLives(Math.Min(10, context.Lives - 1))` never does that.
+
+**Skulls that are skipped.** The Ice Monkey and Sniper Monkey paragons make a boss skip what it does at its next skull. `OnSkull`
+is called all the same: this is about what the boss's model does there, such as not being hurt for a moment.
+`public override bool IgnoresSkullSkips => true;` makes your boss do that too, and the boss bar doesn't promise the skip. `IgnoresSlows` does the same for the slow of
+the Ice Monkey paragon, the only one the game's bosses heed.
+
+**A hook that does several things.** What throws stops the rest of the hook. `Guard("panel", () => ...)` around a part of it logs
+what that part fails at, once, and lets the rest go on.
+
+### Abilities, said once
+
+Timers and flags in `OnTick` can be left to CBC: say in `OnMatchStart` what the boss does and when. The times start
+over with each tier, so there is nothing to reset, and no ability runs while the boss lies dying.
+
+```csharp
+private const string Minion = "MyBossMinion";
+
+public override void OnMatchStart(BossMatchContext context) => context.Abilities
+    .OnArrival(boss => boss.Announce("Here it comes"))
+    .AtEachSkull(boss => boss.SpawnOwned(Minion, 5, 10, -30))
+    .AtLastSkull(boss => boss.SetSpeed(1.5f, 10))
+    .Every(8, Chill)
+    .WhenHurt(0.05f, 1, 5, boss => boss.Dash(60))
+    .BelowHealth(0.25f, boss => boss.AddShield(boss.MaxHealth * 0.1f));
+
+private static void Chill(BossContext boss)
+{
+    foreach (var tower in boss.TowersNear(boss.OwnBoss!, 60)) boss.Freeze(tower, 2);
+}
+```
+
+| When | |
+|---|---|
+| `OnArrival(action)` | A tier arrives; not for one that is on the map already in a continued game |
+| `AtEachSkull`, `AtSkull(number, ...)`, `AtLastSkull` | It goes past a skull |
+| `Every(seconds, ...)`, `Every(seconds, first, ...)` | Again and again while a tier is on the map. `Every(boss => boss.Elite ? 6 : 9, ...)` for a time that isn't the same for every tier |
+| `EachRound(action)` | A round begins while a tier is on the map; not the round it came in |
+| `WhenHurt(share, withinSeconds, cooldownSeconds, ...)` | It lost that share of its health within that time |
+| `BelowHealth(share, ...)` | Its health came down to that share, once in a tier |
+| `WhenShieldBroken(action)` | Its shield was broken, by hits or by `DrainShield`; not when its time ran out |
+
+One that throws is logged and left out for the rest of the match; the others go on. The hooks are called as well, first. The
+times aren't saved: after a retry they start over. An ability that has to remember something keeps it in a field of the boss, with
+`SaveState`.
+
+### What a boss remembers, by name
+
+`BossState` makes the text for `SaveState` and reads it back, in the same way in every language of the computer. A value that isn't
+there, or was saved by another version of your mod, is the default you ask with:
+
+```csharp
+private double stolen;
+private readonly BossTimer toll = new();
+private BossState saved = new();
+
+public override string? SaveState(BossMatchContext context) =>
+    new BossState().Set("stolen", stolen).Set("toll", toll, context.Frame).ToString();
+
+public override void OnMatchStart(BossMatchContext context)
+{
+    saved = BossState.Read(context.ResumedState);
+    stolen = saved.Get("stolen", 0.0);
+    toll.Stop();
+}
+
+public override void OnTick(BossTickContext context)
+{
+    if (saved.IsEmpty) return;
+    saved.Restart("toll", toll, context.Frame);           // the time it had left
+    saved = new BossState();
+}
+```
 
 ## Pictures, assets and texts
 
@@ -439,7 +604,8 @@ Keep what you loaded. Reading the text of an embedded file is safe at any time, 
 it is asked for before the main menu.
 
 A file of your own is built into the DLL with a line in the `.csproj` (pictures and `Localization/` files need none), and
-is found by the project's `RootNamespace` and the file's name:
+`EmbeddedText(file)` of your boss reads it, by the file's name. The log says so when it isn't there, with the files that are.
+`OpenEmbedded(file)` gives the stream of one that isn't text. Both are new in CBC 2.19.0: set `MinCbcVersion`.
 
 ```xml
 <ItemGroup>
@@ -448,15 +614,7 @@ is found by the project's `RootNamespace` and the file's name:
 ```
 
 ```csharp
-public override string? RoundSetJson => ReadFile("MyBossMod.rounds.json");
-
-private static string? ReadFile(string name)
-{
-    using var stream = typeof(MyBoss).Assembly.GetManifestResourceStream(name);
-    if (stream == null) return null;
-    using var reader = new System.IO.StreamReader(stream);
-    return reader.ReadToEnd();
-}
+public override string? RoundSetJson => EmbeddedText("rounds.json");
 ```
 
 A picture is a `.png` in your project, which `btd6.targets` embeds. Give CBC its texture GUID; without one the boss has
@@ -488,9 +646,55 @@ The other languages go in `Localization/<Language>.json` (for example `Norwegian
 The English text in the code is the one used when no file has the key, so `Localization/English.json` is optional; the
 template has one to copy from for the other languages. If you keep it, keep it the same as the code.
 
+## Trying it out in the game
+
+Mod Helper's console (F8 in the game) has commands that take you straight to what you want to see, without playing up to it
+(CBC 2.19.0). They play in a custom game that is kept apart from your own unfinished one:
+
+| Command | |
+|---|---|
+| `boss list` | The bosses that mods have added, and why one wasn't |
+| `boss play MyBoss --tier 3` | A game with that tier on the map at once. Also `--elite`, `--map`, `--cash`, `--lives`, `--health 0.1` and `--speed 0.5` (the match's settings), `--chimps` and `--event-rounds`. |
+| `boss spawn 5` | Another tier, in place of the one on the map |
+| `boss skull`, `boss skull 2` | The boss hit down to its next skull, or to that one |
+| `boss hurt 10` | The boss hit for 10 % of its most health; `boss hurt -10` heals it |
+| `boss compare MyBoss` | The health, speed and skulls of its five tiers next to the game's own bosses, for balancing it; `-e` for Elite |
+| `boss set MyBoss Share 0.2` | Another value for a number of your boss that is marked `[Tunable]`; without a value, all of them |
+| `boss state` | What is on the map, what the boss has on itself, and how often each of its hooks was called and threw |
+
+The game can start with one of them: `BloonsTD6.exe moddingDev --modhelper.run boss play MyBoss --tier=3`. Write the options with
+`=` there: MelonLoader doesn't start when the same word is on the command line twice, as in `--tier 1 --health 1`.
+
+### Trying out a number
+
+How much should it steal, and how often? Starting the game again for each guess takes a minute. Mark the numbers you are unsure of,
+which must be `static` and not `const`:
+
+```csharp
+[Tunable] internal static float StealShare = 0.1f;
+```
+
+`boss set MyBoss` then lists them, and `boss set MyBoss StealShare 0.2` changes one while you play. What a hook reads counts at once;
+what the models are made with, such as its health, from the next match. `--reset` puts back what the code says. Nothing is saved: when it feels right, write
+the number in the code. The attribute does nothing in a player's game, and can stay.
+
 ## Testing in the game
 
-A test extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
+**Start with the ready-made test.** `BossContractTest` plays a tier of your boss through what boss mods most often get wrong:
+its models and rounds, each of its skulls, a round that is retried, a game that is continued, and a victory. It fails when a hook
+throws, when `ResumedState` isn't what `SaveState` gave, and when the boss uses something newer than its `MinCbcVersion`. It
+takes half a minute, and a class of your own is all of it (CBC 2.19.0):
+
+```csharp
+public class MyBossModContractTest : BossContractTest
+{
+    protected override ModCustomBoss Boss => ModContent.GetInstance<MyBoss>();
+}
+```
+
+`Elite` and `Tier` choose which tier: give the Elite boss a class of its own.
+
+A test of your own extends `BossModTest`, like [the template's](../templates/MyBossMod/Tests/MyBossModGameTest.cs). It starts from the
 main menu and never touches the player's saved files. When it fails, the player's files, the language and the speed are
 put back all the same, and the popups it left open are closed, so the next test starts clean. What it has:
 
@@ -501,12 +705,19 @@ put back all the same, and the popups it left open are closed, so the next test 
 | `StartRound()`, `WaitForTier(tier)` | Start the next round; play rounds at fast forward until that tier is on the map. |
 | `BossOnMap`, `TierOnMap` | The boss on the map and its tier. |
 | `PlayToVictory()` | Places a tower that pops everything and plays until the game is won. |
+| `SpawnTier(tier)` | Puts a tier on the map now, without playing to its round. Give the setup `SpawnRounds` far ahead, such as `[100]`. |
+| `InHook(boss, context => ...)` | Runs something in the boss's next `OnTick`, with its context: an attack your boss has as a method, `InHook(boss, context => boss.Blizzard(context))`. The test fails with what it throws. |
+| `HurtBoss(share)`, `GoToSkull(skull)`, `BeatBoss()`, `Hurt(bloon, damage)` | Hit the boss for a share of its most health, until it is at a skull, or until it is beaten and gone; hit any bloon. |
+| `PlaceTower("DartMonkey-020", x, y)`, `TowersOnMap`, `SellTower(tower)`, `SelectTower(tower)` | A tower for nothing, and the towers there are; one sold, or selected, as the player does it. |
+| `BloonsOnMap(id)`, `ClearBloons(id)` | The bloons of an id, or all but the boss; the same taken off the map. |
+| `WaitFrames(frames)`, `MatchFrame`, `PlayRound()` | Wait in simulation frames, which a boss's own times are counted in; play the round to its end, when CBC saves it. |
 | `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)`, `HasSavedGame` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. `SavedBossState` fails the test while no round is saved: wait for `HasSavedGame` first. |
 | `HookCalls(boss, nameof(boss.OnSpawn))`, `HookErrors(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test, and how many of those calls threw. A call that threw is counted in `HookCalls` too, so `HookCalls(...) > 0` alone is no proof that the hook works. **A test fails by itself when a hook of any boss threw** (CBC catches it and logs it); a test that makes hooks throw on purpose sets `protected override bool ExpectsHookFailures => true;`. |
 | `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `CancelPopups()`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. A skipped test isn't counted as passed. |
 
 `BossTestSetup` says what is played: `Tiers`, `Elite`, `SpawnRounds`, `BossEventRounds` (your `RoundSetJson`), `Chimps`,
-`TierBosses` for a different boss per tier, and `FirstRound` and `Lives`. A test that waits for a tier starts next to it
+`TierBosses` for a different boss per tier, `FirstRound` and `Lives`, and `Map`, `Cash`,
+`BossHealth` and `BossSpeed` (CBC 2.19.0). A test that waits for a tier starts next to it
 with lives to spare, as the game has no towers: `new BossTestSetup(boss.Boss) {SpawnRounds = [40], FirstRound = 39,
 Lives = 5000}`.
 
@@ -515,7 +726,9 @@ Mod Helper's extensions on `InGame.instance` (`using BTD_Mod_Helper.Extensions;`
 
 `CBC_LANGUAGE=Norwegian` (any of the game's languages, by its English name) runs every test in that language and back:
 set it in the same PowerShell before `Run-Tests.ps1`. Your `Localization/<Language>.json` texts are then the ones shown. The template's
-[`MyBossModSetupTest`](../templates/MyBossMod/Tests/MyBossModSetupTest.cs) uses most of them.
+[`MyBossModSetupTest`](../templates/MyBossMod/Tests/MyBossModSetupTest.cs) uses many of these. All from `SpawnTier` to
+`DrawFrames` in the table are new in CBC 2.19.0. Tests aren't in what you release, so they may use a newer CBC than
+`MinCbcVersion` names.
 
 Close the game and run the template's [`Run-Tests.ps1`](../templates/MyBossMod/Run-Tests.ps1) in your mod's folder:
 
@@ -550,7 +763,9 @@ it. Build Release (`dotnet build -c Release`) before playing, or remove the DLL.
   or for one so old that it no longer runs it. The version only goes up for changes that can break a built mod.
 - `MinCbcVersion` is the oldest CBC your boss runs on, 2.18.0 in the template. If you override or use something added
   after that, set it to the release that added it (its documentation says "since CBC x.y.z"). The
-  [build on GitHub](#building-and-releasing-on-github) is made against that release.
+  [build on GitHub](#building-and-releasing-on-github) is made against that release. CBC 2.19.0 checks it for you: when a Debug
+  build of your mod uses something newer than its `MinCbcVersion`, the log says what as the boss is added, and
+  `BossContractTest` fails.
 - `CbcApi.CbcVersion` is the version of the running CBC.
 
 ## Building and releasing on GitHub

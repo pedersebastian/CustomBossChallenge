@@ -20,6 +20,9 @@ internal sealed class TimedEffects<TKey> where TKey : notnull
     /// <summary>Whether the effect is on, whoever holds it</summary>
     public bool IsOn(TKey key, int kind) => until.ContainsKey((key, kind));
 
+    /// <summary>The frame the effect goes off, the latest of those that hold it, or null when it isn't on</summary>
+    public long? Until(TKey key, int kind) => until.TryGetValue((key, kind), out var owners) ? owners.Values.Max() : null;
+
     /// <summary>
     /// Turns an effect on until <paramref name="untilFrame"/>, or makes the one the owner has on last until then if that is
     /// later

@@ -24,6 +24,23 @@ public static class CustomBossRetries
     /// </summary>
     public static ContinueStore Store { get; set; } = ContinueStore.Default;
 
+    /// <summary>The store to go back to after a game that must not take the place of the player's own unfinished one</summary>
+    private static ContinueStore? ownStore;
+
+    /// <summary>The next game keeps its rounds in a file of its own, until the main menu: <c>boss play</c> of the console</summary>
+    internal static void UseStoreForOneGame(ContinueStore store)
+    {
+        ownStore ??= Store;
+        Store = store;
+    }
+
+    /// <summary>At the main menu: the player's own unfinished game is the one to continue again</summary>
+    internal static void UseOwnStore()
+    {
+        if (ownStore != null) Store = ownStore;
+        ownStore = null;
+    }
+
     /// <summary>
     /// Snapshots by the round they resume on, as the player counts rounds, with the tiers defeated by then and their
     /// JSON for the store
@@ -57,7 +74,8 @@ public static class CustomBossRetries
     {
         var options = CustomBossState.ActiveOptions;
         // Without what a boss froze and locked: the saved round has no table of those to put them back with (#477)
-        var save = Api.BossTowerEffects.WithoutEffects(() => game.CreateCurrentMapSave(highestCompletedRound, SaveId));
+        var save = Api.BossTowerEffects.WithoutEffects(() =>
+            Api.BossBody.WithoutTimed(() => game.CreateCurrentMapSave(highestCompletedRound, SaveId)));
         if (options == null || save == null) return;
 
         string json;
