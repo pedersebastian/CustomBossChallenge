@@ -251,4 +251,19 @@ public static class CbcApi
 
         return null;
     }
+
+    /// <summary>What is wrong with a boss's colours of tiers 6 to 10, or null: five hex codes like "#FF8800", or null</summary>
+    internal static string? ExtraColoursProblem(System.Collections.Generic.IReadOnlyList<string>? colours)
+    {
+        if (colours == null) return null;
+        return colours.Count != ExtraTiers
+            ? $"ExtraTierColours needs a colour for each of the {ExtraTiers} tiers above {Tiers}, or null"
+            : ColourProblem(colours, "ExtraTierColours");
+    }
+
+    private static string? ColourProblem(System.Collections.Generic.IReadOnlyList<string> colours, string of)
+    {
+        var wrong = colours.FirstOrDefault(colour => colour is not {Length: 7} || colour[0] != '#' || !colour.Skip(1).All(System.Uri.IsHexDigit));
+        return colours.Contains(null!) || wrong != null ? $"{of} has \"{wrong}\", which is not a colour like \"#FF8800\"" : null;
+    }
 }

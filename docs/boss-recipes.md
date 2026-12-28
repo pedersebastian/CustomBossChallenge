@@ -9,14 +9,17 @@ them: it says what every member does and what to look out for. These assume a bo
 - [Play the boss on rounds of its own](#play-the-boss-on-rounds-of-its-own)
 - [Remember something over a retry](#remember-something-over-a-retry)
 - [Freeze the towers near the boss](#freeze-the-towers-near-the-boss)
+- [Warn of an attack before it hits](#warn-of-an-attack-before-it-hits)
 - [Dash ahead without leaking](#dash-ahead-without-leaking)
 - [Do something every few seconds](#do-something-every-few-seconds)
 - [Get angry when it is low on health](#get-angry-when-it-is-low-on-health)
 - [Put up a shield the towers have to break](#put-up-a-shield-the-towers-have-to-break)
 - [Slow the towers near the boss](#slow-the-towers-near-the-boss)
 - [Make the bloons near the boss faster](#make-the-bloons-near-the-boss-faster)
+- [Eat a tower](#eat-a-tower)
 - [Steal cash, and give it back](#steal-cash-and-give-it-back)
 - [Get stronger with each minion on the map](#get-stronger-with-each-minion-on-the-map)
+- [Show the player what the boss is up to](#show-the-player-what-the-boss-is-up-to)
 - [Punish a sold tower](#punish-a-sold-tower)
 - [Test that a skull is handled](#test-that-a-skull-is-handled)
 - [Test an attack by itself](#test-an-attack-by-itself)
@@ -129,6 +132,45 @@ Round or Continue (the round is saved without them): the towers are free then, a
 applies the effect again from its hooks. To let them go before the time is up, for example when the boss is beaten, call
 `context.ReleaseTowers()` (new in CBC 2.19.0).
 
+A frozen tower looks like any other. With CBC 2.19.0 the player can see which ones it is and when they are back, if you put a mark on
+each that was frozen:
+
+```csharp
+private static readonly Color Ice = new(0.35f, 0.8f, 1);
+
+private static void Chill(BossContext boss)
+{
+    if (boss.OwnBoss is not { } body) return;
+    foreach (var tower in boss.TowersNear(body, 60))
+    {
+        if (boss.Freeze(tower, 5)) boss.MarkTower(tower, VanillaSprites.IceMonkeyIcon, 5, Ice);
+    }
+}
+```
+
+## Warn of an attack before it hits
+
+For CBC 2.19.0. An attack the player can see coming is one they can do something about, such as selling a tower or using an
+ability. The ring fills up as the attack gets closer. If the boss is beaten first, neither the ring nor the attack is left:
+
+```csharp
+private const float Reach = 45, Warning = 2;
+
+public override void OnMatchStart(BossMatchContext context) => context.Abilities.Every(12, Strike);
+
+private static void Strike(BossContext boss)
+{
+    // The tower that costs the most, wherever it is
+    if (boss.AllTowers(false).MaxBy(tower => tower.worth) is not { } target) return;
+    var (x, y) = (target.Position.X, target.Position.Y);
+    boss.ShowRing(x, y, Reach, Warning, new Color(1, 0.3f, 0.2f));
+    boss.After(Warning, now =>
+    {
+        foreach (var tower in now.TowersNear(x, y, Reach)) now.Freeze(tower, 4);
+    });
+}
+```
+
 ## Dash ahead without leaking
 
 `Dash` (CBC 2.19.0) moves the boss along its path and stops before the exit, which on most maps is before the path's end:
@@ -179,6 +221,7 @@ public override void OnMatchStart(BossMatchContext context) => context.Abilities
 private static void Rage(BossContext boss)
 {
     boss.SetSpeed(1.5f, float.PositiveInfinity);
+    boss.ShowText("Rage!", boss.OwnBoss!);
 }
 ```
 
@@ -187,7 +230,7 @@ still be fast, call `SetSpeed` again from `OnTick` when it isn't (`context.Speed
 
 ## Put up a shield the towers have to break
 
-For CBC 2.19.0. The shield is a share of the boss's health, so it is as hard to break in every setup:
+For CBC 2.19.0. The shield is a share of the boss's health, so it is as hard to break in every setup. CBC shows its bar:
 
 ```csharp
 public override void OnMatchStart(BossMatchContext context) => context.Abilities
@@ -240,6 +283,31 @@ public override void OnTick(BossTickContext context)
 }
 ```
 
+## Eat a tower
+
+For CBC 2.19.0. This is the hardest thing a boss can do to a player, so it comes with a warning long enough to sell the tower
+first, and pays back a part of it:
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) => context.Abilities.AtLastSkull(Eat);
+
+private static void Eat(BossContext boss)
+{
+    if (boss.TowersNear(boss.OwnBoss!, 150).MaxBy(tower => tower.worth) is not { } prey) return;
+    boss.ShowRing(prey, 4, new Color(1, 0.2f, 0.1f));
+    boss.GlowScreen(new Color(1, 0.2f, 0.1f, 0.5f), 4);
+    var (x, y) = (prey.Position.X, prey.Position.Y);
+    boss.After(4, now =>
+    {
+        // False when it was sold in time
+        if (!now.DestroyTower(prey, payBack: 0.3f)) return;
+        now.ShowEffect("BombShooter", "Contact", x, y, 2);
+        now.PlaySound("BombShooter", "");
+        now.Heal(now.MaxHealth * 0.05f);
+    });
+}
+```
+
 ## Steal cash, and give it back
 
 For CBC 2.19.0. `TakeCash` says how much it got, which is less than asked when the player has less:
@@ -256,6 +324,7 @@ public override void OnSkull(BossSkullContext context)
     if (context.IsChimps) return;                          // no cash is made there: taking it isn't fair
     var taken = context.TakeCash(context.Cash * 0.1);
     stolen += taken;
+    context.ShowText($"-${taken:N0}", context.Bloon, MapTextLook.Gold);
 }
 
 public override void OnTierDefeated(BossTierContext context)
@@ -280,6 +349,36 @@ public override void OnMatchStart(BossMatchContext context) => context.Abilities
 // Each one popped costs it something
 public override void OnOwnedBloonPopped(OwnedBloonContext context) => context.SetSpeed(0.7f, 1);
 ```
+
+## Show the player what the boss is up to
+
+For CBC 2.19.0. A panel under the health bar, drawn by CBC, and a line about the tower the player has selected:
+
+```csharp
+private readonly BossTimer blizzard = new();
+
+public override void OnMatchStart(BossMatchContext context)
+{
+    blizzard.Stop();
+    context.Panel.TowerText = (boss, tower) => boss.IsFrozen(tower) ? $"Frozen for {boss.FreezeSecondsLeft(tower):0} s" : null;
+}
+
+public override void OnTick(BossTickContext context)
+{
+    context.Panel.Visible = context.IsAlive;
+    if (!context.IsAlive) return;
+
+    if (blizzard.Every(context.Frame, 10))
+    {
+        foreach (var tower in context.TowersNear(context.OwnBoss!, 80)) context.Freeze(tower, 3);
+    }
+
+    context.Panel.Text = "Blizzard";
+    context.Panel.Gauge = 1 - blizzard.SecondsLeft(context.Frame) / 10;
+}
+```
+
+Give it texts in the player's language in a real boss: see [Pictures, assets and texts](boss-mods.md#pictures-assets-and-texts).
 
 ## Punish a sold tower
 

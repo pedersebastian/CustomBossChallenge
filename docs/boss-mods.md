@@ -52,6 +52,7 @@ What matters in the project:
 | `TierHealth`, `EliteTierHealth` | Health of the five tiers, normal and Elite. |
 | `TierSpeed` | Speed of the five tiers (the game's bosses go from about 1 to 2). `EliteTierSpeed` is the same unless you override it. |
 | `ExtraTierHealth`, `EliteExtraTierHealth`, `ExtraTierSpeed`, `EliteExtraTierSpeed` | Optional (CBC 2.18.0): your own numbers for tiers 6 to 10, five each. Left out (null), a tier has 1.5 times the health of the one before it and tier 5's speed. |
+| `ExtraTierColours` | Optional (CBC 2.19.0): the colours of the glow, the outline and the stars of tiers 6 to 10, five hex codes like `"#FF8800"`. Left out (null), they go from yellow to red. |
 
 A boss whose name or tables are wrong is left out, and `MelonLoader/Latest.log` says why. So does the boss's
 `RegistrationProblem`, which the template's test shows when the boss isn't added. `CbcApi.NameProblem(name)` checks a name.
@@ -495,7 +496,8 @@ them. All of it is new in CBC 2.19.0, except what the paragraphs above date to 2
 | Towers | `TowersNear(...)`, `AllTowers(includeSubTowers)`, `Freeze`, `LockSelling`, `LockUpgrades`, `LockAbilities`, `SlowTower(tower, speed, seconds)`, the `Un...` of each, `ReleaseTowers()`, `IsFrozen`, `FreezeSecondsLeft(tower)`, `IsSellingLocked`, `DestroyTower(tower, payBack)` |
 | Bloons | `SpawnOwned(...)`, `OwnedBloons()`, `OwnedBloons(id)`, `BloonsNear(boss, radius)`, `BloonsNear(x, y, radius)`, `SetBloonSpeed(bloon, multiplier, seconds)` |
 | The player | `Cash`, `TakeCash(amount)`, `GiveCash(amount)`, `Lives`, `TakeLives(amount)` |
-| The screen | `Announce(text, seconds)` |
+| The screen | `Announce(text, seconds)`, `ShowText(text, tower)`, `ShowRing(x, y, radius, seconds, color)`, `HideRings()`, `MarkTower(tower, icon, seconds, color)`, `UnmarkTower(tower)`, `ShowEffect("BombShooter", "Contact", x, y)`, `GlowScreen(color, seconds)`, `EndGlow()`, `Panel`, `ShieldBar` |
+| Sounds | `PlaySound("IceMonkey", "Freeze")`, `PlaySound(clip)` |
 | Later | `After(seconds, action)` |
 
 What has a time is counted in simulation frames. CBC takes it back when the time is up, when the tier is over and when the
@@ -507,7 +509,9 @@ nothing and says so in what it returns.
 its Boss Health is. Multiply a number that has nothing to do with `MaxHealth`, such as a point of shield for every dollar it takes, by
 `BossHealthSetting`. Hits take the shield first. The hit that breaks it does no more than that: what was left of the hit
 doesn't go on to the boss's health. `ShieldBroken` in `OnTick`, or the ability `WhenShieldBroken`, tells when it is broken, and
-not when its time is over. `DrainShield` is for one that melts: called every frame with less than 1, it adds up. 
+not when its time is over. `DrainShield` is for one that melts: called every frame with less than 1, it adds up. CBC shows the bar under the health bar
+by itself; `context.ShieldBar` has its `Color` and `Icon`, how long before the end it starts to blink (`BlinkSeconds`), and
+`Visible` for a boss that shows it in another way.
 
 ```csharp
 // A tenth of its health on top at each skull, gone after 12 seconds if the towers don't break it first
@@ -524,6 +528,74 @@ on attacking. The rules are `Freeze`'s: a boss ends only its own, and `ReleaseTo
 **The player's cash.** `TakeCash` takes at most what there is and returns how much it was; `GiveCash` gives exactly as much as you
 say. Neither the setup's income settings nor Double Cash change them. Both are in whole dollars. `TakeLives` costs lives as a leak
 does, and the game is lost at none: `context.TakeLives(Math.Min(10, context.Lives - 1))` never does that.
+
+**A panel.** `context.Panel` is a small panel of your boss's under its health bar: an icon, a line of text, a gauge, a row
+of pips, and a line about the tower the player has selected. Set what you use, from any hook; CBC draws it, keeps it clear of
+the shield bar and of other bosses' panels on every screen size, and shapes the text for Arabic. It is off until you set
+`Visible`, and new in each match. While `TowerText` is set, it is asked every frame a tower is selected: return null for a
+tower there is nothing to say about.
+
+```csharp
+public override void OnMatchStart(BossMatchContext context)
+{
+    context.Panel.TowerText = (boss, tower) => boss.IsFrozen(tower) ? "Frozen" : null;
+}
+
+public override void OnTick(BossTickContext context)
+{
+    context.Panel.Visible = context.IsAlive;
+    context.Panel.Text = $"{context.OwnedBloons().Count} minions";
+    context.Panel.Gauge = context.HealthShare;
+    context.Panel.GaugeMark = 0.25f;                       // where it gets angry
+}
+```
+
+**A text on the map.** `context.ShowText("-$500", tower)` shows a short text that rises from a tower, a bloon or a point for
+about a second, with the game's own effect. `Announce` is for what everyone should read.
+
+**A warning on the map.** `ShowRing` draws a ring where an attack will hit, at a point, round a tower, or round the boss and
+following it. A disc grows in it and reaches the edge when the time is up. The radius is the one `TowersNear` measures, so what
+is inside the ring is what the attack hits. `After` does something when that time has gone, and is dropped if the boss is
+beaten before that, like the ring:
+
+```csharp
+private static void Slam(BossContext boss)
+{
+    var (x, y) = (boss.OwnBoss!.Position.X, boss.OwnBoss.Position.Y);
+    boss.ShowRing(x, y, 50, 1.5f, new Color(1, 0.3f, 0.2f));
+    boss.After(1.5f, now =>
+    {
+        foreach (var tower in now.TowersNear(x, y, 50)) now.Freeze(tower, 3);
+    });
+}
+```
+
+The action gets a context of its own: use that one (`now`), as the one of the hook is used again for the next call.
+
+**A mark on a tower.** A tower that is frozen or slowed looks like any other. `MarkTower` shows that your boss has done something to it: an
+icon over it, with a ring that runs out with the time, and the tower's outline and paint in the colour you give:
+
+```csharp
+private static void Chill(BossContext boss, Tower tower)
+{
+    if (boss.Freeze(tower, 4)) boss.MarkTower(tower, VanillaSprites.IceMonkeyIcon, 4, new Color(0.35f, 0.8f, 1));
+}
+```
+
+A new call for a tower takes the place of the one before. The mark goes when the time is up, when the tower is sold and when the boss is gone.
+`UnmarkTower` takes it off before that, and `ReleaseTowers` lets go of all the towers and takes off all the marks.
+
+**A sound.** `context.PlaySound("IceMonkey", "Freeze")` plays one of the game's own sounds, named by the tower or bloon that makes
+it and how the sound's name begins. If several fit, one is picked each time. `boss sounds IceMonkey` in the console lists the names,
+and `boss sounds IceMonkey Freeze` plays one. For a sound file of your mod's own, give it `GetAudioClipReference<ModMain>("Name")`.
+
+**An effect.** `context.ShowEffect("BombShooter", "Contact", x, y)` shows one of the game's own explosions and flashes, at a
+point, a tower or a bloon, and as big as you say. It is found like a sound: `boss effects BombShooter` in the console lists the
+names, and `boss effects BombShooter Contact` shows one in the middle of the map. Most have no name in the game, and are called
+after when the tower shows them. A player who has turned effects down in the game's settings sees less of it, or nothing.
+
+**A glow round the screen.** `context.GlowScreen(new Color(1, 0.2f, 0.1f, 0.6f), 5)` lets a colour come in from the edges of the map,
+behind the buttons, for the time something big lasts. It fades in and out, so it isn't a flash. `EndGlow()` ends it early.
 
 **Skulls that are skipped.** The Ice Monkey and Sniper Monkey paragons make a boss skip what it does at its next skull. `OnSkull`
 is called all the same: this is about what the boss's model does there, such as not being hurt for a moment.
@@ -659,6 +731,8 @@ Mod Helper's console (F8 in the game) has commands that take you straight to wha
 | `boss skull`, `boss skull 2` | The boss hit down to its next skull, or to that one |
 | `boss hurt 10` | The boss hit for 10 % of its most health; `boss hurt -10` heals it |
 | `boss compare MyBoss` | The health, speed and skulls of its five tiers next to the game's own bosses, for balancing it; `-e` for Elite |
+| `boss sounds IceMonkey-Paragon` | The names of a tower's or bloon's sounds, for `PlaySound`; with a name after it, plays that one |
+| `boss effects BombShooter` | The same for effects, for `ShowEffect` |
 | `boss set MyBoss Share 0.2` | Another value for a number of your boss that is marked `[Tunable]`; without a value, all of them |
 | `boss state` | What is on the map, what the boss has on itself, and how often each of its hooks was called and threw |
 
@@ -711,6 +785,7 @@ put back all the same, and the popups it left open are closed, so the next test 
 | `PlaceTower("DartMonkey-020", x, y)`, `TowersOnMap`, `SellTower(tower)`, `SelectTower(tower)` | A tower for nothing, and the towers there are; one sold, or selected, as the player does it. |
 | `BloonsOnMap(id)`, `ClearBloons(id)` | The bloons of an id, or all but the boss; the same taken off the map. |
 | `WaitFrames(frames)`, `MatchFrame`, `PlayRound()` | Wait in simulation frames, which a boss's own times are counted in; play the round to its end, when CBC saves it. |
+| `PanelOnScreen(boss)`, `ShieldBarOnScreen`, `ShieldOnScreen`, `TowerTextOnScreen`, `RingsOnMap(boss)`, `MarksOnMap(boss)`, `ScreenGlowNow`, `DrawFrames()` | What the boss shows, after the game has drawn some frames. |
 | `RetryLastRound()`, `ContinueSavedGame()`, `SavedBossState(boss)`, `HasSavedGame` | Lose and retry the round, or continue the saved game from the main menu, so `SaveState` and `ResumedState` can be tested; what the last saved round holds. `SavedBossState` fails the test while no round is saved: wait for `HasSavedGame` first. |
 | `HookCalls(boss, nameof(boss.OnSpawn))`, `HookErrors(boss, nameof(boss.OnSpawn))` | How many times a hook was called in the test, and how many of those calls threw. A call that threw is counted in `HookCalls` too, so `HookCalls(...) > 0` alone is no proof that the hook works. **A test fails by itself when a hook of any boss threw** (CBC catches it and logs it); a test that makes hooks throw on purpose sets `protected override bool ExpectsHookFailures => true;`. |
 | `ToMainMenu()`, `WaitFor(...)`, `WaitForPopup(...)`, `CancelPopups()`, `LoseAndOpenDefeatScreen(...)`, `Screenshot(name)`, `Skip(reason)` | The rest. `Screenshot` only takes pictures in a windowed run with `CBC_SCREENSHOTS` set. A skipped test isn't counted as passed. |

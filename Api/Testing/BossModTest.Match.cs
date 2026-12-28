@@ -230,6 +230,32 @@ public abstract partial class BossModTest
 
     // ---- What the boss shows ----
 
+    /// <summary>The boss's panel as it is on the screen (<see cref="BossContext.Panel"/>), or null while it shows none. Since CBC 2.19.0.</summary>
+    protected static GameObject? PanelOnScreen(ModCustomBoss boss) => BossPanels.PanelOf(boss.Boss);
+
+    /// <summary>The bar of the boss's shield as it is on the screen, or null while there is none. Since CBC 2.19.0.</summary>
+    protected static GameObject? ShieldBarOnScreen => BossPanels.ShieldBar;
+
+    /// <summary>How full that bar is, 0 to 1, or null while there is none. Since CBC 2.19.0.</summary>
+    protected static float? ShieldOnScreen => BossPanels.ShieldShown;
+
+    /// <summary>The colour that a boss's <c>GlowScreen</c> has on the screen now, or null when there is none. Since CBC 2.19.0.</summary>
+    protected static UnityEngine.Color? ScreenGlowNow => ScreenGlow.Now?.Color;
+
+    /// <summary>What is said about the selected tower (<see cref="BossPanel.TowerText"/>), or null when nothing is. Since CBC 2.19.0.</summary>
+    protected static string? TowerTextOnScreen => BossPanels.TowerLine;
+
+    /// <summary>
+    /// The rings a boss shows on the map (<see cref="BossContext.ShowRing(float, float, float, float, Color)"/>): where they are, how wide,
+    /// and how much of their time is gone, 0 to 1. Since CBC 2.19.0.
+    /// </summary>
+    protected static List<(float X, float Y, float Radius, float Share)> RingsOnMap(ModCustomBoss boss) => BossMapRings.Shown(MatchFrame)
+        .Where(ring => ring.Owner == boss.Boss).Select(ring => (ring.X, ring.Y, ring.Radius, ring.Share)).ToList();
+
+    /// <summary>The towers a boss has marked (<see cref="BossContext.MarkTower"/>), and how much of the time is gone, 0 to 1. Since CBC 2.19.0.</summary>
+    protected static List<(Tower Tower, float Share)> MarksOnMap(ModCustomBoss boss) => TowerMarks.Shown(MatchFrame)
+        .Where(mark => mark.Owner == boss.Boss).Select(mark => (mark.Tower, mark.Share)).ToList();
+
     /// <summary>Lets the game draw some frames, so what the boss shows has followed what it said. Since CBC 2.19.0.</summary>
     protected static IEnumerator DrawFrames(int frames = 3)
     {

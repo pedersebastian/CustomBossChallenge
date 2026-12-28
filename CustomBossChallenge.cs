@@ -39,6 +39,8 @@ public class CustomBossChallenge : BloonsTD6Mod
         Menus.LanguageText.ListenForLanguage();
         Patches.ConflictReport.LogOnce();
         Visuals.TierLookApplier.Prepare();
+        Visuals.BossMapRings.Prepare();
+        Visuals.TowerMarks.Prepare();
         Api.BossApi.Discover();
         Api.BossApi.AddModels(Il2CppAssets.Scripts.Unity.Game.instance.model);
         // Loading from a bundle during a match crashes the game; at the main menu it works, like TierGlow's shader. The mod
@@ -65,6 +67,10 @@ public class CustomBossChallenge : BloonsTD6Mod
         Guarded("boss pace", () => Visuals.PaceHud.Update());
         Guarded("boss looks", Api.BossLooks.Update);
         Guarded("announcements", Visuals.Announcer.Update);
+        Guarded("boss panels", Visuals.BossPanels.Update);
+        Guarded("boss rings", Visuals.BossMapRings.Update);
+        Guarded("boss tower marks", Visuals.TowerMarks.Update);
+        Guarded("screen glow", Visuals.ScreenGlow.Update);
         Guarded("mystery map effects", Visuals.MysteryMapFx.Update);
         if (Time.realtimeSinceStartup >= nextPresentationCheck)
         {

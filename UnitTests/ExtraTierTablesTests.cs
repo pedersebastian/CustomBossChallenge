@@ -49,6 +49,29 @@ public sealed class ExtraTierTablesTests
     }
 
     [Fact]
+    public void Colours_are_five_hex_codes_or_left_out()
+    {
+        Assert.Null(CbcApi.ExtraColoursProblem(null));
+        Assert.Null(CbcApi.ExtraColoursProblem(["#FF8800", "#ff8800", "#000000", "#FFFFFF", "#123abc"]));
+        Assert.Contains("each of the 5", CbcApi.ExtraColoursProblem(["#FF8800"]));
+        Assert.Contains("each of the 5", CbcApi.ExtraColoursProblem([]));
+    }
+
+    [Theory]
+    [InlineData("FF8800")]
+    [InlineData("#FF880")]
+    [InlineData("#FF88000")]
+    [InlineData("#GG8800")]
+    [InlineData("orange")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void A_colour_that_isnt_one_is_named(string? colour)
+    {
+        var problem = CbcApi.ExtraColoursProblem(["#FF8800", "#FF8800", colour!, "#FF8800", "#FF8800"]);
+        Assert.Contains($"\"{colour}\"", problem);
+    }
+
+    [Fact]
     public void There_are_five_extra_tiers()
     {
         Assert.Equal(5, CbcApi.ExtraTiers);

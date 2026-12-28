@@ -109,6 +109,7 @@ internal sealed class BossApi
             var problem = CbcApi.Problem(boss.ApiVersion, boss.MinCbcVersion, cbcVersion)
                           ?? CbcApi.TablesProblem(boss.TierHealth, boss.EliteTierHealth, boss.TierSpeed, boss.EliteTierSpeed)
                           ?? CbcApi.ExtraTablesProblem(boss.ExtraTierHealth, boss.EliteExtraTierHealth, boss.ExtraTierSpeed, boss.EliteExtraTierSpeed)
+                          ?? CbcApi.ExtraColoursProblem(boss.ExtraTierColours)
                           ?? CbcApi.RatingProblem(boss.DifficultyWeight, boss.SkullWeight, boss.OwnSkulls, boss.EliteOwnSkulls)
                           // The registry would trim it, but the models are named with BossName as it is (#420)
                           ?? (name != name?.Trim() ? $"the name \"{name}\" has spaces around it" : null);
@@ -137,6 +138,7 @@ internal sealed class BossApi
 
             boss.SetRegistered(info.Id);
             definitions[info.Id] = boss;
+            TierLook.SetOwnTheme(info.Name, boss.ExtraTierColours);
             ModHelper.Msg<CustomBossChallenge>($"Added the boss {info.Name} of {source}, made from {info.Host}");
             // Only its author can do something about it, and has a Debug build
             if (IsDebugBuild(boss.GetType().Assembly) && ApiUse.Problem(boss.GetType().Assembly, boss.MinCbcVersion, ApiUse.Members) is { } old)

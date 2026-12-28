@@ -37,6 +37,9 @@ internal interface IBossDefinition : IBossHooks, IBossPresentation
     /// <summary>Speed of the Elite tiers 6 to 10, or null to keep tier 5's</summary>
     IReadOnlyList<float>? EliteExtraTierSpeed => null;
 
+    /// <summary>The colours of the look of tiers 6 to 10, like "#FF8800", or null for CBC's own</summary>
+    IReadOnlyList<string>? ExtraTierColours => null;
+
     /// <summary>Whether CBC makes the abilities of tiers 6 to 10 stronger, as it does for the game's bosses (#467)</summary>
     bool AmplifiesExtraTiers => true;
 

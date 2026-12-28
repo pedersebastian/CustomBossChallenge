@@ -69,6 +69,30 @@ public class PaceHudTest : RunTestBase
             AssertEquals(ShownTexts().Count(text => text == "-"), 2, "Nothing to tell yet");
             AssertClear(PaceHud.Panel.RectTransform, "The pace");
 
+            // Under what another mod has put there; what only flies by is let be
+            var place = PaceHud.Panel.transform.position;
+            var other = Object.Instantiate(PaceHud.Panel.gameObject, PaceHud.Panel.transform.parent);
+            other.name = "AnotherMod";
+            var height = LayoutChecks.ScreenRect(PaceHud.Panel.RectTransform).height;
+            for (var i = 0; i < 4; i++)
+            {
+                other.transform.position = place + new Vector3(0, i % 2 == 0 ? 1 : -1, 0) * (PaceHud.Panel.RectTransform.sizeDelta.y * PaceHud.Panel.transform.lossyScale.y * 0.5f);
+                PaceHud.Update(true);
+                AssertEquals(PaceHud.Panel.transform.position, place, "Something that moves doesn't move it");
+            }
+
+            PaceHud.Update(true);
+            AssertClear(PaceHud.Panel.RectTransform, "The pace with something of another mod's there");
+            var (its, ours) = (LayoutChecks.ScreenRect(other.GetComponent<RectTransform>()), LayoutChecks.ScreenRect(PaceHud.Panel.RectTransform));
+            Assert(!LayoutChecks.Overlap(its, ours) && Math.Abs(its.yMin - ours.yMax) < height, $"Right under it: {LayoutChecks.Describe(its)} / {LayoutChecks.Describe(ours)}");
+            yield return Picture("pace-under-other");
+            other.name = BossHud.BannerName;
+            PaceHud.Update(true);
+            AssertEquals(PaceHud.Panel.transform.position, place, "CBC's own message, which is soon gone, doesn't move it");
+            Object.DestroyImmediate(other);
+            PaceHud.Update(true);
+            AssertEquals(PaceHud.Panel.transform.position, place, "Back when it is gone");
+
             // Two a frame of the game, at any speed the game runs at
             var boss = manager.CurrentBoss!;
             const double perFrame = 2;
