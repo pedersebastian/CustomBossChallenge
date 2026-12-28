@@ -87,8 +87,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   continued. The game threw an error for each of them.
 - **Continue after Retry From Checkpoint**: a game closed right after the retry goes on from the checkpoint. It went on from the
   round you had lost.
-- **Continue and what you had played**: the time you played on a round you left before it ended counts in the statistics, and a
-  game saved by version 2.18.0 gets its boss tiers in them.
 - **A game you won is not offered again** when its file couldn't be deleted because another program had it open.
 - **When a game can't be saved for Continue** the game says so on the screen. Before, only the log did.
 - **An unfinished game from a newer version of the mod**: the Boss Creator button says that it is kept, and that you need to
