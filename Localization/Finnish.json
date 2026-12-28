@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "Ladataan tapahtumia…",
   "CustomBossChallenge-PastEventsChecking": "Etsitään uusia tapahtumia…",
   "CustomBossChallenge-PastEventsUpToDate": "Ajan tasalla, lista {0}",
+  "CustomBossChallenge-PastEventsNewer": "Uudempia tapahtumia on saatavilla. Päivitä modi nähdäksesi ne.",
   "CustomBossChallenge-PastEventsFromCache": "Ladattu lista {0}",
   "CustomBossChallenge-PastEventsFromMod": "Lista {0}, tuli modin mukana",
   "CustomBossChallenge-PastEventsDownloadsOff": "Uusien tapahtumien lataus on pois päältä",

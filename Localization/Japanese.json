@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "イベントを読み込み中…",
   "CustomBossChallenge-PastEventsChecking": "新しいイベントを確認中…",
   "CustomBossChallenge-PastEventsUpToDate": "最新、{0}のリスト",
+  "CustomBossChallenge-PastEventsNewer": "新しいイベントがあります。表示するにはMODを更新してください。",
   "CustomBossChallenge-PastEventsFromCache": "{0}にダウンロードしたリスト",
   "CustomBossChallenge-PastEventsFromMod": "{0}のリスト、MODに付属",
   "CustomBossChallenge-PastEventsDownloadsOff": "新しいイベントのダウンロードはオフです",

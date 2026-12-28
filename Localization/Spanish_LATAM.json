@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "Cargando los eventos…",
   "CustomBossChallenge-PastEventsChecking": "Buscando eventos nuevos…",
   "CustomBossChallenge-PastEventsUpToDate": "Actualizado, lista del {0}",
+  "CustomBossChallenge-PastEventsNewer": "Hay eventos más recientes. Actualiza el mod para verlos.",
   "CustomBossChallenge-PastEventsFromCache": "Lista descargada el {0}",
   "CustomBossChallenge-PastEventsFromMod": "Lista del {0}, incluida con el mod",
   "CustomBossChallenge-PastEventsDownloadsOff": "La descarga de eventos nuevos está desactivada",

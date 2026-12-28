@@ -962,6 +962,7 @@ public sealed class BossEditorSection
     public PastEventsBrowser OpenPastEvents()
     {
         BossCreatorKeys.ClearFocus();
+        PastEvents.TryAgain();
         return PastEventsBrowser.Open(this);
     }
 
@@ -985,6 +986,7 @@ public sealed class BossEditorSection
         var status = PastEvents.Loading ? Texts.PastEventsLoading.T()
             : file == null ? Texts.PastEventsNone.T()
             : PastEvents.Checking ? Texts.PastEventsChecking.T()
+            : PastEvents.Store.NewerFormat ? Texts.PastEventsNewer.T()
             : PastEvents.Store.Source == PastEventsSource.Download || PastEvents.Checked ? Texts.PastEventsUpToDate.T(date)
             : PastEvents.Store.Source == PastEventsSource.Cache ? Texts.PastEventsFromCache.T(date)
             : Texts.PastEventsFromMod.T(date);

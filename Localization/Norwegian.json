@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "Laster inn eventene…",
   "CustomBossChallenge-PastEventsChecking": "Ser etter nye eventer…",
   "CustomBossChallenge-PastEventsUpToDate": "Oppdatert, liste fra {0}",
+  "CustomBossChallenge-PastEventsNewer": "Det finnes nyere hendelser. Oppdater modden for å se dem.",
   "CustomBossChallenge-PastEventsFromCache": "Nedlastet liste fra {0}",
   "CustomBossChallenge-PastEventsFromMod": "Liste fra {0}, fulgte med modden",
   "CustomBossChallenge-PastEventsDownloadsOff": "Nedlasting av nye eventer er slått av",

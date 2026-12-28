@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "กำลังโหลดอีเวนต์…",
   "CustomBossChallenge-PastEventsChecking": "กำลังหาอีเวนต์ใหม่…",
   "CustomBossChallenge-PastEventsUpToDate": "เป็นปัจจุบัน รายการวันที่ {0}",
+  "CustomBossChallenge-PastEventsNewer": "มีกิจกรรมที่ใหม่กว่า อัปเดตม็อดเพื่อดู",
   "CustomBossChallenge-PastEventsFromCache": "รายการที่ดาวน์โหลดเมื่อ {0}",
   "CustomBossChallenge-PastEventsFromMod": "รายการวันที่ {0} มากับม็อด",
   "CustomBossChallenge-PastEventsDownloadsOff": "ปิดการดาวน์โหลดอีเวนต์ใหม่อยู่",

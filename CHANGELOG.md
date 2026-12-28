@@ -86,7 +86,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   window was closed.
 - **Spawn Rounds and Skull Health typed with a Japanese, Chinese or Arabic keyboard**: its digits and commas are understood. The
   list lost them without a word.
-- **Past Events** stays where you had scrolled to when new events come from the website while you look at the list.
+- **Past Events** stays where you had scrolled to when new events come from the website while you look at the list. If the
+  computer was offline when the game started, opening the list looks for new events again, and the list says so when the
+  newest events need an update of the mod.
 - **Recently Played** shows the dates in the game's language, not in that of Windows.
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is

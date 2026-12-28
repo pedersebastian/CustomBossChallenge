@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "正在加载活动…",
   "CustomBossChallenge-PastEventsChecking": "正在查找新活动…",
   "CustomBossChallenge-PastEventsUpToDate": "已是最新，{0} 的列表",
+  "CustomBossChallenge-PastEventsNewer": "有更新的活动。请更新模组后查看。",
   "CustomBossChallenge-PastEventsFromCache": "{0} 下载的列表",
   "CustomBossChallenge-PastEventsFromMod": "{0} 的列表，随模组附带",
   "CustomBossChallenge-PastEventsDownloadsOff": "已关闭下载新活动",

@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "Etkinlikler yükleniyor…",
   "CustomBossChallenge-PastEventsChecking": "Yeni etkinlikler aranıyor…",
   "CustomBossChallenge-PastEventsUpToDate": "Güncel, {0} tarihli liste",
+  "CustomBossChallenge-PastEventsNewer": "Daha yeni etkinlikler var. Görmek için modu güncelle.",
   "CustomBossChallenge-PastEventsFromCache": "{0} tarihinde indirilen liste",
   "CustomBossChallenge-PastEventsFromMod": "{0} tarihli liste, modla geldi",
   "CustomBossChallenge-PastEventsDownloadsOff": "Yeni etkinlikleri indirme kapalı",

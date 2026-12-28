@@ -62,6 +62,19 @@ public class PastEventsDownloadTest : CustomBossTest
             AssertEquals(PastEvents.Store.Source, PastEventsSource.BuiltIn, "Where the events come from while it is off");
             var builtInCount = PastEvents.Current!.Events.Count;
 
+            // Turned on since the game started: opening the list asks the website, and only once
+            PastEvents.TryAgain();
+            Assert(PastEvents.Running is {IsCompleted: true}, "The website is asked although the download is off");
+            PastEvents.DownloadAllowed = () => true;
+            for (var i = 0; i < 2; i++)
+            {
+                PastEvents.TryAgain();
+                yield return WaitFor(() => PastEvents.Running is {IsCompleted: true}, "The download as the list opens", 30);
+            }
+            AssertEquals(website.Requests, 1, "Requests as the list opens");
+            AssertEquals(PastEvents.LastResult, PastEventsDownloadResult.Downloaded, "Download result as the list opens");
+            website.Requests = 0;
+
             // Allowed: the newer file is shown, and the menus hear of it on the main thread
             var mainThread = Thread.CurrentThread.ManagedThreadId;
             var changedOnMain = 0;
@@ -115,6 +128,15 @@ public class PastEventsDownloadTest : CustomBossTest
             Assert(after.Contains(looking.Id) && after.Count(before.Contains) >= after.Count - 1,
                 $"The list stays where it was: {string.Join(", ", after)}, before {string.Join(", ", before)}");
             browser.Hide();
+
+            // Events only a newer version of the mod can read: the row says so instead of being up to date
+            var newer = JObject.Parse(builtIn);
+            newer["formatVersion"] = PastEventsFormat.Version + 1;
+            bodies = newer.ToString(Formatting.None);
+            yield return Download(true);
+            AssertEquals(PastEvents.LastResult, PastEventsDownloadResult.Rejected, "Download result of a newer format");
+            Assert(section.PastEventsStatus.Text.Shows(Texts.PastEventsNewer.T()),
+                $"The row says the mod must be updated: {section.PastEventsStatus.Text.Shown()}");
             MenuManager.instance.Back();
             yield return ToMainMenu();
         }

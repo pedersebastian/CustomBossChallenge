@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "이벤트 불러오는 중…",
   "CustomBossChallenge-PastEventsChecking": "새 이벤트 확인 중…",
   "CustomBossChallenge-PastEventsUpToDate": "최신, {0} 목록",
+  "CustomBossChallenge-PastEventsNewer": "새로운 이벤트가 있습니다. 보려면 모드를 업데이트하세요.",
   "CustomBossChallenge-PastEventsFromCache": "{0}에 다운로드한 목록",
   "CustomBossChallenge-PastEventsFromMod": "{0} 목록, 모드에 포함됨",
   "CustomBossChallenge-PastEventsDownloadsOff": "새 이벤트 다운로드가 꺼져 있습니다",

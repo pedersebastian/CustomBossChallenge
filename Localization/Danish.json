@@ -101,6 +101,7 @@
   "CustomBossChallenge-PastEventsLoading": "Indlæser events…",
   "CustomBossChallenge-PastEventsChecking": "Leder efter nye events…",
   "CustomBossChallenge-PastEventsUpToDate": "Opdateret, liste fra {0}",
+  "CustomBossChallenge-PastEventsNewer": "Der er nyere begivenheder. Opdater modden for at se dem.",
   "CustomBossChallenge-PastEventsFromCache": "Hentet liste fra {0}",
   "CustomBossChallenge-PastEventsFromMod": "Liste fra {0}, fulgte med modden",
   "CustomBossChallenge-PastEventsDownloadsOff": "Hentning af nye events er slået fra",
