@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "{0} 的列表，随模组附带",
   "CustomBossChallenge-PastEventsDownloadsOff": "已关闭下载新活动",
   "CustomBossChallenge-PastEventsNone": "无法加载任何活动。",
+  "CustomBossChallenge-SetupNotApplied": "部分设置无法应用，本局游戏将不包含该部分。详情请查看 MelonLoader 日志。",
   "CustomBossChallenge-PastEventsTitle": "往期首领活动",
   "CustomBossChallenge-PastEventsSearch": "搜索：名称、地图、模式…",
   "CustomBossChallenge-AnyBoss": "所有首领",

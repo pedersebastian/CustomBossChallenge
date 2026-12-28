@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Lista {0}, tuli modin mukana",
   "CustomBossChallenge-PastEventsDownloadsOff": "Uusien tapahtumien lataus on pois päältä",
   "CustomBossChallenge-PastEventsNone": "Tapahtumia ei voitu ladata.",
+  "CustomBossChallenge-SetupNotApplied": "Osaa asetuksista ei voitu käyttää, ja peli pelataan ilman sitä. MelonLoaderin loki kertoo, mitä.",
   "CustomBossChallenge-PastEventsTitle": "Menneet pomotapahtumat",
   "CustomBossChallenge-PastEventsSearch": "Hae: nimi, kartta, tila…",
   "CustomBossChallenge-AnyBoss": "Kaikki pomot",

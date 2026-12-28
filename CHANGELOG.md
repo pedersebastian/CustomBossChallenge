@@ -76,6 +76,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could not be continued later, as if it had been won. Both are there now.
 - **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
   towers. It began in the middle of the round, with the boss on the map.
+- **After a game update** that breaks a part of the mod, the rest of a custom game goes on: a boss that can't get its skulls
+  still gets its health and its round, and the match says that something is missing. Before, everything after the part that
+  failed was left out, without a word.
+- **Every victory in a normal boss challenge** is shown a little quicker, as the mod no longer looks for texts of its own there.
 - **The ranked times and a long line-up of bosses** no longer cover each other in a game with many different bosses.
 - **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.
 - **Translations**: the ranked times show the whole name of the upgrade tiers used in French and Russian, and the folded

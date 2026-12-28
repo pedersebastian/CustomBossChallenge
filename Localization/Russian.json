@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Список от {0}, поставляется с модом",
   "CustomBossChallenge-PastEventsDownloadsOff": "Загрузка новых событий отключена",
   "CustomBossChallenge-PastEventsNone": "Не удалось загрузить события.",
+  "CustomBossChallenge-SetupNotApplied": "Часть настроек не удалось применить. Какую именно, указано в журнале MelonLoader.",
   "CustomBossChallenge-PastEventsTitle": "Прошлые события с боссами",
   "CustomBossChallenge-PastEventsSearch": "Поиск: название, карта, режим…",
   "CustomBossChallenge-AnyBoss": "Все боссы",

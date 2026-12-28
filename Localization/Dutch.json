@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Lijst van {0}, kwam met de mod",
   "CustomBossChallenge-PastEventsDownloadsOff": "Nieuwe events downloaden staat uit",
   "CustomBossChallenge-PastEventsNone": "Er konden geen events worden geladen.",
+  "CustomBossChallenge-SetupNotApplied": "Een deel van de instellingen kon niet worden gebruikt en ontbreekt in dit spel. Zie het logboek van MelonLoader.",
   "CustomBossChallenge-PastEventsTitle": "Eerdere boss-events",
   "CustomBossChallenge-PastEventsSearch": "Zoeken: naam, map, modus…",
   "CustomBossChallenge-AnyBoss": "Elke boss",

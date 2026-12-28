@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Lista z {0}, dołączona do moda",
   "CustomBossChallenge-PastEventsDownloadsOff": "Pobieranie nowych wydarzeń jest wyłączone",
   "CustomBossChallenge-PastEventsNone": "Nie udało się wczytać żadnych wydarzeń.",
+  "CustomBossChallenge-SetupNotApplied": "Nie udało się zastosować części ustawień. Dziennik MelonLoadera podaje, której.",
   "CustomBossChallenge-PastEventsTitle": "Minione wydarzenia z bossami",
   "CustomBossChallenge-PastEventsSearch": "Szukaj: nazwa, mapa, tryb…",
   "CustomBossChallenge-AnyBoss": "Każdy boss",

@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Liste du {0}, fournie avec le mod",
   "CustomBossChallenge-PastEventsDownloadsOff": "Le téléchargement de nouveaux événements est désactivé",
   "CustomBossChallenge-PastEventsNone": "Aucun événement n'a pu être chargé.",
+  "CustomBossChallenge-SetupNotApplied": "Une partie des réglages n'a pas pu être appliquée. Le journal de MelonLoader indique laquelle.",
   "CustomBossChallenge-PastEventsTitle": "Événements de boss passés",
   "CustomBossChallenge-PastEventsSearch": "Rechercher : nom, carte, mode…",
   "CustomBossChallenge-AnyBoss": "Tous les boss",

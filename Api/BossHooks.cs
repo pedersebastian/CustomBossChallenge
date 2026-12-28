@@ -305,15 +305,16 @@ internal static class BossHooks
         var currentOwner = parsed?.Boss.Id;
         OnMap = parsed is { } there ? (there.Boss.Id, manager.CurrentBossTier, there.Elite) : null;
         var frame = (long) manager.sim.time.elapsed;
-        BossTowerEffects.Expire(frame);
-        BossTowerSlows.Expire(frame);
-        BossBody.Step(current, frame);
-        BloonSpeeds.Step(frame);
-        Visuals.BossMapRings.Step(current, frame);
-        Visuals.TowerMarks.Step(current, frame);
-        Visuals.ScreenGlow.Step(current, frame);
-        Visuals.BossMusic.Step(OnMap);
-        OwnedBloons.Step(OwnedPopped);
+        // One of these that fails doesn't take the others, or the bosses' own hooks, with it
+        Contained.Run("effects on towers", frame, BossTowerEffects.Expire);
+        Contained.Run("slowed towers", frame, BossTowerSlows.Expire);
+        Contained.Run("boss's body", (current, frame), static step => BossBody.Step(step.current, step.frame));
+        Contained.Run("bloon speeds", frame, BloonSpeeds.Step);
+        Contained.Run("rings on the map", (current, frame), static step => Visuals.BossMapRings.Step(step.current, step.frame));
+        Contained.Run("marks on towers", (current, frame), static step => Visuals.TowerMarks.Step(step.current, step.frame));
+        Contained.Run("glow of the screen", (current, frame), static step => Visuals.ScreenGlow.Step(step.current, step.frame));
+        Contained.Run("boss's music", OnMap, Visuals.BossMusic.Step);
+        Contained.Run("boss's own bloons", 0, static _ => OwnedBloons.Step(OwnedPopped));
         var chimps = InGameData.CurrentGame?.selectedMode == BossOptions.ChimpsMode;
         foreach (var entry in bosses)
         {
@@ -333,12 +334,20 @@ internal static class BossHooks
             context.IsChimps = chimps;
 
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (own != null && entry.Hooks.IgnoresSkullSkips) Patches.HealthPercentTrigger_Trigger.Step(manager, own);
-            if (own != null && entry.LastHealth >= 0) CallSkulls(entry, manager, own, parsed!.Value.Elite);
+            if (own != null && entry.Hooks.IgnoresSkullSkips)
+            {
+                Contained.Run("skipped skulls", (manager, own), static step => Patches.HealthPercentTrigger_Trigger.Step(step.manager, step.own));
+            }
+            if (own != null && entry.LastHealth >= 0)
+            {
+                Contained.Run("skulls", (entry, manager, own, parsed!.Value.Elite),
+                    static step => CallSkulls(step.entry, step.manager, step.own, step.Elite));
+            }
             CallEachFrame(entry, nameof(IBossHooks.OnTick), entry.TickFailures, () => entry.Hooks.OnTick(context));
-            entry.Match.Abilities.Tick(context, entry.TellAbility);
-            entry.Later.Run(frame, context.IsAlive ? own!.Pointer : IntPtr.Zero, context, entry.TellLater);
-            if (NextTick.Count > 0 && NextTick.Remove(entry.Id, out var act)) act(context);
+            Contained.Run("abilities", (entry, context), static step => step.entry.Match.Abilities.Tick(step.context, step.entry.TellAbility));
+            Contained.Run("boss's later actions", (entry, context, frame, boss: context.IsAlive ? own!.Pointer : IntPtr.Zero),
+                static step => step.entry.Later.Run(step.frame, step.boss, step.context, step.entry.TellLater));
+            if (NextTick.Count > 0 && NextTick.Remove(entry.Id, out var act)) Contained.Run("boss's next action", context, act);
             CustomBossChallenge.UpdateTicks[entry.TickKey] = (CustomBossChallenge.UpdateTicks.TryGetValue(entry.TickKey, out var ticks) ? ticks : 0) +
                                                              System.Diagnostics.Stopwatch.GetTimestamp() - start;
             entry.LastHealth = own != null ? (float) own.health : -1;
@@ -456,13 +465,16 @@ internal static class BossHooks
         if (OwnerOf(id) is not { } owner) return false;
 
         var handled = false;
-        // The game takes it off the map right after, which is not a pop
-        OwnedBloons.Leaked(bloon);
-        SetOnMap(owner, owner.OwnedLeak, matchManager);
-        owner.OwnedLeak.Bloon = bloon;
-        owner.OwnedLeak.Id = id;
-        owner.OwnedLeak.Position = OwnedBloons.PlaceOf(bloon);
-        Call(owner, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled = owner.Hooks.OnOwnedBloonLeaked(owner.OwnedLeak));
+        Contained.Run("boss's own bloons", () =>
+        {
+            // The game takes it off the map right after, which is not a pop
+            OwnedBloons.Leaked(bloon);
+            SetOnMap(owner, owner.OwnedLeak, matchManager);
+            owner.OwnedLeak.Bloon = bloon;
+            owner.OwnedLeak.Id = id;
+            owner.OwnedLeak.Position = OwnedBloons.PlaceOf(bloon);
+            Call(owner, nameof(IBossHooks.OnOwnedBloonLeaked), () => handled = owner.Hooks.OnOwnedBloonLeaked(owner.OwnedLeak));
+        });
         return handled;
     }
 

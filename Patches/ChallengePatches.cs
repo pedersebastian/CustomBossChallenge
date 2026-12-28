@@ -236,7 +236,7 @@ internal static class InGame_RoundStart
     [HarmonyPostfix]
     internal static void Postfix()
     {
-        if (CustomBossState.IsActive) MixedBosses.OnRoundStart();
+        if (CustomBossState.IsActive) Contained.Run("tier's boss", MixedBosses.OnRoundStart);
     }
 }
 

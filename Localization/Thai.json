@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "รายการวันที่ {0} มากับม็อด",
   "CustomBossChallenge-PastEventsDownloadsOff": "ปิดการดาวน์โหลดอีเวนต์ใหม่อยู่",
   "CustomBossChallenge-PastEventsNone": "โหลดอีเวนต์ไม่ได้",
+  "CustomBossChallenge-SetupNotApplied": "ใช้การตั้งค่าบางส่วนไม่ได้ เกมนี้จึงเล่นโดยไม่มีส่วนนั้น ดูรายละเอียดได้ในบันทึกของ MelonLoader",
   "CustomBossChallenge-PastEventsTitle": "อีเวนต์บอสที่ผ่านมา",
   "CustomBossChallenge-PastEventsSearch": "ค้นหา: ชื่อ แผนที่ โหมด…",
   "CustomBossChallenge-AnyBoss": "บอสทั้งหมด",

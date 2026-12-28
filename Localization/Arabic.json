@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsFromMod": "قائمة بتاريخ {0}، مرفقة مع التعديل",
   "CustomBossChallenge-PastEventsDownloadsOff": "تنزيل الأحداث الجديدة متوقف",
   "CustomBossChallenge-PastEventsNone": "تعذّر تحميل أي أحداث.",
+  "CustomBossChallenge-SetupNotApplied": "تعذّر تطبيق جزء من الإعداد، وتُلعب اللعبة بدونه. يوضّح سجل MelonLoader أي جزء.",
   "CustomBossChallenge-PastEventsTitle": "أحداث الزعماء السابقة",
   "CustomBossChallenge-PastEventsSearch": "بحث: الاسم، الخريطة، الوضع…",
   "CustomBossChallenge-AnyBoss": "كل الزعماء",
