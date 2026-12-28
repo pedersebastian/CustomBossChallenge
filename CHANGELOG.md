@@ -76,6 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could not be continued later, as if it had been won. Both are there now.
 - **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
   towers. It began in the middle of the round, with the boss on the map.
+- **A first boss before the game mode's own first round**: without a Start Round, CHIMPS and Impoppable start on round 6, Hard on
+  round 3 and Deflation on round 31, so a boss set to come before that never came. Play says so now, as it does for a Start Round
+  that is too late, and the website does too. The warning about few rounds before the first boss counts from the right round.
 - **The ranked times and a long line-up of bosses** no longer cover each other in a game with many different bosses.
 - **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.
 - **Translations**: the ranked times show the whole name of the upgrade tiers used in French and Russian, and the folded

@@ -12,7 +12,7 @@ public sealed record SetupFacts
 {
     public BossOptions Options { get; init; } = new();
 
-    /// <summary>The round the game starts on, as the player sees it (from 1)</summary>
+    /// <summary>The round the game starts on, as the player sees it (from 1); below 1 for the game's own</summary>
     public int StartRound { get; init; } = 1;
 
     public string Difficulty { get; init; } = "Medium";
@@ -142,8 +142,8 @@ public static class SetupWarnings
         var tiers = TierMath.ClampTiers(options.Tiers);
 
         var bossRound = options.EffectiveSpawnRounds[0];
-        // The Boss Creator's default start round is -1: the game starts on its first round (#480)
-        var startRound = Math.Max(facts.StartRound, 1);
+        // The Boss Creator's default start round is -1: the game starts on the first round of the mode (#480)
+        var startRound = TierMath.StartRound(facts.StartRound, facts.Mode, facts.Difficulty);
         var left = bossRound - startRound;
         if (left > 0 && left < CloseRounds)
             warnings.Add(new Warning(SetupWarning.StartRoundClose, startRound, left, bossRound));

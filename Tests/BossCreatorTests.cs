@@ -895,6 +895,15 @@ public class BossCreatorTest : CustomBossTest
             "Starting after the first tier's round");
         editor.dcm.startRules.round = firstSpawn;
         AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, "Starting on the first tier's round");
+
+        // Without a start round of its own the game starts on the mode's, which can be after the first tier's too
+        var (ownMode, ownDifficulty) = (editor.dcm.mode, editor.dcm.difficulty);
+        editor.dcm.startRules.round = -1;
+        (editor.dcm.mode, editor.dcm.difficulty) = (BossOptions.ChimpsMode, "Hard");
+        AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options with {SpawnRounds = "3, 23"}), Texts.StartRoundAfterBoss.T(6, 3),
+            "CHIMPS starting after the first tier's round");
+        AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options with {SpawnRounds = "6, 26"}), null, "CHIMPS starting on the first tier's round");
+        (editor.dcm.mode, editor.dcm.difficulty) = (ownMode, ownDifficulty);
         editor.dcm.startRules.round = startRound;
 
         var options = BossMode.Options;

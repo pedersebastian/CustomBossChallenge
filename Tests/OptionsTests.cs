@@ -57,6 +57,22 @@ public class ConfigApplierTest : CustomBossTest
         var between = BaseDcm();
         between.startRules.round = 50;
         AssertEquals(ConfigApplier.Prepare(between, CustomOptions).startRules.round, -1, "A start round after the first tier is reset");
+        between.mode = "Deflation";
+        AssertEquals(ConfigApplier.Prepare(between, CustomOptions with {SpawnRounds = "20, 40"}).startRules.round, 20,
+            "A game that would start after the first tier by default starts on it");
+
+        // The rounds the modes start on are the game's
+        foreach (var mode in new[]
+                 {
+                     "Standard", "PrimaryOnly", "MilitaryOnly", "MagicOnly", "Reverse", "Deflation", BossOptions.ApopalypseMode, "DoubleMoabHealth",
+                     "HalfCash", "AlternateBloonsRounds", "Impoppable", BossOptions.ChimpsMode
+                 })
+        foreach (var difficulty in new[] {"Easy", "Medium", "Hard"})
+        {
+            var plain = BaseDcm();
+            (plain.mode, plain.difficulty) = (mode, difficulty);
+            AssertEquals(TierMath.StartRound(-1, mode, difficulty), plain.GetDefaultStartRound(), $"The first round of {mode} on {difficulty}");
+        }
         yield break;
     }
 }

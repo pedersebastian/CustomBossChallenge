@@ -43,6 +43,21 @@
       "warnings": []
     },
     {
+      "name": "The default start round (-1) in CHIMPS is round 6: a first boss on round 10 warns",
+      "facts": { "StartRound": -1, "Mode": "Clicks", "Difficulty": "Hard", "Options": { "SpawnRounds": "10, 30", "BossEventRounds": true, "ChimpsRounds": "Own" } },
+      "warnings": ["StartRoundClose"]
+    },
+    {
+      "name": "The default start round (-1) on Hard is round 3: a first boss on round 8 does not warn",
+      "facts": { "StartRound": -1, "Difficulty": "Hard", "Options": { "SpawnRounds": "8, 28" } },
+      "warnings": []
+    },
+    {
+      "name": "The default start round (-1) in Deflation is round 31: a first boss on round 34 warns",
+      "facts": { "StartRound": -1, "Mode": "Deflation", "Difficulty": "Easy", "Options": { "SpawnRounds": "34, 54" } },
+      "warnings": ["StartRoundClose"]
+    },
+    {
       "name": "Start round 35, five rounds before the first boss",
       "facts": { "StartRound": 35 },
       "warnings": []
