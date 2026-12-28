@@ -128,6 +128,7 @@ internal static class BossDefeatScreen_Open
     /// </summary>
     private static void ShowRetries(BossDefeatScreen screen, int[] spawnRounds, int lostRound)
     {
+        retrying = false;
         var canRetry = CustomBossRetries.HasLastRound(lostRound);
         screen.canRetry = canRetry;
         screen.retryMapSave = CustomBossRetries.SaveFor(lostRound);
@@ -160,6 +161,9 @@ internal static class BossDefeatScreen_Open
     /// </summary>
     private static readonly System.Collections.Generic.Dictionary<int, IntPtr> Events = new();
 
+    /// <summary>A retry was clicked: the screen is still there while the round loads, and a second click would count as one more</summary>
+    private static bool retrying;
+
     /// <summary>
     /// How many times a button was wrapped, for the tests: once per button, however often the screen opens (#112)
     /// </summary>
@@ -184,8 +188,15 @@ internal static class BossDefeatScreen_Open
         Events[id] = button.onClick.Pointer;
         button.onClick.AddListener(new Action(() =>
         {
-            if (CustomBossState.IsActive && Retries.TryGetValue(id, out var current)) current();
-            else original?.Invoke();
+            if (!CustomBossState.IsActive || !Retries.TryGetValue(id, out var current))
+            {
+                original?.Invoke();
+                return;
+            }
+
+            if (retrying) return;
+            retrying = true;
+            current();
         }));
     }
 
