@@ -122,7 +122,7 @@ public class PastEventsDownloadTest : CustomBossTest
             AssertNotNull(browser.ButtonFor(looking, false), "The event scrolls into view");
             var before = browser.Rows.Where(row => row.Index >= 0).Select(row => browser.Shown[row.Index].Id).ToHashSet();
             bodies = WithNewEvent(bodies);
-            yield return Download(true);
+            yield return DownloadAgain();
             yield return WaitFor(() => browser.Shown.Count == builtInCount + 2, "The new events reaching the open list");
             var after = browser.Rows.Where(row => row.Index >= 0).Select(row => browser.Shown[row.Index].Id).ToList();
             Assert(after.Contains(looking.Id) && after.Count(before.Contains) >= after.Count - 1,
@@ -158,6 +158,13 @@ public class PastEventsDownloadTest : CustomBossTest
             () => typeof(PastEvents).Assembly.GetManifestResourceStream(PastEventsFormat.ResourceName),
             message => Log(message));
         PastEvents.DownloadAllowed = () => allowed;
+        yield return DownloadAgain();
+    }
+
+    /// <summary>Asks the website with the events there are, which stay until the new ones are read</summary>
+    private IEnumerator DownloadAgain()
+    {
+        PastEvents.Restart();
         PastEvents.Start();
         yield return WaitFor(() => PastEvents.Running is {IsCompleted: true}, "The download", 30);
         PastEvents.Update();

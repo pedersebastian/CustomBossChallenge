@@ -148,6 +148,8 @@ public class KeyboardTest : CustomBossTest
         // Tab never types a tab character
         AssertEquals(rounds.onValidateInput.Invoke(rounds.text, 0, '\t'), '\0', "Tab character");
         AssertEquals(rounds.onValidateInput.Invoke(rounds.text, 0, '7'), '7', "Other characters");
+        // Digits and commas of a Japanese or Chinese keyboard are typed as the plain ones
+        AssertEquals(string.Concat("４０，６０".Select(typed => rounds.onValidateInput.Invoke(rounds.text, 0, typed))), "40,60", "Full width characters");
 
         // Tab goes from the skull mode, past its reset button, on to the skull field, which takes the keyboard
         yield return TabTo("SkullMode");
@@ -378,12 +380,6 @@ public class KeyboardTest : CustomBossTest
         AssertEquals(TierBossPicker.Current, picker, "The picker stays open");
         BossCreatorKeys.HandleInPicker(picker, new KeyPress(ShortcutKey.Y, Ctrl: true));
         AssertEquals(BossMode.Options.EntryOf(1).Speed, 100, "Ctrl+Y after Ctrl+Z");
-
-        // Digits and commas of a Japanese or Chinese keyboard are typed as the plain ones
-        var rounds = section.SpawnRounds.InputField.text;
-        section.SpawnRounds.InputField.text = "４０，６０";
-        AssertEquals(section.SpawnRounds.InputField.text, "40,60", "Full width digits typed in Spawn Rounds");
-        section.SpawnRounds.InputField.text = rounds;
 
         // Back with a tier's picker open
         Object.FindObjectOfType<CommonForegroundScreen>().backBtn.onClick.Invoke();
