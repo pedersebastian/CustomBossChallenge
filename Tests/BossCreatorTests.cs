@@ -1143,6 +1143,13 @@ public class BossCreatorTest : CustomBossTest
         BossMode.Enter();
         ChallengeEditor? editor = null;
         yield return WaitForEditor(e => editor = e);
+
+        // The recent setups were damaged when the Boss Creator was last open, so it says where the copy of them is
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shown().Contains(Path.GetFileNameWithoutExtension(BossMode.Recent.FilePath) + "."), $"Popup about the damaged file: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+
         var section = BossEditorSection.Current!;
         AssertEquals(BossHistory.UndoCount, 0, "Opening the Boss Creator starts without history");
         var start = BossMode.Options;
@@ -1288,7 +1295,6 @@ public class BossCreatorTest : CustomBossTest
         var mine = BossMode.Options;
         var map = editor.dcm.map;
         section.ResetAllButton.Button.onClick.Invoke();
-        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
         yield return WaitForPopup(p => popup = p);
         Assert(popup.body.Shows(Texts.ResetBossOptionsQuestion.T()), $"Reset popup: {popup.body.Shown()}");
         yield return ClosePopup(popup, false);
