@@ -1,4 +1,4 @@
-# Builds the C# examples of docs/boss-mods.md and docs/boss-recipes.md together with the boss mod template, so that an
+# Builds the C# examples of docs/boss-mods.md, docs/boss-recipes.md and docs/boss-tutorial.md together with the boss mod template, so that an
 # example that no longer compiles (a member that was renamed, a context that lacks what the text says it has) fails a
 # build instead of the first mod maker who copies it. The missing Frame on the contexts was found by writing a boss from
 # the docs; this is that, without the boss.
@@ -12,7 +12,8 @@
 # Which examples are built (a ```csharp block of the docs):
 # - one that starts with a member (public, protected, private, internal, static, an attribute, or comments before one) is
 #   a member of a boss class; the blocks of one section share a class, so an example may use the constant the one before
-#   it made, and a block that would override what an earlier one of the section did starts a class of its own;
+#   it made, and a block that would override what an earlier one of the section did starts a class of its own. The tutorial
+#   builds one boss all the way, so all its blocks share one;
 # - one with a class (public class X : BossModTest) is built as it is;
 # - "using ..." lines are moved to the top of the file;
 # - <!-- snippet: BossTickContext context --> on the line before a block builds its statements in a method with that
@@ -33,7 +34,8 @@ $Root = (Resolve-Path $Root).Path
 $Destination = (Resolve-Path $Destination).Path
 if (-not (Test-Path (Join-Path $Destination "btd6.targets"))) { throw "There is no btd6.targets in $Destination" }
 
-$docs = @("docs/boss-recipes.md", "docs/boss-mods.md")
+$docs = @("docs/boss-recipes.md", "docs/boss-mods.md", "docs/boss-tutorial.md")
+$oneBoss = @("docs/boss-tutorial.md")
 
 # Methods the examples call and the text doesn't show (an example says what it needs, not how it is done)
 $Stubs = @'
@@ -71,7 +73,7 @@ foreach ($doc in $docs) {
     $i = 0
     while ($i -lt $lines.Count) {
         $line = $lines[$i]
-        if ($line -match '^##+ (.*)$') { $section = $Matches[1]; $class = $null }
+        if ($line -match '^##+ (.*)$') { $section = $Matches[1]; if ($doc -notin $oneBoss) { $class = $null } }
         if ($line -match '^```csharp\s*$') {
             $hint = $null
             if ($i -gt 0 -and $lines[$i - 1] -match '^<!-- snippet:(.*)-->\s*$') { $hint = $Matches[1].Trim() }
@@ -108,7 +110,9 @@ foreach ($doc in $docs) {
             elseif ($isMember -and -not $hasStatement) {
                 # A member that overrides what an earlier example of the section did starts a class of its own
                 $names = @([regex]::Matches($text, '(?m)^\s*(?:public|protected)\s+override\s+[^=({]*?\b(\w+)\s*(?:\(|=>)') | ForEach-Object { $_.Groups[1].Value })
-                if ($class -and ($names | Where-Object { $class.Overrides.Contains($_) })) { $class = $null }
+                $again = @($names | Where-Object { $class -and $class.Overrides.Contains($_) })
+                if ($again.Count -gt 0 -and $doc -in $oneBoss) { throw "$where overrides $($again -join ', ') again: a step of the tutorial that replaces one before it breaks the boss made of them all" }
+                if ($again.Count -gt 0) { $class = $null }
                 if (-not $class) { $class = Start-Class }
                 foreach ($n in $names) { [void]$class.Overrides.Add($n) }
                 [void]$class.Body.AppendLine((($code | ForEach-Object { if ($_ -eq "") { "" } else { "    $_" } }) -join "`n") + "`n")
