@@ -11,11 +11,20 @@ them: it says what every member does and what to look out for. These assume a bo
 - [Freeze the towers near the boss](#freeze-the-towers-near-the-boss)
 - [Dash ahead without leaking](#dash-ahead-without-leaking)
 - [Do something every few seconds](#do-something-every-few-seconds)
+- [Get angry when it is low on health](#get-angry-when-it-is-low-on-health)
+- [Put up a shield the towers have to break](#put-up-a-shield-the-towers-have-to-break)
+- [Slow the towers near the boss](#slow-the-towers-near-the-boss)
+- [Make the bloons near the boss faster](#make-the-bloons-near-the-boss-faster)
+- [Steal cash, and give it back](#steal-cash-and-give-it-back)
+- [Get stronger with each minion on the map](#get-stronger-with-each-minion-on-the-map)
+- [Punish a sold tower](#punish-a-sold-tower)
 - [Test that a skull is handled](#test-that-a-skull-is-handled)
+- [Test an attack by itself](#test-an-attack-by-itself)
 - [Change or remove what the host does](#change-or-remove-what-the-host-does)
 
 Hooks that are new in CBC 2.18.0 (`OnSkull`, `BossTimer`, `TowersNear`, `Freeze`, `LockSelling`, `RandomAt` and the hit
-helpers) need `MinCbcVersion => "2.18.0"` in your boss, so that an older CBC says it is too old instead of failing.
+helpers) need `MinCbcVersion => "2.18.0"` in your boss, so that an older CBC says it is too old instead of failing. The recipes
+that say they are for CBC 2.19.0 need `"2.19.0"`.
 
 ## Send minions when the boss goes past a skull
 
@@ -52,7 +61,22 @@ Without one the boss has its host's picture. More in [Pictures, assets and texts
 
 ## Play the boss on rounds of its own
 
-Make `rounds.json` in the game's round set format (CBC's `Config/RoundSets/*.json` show it), build it into the DLL, and
+Write them in code (CBC 2.19.0). A round you don't mention stays the game's:
+
+```csharp
+private static readonly string Rounds = new BossRoundSet()
+    .Round(39).Bloons("White", 40, lasts: 12)
+    .Round(40).Bloons("ZebraCamo", 10).Bloons("LeadRegrowFortified", 6, start: 5, lasts: 6)
+    .AddTo(45).Bloons("Purple", 15)
+    .ToJson();
+
+public override string? RoundSetJson => Rounds;
+```
+
+`Round` replaces what the game has on that round, and `AddTo` adds to it. The ready-made
+[`BossContractTest`](boss-mods.md#testing-in-the-game) finds a bloon the game doesn't have.
+
+Or make `rounds.json` in the game's round set format (CBC's `Config/RoundSets/*.json` show it), build it into the DLL, and
 return its text:
 
 ```xml
@@ -62,19 +86,10 @@ return its text:
 ```
 
 ```csharp
-public override string? RoundSetJson => ReadFile("MyBossMod.rounds.json");
-
-private static string? ReadFile(string name)
-{
-    using var stream = typeof(MyBoss).Assembly.GetManifestResourceStream(name);
-    if (stream == null) return null;
-    using var reader = new System.IO.StreamReader(stream);
-    return reader.ReadToEnd();
-}
+public override string? RoundSetJson => EmbeddedText("rounds.json");
 ```
 
-The name is your `RootNamespace`, a dot and the file's name. `RoundSetJson` is read before the main menu, so it reads the
-file itself. A set that can't be read refuses the boss, and the log says why.
+A set that can't be read refuses the boss, and the log says why.
 
 ## Remember something over a retry
 
@@ -94,8 +109,8 @@ public override void OnMatchStart(BossMatchContext context)
 ```
 
 For random numbers that come out the same the second time, use `context.RandomAt(position, stream)` instead of your own
-`System.Random`; see [Random that survives a retry](boss-mods.md#hooks). A timer carries over the same way: return its
-`SecondsLeft(context.Frame)` from `SaveState`.
+`System.Random`; see [Random that survives a retry](boss-mods.md#hooks). With more than one thing to remember, or a timer, use
+[`BossState`](boss-mods.md#what-a-boss-remembers-by-name) (CBC 2.19.0).
 
 ## Freeze the towers near the boss
 
@@ -116,18 +131,14 @@ applies the effect again from its hooks. To let them go before the time is up, f
 
 ## Dash ahead without leaking
 
-`SetPath` with a new distance moves the boss along its path. `DistanceToExit` (new in CBC 2.19.0, so set `MinCbcVersion`
-to it) is how far it can go before it leaks, which on most maps is before the path's `Length`:
+`Dash` (CBC 2.19.0) moves the boss along its path and stops before the exit, which on most maps is before the path's end:
 
 ```csharp
-public override void OnSkull(BossSkullContext context)
-{
-    // 60 ahead, but never closer than 30 to the exit: the boss walks on by itself
-    var ahead = System.Math.Min(60, context.DistanceToExit - 30);
-    if (ahead <= 0) return;
-    context.Bloon.SetPath(context.Bloon.path, context.Bloon.DistanceTraveled + ahead, true);
-}
+// 60 ahead, but never closer than 30 to the exit: the boss walks on by itself
+public override void OnSkull(BossSkullContext context) => context.Dash(60, stopBefore: 30);
 ```
+
+It returns how far it moved. A negative distance moves the boss back.
 
 ## Do something every few seconds
 
@@ -145,6 +156,159 @@ public override void OnTick(BossTickContext context)
 
 `Every` starts on the first call and goes off every 8 seconds from then. `Fire` is for something that happens once. A
 timer you keep in a field starts over after a retry: see [Timing in seconds](boss-mods.md#hooks) for how to carry it over.
+
+Since CBC 2.19.0 the same is one line, without a timer of your own:
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) =>
+    context.Abilities.Every(8, boss => boss.SpawnOwned("MyBossMinion", 3, 10));
+```
+
+It starts over with each tier, and stops while the boss lies dying.
+
+## Get angry when it is low on health
+
+For CBC 2.19.0. What the boss does and when is said once, at the start of the match; more in
+[Abilities, said once](boss-mods.md#abilities-said-once):
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) => context.Abilities
+    .BelowHealth(0.25f, Rage)
+    .WhenHurt(share: 0.05f, withinSeconds: 1, cooldownSeconds: 5, boss => boss.Dash(40));
+
+private static void Rage(BossContext boss)
+{
+    boss.SetSpeed(1.5f, float.PositiveInfinity);
+}
+```
+
+A boss that is below a quarter when a game is continued doesn't get angry again, and `SetSpeed` isn't saved: if it should
+still be fast, call `SetSpeed` again from `OnTick` when it isn't (`context.SpeedMultiplier`).
+
+## Put up a shield the towers have to break
+
+For CBC 2.19.0. The shield is a share of the boss's health, so it is as hard to break in every setup:
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) => context.Abilities
+    .AtEachSkull(boss => boss.AddShield(boss.MaxHealth * 0.1f, 15))
+    // Towers that break it within its 15 seconds are paid for it: the boss is slow for a while
+    .WhenShieldBroken(boss => boss.SetSpeed(0.5f, 5));
+```
+
+For a shield that melts by itself, or faster near some towers, give it no time and take from it in `OnTick`:
+
+```csharp
+// All of it in 20 seconds, and three times as fast near a Mortar Monkey
+public override void OnTick(BossTickContext context)
+{
+    if (context.Shield <= 0) return;
+    var hot = context.TowersNear(context.OwnBoss!, 60).Any(tower => tower.towerModel.baseId == "MortarMonkey");
+    context.DrainShield(context.MaxShield / 20 / BossTimer.FramesPerSecond * (hot ? 3 : 1));
+}
+```
+
+## Slow the towers near the boss
+
+For CBC 2.19.0. Slow them for a moment again and again: a tower the boss has walked away from is then soon as fast as before,
+and nothing has to be cleaned up.
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) => context.Abilities.Every(0.5f, Chill);
+
+private static void Chill(BossContext boss)
+{
+    foreach (var tower in boss.TowersNear(boss.OwnBoss!, 60)) boss.SlowTower(tower, 0.5f, 1);
+}
+```
+
+`LockUpgrades`, `LockAbilities`, `LockSelling` and `Freeze` work the same way.
+
+## Make the bloons near the boss faster
+
+For CBC 2.19.0. Every bloon that is close to the boss runs at one and a half times its speed, and a second more after it has got
+away. A new call starts the second over, so it is on for as long as they are near:
+
+```csharp
+private readonly BossTimer look = new();
+
+public override void OnTick(BossTickContext context)
+{
+    // Four times a second is enough, and costs less than every frame
+    if (context.OwnBoss is not { } boss || !look.Every(context.Frame, 0.25f)) return;
+    foreach (var bloon in context.BloonsNear(boss, 80)) context.SetBloonSpeed(bloon, 1.5f, 1);
+}
+```
+
+## Steal cash, and give it back
+
+For CBC 2.19.0. `TakeCash` says how much it got, which is less than asked when the player has less:
+
+```csharp
+private double stolen;
+
+public override string? SaveState(BossMatchContext context) => new BossState().Set("stolen", stolen).ToString();
+
+public override void OnMatchStart(BossMatchContext context) => stolen = BossState.Read(context.ResumedState).Get("stolen", 0.0);
+
+public override void OnSkull(BossSkullContext context)
+{
+    if (context.IsChimps) return;                          // no cash is made there: taking it isn't fair
+    var taken = context.TakeCash(context.Cash * 0.1);
+    stolen += taken;
+}
+
+public override void OnTierDefeated(BossTierContext context)
+{
+    context.GiveCash(stolen);
+    stolen = 0;
+}
+```
+
+## Get stronger with each minion on the map
+
+For CBC 2.19.0. `OwnedBloons` counts them, also the ones from before a retry, so there is no count of your own to keep right:
+
+```csharp
+private const string Minion = "MyBossMinion";
+
+public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
+
+public override void OnMatchStart(BossMatchContext context) => context.Abilities
+    .Every(2, boss => boss.Heal(boss.MaxHealth * 0.002f * boss.OwnedBloons(Minion).Count));
+
+// Each one popped costs it something
+public override void OnOwnedBloonPopped(OwnedBloonContext context) => context.SetSpeed(0.7f, 1);
+```
+
+## Punish a sold tower
+
+What the player does to towers, Mod Helper tells your mod's main class: override `OnTowerSold`, `OnTowerPlaced`,
+`OnTowerUpgraded` or `OnAbilityCast` in it. They come in every game, also without your boss, and without a context. So leave a
+note for the boss there, and let `OnTick` act on it:
+
+```csharp
+public class SellWatcher : BloonsTD6Mod
+{
+    public override void OnTowerSold(Il2CppAssets.Scripts.Simulation.Towers.Tower tower, float amount) => GreedyBoss.Sold++;
+}
+
+public abstract class GreedyBoss : ModCustomBoss
+{
+    internal static int Sold;
+
+    public override void OnMatchStart(BossMatchContext context) => Sold = 0;
+
+    public override void OnTick(BossTickContext context)
+    {
+        var sold = Sold;
+        Sold = 0;
+        if (context.IsAlive && sold > 0) context.AddShield(context.MaxHealth * 0.02f * sold, 20);
+    }
+}
+```
+
+In your mod, put `OnTowerSold` in the `ModMain` you have, and the rest in your boss.
 
 ## Test that a skull is handled
 
@@ -176,6 +340,44 @@ public class MyBossModSkullTest : BossModTest
 Give the test class a name that starts with your mod's, as tests are picked by class name. `OnSkull` is only called for
 the skulls a tier has, and the Boss Creator's setup can change how many.
 
+`BossContractTest` (CBC 2.19.0) does this and more without a test of your own: see
+[Testing in the game](boss-mods.md#testing-in-the-game).
+
+## Test an attack by itself
+
+For CBC 2.19.0. Put the tier on the map at once, with a tower near it, and run the attack in the boss's next `OnTick`:
+
+```csharp
+public class MyBossModFreezeTest : BossModTest
+{
+    protected override IEnumerator Run()
+    {
+        var boss = ModContent.GetInstance<MyBoss>();
+        // The rounds of the tiers are far away: the test brings the boss itself. It stands still, to have it where the tower is
+        yield return StartBossGame(new BossTestSetup(boss.Boss) {Tiers = 1, SpawnRounds = [100], FirstRound = 39, Lives = 5000, BossSpeed = 0.1f});
+        yield return SpawnTier(1);
+        var tower = PlaceTower("DartMonkey-020", 0, 0);
+
+        var frozen = false;
+        yield return InHook(boss, context =>
+        {
+            foreach (var near in context.TowersNear(tower.Position.X, tower.Position.Y, 50)) context.Freeze(near, 5);
+            frozen = context.IsFrozen(tower);
+        });
+        Assert(frozen, "The tower is frozen");
+
+        // And free again when the time is up
+        yield return WaitFrames(6 * 60);
+        yield return InHook(boss, context => frozen = context.IsFrozen(tower));
+        Assert(!frozen, "The tower is free after 5 seconds");
+
+        yield return BeatBoss();
+        yield return ToMainMenu();
+    }
+}
+```
+
+In place of the loop, call the method your boss has for the attack: `InHook(boss, context => boss.Blizzard(context))`.
 
 ## Change or remove what the host does
 
@@ -203,7 +405,21 @@ protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
 }
 ```
 
-The same goes for the other hosts' numbers, such as `StunTowersInRadiusActionModel.stunDuration` for Vortex. To check
+To have nothing of the host but its looks and sounds, take it all away and give the boss skulls again (CBC 2.19.0):
+
+```csharp
+protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
+{
+    foreach (var model in base.CreateModels(gameModel))
+    {
+        BossModels.RemoveHostAbilities(model);
+        BossModels.SetSkulls(model, gameModel, [0.75f, 0.5f, 0.25f], 2);
+        yield return model;
+    }
+}
+```
+
+The numbers of the other hosts are changed as the Lych's are, such as `StunTowersInRadiusActionModel.stunDuration` for Vortex. To check
 it, read the models back in a test, as Frostbite's does: its models heal nothing and `Lych1` still heals. A host's
 timers and animations still run, only without the effect; whether a model you change is the one you want is for a test
 to say, so play a tier with it.

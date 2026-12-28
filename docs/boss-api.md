@@ -220,6 +220,7 @@ boss costs one empty-list check.
 | `ChangeMatchModel(BossModelContext)` | The game has made the model of a match with the boss, and CBC its own changes: towers or rules for this match only (#401). |
 | `ChangeExtraTier(BossExtraTierContext)` | CBC has made tier 6 to 10 of the boss from its tier 5 (#467): change `Model` for that tier. Once for each extra tier, not for tiers 1-5. |
 | `OnMatchStart(BossMatchContext)` | A match with the boss starts or restarts. Forget what the last one left. |
+| `OnRoundStart(BossMatchContext)` | A round begins (from the boss manager's own `OnRoundStart`, after the boss that comes with it), also when it is played again after a retry. `OwnBoss` is the boss when it is on the map. Since CBC 2.19.0. |
 | `OnTick(BossTickContext)` | Every simulation frame of the match, **whichever boss is on the map**, so a boss that was beaten still gets frames to wrap up (Gildebloon pays out its Vault then). `OwnBoss`, `Tier` and `HealthLastFrame` say whether and how its own boss is on the map; `HighestDefeatedTier` and `IsChimps` tell about the match. |
 | `OnSpawn(BossTierContext)` | A tier of the boss spawned. Not for a game continued from a save with the boss already on the map: start what the boss needs from `OnTick` when it first sees `OwnBoss`. |
 | `OnTierDefeated(BossTierContext)` | A tier was beaten. |
@@ -262,6 +263,31 @@ boss costs one empty-list check.
   and a match without the boss.
 - **Random:** a tier the game picks at random is resolved before the game starts (`BossGameLauncher.Resolve`), so the hooks of
   the boss it picked are in the match like any other.
+
+**What a boss does from a hook (2.19.0).** The first boss mods had each written the same things by hand: a shield, a
+slower boss, a dash that stops before the exit, a slower tower, a count of their minions, cash taken and given back, the text
+and for `SaveState`. Those are in the API now, by these rules:
+
+- **One base, `BossContext`.** 2.18.0 had the helpers on some contexts and not on others, so a boss could freeze from `OnTick`
+  and `OnSkull` but not from `OnSpawn`. The members that were there in 2.18.0 stay declared on their own context, as `new`
+  members that call the base: a compiled boss mod names the class a member is declared on, and one with `MinCbcVersion` 2.18.0
+  has to run on that version too.
+- **No new type in the signature of a virtual member**, and an overload instead of a new optional parameter (#513): both keep
+  a compiled mod running.
+- **CBC takes back what it gave.** Every effect with a time ends when the time is up, with the tier and with the match, and is left
+  out of the round's save. A shield without a time is kept, as the game saves it with the boss.
+- **A shield is in the boss's own health**, after the match's Boss Health setting. The game scales a new armour layer by that setting
+  itself, so CBC sets the amount after it has.
+- **What comes later belongs to the boss that asked.** `After` goes with the boss body that was on the map
+  when they were asked for, so an attack never lands after its boss is beaten, and never from the next tier. Neither is saved.
+- **Two ways of not being hurt.** At a skull the game puts a mutator on the boss, and `MakeInvulnerable` sets the boss's own
+  `isInvunerable`, so the two never end each other. `SetInvulnerableAction.isInvulnerable` says nothing about now: it is true for an
+  action that turns it on, whether it has or not.
+- **Abilities (#448)** are a list of a condition and a method, in `OnMatchStart`. They have no format of their own to save or load: a
+  boss is code, and what the two boss mods repeated was timers and flags, not the attacks.
+- **The list of members.** `Api/Members.txt` has every member and the release it came with, written by
+  `.github/scripts/Check-ApiMembers.ps1 -Update` from the documentation's "Since CBC x.y.z". The build fails when a member is gone or a
+  new one doesn't say its release, and CBC compares a Debug-built boss mod with it to say when its `MinCbcVersion` is too low.
 
 ## Rounds, problems and Random (#371)
 

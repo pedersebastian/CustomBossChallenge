@@ -1,3 +1,4 @@
+using System.Linq;
 using CustomBossChallenge.Config;
 using Xunit;
 
@@ -54,5 +55,30 @@ public class SkullCrossedTests
     {
         Assert.Empty(SkullMath.Crossed(null, 1f, 0f));
         Assert.Empty(SkullMath.Crossed(System.Array.Empty<float>(), 1f, 0f));
+    }
+
+    /// <summary>The game stops the boss at 65,767 of 305,893, a hair above 21.5% when it is divided again</summary>
+    [Fact]
+    public void A_boss_that_stops_right_at_a_skull_has_passed_it()
+    {
+        Assert.True(65767f / 305893f > 0.215f);
+        Assert.Equal([1], SkullMath.CrossedHealth([0.215f], 305893, 100000, 65767));
+        Assert.Empty(SkullMath.CrossedHealth([0.215f], 305893, 100000, 65768));
+        Assert.Empty(SkullMath.CrossedHealth([0.215f], 305893, 65767, 60000));
+    }
+
+    [Fact]
+    public void Every_percentage_is_passed_where_the_game_stops_the_boss()
+    {
+        for (var percent = 1; percent < 100; percent++)
+        {
+            for (var max = 1000; max < 5_000_000; max += 997)
+            {
+                var share = percent / 100f;
+                var stop = (int) (share * max);
+                if (!SkullMath.CrossedHealth([share], max, max, stop).SequenceEqual([1]))
+                    Assert.Fail($"{percent}% of {max}: the boss stops at {stop}");
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 using BTD_Mod_Helper;
 using BTD_Mod_Helper.Extensions;
+using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
@@ -45,6 +46,35 @@ internal static class BossSpawns
             spawned++;
         }
         return spawned;
+    }
+
+    /// <summary>The boss's own bloons on the map, all of them or those of one id</summary>
+    internal static System.Collections.Generic.List<Bloon> OwnedOnMap(BossBloonManager? manager, BossType boss, string? id)
+    {
+        var owned = new System.Collections.Generic.List<Bloon>();
+        if (!BossHooks.HasOwned || manager?.sim?.map?.spawner == null || InGame.instance == null) return owned;
+        foreach (var bloon in InGame.instance.GetBloons())
+        {
+            if (bloon is not {IsDestroyed: false} || bloon.bloonModel?.id is not { } its) continue;
+            if (id != null ? its == id && BossHooks.IsOwned(its) : BossHooks.IsOwnedBy(boss, its)) owned.Add(bloon);
+        }
+
+        return owned;
+    }
+
+    /// <summary>The bloons on the map near a point, without bosses and their segments</summary>
+    internal static System.Collections.Generic.List<Bloon> Near(BossBloonManager? manager, float x, float y, float radius)
+    {
+        var near = new System.Collections.Generic.List<Bloon>();
+        if (manager?.sim == null || InGame.instance == null) return near;
+        foreach (var bloon in InGame.instance.GetBloons())
+        {
+            if (bloon is not {IsDestroyed: false} || bloon.bloonModel is not { } model || model.isBoss || model.isBossSegment) continue;
+            var (dx, dy) = (bloon.Position.X - x, bloon.Position.Y - y);
+            if (dx * dx + dy * dy <= radius * radius) near.Add(bloon);
+        }
+
+        return near;
     }
 
     private static void TellOnce(string id, string message)

@@ -35,6 +35,7 @@ public class CustomBossChallenge : BloonsTD6Mod
         // Back at the main menu no match is on: the bosses of the last one are told it is over
         Api.BossHooks.EndMatch();
         Api.BossLooks.LeaveMatch();
+        CustomBossRetries.UseOwnStore();
         Menus.LanguageText.ListenForLanguage();
         Patches.ConflictReport.LogOnce();
         Visuals.TierLookApplier.Prepare();
@@ -125,6 +126,12 @@ public class CustomBossChallenge : BloonsTD6Mod
     /// the tests that measure what the mod costs a frame (the cost tests)
     /// </summary>
     internal static readonly System.Collections.Generic.Dictionary<string, long> UpdateTicks = new();
+
+    public override void OnBloonCreated(Il2CppAssets.Scripts.Simulation.Bloons.Bloon bloon)
+    {
+        Api.OwnedBloons.Created(bloon);
+        Api.BloonSpeeds.Created(bloon);
+    }
 
     public override void OnNewGameModel(GameModel result)
     {

@@ -158,6 +158,13 @@ jobs:
             echo "::error::$XML_NAME documents more than the boss API"; exit 1
           fi
 
+      # A member that is gone breaks the boss mods built against it, and a new one has to say which version it came with
+      - name: Check the members of the boss API
+        shell: pwsh
+        run: |
+          & (Join-Path $env:PROJECT_NAME ".github/scripts/Check-ApiMembers.ps1") -Dll "$env:PROJECT_NAME/bin/Release/$env:DLL_NAME"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       # The boss mod template and the C# examples of docs/boss-mods.md and docs/boss-recipes.md, built against the DLL just
       # made (btd6.targets is in the working folder, where the template expects it one level up): an example that no
       # longer compiles fails here, not for the first mod maker who copies it

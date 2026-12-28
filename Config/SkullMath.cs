@@ -100,6 +100,18 @@ public static class SkullMath
         return passed;
     }
 
+    /// <summary>
+    /// <see cref="Crossed"/> by health and not by share: the game stops a boss at the skull's share of its health in whole
+    /// numbers, and that number divided by the health again can come out a hair above the share (21.5% of 305,893 is 65,767, which
+    /// is 21.500002%). The skull was then told only at the next hit.
+    /// </summary>
+    /// <param name="thresholds">The skulls as shares of the boss's health</param>
+    /// <param name="max">The boss's most health</param>
+    /// <param name="before">Its health at the last frame</param>
+    /// <param name="now">Its health now</param>
+    public static System.Collections.Generic.List<int> CrossedHealth(System.Collections.Generic.IReadOnlyList<float> thresholds, float max, float before, float now) =>
+        Crossed(thresholds.Select(share => System.MathF.Floor(share * max)).ToArray(), before, now);
+
     /// <summary>A comma with a digit on both sides</summary>
     private static readonly System.Text.RegularExpressions.Regex DecimalComma =
         new("(?<=[0-9]),(?=[0-9])", System.Text.RegularExpressions.RegexOptions.CultureInvariant);

@@ -24,6 +24,9 @@
       "../Api/HookStats.cs",
       "../Api/AnnounceQueue.cs",
       "../Api/SpawnPlan.cs",
+      "../Api/BossState.cs",
+      "../Api/BossRoundSet.cs",
+      "../Api/DelayedActions.cs",
       "../Config/BossRegistry.cs",
       "../Config/HookFailures.cs",
       "../Persistence/BossNameConverter.cs"

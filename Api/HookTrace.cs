@@ -93,6 +93,11 @@ internal static class HookTrace
     public static int CountOf(string boss, string hook) =>
         Counts.TryGetValue(boss + "/" + hook, out var count) ? count : 0;
 
+    /// <summary>Every hook of the boss (its name) that was called since <see cref="Reset"/>, with how often</summary>
+    public static string CallsOf(string boss) => Counts.Where(pair => pair.Key.StartsWith(boss + "/", StringComparison.Ordinal)).ToList() is {Count: > 0} calls
+        ? string.Join(", ", calls.Select(pair => $"{pair.Key[(boss.Length + 1)..]} {pair.Value}"))
+        : "none called";
+
     /// <summary>Forgets every count: each test starts from none</summary>
     public static void Reset()
     {

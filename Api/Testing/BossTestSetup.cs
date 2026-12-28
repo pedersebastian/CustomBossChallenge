@@ -44,6 +44,24 @@ public sealed class BossTestSetup
     /// </summary>
     public int? Lives { get; init; }
 
+    /// <summary>The map by the game's name for it, such as <c>"Cornfield"</c>, or null for the Tutorial one. Since CBC 2.19.0.</summary>
+    public string? Map { get; init; }
+
+    /// <summary>The cash the game starts with, or null for the challenge's own. Since CBC 2.19.0.</summary>
+    public int? Cash { get; init; }
+
+    /// <summary>
+    /// The match's Boss Health, 1 for the boss's own and 0.05 for a boss that is beaten soon, or null for the challenge's own.
+    /// Since CBC 2.19.0.
+    /// </summary>
+    public float? BossHealth { get; init; }
+
+    /// <summary>
+    /// The match's Boss Speed, 1 for the boss's own and 0.2 for one that stays on the map while the test looks at it, or null
+    /// for the challenge's own. Since CBC 2.19.0.
+    /// </summary>
+    public float? BossSpeed { get; init; }
+
     /// <summary>Whether the match is played in CHIMPS (<see cref="BossSetup.IsChimps"/>)</summary>
     public bool Chimps { get; init; }
 

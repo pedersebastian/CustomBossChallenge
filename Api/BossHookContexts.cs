@@ -12,7 +12,8 @@ namespace CustomBossChallenge.Api;
 
 // What a boss's hooks are given (#370). Each hook gets one object, not separate parameters, so a later version can add a
 // field without changing the signature a compiled boss mod overrides. The objects are CBC's own and reused from call to
-// call: read what is needed during the call, and don't keep them.
+// call: read what is needed during the call, and don't keep them. What a match's hooks have in common is in BossContext; the
+// "new" members here are those a boss mod built before it had names in these classes.
 
 /// <summary>The game model of a match that has this boss in it, in <see cref="ModCustomBoss.ChangeMatchModel"/></summary>
 public sealed class BossModelContext
@@ -50,16 +51,16 @@ public sealed class BossModelContext
 }
 
 /// <summary>The match a boss is in, at its start and end</summary>
-public sealed class BossMatchContext
+public sealed class BossMatchContext : BossContext
 {
     /// <summary>The boss the hook is for</summary>
-    public BossType Boss { get; internal set; }
+    public new BossType Boss { get => base.Boss; internal set => base.Boss = value; }
 
     /// <summary>The match's boss manager, which is the game's one</summary>
-    public BossBloonManager? Manager { get; internal set; }
+    public new BossBloonManager? Manager { get => base.Manager; internal set => base.Manager = value; }
 
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.18.0.</summary>
-    public int Round => BossRounds.Current;
+    public new int Round => BossRounds.Current;
 
     /// <summary>
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
@@ -68,22 +69,22 @@ public sealed class BossMatchContext
     /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
     /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.18.0.
     /// </summary>
-    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+    public new void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.18.0.</summary>
-    public Simulation? Sim => Manager?.sim;
+    public new Simulation? Sim => Manager?.sim;
 
     /// <summary>
     /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
     /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.18.0.
     /// </summary>
-    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
+    public new long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
 
     /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.18.0.</summary>
-    public Bloon? CurrentBoss => Manager?.CurrentBoss;
+    public new Bloon? CurrentBoss => Manager?.CurrentBoss;
 
     /// <summary>The setup the match is played with</summary>
-    public BossSetup Setup { get; internal set; } = null!;
+    public new BossSetup Setup { get => base.Setup; internal set => base.Setup = value; }
 
     /// <summary>
     /// What <see cref="ModCustomBoss.SaveState"/> gave for the round a retry or a continued game starts from, in
@@ -93,30 +94,36 @@ public sealed class BossMatchContext
     public string? ResumedState { get; internal set; }
 
     /// <summary>
+    /// What the boss does in this match and when: add to it in <see cref="ModCustomBoss.OnMatchStart"/>, see
+    /// <see cref="BossAbilities"/>. Empty at the start of every match. Since CBC 2.19.0.
+    /// </summary>
+    public BossAbilities Abilities { get; } = new();
+
+    /// <summary>
     /// The boss's seed for the match, the same in a retry and a continued game of it, and another for each boss of the match.
     /// Since CBC 2.18.0. Draw with <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that
     /// behaves the same after a retry.
     /// </summary>
-    public int Seed { get; internal set; }
+    public new int Seed { get => base.Seed; internal set => base.Seed = value; }
 
     /// <summary>
     /// A random generator for <paramref name="position"/> that is the same after a retry or a continued game, see
     /// <see cref="CbcApi.RandomAt"/>. Since CBC 2.18.0.
     /// </summary>
-    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
+    public new System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 }
 
 /// <summary>One simulation frame of a match that has this boss in it, whether or not it is the boss on the map now</summary>
-public sealed class BossTickContext
+public sealed class BossTickContext : BossContext
 {
     /// <summary>The boss the hook is for</summary>
-    public BossType Boss { get; internal set; }
+    public new BossType Boss { get => base.Boss; internal set => base.Boss = value; }
 
     /// <summary>The match's boss manager, which is the game's one</summary>
-    public BossBloonManager Manager { get; internal set; } = null!;
+    public new BossBloonManager Manager { get => base.Manager!; internal set => base.Manager = value; }
 
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.18.0.</summary>
-    public int Round => BossRounds.Current;
+    public new int Round => BossRounds.Current;
 
     /// <summary>
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
@@ -125,7 +132,7 @@ public sealed class BossTickContext
     /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
     /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.18.0.
     /// </summary>
-    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+    public new void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>
     /// Spawns <paramref name="count"/> (at most 100) of the boss's own bloons <paramref name="id"/> on the track, relative
@@ -134,46 +141,53 @@ public sealed class BossTickContext
     /// <c>SpawnBloons</c>, and the bloons are kept on the track. The id must be one of the boss's <c>OwnedBloonIds</c>: any
     /// other is refused and the log says so once. Returns how many were spawned. Since CBC 2.18.0.
     /// </summary>
-    public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
+    public new int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
         BossSpawns.SpawnOwned(Manager, OwnBoss, id, count, spacing, offset);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.18.0.</summary>
-    public Simulation? Sim => Manager.sim;
+    public new Simulation? Sim => Manager.sim;
 
     /// <summary>The setup the match is played with</summary>
-    public BossSetup Setup { get; internal set; } = null!;
+    public new BossSetup Setup { get => base.Setup; internal set => base.Setup = value; }
 
     /// <summary>The simulation frame, counted from the start of the match</summary>
-    public long Frame { get; internal set; }
+    public new long Frame { get; internal set; }
 
     /// <summary>The boss on the map now, whichever boss it is; null between tiers</summary>
-    public Bloon? CurrentBoss { get; internal set; }
+    public new Bloon? CurrentBoss { get; internal set; }
 
     /// <summary>The boss on the map now if it is this one, otherwise null</summary>
-    public Bloon? OwnBoss { get; internal set; }
+    public new Bloon? OwnBoss { get => base.OwnBoss; internal set => base.OwnBoss = value; }
 
     /// <summary>
     /// How much further along the track <see cref="OwnBoss"/> can go before it leaks, or 0 without it. Not the same
     /// as the path's <c>Length</c>: on most maps a boss leaks before that. It walks on by itself too, so a boss that moves
     /// itself with <c>SetPath</c> should stop a little before. Since CBC 2.19.0.
     /// </summary>
-    public float DistanceToExit => BossTrack.DistanceToExit(OwnBoss);
+    public new float DistanceToExit => BossTrack.DistanceToExit(OwnBoss);
 
     /// <summary>The tier of <see cref="OwnBoss"/>, or 0 without one</summary>
-    public int Tier { get; internal set; }
+    public new int Tier { get => base.Tier; internal set => base.Tier = value; }
 
     /// <summary>Whether <see cref="OwnBoss"/> is an Elite tier; false without it</summary>
-    public bool Elite { get; internal set; }
+    public new bool Elite { get => base.Elite; internal set => base.Elite = value; }
+
+    /// <summary>
+    /// Whether the shield from <see cref="BossContext.AddShield(float)"/> was broken since the last frame: by hits, or by
+    /// <see cref="BossContext.DrainShield"/>. Not one whose time ran out or that <see cref="BossContext.RemoveShield"/> took, and not
+    /// when the boss was beaten in the same moment. Since CBC 2.19.0.
+    /// </summary>
+    public bool ShieldBroken => OwnBoss != null && BossBody.ShieldBroken;
 
     /// <summary>
     /// The highest tier beaten in the match, whichever boss it was, or 0. CBC keeps it right through a retry and a continued
     /// game, which a boss counting its own defeats would not: a boss that was on the map and is gone was beaten when this
     /// has reached its tier.
     /// </summary>
-    public int HighestDefeatedTier { get; internal set; }
+    public new int HighestDefeatedTier { get; internal set; }
 
     /// <summary>Whether the match is played in CHIMPS</summary>
-    public bool IsChimps { get; internal set; }
+    public new bool IsChimps { get; internal set; }
 
     /// <summary>
     /// The health <see cref="OwnBoss"/> had at the last frame, or -1 when this boss wasn't on the map then. There is no
@@ -187,13 +201,13 @@ public sealed class BossTickContext
     /// Since CBC 2.18.0. Draw with <see cref="RandomAt"/>, not a <see cref="System.Random"/> of your own, to have a boss that
     /// behaves the same after a retry.
     /// </summary>
-    public int Seed { get; internal set; }
+    public new int Seed { get => base.Seed; internal set => base.Seed = value; }
 
     /// <summary>
     /// A random generator for <paramref name="position"/> that is the same after a retry or a continued game, see
     /// <see cref="CbcApi.RandomAt"/>. Since CBC 2.18.0.
     /// </summary>
-    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
+    public new System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 
     // Overloads, not an optional parameter: that would change the signature compiled boss mods call (#513)
 
@@ -201,25 +215,25 @@ public sealed class BossTickContext
     /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units. Also the towers that
     /// other towers make, such as an Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => TowersNear(center, radius, true);
+    public new System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => TowersNear(center, radius, true);
 
     /// <summary>
     /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units, with or without the
     /// towers that other towers make, such as an Engineer's sentries. Since CBC 2.19.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius, bool includeSubTowers) => TowersNear(center.Position.X, center.Position.Y, radius, includeSubTowers);
+    public new System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius, bool includeSubTowers) => TowersNear(center.Position.X, center.Position.Y, radius, includeSubTowers);
 
     /// <summary>
     /// The towers within <paramref name="radius"/> of a point on the map. Also the towers that other towers make, such as an
     /// Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => TowersNear(x, y, radius, true);
+    public new System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => TowersNear(x, y, radius, true);
 
     /// <summary>
     /// The towers within <paramref name="radius"/> of a point on the map, with or without the towers that other towers make,
     /// such as an Engineer's sentries. Since CBC 2.19.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius, bool includeSubTowers) => BossTowerEffects.Near(Manager, x, y, radius, includeSubTowers);
+    public new System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius, bool includeSubTowers) => base.TowersNear(x, y, radius, includeSubTowers);
 
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
@@ -229,34 +243,34 @@ public sealed class BossTickContext
     /// without it, so apply it again from a hook. Since CBC 2.18.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
-    public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds, Boss);
+    public new bool Freeze(Tower tower, float seconds) => base.Freeze(tower, seconds);
 
     /// <summary>The tower can't be sold for <paramref name="seconds"/>; the same rules as <see cref="Freeze"/>. Since CBC 2.18.0.</summary>
     /// <returns>Whether the tower could be sold before and can't now</returns>
-    public bool LockSelling(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.LockSelling, seconds, Boss);
+    public new bool LockSelling(Tower tower, float seconds) => base.LockSelling(tower, seconds);
 
     /// <summary>
     /// Ends this boss's freeze of the tower now: it attacks again from this frame. A tower that another boss of the match
     /// has frozen too stays frozen until that one's time is up. Since CBC 2.19.0.
     /// </summary>
     /// <returns>Whether the tower was frozen and isn't now</returns>
-    public bool Unfreeze(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.Freeze, Boss);
+    public new bool Unfreeze(Tower tower) => base.Unfreeze(tower);
 
     /// <summary>Ends this boss's lock on selling the tower now; the same rules as <see cref="Unfreeze"/>. Since CBC 2.19.0.</summary>
     /// <returns>Whether the tower couldn't be sold and can now</returns>
-    public bool UnlockSelling(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.LockSelling, Boss);
+    public new bool UnlockSelling(Tower tower) => base.UnlockSelling(tower);
 
     /// <summary>
     /// Ends every freeze and lock on selling that this boss has on towers, such as when it is beaten. What another boss of
     /// the match has put on stays. Since CBC 2.19.0.
     /// </summary>
-    public void ReleaseTowers() => BossTowerEffects.EndAll(Boss);
+    public new void ReleaseTowers() => base.ReleaseTowers();
 
     /// <summary>Whether the tower is frozen by a boss now</summary>
-    public bool IsFrozen(Tower tower) => BossTowerEffects.IsOn(tower, BossTowerEffects.Freeze);
+    public new bool IsFrozen(Tower tower) => base.IsFrozen(tower);
 
     /// <summary>Whether a boss has locked the selling of the tower now</summary>
-    public bool IsSellingLocked(Tower tower) => BossTowerEffects.IsOn(tower, BossTowerEffects.LockSelling);
+    public new bool IsSellingLocked(Tower tower) => base.IsSellingLocked(tower);
 
     /// <summary>How much health <see cref="OwnBoss"/> lost since the last frame, 0 when none or it has just arrived</summary>
     public float HealthLost => OwnBoss != null && HealthLastFrame >= 0 ? System.Math.Max(0, HealthLastFrame - OwnBoss.health) : 0;
@@ -264,10 +278,10 @@ public sealed class BossTickContext
     internal HitHistory Hits { get; } = new();
 
     /// <summary>The most health <see cref="OwnBoss"/> can have, or 0 without it. Since CBC 2.18.0.</summary>
-    public float MaxHealth => OwnBoss?.bloonModel?.maxHealth ?? 0;
+    public new float MaxHealth => OwnBoss?.bloonModel?.maxHealth ?? 0;
 
     /// <summary><see cref="OwnBoss"/>'s health as a share of its most, from 0 to 1, or 0 without it. Since CBC 2.18.0.</summary>
-    public float HealthShare => MaxHealth > 0 ? (float) OwnBoss!.health / MaxHealth : 0;
+    public new float HealthShare => MaxHealth > 0 ? (float) OwnBoss!.health / MaxHealth : 0;
 
     /// <summary>What <see cref="HealthLost"/> is of the most health, like 0.05 for a hit of a twentieth. Since CBC 2.18.0.</summary>
     public float HealthLostShare => MaxHealth > 0 ? HealthLost / MaxHealth : 0;
@@ -290,16 +304,16 @@ public sealed class BossTickContext
 }
 
 /// <summary>A tier of the boss: it spawned, was beaten, or leaked with health left</summary>
-public sealed class BossTierContext
+public sealed class BossTierContext : BossContext
 {
     /// <summary>The boss the hook is for</summary>
-    public BossType Boss { get; internal set; }
+    public new BossType Boss { get => base.Boss; internal set => base.Boss = value; }
 
     /// <summary>The match's boss manager, which is the game's one</summary>
-    public BossBloonManager? Manager { get; internal set; }
+    public new BossBloonManager? Manager { get => base.Manager; internal set => base.Manager = value; }
 
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.18.0.</summary>
-    public int Round => BossRounds.Current;
+    public new int Round => BossRounds.Current;
 
     /// <summary>
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
@@ -308,7 +322,7 @@ public sealed class BossTierContext
     /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
     /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.18.0.
     /// </summary>
-    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+    public new void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>
     /// Spawns <paramref name="count"/> (at most 100) of the boss's own bloons <paramref name="id"/> on the track, relative
@@ -317,7 +331,7 @@ public sealed class BossTierContext
     /// <c>SpawnBloons</c>, and the bloons are kept on the track. The id must be one of the boss's <c>OwnedBloonIds</c>: any
     /// other is refused and the log says so once. Returns how many were spawned. Since CBC 2.18.0.
     /// </summary>
-    public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
+    public new int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
         BossSpawns.SpawnOwned(Manager, Bloon, id, count, spacing, offset);
 
     /// <summary>
@@ -325,65 +339,65 @@ public sealed class BossTierContext
     /// has frozen too stays frozen until that one's time is up. Since CBC 2.19.0.
     /// </summary>
     /// <returns>Whether the tower was frozen and isn't now</returns>
-    public bool Unfreeze(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.Freeze, Boss);
+    public new bool Unfreeze(Tower tower) => base.Unfreeze(tower);
 
     /// <summary>Ends this boss's lock on selling the tower now; the same rules as <see cref="Unfreeze"/>. Since CBC 2.19.0.</summary>
     /// <returns>Whether the tower couldn't be sold and can now</returns>
-    public bool UnlockSelling(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.LockSelling, Boss);
+    public new bool UnlockSelling(Tower tower) => base.UnlockSelling(tower);
 
     /// <summary>
     /// Ends every freeze and lock on selling that this boss has on towers, such as when it is beaten. What another boss of
     /// the match has put on stays. Since CBC 2.19.0.
     /// </summary>
-    public void ReleaseTowers() => BossTowerEffects.EndAll(Boss);
+    public new void ReleaseTowers() => base.ReleaseTowers();
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.18.0.</summary>
-    public Simulation? Sim => Manager?.sim;
+    public new Simulation? Sim => Manager?.sim;
 
     /// <summary>
     /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
     /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.18.0.
     /// </summary>
-    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
+    public new long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
 
     /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.18.0.</summary>
-    public Bloon? CurrentBoss => Manager?.CurrentBoss;
+    public new Bloon? CurrentBoss => Manager?.CurrentBoss;
 
     /// <summary>The setup the match is played with</summary>
-    public BossSetup Setup { get; internal set; } = null!;
+    public new BossSetup Setup { get => base.Setup; internal set => base.Setup = value; }
 
     /// <summary>The tier, counted from 1; tiers above 5 are stronger copies of tier 5</summary>
-    public int Tier { get; internal set; }
+    public new int Tier { get => base.Tier; internal set => base.Tier = value; }
 
     /// <summary>Whether the tier is the Elite boss</summary>
-    public bool Elite { get; internal set; }
+    public new bool Elite { get => base.Elite; internal set => base.Elite = value; }
 
     /// <summary>
     /// The boss tier the hook is about. While <c>OnTierDefeated</c> and <c>OnLeak</c> run, its display is still where it was last
     /// seen on the map, for an effect there; right after, the game takes the display away.
     /// </summary>
-    public Bloon Bloon { get; internal set; } = null!;
+    public Bloon Bloon { get => OwnBoss!; internal set => OwnBoss = value; }
 
     /// <summary>The boss's seed for the match, see <see cref="BossMatchContext.Seed"/>. Since CBC 2.18.0.</summary>
-    public int Seed { get; internal set; }
+    public new int Seed { get => base.Seed; internal set => base.Seed = value; }
 
     /// <summary>A random generator that is the same after a retry, see <see cref="CbcApi.RandomAt"/>. Since CBC 2.18.0.</summary>
-    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
+    public new System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 }
 
 /// <summary>
 /// A boss's health went past one of its skulls (<see cref="ModCustomBoss.OnSkull"/>). Since CBC 2.18.0.
 /// </summary>
-public sealed class BossSkullContext
+public sealed class BossSkullContext : BossContext
 {
     /// <summary>The boss the hook is for</summary>
-    public BossType Boss { get; internal set; }
+    public new BossType Boss { get => base.Boss; internal set => base.Boss = value; }
 
     /// <summary>The match's boss manager, which is the game's one</summary>
-    public BossBloonManager Manager { get; internal set; } = null!;
+    public new BossBloonManager Manager { get => base.Manager!; internal set => base.Manager = value; }
 
     /// <summary>The round the match is on, as the game shows it (1 for the first), or 0 when it can't be told. Since CBC 2.18.0.</summary>
-    public int Round => BossRounds.Current;
+    public new int Round => BossRounds.Current;
 
     /// <summary>
     /// Shows a short message at the top of the screen, such as "Boss X does Y": for <paramref name="seconds"/> (1 to 10),
@@ -392,7 +406,7 @@ public sealed class BossSkullContext
     /// first. The same text as the one shown or the last waiting is ignored, so calling it every frame shows it once. The
     /// seconds are real time while the game plays; a paused game does not use them up. Since CBC 2.18.0.
     /// </summary>
-    public void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
+    public new void Announce(string text, float seconds = 3f) => Visuals.Announcer.Show(text, seconds);
 
     /// <summary>
     /// Spawns <paramref name="count"/> (at most 100) of the boss's own bloons <paramref name="id"/> on the track, relative
@@ -401,42 +415,42 @@ public sealed class BossSkullContext
     /// <c>SpawnBloons</c>, and the bloons are kept on the track. The id must be one of the boss's <c>OwnedBloonIds</c>: any
     /// other is refused and the log says so once. Returns how many were spawned. Since CBC 2.18.0.
     /// </summary>
-    public int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
+    public new int SpawnOwned(string id, int count, float spacing, float offset = 0) =>
         BossSpawns.SpawnOwned(Manager, Bloon, id, count, spacing, offset);
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.18.0.</summary>
-    public Simulation? Sim => Manager.sim;
+    public new Simulation? Sim => Manager.sim;
 
     /// <summary>
     /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
     /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.18.0.
     /// </summary>
-    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
+    public new long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
 
     /// <summary>The setup the match is played with</summary>
-    public BossSetup Setup { get; internal set; } = null!;
+    public new BossSetup Setup { get => base.Setup; internal set => base.Setup = value; }
 
     /// <summary>The boss's seed for the match, see <see cref="BossMatchContext.Seed"/></summary>
-    public int Seed { get; internal set; }
+    public new int Seed { get => base.Seed; internal set => base.Seed = value; }
 
     /// <summary>A random generator that is the same after a retry, see <see cref="CbcApi.RandomAt"/></summary>
-    public System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
+    public new System.Random RandomAt(long position, int stream = 0) => CbcApi.RandomAt(Seed, position, stream);
 
     /// <summary>The tier of the boss that is on the map, from 1</summary>
-    public int Tier { get; internal set; }
+    public new int Tier { get => base.Tier; internal set => base.Tier = value; }
 
     /// <summary>Whether it is an Elite tier</summary>
-    public bool Elite { get; internal set; }
+    public new bool Elite { get => base.Elite; internal set => base.Elite = value; }
 
     /// <summary>The boss on the map</summary>
-    public Bloon Bloon { get; internal set; } = null!;
+    public Bloon Bloon { get => OwnBoss!; internal set => OwnBoss = value; }
 
     /// <summary>
     /// How much further along the track the boss can go before it leaks. Not the same as the path's
     /// <c>Length</c>: on most maps a boss leaks before that. It walks on by itself too, so a boss that moves itself with
     /// <c>SetPath</c> should stop a little before. Since CBC 2.19.0.
     /// </summary>
-    public float DistanceToExit => BossTrack.DistanceToExit(Bloon);
+    public new float DistanceToExit => BossTrack.DistanceToExit(Bloon);
 
     /// <summary>
     /// The skull it went past, counted from 1 in the order the skulls come: the first is the one at the highest health share
@@ -458,25 +472,25 @@ public sealed class BossSkullContext
     /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units. Also the towers that
     /// other towers make, such as an Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => TowersNear(center, radius, true);
+    public new System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius) => TowersNear(center, radius, true);
 
     /// <summary>
     /// The towers within <paramref name="radius"/> of a bloon, such as the boss, in the map's own units, with or without the
     /// towers that other towers make, such as an Engineer's sentries. Since CBC 2.19.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius, bool includeSubTowers) => TowersNear(center.Position.X, center.Position.Y, radius, includeSubTowers);
+    public new System.Collections.Generic.List<Tower> TowersNear(Bloon center, float radius, bool includeSubTowers) => TowersNear(center.Position.X, center.Position.Y, radius, includeSubTowers);
 
     /// <summary>
     /// The towers within <paramref name="radius"/> of a point on the map. Also the towers that other towers make, such as an
     /// Engineer's sentries, wherever the tower that made them is. Since CBC 2.18.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => TowersNear(x, y, radius, true);
+    public new System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius) => TowersNear(x, y, radius, true);
 
     /// <summary>
     /// The towers within <paramref name="radius"/> of a point on the map, with or without the towers that other towers make,
     /// such as an Engineer's sentries. Since CBC 2.19.0.
     /// </summary>
-    public System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius, bool includeSubTowers) => BossTowerEffects.Near(Manager, x, y, radius, includeSubTowers);
+    public new System.Collections.Generic.List<Tower> TowersNear(float x, float y, float radius, bool includeSubTowers) => base.TowersNear(x, y, radius, includeSubTowers);
 
     /// <summary>
     /// Stops the tower attacking for <paramref name="seconds"/>, counted in simulation frames like <see cref="BossTimer"/>.
@@ -486,62 +500,75 @@ public sealed class BossSkullContext
     /// without it, so apply it again from a hook. Since CBC 2.18.0.
     /// </summary>
     /// <returns>Whether the tower was not frozen before and is now</returns>
-    public bool Freeze(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.Freeze, seconds, Boss);
+    public new bool Freeze(Tower tower, float seconds) => base.Freeze(tower, seconds);
 
     /// <summary>The tower can't be sold for <paramref name="seconds"/>; the same rules as <see cref="Freeze"/>. Since CBC 2.18.0.</summary>
     /// <returns>Whether the tower could be sold before and can't now</returns>
-    public bool LockSelling(Tower tower, float seconds) => BossTowerEffects.Apply(Manager, tower, BossTowerEffects.LockSelling, seconds, Boss);
+    public new bool LockSelling(Tower tower, float seconds) => base.LockSelling(tower, seconds);
 
     /// <summary>
     /// Ends this boss's freeze of the tower now: it attacks again from this frame. A tower that another boss of the match
     /// has frozen too stays frozen until that one's time is up. Since CBC 2.19.0.
     /// </summary>
     /// <returns>Whether the tower was frozen and isn't now</returns>
-    public bool Unfreeze(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.Freeze, Boss);
+    public new bool Unfreeze(Tower tower) => base.Unfreeze(tower);
 
     /// <summary>Ends this boss's lock on selling the tower now; the same rules as <see cref="Unfreeze"/>. Since CBC 2.19.0.</summary>
     /// <returns>Whether the tower couldn't be sold and can now</returns>
-    public bool UnlockSelling(Tower tower) => BossTowerEffects.End(tower, BossTowerEffects.LockSelling, Boss);
+    public new bool UnlockSelling(Tower tower) => base.UnlockSelling(tower);
 
     /// <summary>
     /// Ends every freeze and lock on selling that this boss has on towers, such as when it is beaten. What another boss of
     /// the match has put on stays. Since CBC 2.19.0.
     /// </summary>
-    public void ReleaseTowers() => BossTowerEffects.EndAll(Boss);
+    public new void ReleaseTowers() => base.ReleaseTowers();
 
     /// <summary>Whether the tower is frozen by a boss now</summary>
-    public bool IsFrozen(Tower tower) => BossTowerEffects.IsOn(tower, BossTowerEffects.Freeze);
+    public new bool IsFrozen(Tower tower) => base.IsFrozen(tower);
 
     /// <summary>Whether a boss has locked the selling of the tower now</summary>
-    public bool IsSellingLocked(Tower tower) => BossTowerEffects.IsOn(tower, BossTowerEffects.LockSelling);
+    public new bool IsSellingLocked(Tower tower) => base.IsSellingLocked(tower);
 }
 
-/// <summary>A bloon the boss owns (<see cref="ModCustomBoss.OwnedBloonIds"/>) that leaked</summary>
-public sealed class OwnedBloonContext
+/// <summary>A bloon the boss owns (<see cref="ModCustomBoss.OwnedBloonIds"/>) that leaked or was popped</summary>
+public sealed class OwnedBloonContext : BossContext
 {
     /// <summary>The boss the hook is for</summary>
-    public BossType Boss { get; internal set; }
+    public new BossType Boss { get => base.Boss; internal set => base.Boss = value; }
 
     /// <summary>The match's boss manager, which is the game's one. Since CBC 2.18.0.</summary>
-    public BossBloonManager? Manager { get; internal set; }
+    public new BossBloonManager? Manager { get => base.Manager; internal set => base.Manager = value; }
 
     /// <summary>The match's simulation: towers, bloons, cash and lives. Since CBC 2.18.0.</summary>
-    public Simulation? Sim => Manager?.sim;
+    public new Simulation? Sim => Manager?.sim;
 
     /// <summary>
     /// The simulation frame, counted from the start of the match and the same count as <see cref="BossTickContext.Frame"/>:
     /// what a <see cref="BossTimer"/> needs in a hook that has no frame of its own. 0 when there is no simulation. Since CBC 2.18.0.
     /// </summary>
-    public long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
+    public new long Frame => Sim is { } sim ? (long) sim.time.elapsed : 0;
 
     /// <summary>The boss on the map now, whichever boss it is; null between tiers. Since CBC 2.18.0.</summary>
-    public Bloon? CurrentBoss => Manager?.CurrentBoss;
+    public new Bloon? CurrentBoss => Manager?.CurrentBoss;
 
     /// <summary>The setup the match is played with</summary>
-    public BossSetup Setup { get; internal set; } = null!;
+    public new BossSetup Setup { get => base.Setup; internal set => base.Setup = value; }
 
-    /// <summary>The bloon that leaked; <c>Bloon.bloonModel.id</c> is one of <see cref="ModCustomBoss.OwnedBloonIds"/></summary>
+    /// <summary>
+    /// The bloon. One that leaked is still on the map, and <c>Bloon.bloonModel.id</c> is one of
+    /// <see cref="ModCustomBoss.OwnedBloonIds"/>; one that was popped is gone, or is the bloon that was inside it, so ask
+    /// <see cref="Id"/> and <see cref="Position"/> then.
+    /// </summary>
     public Bloon Bloon { get; internal set; } = null!;
+
+    /// <summary>Which of <see cref="ModCustomBoss.OwnedBloonIds"/> it is, or was. Since CBC 2.19.0.</summary>
+    public string Id { get; internal set; } = "";
+
+    /// <summary>
+    /// Where it was, as the map counts: the centre is 0, 0. With <see cref="BossContext.TowersNear(float, float, float)"/> a
+    /// bloon that is popped can do something to the towers around it. Since CBC 2.19.0.
+    /// </summary>
+    public UnityEngine.Vector2 Position { get; internal set; }
 }
 
 /// <summary>

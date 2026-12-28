@@ -213,6 +213,15 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     }
 
     /// <summary>
+    /// A round begins, whether or not the boss is on the map: <c>context.Round</c> is which, and <c>context.OwnBoss</c> the boss if it is
+    /// there. When a tier comes with the round, this is called after <see cref="OnSpawn"/>. The round that is played again after a
+    /// retry begins again, and so does this. Since CBC 2.19.0: set <see cref="MinCbcVersion"/> when you override it.
+    /// </summary>
+    public virtual void OnRoundStart(BossMatchContext context)
+    {
+    }
+
+    /// <summary>
     /// What the boss has to remember of the match, to get it back after a retry or in a continued game: the game saves the
     /// bloons and towers, not what a boss mod keeps in its own fields. Asked each time CBC saves the round; the answer
     /// comes back as <see cref="BossMatchContext.ResumedState"/> in <see cref="OnMatchStart"/>. Keep it short (at most
@@ -284,6 +293,62 @@ public abstract class ModCustomBoss : NamedModContent, IBossDefinition
     /// can't end the game. False, the default, leaves the leak as the game has it.
     /// </summary>
     public virtual bool OnOwnedBloonLeaked(OwnedBloonContext context) => false;
+
+    /// <summary>
+    /// A bloon from <see cref="OwnedBloonIds"/> was popped and is off the map: not for one that leaked. For a boss that loses
+    /// or gains something with each of its minions. The bloons inside it are new ones, each told of when it is popped, if
+    /// it is one of the boss's own. Since CBC 2.19.0: set <see cref="MinCbcVersion"/> when you override it.
+    /// </summary>
+    public virtual void OnOwnedBloonPopped(OwnedBloonContext context)
+    {
+    }
+
+    /// <summary>
+    /// Whether the boss does everything at every skull (#478). The Ice Monkey paragon and the Sniper Monkey paragon make a boss
+    /// skip what it does at its next skull: a boss that says true uses the skip up and does it all the same.
+    /// <see cref="OnSkull"/> and the abilities of <see cref="BossAbilities"/> are called either way; this is about what the
+    /// boss's model does there, such as not being hurt for a moment. Since CBC 2.19.0: set <see cref="MinCbcVersion"/> when
+    /// you override it.
+    /// </summary>
+    public virtual bool IgnoresSkullSkips => false;
+
+    /// <summary>
+    /// Whether nothing the player has slows the boss. The game's bosses heed no slow but the Ice Monkey paragon's eclipse, which
+    /// takes 5 % of their speed, and half of it for a while: a boss that says true isn't slowed by that either.
+    /// <see cref="BossContext.SetSpeed"/> is the boss's own and still works. Since CBC 2.19.0: set <see cref="MinCbcVersion"/> when you
+    /// override it.
+    /// </summary>
+    public virtual bool IgnoresSlows => false;
+
+    /// <summary>
+    /// A file built into your mod's DLL (<c>&lt;EmbeddedResource Include="Rounds\rounds.json" /&gt;</c> in the project) as text,
+    /// such as for <see cref="RoundSetJson"/>. Null, with a warning in the log the first time, when it isn't there. Since CBC 2.19.0.
+    /// </summary>
+    /// <param name="file">The file's name, such as <c>rounds.json</c>, with folders when two files have the same</param>
+    public string? EmbeddedText(string file)
+    {
+        using var stream = OpenEmbedded(file);
+        if (stream == null) return null;
+        using var reader = new System.IO.StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>The same for a file that isn't text, to read and dispose. Since CBC 2.19.0.</summary>
+    public System.IO.Stream? OpenEmbedded(string file)
+    {
+        var assembly = GetType().Assembly;
+        if (EmbeddedFile.Find(assembly.GetManifestResourceNames(), file) is { } name) return assembly.GetManifestResourceStream(name);
+        Guard($"file {file}", () => throw new System.IO.FileNotFoundException(
+            $"{file} isn't an EmbeddedResource of {assembly.GetName().Name}, or there are several: it has {string.Join(", ", assembly.GetManifestResourceNames())}"));
+        return null;
+    }
+
+    /// <summary>
+    /// Runs a part of a hook so that what it fails at is logged, once for each part, and doesn't stop the rest of the hook: for
+    /// one that does several things, such as an <see cref="OnUpdate"/> with a body and a panel. Since CBC 2.19.0.
+    /// </summary>
+    /// <returns>Whether it went well</returns>
+    public bool Guard(string part, System.Action action) => BossHooks.Guard(BossName, part, action);
 
     // ---- Presentation (#372). All optional: a boss that says nothing looks like its host. Every call is guarded like the
     // hooks. Loading an asset (a bundle, a mesh, a texture) during a match crashes the game: do it in OnMainMenu, the only

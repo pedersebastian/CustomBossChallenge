@@ -55,6 +55,35 @@ internal sealed class BossApi
 
     internal static int AddModels(GameModel gameModel) => Default.AddModelsTo(gameModel);
 
+    /// <summary>
+    /// Makes a boss's models and those of its own bloons again in the game's own model, which every match copies: for a number that
+    /// "boss set" changed. The old ones come back if the boss fails to.
+    /// </summary>
+    /// <returns>What it failed with, or null</returns>
+    internal static string? RemakeModels(ModCustomBoss boss)
+    {
+        if (!boss.IsRegistered || Il2CppAssets.Scripts.Unity.Game.instance?.model is not { } gameModel) return null;
+        string? problem = null;
+        List<Il2CppAssets.Scripts.Models.Bloons.BloonModel> old = new();
+        try
+        {
+            var ids = new[] {false, true}.SelectMany(elite => Enumerable.Range(1, CbcApi.Tiers).Select(tier => BossOptions.BossIdOf(boss.Boss, elite, tier)))
+                .Concat(boss.OwnedBloonIds).ToHashSet();
+            old = gameModel.bloons.Where(model => ids.Contains(model.id)).ToList();
+            gameModel.bloons = gameModel.bloons.Where(model => !ids.Contains(model.id)).ToArray();
+            foreach (var model in old) gameModel.bloonsByName.Remove(model.id);
+            boss.AddToGameModel(gameModel);
+        }
+        catch (Exception e)
+        {
+            problem = e.Message;
+        }
+
+        // What it had and didn't make again too
+        var missing = old.Sum(model => ModCustomBoss.AddModel(gameModel, model));
+        return problem ?? (missing > 0 ? $"{missing} of its models were not made again" : null);
+    }
+
     /// <summary>The definition of a mod boss, or null for the game's bosses</summary>
     internal static ModCustomBoss? DefinitionOf(BossType boss) => Default.Find(boss) as ModCustomBoss;
 
@@ -109,6 +138,12 @@ internal sealed class BossApi
             boss.SetRegistered(info.Id);
             definitions[info.Id] = boss;
             ModHelper.Msg<CustomBossChallenge>($"Added the boss {info.Name} of {source}, made from {info.Host}");
+            // Only its author can do something about it, and has a Debug build
+            if (IsDebugBuild(boss.GetType().Assembly) && ApiUse.Problem(boss.GetType().Assembly, boss.MinCbcVersion, ApiUse.Members) is { } old)
+            {
+                ModHelper.Warning<CustomBossChallenge>($"The boss {info.Name}: {old}");
+            }
+
             return true;
         }
         catch (Exception e)
@@ -118,6 +153,11 @@ internal sealed class BossApi
             return false;
         }
     }
+
+    private static bool IsDebugBuild(System.Reflection.Assembly mod) =>
+        // This repository's own test boss is always built with the newest
+        mod.GetName().Name?.StartsWith(nameof(CustomBossChallenge)) == false &&
+        System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Diagnostics.DebuggableAttribute>(mod) is {IsJITOptimizerDisabled: true};
 
     /// <summary>Tells a boss that wasn't added why, for <see cref="ModCustomBoss.RegistrationProblem"/></summary>
     private static void Refuse(IBossDefinition boss, string problem)
