@@ -1,5 +1,6 @@
 using BTD_Mod_Helper.Api.Components;
 using CustomBossChallenge.Api;
+using CustomBossChallenge.Config;
 using CustomBossChallenge.Menus;
 using Il2CppTMPro;
 using UnityEngine;
@@ -34,7 +35,7 @@ public static class Announcer
         if (Queue.IsEmpty && line == null) return;
 
         // A clock that stands still while the game is paused (its time scale is 0), so a message isn't used up unseen (#478)
-        if (Time.timeScale > 0) clock += Time.unscaledDeltaTime;
+        if (Time.timeScale > 0) clock += FrameTime.Played(Time.unscaledDeltaTime);
         if (Queue.Current(clock) is not { } now || !CustomBossState.IsActive)
         {
             Remove();
