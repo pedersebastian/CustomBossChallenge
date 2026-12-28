@@ -70,15 +70,29 @@ public abstract class GameModeBossTest : ContinueTestBase
     }
 
     /// <summary>A second game of the setup, lost without towers, then retried from tier 1's checkpoint</summary>
-    protected IEnumerator LoseAndRetryFromCheckpoint(BossOptions options, int startRound, Action check)
+    /// <param name="attempts">
+    /// How many games may be lost without a checkpoint to go back to. In Apopalypse rounds overlap, and now and then the game is lost in
+    /// tier 1's round itself, which Retry Last Round goes back to
+    /// </param>
+    protected IEnumerator LoseAndRetryFromCheckpoint(BossOptions options, int startRound, Action check, int attempts = 1)
     {
-        yield return StartInMode(options, startRound);
         BossDefeatScreen? screen = null;
-        yield return LoseAndOpenDefeatScreen(found => screen = found);
-        Assert(screen!.retryButton.gameObject.activeSelf, "Retry Last Round is offered");
-        Assert(screen.continueButton.gameObject.activeSelf, "Retry From Checkpoint is offered");
+        for (var attempt = 1; ; attempt++)
+        {
+            yield return StartInMode(options, startRound);
+            yield return LoseAndOpenDefeatScreen(found => screen = found);
+            Assert(screen!.retryButton.gameObject.activeSelf, "Retry Last Round is offered");
+            if (screen.continueButton.gameObject.activeSelf) break;
+            if (attempt == attempts) Fail($"Retry From Checkpoint isn't offered, in {attempts} lost game(s)");
+            Log($"attempt {attempt}: lost on round {InGame.instance.bridge.GetCurrentRound() + 1} without a checkpoint, played again");
+            yield return ToMainMenu();
+            CustomBossState.Clear();
+        }
+
         Assert(Store.Exists, "The lost game is kept to continue");
-        var first = options.EffectiveSpawnRounds[0];
+        // The round before tier 1's when that one ended before the round ahead of it, as in Apopalypse: it has no save then
+        var first = CustomBossRetries.SaveFor(options.EffectiveSpawnRounds[0]) != null ? options.EffectiveSpawnRounds[0] : startRound;
+        if (first == startRound) Log($"no save resumes on round {options.EffectiveSpawnRounds[0]}: round {first} stands in for it");
         screen.continueButton.onClick.Invoke();
         yield return WaitForResume();
         AssertEquals(InGame.instance.bridge.GetCurrentRound() + 1, first, "Round after Retry From Checkpoint");
@@ -146,7 +160,7 @@ public class ApopalypseBossTest : GameModeBossTest
         CustomBossState.Clear();
 
         yield return LoseAndRetryFromCheckpoint(options, 39,
-            () => AssertEquals(RoundManager(), RandomRounds, "Random rounds after Retry From Checkpoint"));
+            () => AssertEquals(RoundManager(), RandomRounds, "Random rounds after Retry From Checkpoint"), attempts: 3);
     }
 }
 

@@ -152,7 +152,61 @@ public class TierMathTests
     [InlineData("40, 60, 80", 81, 39, false)]
     [InlineData("40, 41, 42", 42, 41, true)]
     public void KeepSnapshot_keeps_the_latest_round_and_the_tiers_rounds(string rounds, int latest, int round, bool expected) =>
-        Assert.Equal(expected, TierMath.KeepSnapshot(TierMath.ParseRounds(rounds).ToArray(), latest, round));
+        Assert.Equal(expected, TierMath.KeepSnapshot(TierMath.ParseRounds(rounds).ToArray(), latest, round, [40, 41, 60]));
+
+    [Theory]
+    // Tier 1's round 40 ended before round 39 did, so 41 was saved without it: the round before it stands in for it
+    [InlineData(41, 39, true, "39, 41")]
+    [InlineData(41, 38, false, "38, 39, 41")]
+    [InlineData(41, 39, false, "39, 40, 41")]
+    // Round 40 hasn't been passed yet, so its own snapshot may still come
+    [InlineData(40, 39, false, "39, 40")]
+    [InlineData(39, 38, false, "38, 39")]
+    // Tier 2's round 42 was passed without one: 41 stands in, and 39 still for tier 1
+    [InlineData(43, 41, true, "39, 41, 43")]
+    [InlineData(43, 39, true, "39, 41, 43")]
+    [InlineData(43, 40, true, "40, 43")]
+    public void KeepSnapshot_keeps_the_round_before_a_tier_that_has_none(int latest, int round, bool expected, string saved) =>
+        Assert.Equal(expected, TierMath.KeepSnapshot([40, 42], latest, round, TierMath.ParseRounds(saved).ToArray()));
+
+    [Theory]
+    [InlineData(41, "40, 41", 40)]
+    [InlineData(41, "39, 41", 39)]
+    [InlineData(43, "39, 41, 43", 41)]
+    [InlineData(43, "40, 43", 40)]
+    // Lost on the round the snapshot is of: that is Retry Last Round's
+    [InlineData(40, "40", null)]
+    [InlineData(39, "39", null)]
+    // Lost on a round without a snapshot, the tier's own or a later one
+    [InlineData(40, "39", 39)]
+    [InlineData(41, "39", 39)]
+    [InlineData(41, "", null)]
+    [InlineData(41, "41", null)]
+    public void CheckpointSnapshot_is_the_tiers_round_or_the_last_one_before_it(int lostRound, string saved, int? expected) =>
+        Assert.Equal(expected, TierMath.CheckpointSnapshot([40, 42], lostRound, TierMath.ParseRounds(saved).ToArray()));
+
+    /// <summary>Rounds end in any order, as in Apopalypse: whatever was saved, a tier that was passed can be gone back to</summary>
+    [Fact]
+    public void A_passed_tier_has_a_snapshot_to_go_back_to_whichever_rounds_were_saved()
+    {
+        int[] spawnRounds = [40, 42, 44];
+        for (var pattern = 0; pattern < 1 << 8; pattern++)
+        {
+            var kept = new SortedSet<int> {38};
+            for (var latest = 39; latest <= 46; latest++)
+            {
+                if ((pattern >> (latest - 39) & 1) == 0) continue;
+                kept.Add(latest);
+                kept.RemoveWhere(round => !TierMath.KeepSnapshot(spawnRounds, latest, round, kept.ToArray()));
+
+                var lost = latest + 1;
+                if (lost <= spawnRounds[0]) continue;
+                var checkpoint = TierMath.CheckpointSnapshot(spawnRounds, lost, kept);
+                Assert.True(checkpoint <= TierMath.CheckpointRound(spawnRounds, lost), $"{checkpoint} from {lost}, kept {string.Join(",", kept)}");
+                Assert.True(kept.Count <= spawnRounds.Length + 1, $"{kept.Count} snapshots kept on round {latest}");
+            }
+        }
+    }
 
     [Fact]
     public void Every_round_a_retry_or_continue_can_go_back_to_is_kept()
@@ -162,7 +216,7 @@ public class TierMathTests
         for (var latest = 38; latest <= 80; latest++)
         {
             kept.Add(latest);
-            kept.RemoveWhere(round => !TierMath.KeepSnapshot(spawnRounds, latest, round));
+            kept.RemoveWhere(round => !TierMath.KeepSnapshot(spawnRounds, latest, round, kept.ToArray()));
 
             Assert.Contains(latest, kept);
             var checkpoint = TierMath.CheckpointRound(spawnRounds, latest);
