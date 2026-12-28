@@ -79,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **After a game update** that breaks a part of the mod, the rest of a custom game goes on: a boss that can't get its skulls
   still gets its health and its round, and the match says that something is missing. Before, everything after the part that
   failed was left out, without a word.
+- **Past Events**: an event the mod can't read is left out of the list. It could keep the whole list from opening.
 - **Every victory in a normal boss challenge** is shown a little quicker, as the mod no longer looks for texts of its own there.
 - **The ranked times and a long line-up of bosses** no longer cover each other in a game with many different bosses.
 - **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.

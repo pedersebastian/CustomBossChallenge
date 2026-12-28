@@ -227,7 +227,7 @@ public static class PastEventRules
             result.Add(entry);
         }
 
-        unsupported.AddRange(listed.Where(pair => !known.Contains(pair.Key) && (int?) pair.Value["max"] != 0)
+        unsupported.AddRange(listed.Where(pair => !known.Contains(pair.Key) && pair.Value["max"]?.ToString() != "0")
             .Select(pair => $"tower {pair.Key}"));
         return result;
     }
@@ -287,7 +287,7 @@ public static class PastEventRules
     private static BossOptions Rounds(BossOptions options, JArray? sets, string? mode, List<string> unsupported)
     {
         var own = BossOptions.BossEventRoundSet(options.Boss);
-        foreach (var set in (sets ?? []).Select(token => (string?) token).Where(set => set is not (null or "default")))
+        foreach (var set in (sets ?? []).Where(token => token.Type != JTokenType.Null).Select(token => token.ToString()).Where(set => set != "default"))
         {
             if (set == own || set == OldBossRoundSet)
             {
@@ -320,7 +320,7 @@ public static class PastEventRules
     /// <summary>Whether the event sets a rule: not null, and not 0 for a <see cref="ZeroIsUnset"/> limit</summary>
     private static bool IsSet(JObject rules, string field) =>
         rules[field] is { } value && value.Type != JTokenType.Null &&
-        !(ZeroIsUnset.Contains(field) && value.Type == JTokenType.Integer && (long) value == 0);
+        !(ZeroIsUnset.Contains(field) && value.Type == JTokenType.Integer && value.ToString() == "0");
 
     /// <summary>Whether a value the mapping doesn't know changes nothing: false, 0, -1, null, empty or 1 (a multiplier)</summary>
     private static bool IsDefault(JToken value) => value.Type switch
