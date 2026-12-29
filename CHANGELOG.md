@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Show Boss DPS** in Mod Settings: turn it off if you don't want the Boss DPS button and its numbers under the boss's health
+  bar. It is on by default, and says what the numbers mean.
+
+### Changed
+
+- The time next to **Boss DPS** now says **Dead in** instead of **Time Left**, in every language: it is how long it takes until
+  the boss is dead at the pace of the last 10 seconds.
+
 ## [2.19.0] - 2026-12-29
 
 ### Added
