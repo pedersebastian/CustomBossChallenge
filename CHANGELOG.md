@@ -101,6 +101,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that is too late, and the website does too. The warning about few rounds before the first boss counts from the right round.
 - **Apopalypse**: the defeat screen always has Retry From Checkpoint when a tier was passed. Rounds overlap there, and when a tier's
   round ended before the one ahead of it, the button was gone. It goes back to the round before the tier's then.
+- **Ctrl+Z and Ctrl+Y in a tier's window**: they undo and redo what you change there, Reset Tier too. They did nothing until the
+  window was closed.
+- **Spawn Rounds and Skull Health typed with a Japanese, Chinese or Arabic keyboard**: its digits and commas are understood. The
+  list lost them without a word.
+- **Past Events' search** takes the letters of every language. Any letter but a to z became a question mark or something else, so
+  you couldn't search for a map or a mode by its name in most languages.
+- **Past Events** stays where you had scrolled to when new events come from the website while you look at the list. If the
+  computer was offline when the game started, opening the list looks for new events again, and the list says so when the
+  newest events need an update of the mod.
+- **Recently Played** shows the dates in the game's language, not in that of Windows.
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.

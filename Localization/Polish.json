@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsLoading": "Wczytywanie wydarzeń…",
   "CustomBossChallenge-PastEventsChecking": "Szukanie nowych wydarzeń…",
   "CustomBossChallenge-PastEventsUpToDate": "Aktualne, lista z {0}",
+  "CustomBossChallenge-PastEventsNewer": "Są nowsze wydarzenia. Zaktualizuj moda, aby je zobaczyć.",
   "CustomBossChallenge-PastEventsFromCache": "Pobrana lista z {0}",
   "CustomBossChallenge-PastEventsFromMod": "Lista z {0}, dołączona do moda",
   "CustomBossChallenge-PastEventsDownloadsOff": "Pobieranie nowych wydarzeń jest wyłączone",

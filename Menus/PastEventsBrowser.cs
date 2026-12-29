@@ -172,7 +172,6 @@ public sealed class PastEventsBrowser
         Search.transform.SetParent(Panel.transform, false);
         // The hint stays on one line in every language, a little smaller where it's long or its font tall (#234)
         if (Search.InputField.placeholder?.TryCast<TMP_Text>() is { } hint) BossEditorSection.ShrinkToFit(hint, 60, 34);
-        Search.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => added == '\t' ? '\0' : added);
         Search.InputField.onSubmit.AddListener(Listeners.Wrap<string>(_ => FocusFirstEvent()));
         // However the edit ends, Enter and Space go to the events, not to the search again (#233)
         Search.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(_ => BossCreatorKeys.Deselect(Search.InputField)));
@@ -309,8 +308,21 @@ public sealed class PastEventsBrowser
     public void Refresh()
     {
         var file = PastEvents.Current;
+        // The download can bring new events while the player looks at the list: what is in view stays there
+        PastEvent? top = null, focused = null;
+        Stop? stop = null;
+        var offset = 0f;
         if (!ReferenceEquals(file, shownFile))
         {
+            var scrolled = List.ScrollContent.RectTransform.anchoredPosition.y;
+            var first = Mathf.FloorToInt((scrolled - ListPadding) / RowStep);
+            if (first >= 0 && first < shown.Count && scrolled > ListPadding) (top, offset) = (shown[first], scrolled - first * RowStep);
+            if (Focused >= 0 && Focused < Stops.Count)
+            {
+                stop = Stops[Focused];
+                if (stop.Value.EventIndex >= 0) focused = shown[stop.Value.EventIndex];
+            }
+
             shownFile = file;
             all = file == null ? new List<PastEvent>() : PastEventsFormat.NewestFirst(file.Events).ToList();
             searchTexts.Clear();
@@ -320,6 +332,22 @@ public sealed class PastEventsBrowser
         }
 
         ApplyQuery();
+        if (top != null && shown.FindIndex(e => e.Id == top.Id) is >= 0 and var index) ScrollDownTo(index * RowStep + offset);
+        if (stop is not { } old) return;
+        Focused = Stops.ToList().FindIndex(next => next.Elite == old.Elite && (focused == null
+            ? next.Control != null && old.Control != null && next.Control == old.Control
+            : next.EventIndex >= 0 && shown[next.EventIndex].Id == focused.Id));
+        if (Focused >= 0) FocusOn(Stops[Focused]);
+    }
+
+    /// <summary>Scrolls the list to <paramref name="target"/> from its top, as far as it goes</summary>
+    private void ScrollDownTo(float target)
+    {
+        var content = List.ScrollContent.RectTransform;
+        List.ScrollRect.StopMovement();
+        content.anchoredPosition = new Vector2(content.anchoredPosition.x,
+            Mathf.Clamp(target, 0, Mathf.Max(0, content.sizeDelta.y - ListHeight)));
+        ShowRows();
     }
 
     /// <summary>One of the rows the list reuses; <see cref="Bind"/> gives it an event</summary>
@@ -853,9 +881,6 @@ public sealed class PastEventsBrowser
             : rowBottom + ListPadding > top + ListHeight ? rowBottom + ListPadding - ListHeight
             : top;
         target = Mathf.Clamp(target, 0, Mathf.Max(0, content.sizeDelta.y - ListHeight));
-        if (Mathf.Approximately(target, top)) return;
-        List.ScrollRect.StopMovement();
-        content.anchoredPosition = new Vector2(content.anchoredPosition.x, target);
-        ShowRows();
+        if (!Mathf.Approximately(target, top)) ScrollDownTo(target);
     }
 }

@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsLoading": "Загрузка событий…",
   "CustomBossChallenge-PastEventsChecking": "Поиск новых событий…",
   "CustomBossChallenge-PastEventsUpToDate": "Актуально, список от {0}",
+  "CustomBossChallenge-PastEventsNewer": "Есть более новые события. Обновите мод, чтобы их увидеть.",
   "CustomBossChallenge-PastEventsFromCache": "Загруженный список от {0}",
   "CustomBossChallenge-PastEventsFromMod": "Список от {0}, поставляется с модом",
   "CustomBossChallenge-PastEventsDownloadsOff": "Загрузка новых событий отключена",

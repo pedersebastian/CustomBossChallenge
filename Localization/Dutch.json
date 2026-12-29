@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsLoading": "Events laden…",
   "CustomBossChallenge-PastEventsChecking": "Zoeken naar nieuwe events…",
   "CustomBossChallenge-PastEventsUpToDate": "Bijgewerkt, lijst van {0}",
+  "CustomBossChallenge-PastEventsNewer": "Er zijn nieuwere evenementen. Werk de mod bij om ze te zien.",
   "CustomBossChallenge-PastEventsFromCache": "Gedownloade lijst van {0}",
   "CustomBossChallenge-PastEventsFromMod": "Lijst van {0}, kwam met de mod",
   "CustomBossChallenge-PastEventsDownloadsOff": "Nieuwe events downloaden staat uit",

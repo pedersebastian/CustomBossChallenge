@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsLoading": "جارٍ تحميل الأحداث…",
   "CustomBossChallenge-PastEventsChecking": "جارٍ البحث عن أحداث جديدة…",
   "CustomBossChallenge-PastEventsUpToDate": "محدّثة، قائمة بتاريخ {0}",
+  "CustomBossChallenge-PastEventsNewer": "توجد أحداث أحدث. حدّث التعديل لرؤيتها.",
   "CustomBossChallenge-PastEventsFromCache": "قائمة منزّلة بتاريخ {0}",
   "CustomBossChallenge-PastEventsFromMod": "قائمة بتاريخ {0}، مرفقة مع التعديل",
   "CustomBossChallenge-PastEventsDownloadsOff": "تنزيل الأحداث الجديدة متوقف",

@@ -665,7 +665,9 @@ public class PastEventsTests : IDisposable
         store.Load();
         var shown = store.Current;
         Assert.False(store.Accept("<!DOCTYPE html>", "\"y\""));
+        Assert.False(store.NewerFormat);
         Assert.False(store.Accept(Bundle(formatVersion: 2), "\"z\""));
+        Assert.True(store.NewerFormat);
         Assert.Same(shown, store.Current);
         Assert.False(File.Exists(store.CachePath));
     }

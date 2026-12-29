@@ -68,6 +68,14 @@ public readonly record struct KeyContext(bool BossCreatorOpen, bool FieldFocused
 /// </summary>
 public static class KeyboardShortcuts
 {
+    /// <summary>Whether a key press is Undo (Ctrl+Z) or Redo (Ctrl+Y, Ctrl+Shift+Z), which work in the tier picker too</summary>
+    public static KeyAction? HistoryStep(KeyPress press) => press switch
+    {
+        {Ctrl: true, Key: ShortcutKey.Z} => press.Shift ? KeyAction.Redo : KeyAction.Undo,
+        {Ctrl: true, Shift: false, Key: ShortcutKey.Y} => KeyAction.Redo,
+        _ => null
+    };
+
     public static KeyAction Decide(KeyPress press, KeyContext context)
     {
         if (!context.BossCreatorOpen || context.BlockingUiOpen) return KeyAction.None;
@@ -82,15 +90,14 @@ public static class KeyboardShortcuts
 
         if (press.Ctrl)
         {
-            if (press.Shift) return press.Key == ShortcutKey.Z ? KeyAction.Redo : KeyAction.None;
+            if (HistoryStep(press) is { } step) return step;
+            if (press.Shift) return KeyAction.None;
             return press.Key switch
             {
                 ShortcutKey.C => KeyAction.Copy,
                 ShortcutKey.V => KeyAction.Paste,
                 ShortcutKey.S => KeyAction.Save,
                 ShortcutKey.Enter => KeyAction.Play,
-                ShortcutKey.Z => KeyAction.Undo,
-                ShortcutKey.Y => KeyAction.Redo,
                 _ => KeyAction.None
             };
         }

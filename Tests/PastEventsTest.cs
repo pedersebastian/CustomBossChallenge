@@ -104,6 +104,17 @@ public class PastEventsTest : CustomBossTest
         browser.SetQuery(new PastEventQuery("no such event"));
         Assert(browser.Shown.Count == 0 && browser.Rows.All(row => !row.Row.activeSelf) && browser.Empty.gameObject.activeSelf,
             "Nothing matches");
+        // The search takes the letters of every language, as the names of maps and modes are translated
+        const string letters = "Лич リッチ 巫妖 é";
+        browser.Search.InputField.ActivateInputField();
+        yield return WaitFor(() => browser.Search.InputField.isFocused, "Focusing the search");
+        browser.Search.InputField.SetTextWithoutNotify("");
+        browser.Search.InputField.caretPosition = 0;
+        browser.Search.InputField.Append(letters);
+        AssertEquals(browser.Query.Text, letters, "Typed in the search");
+        browser.Search.InputField.DeactivateInputField(false);
+        yield return null;
+
         browser.SetQuery(new PastEventQuery("lych 47"));
         var lych = browser.Shown.Single(e => e.Id == LychId);
 

@@ -105,6 +105,7 @@
   "CustomBossChallenge-PastEventsLoading": "Läser in eventen…",
   "CustomBossChallenge-PastEventsChecking": "Letar efter nya event…",
   "CustomBossChallenge-PastEventsUpToDate": "Uppdaterad, lista från {0}",
+  "CustomBossChallenge-PastEventsNewer": "Det finns nyare event. Uppdatera modden för att se dem.",
   "CustomBossChallenge-PastEventsFromCache": "Nedladdad lista från {0}",
   "CustomBossChallenge-PastEventsFromMod": "Lista från {0}, följde med modden",
   "CustomBossChallenge-PastEventsDownloadsOff": "Nedladdning av nya event är avstängd",

@@ -303,6 +303,7 @@ public static class Texts
     public static readonly string PastEventsLoading = Key(nameof(PastEventsLoading), "Loading the events…");
     public static readonly string PastEventsChecking = Key(nameof(PastEventsChecking), "Looking for new events…");
     public static readonly string PastEventsUpToDate = Key(nameof(PastEventsUpToDate), "Up to date, list from {0}");
+    public static readonly string PastEventsNewer = Key(nameof(PastEventsNewer), "There are newer events. Update the mod to see them.");
     public static readonly string PastEventsFromCache = Key(nameof(PastEventsFromCache), "Downloaded list from {0}");
     public static readonly string PastEventsFromMod = Key(nameof(PastEventsFromMod),
         "List from {0}, came with the mod");

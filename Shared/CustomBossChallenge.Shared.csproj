@@ -59,6 +59,7 @@
         <Compile Include="..\Config\ShownBrackets.cs" Link="Mod\ShownBrackets.cs" />
         <Compile Include="..\Config\ShownNumber.cs" Link="Mod\ShownNumber.cs" />
         <Compile Include="..\Api\TunableAttribute.cs" Link="Mod\TunableAttribute.cs" />
+        <Compile Include="..\Config\FieldText.cs" Link="Mod\FieldText.cs" />
         <Compile Include="..\Config\SkullMath.cs" Link="Mod\SkullMath.cs" />
         <Compile Include="..\Config\TierLook.cs" Link="Mod\TierLook.cs" />
         <Compile Include="..\Visuals\Models\GlbModel.cs" Link="Mod\GlbModel.cs" />
