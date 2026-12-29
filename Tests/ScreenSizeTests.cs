@@ -162,6 +162,7 @@ public class GameHudScreensTest : ScreenSizeTestBase
     {
         var (lineup, pace) = (BossHud.LineupShown, PaceHud.Shown);
         RankedHud.ShowRankedStatsOverride = true;
+        PaceHud.ShowBossDpsOverride = true;
         try
         {
             BossHud.LineupShown = true;
@@ -192,6 +193,7 @@ public class GameHudScreensTest : ScreenSizeTestBase
         {
             BossHud.LineupShown = lineup;
             PaceHud.Shown = pace;
+            PaceHud.ShowBossDpsOverride = null;
             RankedHud.ShowRankedStatsOverride = null;
         }
     }

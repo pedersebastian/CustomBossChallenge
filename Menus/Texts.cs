@@ -407,7 +407,7 @@ public static class Texts
 
     // The boss panel's damage per second (#86) and the run statistics on the victory and defeat screens (#72)
     public static readonly string BossDps = Key(nameof(BossDps), "Boss DPS");
-    public static readonly string BossTimeLeft = Key(nameof(BossTimeLeft), "Time Left");
+    public static readonly string BossTimeLeft = Key(nameof(BossTimeLeft), "Dead in");
     public static readonly string StatsTitle = Key(nameof(StatsTitle), "Game Summary");
     public static readonly string StatsBeaten = Key(nameof(StatsBeaten), "Beaten");
     public static readonly string StatsRounds = Key(nameof(StatsRounds), "Rounds");

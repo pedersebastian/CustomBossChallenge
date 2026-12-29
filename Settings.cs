@@ -63,6 +63,29 @@ public class Settings : ModSettings
         icon = VanillaSprites.BossChallenge
     };
 
+    public const string BossFightName = "Boss Fight";
+
+    public static readonly ModSettingCategory BossFight = new(BossFightName)
+    {
+        order = 2,
+        collapsed = false,
+        icon = VanillaSprites.BossChallenge
+    };
+
+    /// <summary>
+    /// Whether the boss's damage per second and the time until it is dead (#86) can be seen under its health bar. On, they
+    /// are still folded away until the player opens them.
+    /// </summary>
+    public static readonly ModSettingBool ShowBossDps = new(true)
+    {
+        category = BossFight,
+        displayName = "Show Boss DPS",
+        description = "While a boss is alive in a custom boss game, press Boss DPS under its health bar to see how " +
+                      "much health it loses per second, over the last 10 seconds, and how long it takes until the " +
+                      "boss is dead at that pace. Off, neither the button nor the numbers are shown.",
+        icon = VanillaSprites.StopWatch
+    };
+
     public const string UpdatesName = "Updates";
 
     public static readonly ModSettingCategory Updates = new(UpdatesName)

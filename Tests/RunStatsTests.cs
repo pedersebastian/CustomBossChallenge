@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using BTD_Mod_Helper.Api;
+using BTD_Mod_Helper.UI.Menus;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Menus;
 using CustomBossChallenge.Visuals;
@@ -47,6 +49,8 @@ public class PaceHudTest : RunTestBase
     protected override IEnumerator Run()
     {
         var shown = PaceHud.Shown;
+        yield return CheckSetting();
+        PaceHud.ShowBossDpsOverride = true;
         try
         {
             PaceHud.Shown = false;
@@ -68,6 +72,18 @@ public class PaceHudTest : RunTestBase
             AssertEquals(PaceHud.Now.DamagePerSecond, null, "No pace before the first hit");
             AssertEquals(ShownTexts().Count(text => text == "-"), 2, "Nothing to tell yet");
             AssertClear(PaceHud.Panel.RectTransform, "The pace");
+
+            // Turned off with a boss alive it is gone at once, and turned on again it is as it was left
+            PaceHud.ShowBossDpsOverride = false;
+            PaceHud.Update(true);
+            yield return null;
+            Assert(PaceHud.Panel == null && GameObject.Find(PaceHud.PanelName) == null, "Nothing of it is left with Show Boss DPS off");
+            yield return new WaitForSecondsRealtime(1);
+            Assert(PaceHud.Panel == null, "It stays away with Show Boss DPS off");
+            PaceHud.ShowBossDpsOverride = true;
+            yield return WaitFor(() => PaceHud.Panel != null, "The pace back with Show Boss DPS on", 5);
+            AssertClear(PaceHud.Panel!.RectTransform, "The pace, turned on again");
+            Assert(PaceHud.Shown && ShownTexts().Contains(ScreenText.Plain(Menus.Texts.BossTimeLeft.T())), $"Open, as it was left: {string.Join(" | ", ShownTexts())}");
 
             // Under what another mod has put there; what only flies by is let be
             var place = PaceHud.Panel.transform.position;
@@ -120,7 +136,24 @@ public class PaceHudTest : RunTestBase
         finally
         {
             PaceHud.Shown = shown;
+            PaceHud.ShowBossDpsOverride = null;
         }
+    }
+
+    /// <summary>Show Boss DPS is on by default, and Mod Settings shows it and its group in the player's language</summary>
+    private IEnumerator CheckSetting()
+    {
+        AssertEquals(Settings.ShowBossDps.GetDefaultValue(), true, "Show Boss DPS is on by default");
+        ModSettingsMenu.Open(ModContent.GetInstance<CustomBossChallenge>());
+        yield return new WaitForSecondsRealtime(3);
+        yield return Picture("pace-setting");
+        var texts = Object.FindObjectsOfType<TMP_Text>().Where(text => text.isActiveAndEnabled).Select(text => text.Shown()).ToList();
+        foreach (var key in new[] {Settings.BossFightName + " Category", "ShowBossDps Setting Name"})
+        {
+            var expected = ScreenText.Plain((Menus.Texts.KeyPrefix + key).T());
+            Assert(texts.Contains(expected), $"Mod Settings must show '{expected}'");
+        }
+        yield return ToMainMenu();
     }
 
     private static IEnumerator Lose(Bloon boss, double perFrame, int frames)

@@ -18,7 +18,7 @@ namespace CustomBossChallenge.Visuals;
 /// <summary>
 /// Under the boss's health in custom games (#86): how fast the boss alive is losing health and how long the rest takes at
 /// that pace. Folded away until the player opens it, and remembered between games like the boss line-up. It is only there
-/// while a boss is alive.
+/// while a boss is alive, and not at all with <see cref="Settings.ShowBossDps"/> off.
 /// </summary>
 public static class PaceHud
 {
@@ -36,6 +36,14 @@ public static class PaceHud
         get => Preference.Value;
         set => Preference.Value = value;
     }
+
+    /// <summary>
+    /// Tests only: the setting as if the player had chosen it, null for the player's setting
+    /// </summary>
+    internal static bool? ShowBossDpsOverride { get; set; }
+
+    /// <summary>Whether the player wants the panel at all, open or folded: Show Boss DPS in Mod Settings</summary>
+    public static bool Enabled => ShowBossDpsOverride ?? Settings.ShowBossDps;
 
     private static readonly BossPace Pace = new();
 
@@ -64,7 +72,7 @@ public static class PaceHud
     /// <param name="now">Look at the panel now</param>
     public static void Update(bool now = false)
     {
-        var sim = CustomBossState.IsActive ? InGame.instance?.bridge?.Simulation : null;
+        var sim = Enabled && CustomBossState.IsActive ? InGame.instance?.bridge?.Simulation : null;
         var manager = sim?.map?.spawner?.bossBloonManager;
         var boss = manager?.CurrentBoss;
         if (sim == null || manager == null || boss?.bloonModel is not { } model || boss.health <= 0)
