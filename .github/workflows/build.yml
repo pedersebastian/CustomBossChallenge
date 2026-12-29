@@ -165,7 +165,7 @@ jobs:
           & (Join-Path $env:PROJECT_NAME ".github/scripts/Check-ApiMembers.ps1") -Dll "$env:PROJECT_NAME/bin/Release/$env:DLL_NAME"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # The boss mod template and the C# examples of docs/boss-mods.md and docs/boss-recipes.md, built against the DLL just
+      # The boss mod template and the C# examples of docs/boss-mods.md, boss-recipes.md and boss-tutorial.md, built against the DLL just
       # made (btd6.targets is in the working folder, where the template expects it one level up): an example that no
       # longer compiles fails here, not for the first mod maker who copies it
       - name: Build the boss mod template and the examples of the docs

@@ -63,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skull`, `boss hurt 10`, `boss spawn 5`, `boss state` and `boss list`. `boss compare MyBoss` puts its health and speed
   next to the game's bosses, and `boss sounds Lych1` lists sounds. `boss set MyBoss Share 0.2` changes a number marked
   `[Tunable]` while the game runs, instead of a restart for each guess. F8 opens Mod Helper's console.
+- **For mod makers**: `docs/boss-tutorial.md` makes a whole boss step by step, from an empty folder to a release.
 - **For mod makers**: when a Debug build of a boss mod uses something newer than its `MinCbcVersion`, the log says what.
   Players with the older version would get errors in a match.
 - **The website has Gildebloon** (#388): pick it as the boss in the Studio, with its portrait and its own health, speed and

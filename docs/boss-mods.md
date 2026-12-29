@@ -2,7 +2,8 @@
 
 How to add your own boss to Custom Boss Challenge (CBC) from a mod of your own. It needs CBC 2.18.0 or newer; what a newer
 one has says so. Why the API is the way it is, is in [boss-api.md](boss-api.md).
-For short pieces to copy, such as minions at a skull or freezing towers, see [boss-recipes.md](boss-recipes.md).
+For short pieces to copy, such as minions at a skull or freezing towers, see [boss-recipes.md](boss-recipes.md). New to this?
+[boss-tutorial.md](boss-tutorial.md) makes a whole boss, step by step.
 
 ## What you need
 
@@ -31,8 +32,8 @@ For short pieces to copy, such as minions at a skull or freezing towers, see [bo
 
 If you copied by hand, rename what says `MyBoss` and `MyBossMod`: the folder, the `.csproj`, `AssemblyName` and `RootNamespace` in it,
 `ModHelperData.cs`, the namespace, the boss class and its `BossName`, the test class, `PROJECT_NAME` and `DLL_NAME` in
-`.github/workflows/build.yml`, `thunderstore.toml` (your GitHub name too), `README.md` and `CHANGELOG.md`. The two scripts,
-`Run-Tests.ps1` and `Check-Release.ps1`, need no changes.
+`.github/workflows/build.yml`, `thunderstore.toml` (your GitHub name too), `README.md` and `CHANGELOG.md`. The scripts,
+`Play.ps1`, `Run-Tests.ps1` and `Check-Release.ps1`, need no changes.
 
 What matters in the project:
 
@@ -838,7 +839,12 @@ Mod Helper's console (F8 in the game) has commands that take you straight to wha
 | `boss state` | What is on the map, what the boss has on itself, and how often each of its hooks was called and threw |
 
 The game can start with one of them: `BloonsTD6.exe moddingDev --modhelper.run boss play MyBoss --tier=3`. Write the options with
-`=` there: MelonLoader doesn't start when the same word is on the command line twice, as in `--tier 1 --health 1`.
+`=` there: MelonLoader doesn't start when the same word is on the command line twice, as in `--tier 1 --health 1`. The template's
+[`Play.ps1`](../templates/MyBossMod/Play.ps1) builds the mod and does that:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Play.ps1 -Tier 3 -Elite
+```
 
 ### Trying out a number
 

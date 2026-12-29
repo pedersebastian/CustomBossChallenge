@@ -52,7 +52,8 @@ else {
 }
 $exe = if ($Game) { Join-Path $Game "BloonsTD6.exe" } else { "" }
 if (-not $exe -or -not (Test-Path $exe)) { throw "No game found. Give its folder with -Game." }
-if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue) { throw "Close the game first." }
+# A game that has ended can stay on Windows' list of processes for a while
+if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited }) { throw "Close the game first." }
 
 # Debug: a Release build leaves the tests out
 & dotnet build @build -c Debug -v quiet --nologo

@@ -144,7 +144,7 @@ public static class ReadmePictures
 
 # 1. The game: the tour, at a fixed size, into $tour
 if (-not $SkipGame) {
-    if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue) { throw "Close the game first: the tour starts a game of its own" }
+    if (Get-Process BloonsTD6 -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited }) { throw "Close the game first: the tour starts a game of its own" }
     if (Test-Path $tour) { Remove-Item $tour -Recurse -Force }
     New-Item -ItemType Directory -Force $tour | Out-Null
     $bosses = @($config.pictures | Where-Object { $_.tierLook } | ForEach-Object { $_.tierLook.bosses } | Select-Object -Unique)
