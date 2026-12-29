@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.19.0] - 2026-12-29
+
 ### Added
 
 - **Boss DPS and time left** (#86): press **Boss DPS** under the boss's health bar in a custom game to see how fast the boss loses
@@ -1118,7 +1120,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Safety guards: only Boss Challenges are affected; custom games are always unranked, never saved and never update Boss Challenge records. The weekly Boss Event, co-op and all other modes are untouched.
 - In-game automated tests (Mod Helper `ModTest`) covering config application, skull math, all boss/Elite skulls, ranked/co-op guards, the Customize button and a game test comparing a vanilla and a custom Bloonarius challenge.
 
-[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.18.0...HEAD
+[unreleased]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.19.0...HEAD
+[2.19.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.18.0...2.19.0
 [2.18.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.17.0...2.18.0
 [2.17.0]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.2...2.17.0
 [2.16.2]: https://github.com/pedersebastian/CustomBossChallenge/compare/2.16.1...2.16.2
