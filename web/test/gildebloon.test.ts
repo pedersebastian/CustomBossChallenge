@@ -84,7 +84,7 @@ describe("Gildebloon", () => {
   });
 
   it("says where the mod is", () => {
-    expect(modBossData("Gildebloon")).toMatchObject({ link: "https://github.com/pedersebastian/Gildebloon", minCbcVersion: "2.18.0" });
+    expect(modBossData("Gildebloon")).toMatchObject({ link: "https://github.com/pedersebastian/Gildebloon", minCbcVersion: "2.19.0" });
   });
 
   describe("a boss marked hidden", () => {
