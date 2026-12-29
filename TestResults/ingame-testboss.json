@@ -2,14 +2,14 @@
   "mod": "CustomBossChallenge.TestBoss",
   "modVersion": "1.0.0",
   "gameVersion": "58.2",
-  "commit": "fdd35a056faa3817a65735a51b98e63fe0c9ce1e",
-  "dirty": false,
-  "sourceHash": "ff415d200777c16953c66ac1637f442afaf67cd89fb6320a888a414508b99efd",
+  "commit": "a1ffca5c8680ce707decf88d03b6ae219539e0ae",
+  "dirty": true,
+  "sourceHash": "8e286db3af4fa2271008bab31c6cda85601eb8d90677a40ecc4aee9038bae20c",
   "suite": "full",
   "language": "English",
-  "passed": 4,
+  "passed": 22,
   "failed": [],
   "skipped": {},
   "onRequest": {},
-  "finished": "2026-12-20T19:25:42Z"
+  "finished": "2026-12-29T11:36:19Z"
 }
