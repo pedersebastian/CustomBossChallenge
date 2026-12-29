@@ -70,6 +70,7 @@
         <Compile Include="..\Config\StrictNumber.cs" Link="Mod\StrictNumber.cs" />
         <Compile Include="..\Config\TierBossMath.cs" Link="Mod\TierBossMath.cs" />
         <Compile Include="..\Config\UndoHistory.cs" Link="Mod\UndoHistory.cs" />
+        <Compile Include="..\Persistence\BrokenCopy.cs" Link="Mod\BrokenCopy.cs" />
         <Compile Include="..\Persistence\CodeFormat.cs" Link="Mod\CodeFormat.cs" />
         <Compile Include="..\Persistence\ContinueFormat.cs" Link="Mod\ContinueFormat.cs" />
         <Compile Include="..\Persistence\FileChange.cs" Link="Mod\FileChange.cs" />

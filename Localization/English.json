@@ -82,6 +82,8 @@
   "CustomBossChallenge-SetupsTooNew": "Your saved setups come from a newer version of Custom Boss Challenge. Update the mod to use them.",
   "CustomBossChallenge-SetupFileError": "The saved setups couldn't be changed. Check that UserData/CustomBossChallenge can be written to.",
   "CustomBossChallenge-SetupUnreadable": "This saved setup is damaged and can't be loaded. You can delete it.",
+  "CustomBossChallenge-RecentUnreadable": "This setup is damaged and can't be loaded, so it was taken off the list.",
+  "CustomBossChallenge-SetupsKeptAside": "Some of your setups couldn't be loaded. The file with them was kept in UserData/CustomBossChallenge as {0}.",
   "CustomBossChallenge-ShareCode": "Share Code",
   "CustomBossChallenge-ShareCodeInfo": "Copy puts this whole setup, boss options and Challenge Editor rules, on the clipboard as a code you can paste into Discord, Reddit or a message. Paste loads a code someone shared with you.",
   "CustomBossChallenge-CopyCode": "Copy",

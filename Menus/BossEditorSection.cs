@@ -1235,9 +1235,26 @@ public sealed class BossEditorSection
         if (RecentSetupsStore.TryLoad(recent, out options, out dcm, out var problem) && dcm != null) return true;
 
         ModHelper.Msg<CustomBossChallenge>($"Could not read the recent setup '{recent.Name}': {problem}");
-        var text = problem == CodeProblem.TooNew ? Texts.CodeTooNew : Texts.SetupUnreadable;
+        if (problem != CodeProblem.TooNew) RemoveRecent(recent);
+        var text = problem == CodeProblem.TooNew ? Texts.CodeTooNew : Texts.RecentUnreadable;
         PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(text.T(), null));
         return false;
+    }
+
+    /// <summary>
+    /// A setup that can't be read has no use in the list, and the list has no Delete
+    /// </summary>
+    private void RemoveRecent(RecentSetup recent)
+    {
+        try
+        {
+            BossMode.Recent.Remove(recent);
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<CustomBossChallenge>($"Could not take the setup '{recent.Name}' off the list: {e.Message}");
+        }
+        ShowRecentSetups();
     }
 
     private void OnLoadRecent()
@@ -2136,8 +2153,9 @@ public sealed class BossEditorSection
         var problem = PlayProblem(dcm, options);
         if (problem == null)
         {
-            RecordPlayed(setup ?? options, dcm);
             problem = BossGameLauncher.Launch(dcm, options, setup);
+            // Only a game that started was played
+            if (problem == null) RecordPlayed(setup ?? options, dcm);
         }
 
         if (problem != null)

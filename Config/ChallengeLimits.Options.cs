@@ -37,7 +37,13 @@ public static partial class ChallengeLimits
     public static string CleanName(string? name, string fallback)
     {
         var clean = new string((name ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
-        if (clean.Length > MaxNameLength) clean = clean[..MaxNameLength].TrimEnd();
+        if (clean.Length > MaxNameLength)
+        {
+            // Not in the middle of an emoji: half of one is written to a file as another character, so the name read back
+            // would be another setup's
+            var length = char.IsHighSurrogate(clean[MaxNameLength - 1]) ? MaxNameLength - 1 : MaxNameLength;
+            clean = clean[..length].TrimEnd();
+        }
         return clean.Length > 0 ? clean : fallback;
     }
 }

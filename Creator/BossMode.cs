@@ -67,16 +67,38 @@ public static class BossMode
     {
         // A last setup with a mod's boss that isn't available starts from the defaults. The editor writes the last setup
         // again at the first change, so the setup is kept among the saved ones first (#25, #373).
-        if (!Store.TryLoad(out var options, out var dcm) || dcm == null || Menus.BossEditorSection.ModBossProblem(options, dcm.mode) != null)
+        string? unplayable = null;
+        if (!Store.TryLoad(out var options, out var dcm) || dcm == null ||
+            (unplayable = Menus.BossEditorSection.ModBossProblem(options, dcm.mode)) != null)
         {
-            if (dcm != null) KeepUnplayable(options, dcm);
+            if (dcm != null && unplayable != null) TellUnplayable(unplayable, options, dcm);
             options = BossOptions.NewSetup;
             dcm = DefaultDcm(options);
         }
 
         Enter(options, dcm);
         TellAboutNewerFiles();
+        TellAboutKeptCopies();
         Menus.WhatsNew.ShowIfNew();
+    }
+
+    /// <summary>
+    /// Says why the Boss Creator starts from the defaults instead of the last setup, and where that is now
+    /// </summary>
+    private static void TellUnplayable(string problem, BossOptions options, DailyChallengeModel dcm)
+    {
+        var text = problem;
+        if (KeepUnplayable(options, dcm))
+        {
+            text += "\n\n" + Texts.SetupSaved.T($"<b>{BossEditorSection.PlainText(SavedSetupsStore.NameOf(options, dcm))}</b>");
+        }
+        else
+        {
+            // No room among the saved ones, or another setup by its name: the file itself is kept
+            Store.Copy.Make(Store.FilePath);
+        }
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.PopupScreen.instance.SafelyQueue(screen =>
+            screen.ShowOkPopup(LanguageText.ForGameText(text), null));
     }
 
     /// <summary>
@@ -84,11 +106,13 @@ public static class BossMode
     /// name is there: starting the Boss Creator from the defaults would write over the last setup, and the setup is the
     /// player's. Never throws; a full or unreadable list keeps nothing.
     /// </summary>
+    /// <returns>Whether the setup is among the saved ones now</returns>
     internal static bool KeepUnplayable(BossOptions options, DailyChallengeModel dcm)
     {
         try
         {
-            if (Saved.IsTooNew || Saved.Contains(SavedSetupsStore.NameOf(options, dcm))) return false;
+            if (Saved.IsTooNew) return false;
+            if (Saved.Contains(SavedSetupsStore.NameOf(options, dcm))) return Saved.Has(options, dcm);
             return Saved.Save(options, dcm) == SavedSetupsStore.SaveResult.Saved;
         }
         catch (System.Exception e)
@@ -115,6 +139,24 @@ public static class BossMode
         ToldAboutNewerFiles = true;
         Il2CppAssets.Scripts.Unity.UI_New.Popups.PopupScreen.instance.SafelyQueue(screen =>
             screen.ShowOkPopup(Menus.Texts.T(Menus.Texts.NewerSetupFiles), null));
+        return true;
+    }
+
+    /// <summary>
+    /// A file with setups that couldn't be used is copied before it is written over, and the player is told the name of
+    /// the copy, once for each. Without it the setups would just be gone from the Boss Creator.
+    /// </summary>
+    /// <returns>Whether the popup was shown</returns>
+    internal static bool TellAboutKeptCopies()
+    {
+        // Reading the lists is what finds out
+        _ = Saved.All;
+        _ = Recent.All;
+        var copies = new[] {Store.Copy.Take(), Saved.Copy.Take(), Recent.Copy.Take()}.OfType<string>().ToList();
+        if (copies.Count == 0) return false;
+
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.PopupScreen.instance.SafelyQueue(screen =>
+            screen.ShowOkPopup(LanguageText.ForGameText(Texts.SetupsKeptAside.T(string.Join(", ", copies))), null));
         return true;
     }
 

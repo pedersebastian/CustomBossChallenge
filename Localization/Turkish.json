@@ -82,6 +82,8 @@
   "CustomBossChallenge-SetupsTooNew": "Kayıtlı kurulumların Custom Boss Challenge'ın daha yeni bir sürümünden. Kullanmak için modu güncelle.",
   "CustomBossChallenge-SetupFileError": "Kayıtlı kurulumlar değiştirilemedi. UserData/CustomBossChallenge klasörüne yazılabildiğini kontrol edin.",
   "CustomBossChallenge-SetupUnreadable": "Bu kayıtlı kurulum bozuk ve yüklenemiyor. Silebilirsiniz.",
+  "CustomBossChallenge-RecentUnreadable": "Bu kurulum bozuk ve yüklenemiyor, bu yüzden listeden çıkarıldı.",
+  "CustomBossChallenge-SetupsKeptAside": "Kurulumlarından bazıları yüklenemedi. Onların dosyası UserData/CustomBossChallenge klasöründe {0} olarak saklandı.",
   "CustomBossChallenge-ShareCode": "Paylaşım Kodu",
   "CustomBossChallenge-ShareCodeInfo": "Kopyala, bu kurulumun tamamını, boss seçeneklerini ve Challenge Editor kurallarını, Discord'a, Reddit'e veya bir mesaja yapıştırabileceğin bir kod olarak panoya koyar. Yapıştır, birinin seninle paylaştığı bir kodu yükler.",
   "CustomBossChallenge-CopyCode": "Kopyala",

@@ -82,6 +82,8 @@
   "CustomBossChallenge-SetupsTooNew": "การตั้งค่าที่บันทึกไว้ของคุณมาจาก Custom Boss Challenge เวอร์ชันที่ใหม่กว่า อัปเดตม็อดเพื่อใช้งาน",
   "CustomBossChallenge-SetupFileError": "ไม่สามารถเปลี่ยนการตั้งค่าที่บันทึกไว้ได้ ตรวจสอบว่าสามารถเขียนลงใน UserData/CustomBossChallenge ได้",
   "CustomBossChallenge-SetupUnreadable": "การตั้งค่าที่บันทึกไว้นี้เสียหายและโหลดไม่ได้ คุณสามารถลบได้",
+  "CustomBossChallenge-RecentUnreadable": "การตั้งค่านี้เสียหายและโหลดไม่ได้ จึงถูกนำออกจากรายการ",
+  "CustomBossChallenge-SetupsKeptAside": "โหลดการตั้งค่าบางรายการของคุณไม่ได้ ไฟล์ของรายการเหล่านั้นถูกเก็บไว้ใน UserData/CustomBossChallenge เป็น {0}",
   "CustomBossChallenge-ShareCode": "โค้ดแชร์",
   "CustomBossChallenge-ShareCodeInfo": "คัดลอกจะนำการตั้งค่าทั้งหมดนี้ ทั้งตัวเลือกบอสและกฎของ Challenge Editor ไปไว้ในคลิปบอร์ดเป็นโค้ดที่คุณวางใน Discord, Reddit หรือข้อความได้ วางจะโหลดโค้ดที่คนอื่นแชร์ให้คุณ",
   "CustomBossChallenge-CopyCode": "คัดลอก",

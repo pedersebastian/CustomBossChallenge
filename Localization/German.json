@@ -82,6 +82,8 @@
   "CustomBossChallenge-SetupsTooNew": "Deine gespeicherten Setups stammen aus einer neueren Version von Custom Boss Challenge. Aktualisiere die Mod, um sie zu nutzen.",
   "CustomBossChallenge-SetupFileError": "Die gespeicherten Setups konnten nicht geändert werden. Prüfe, ob in UserData/CustomBossChallenge geschrieben werden kann.",
   "CustomBossChallenge-SetupUnreadable": "Dieses gespeicherte Setup ist beschädigt und kann nicht geladen werden. Du kannst es löschen.",
+  "CustomBossChallenge-RecentUnreadable": "Dieses Setup ist beschädigt und kann nicht geladen werden, daher wurde es von der Liste genommen.",
+  "CustomBossChallenge-SetupsKeptAside": "Einige deiner Setups konnten nicht geladen werden. Die Datei mit ihnen wurde in UserData/CustomBossChallenge als {0} aufbewahrt.",
   "CustomBossChallenge-ShareCode": "Teilen-Code",
   "CustomBossChallenge-ShareCodeInfo": "Kopieren legt dieses ganze Setup, Boss-Optionen und Challenge-Editor-Regeln, als Code in die Zwischenablage, den du in Discord, Reddit oder eine Nachricht einfügen kannst. Einfügen lädt einen Code, den jemand mit dir geteilt hat.",
   "CustomBossChallenge-CopyCode": "Kopieren",

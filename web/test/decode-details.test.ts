@@ -117,6 +117,9 @@ describe("names and setups", () => {
   it("cuts a name at 60 characters, then trims the end again", () => {
     expect(cleanName("a".repeat(59) + " b" + "c".repeat(9), "F")).toBe("a".repeat(59));
     expect(cleanName("\u0001 \u0085", "F")).toBe("F");
+    // Not in the middle of an emoji
+    expect(cleanName("a".repeat(59) + "😀", "F")).toBe("a".repeat(59));
+    expect(cleanName("a".repeat(58) + "😀b", "F")).toBe("a".repeat(58) + "😀");
   });
 
   it("keeps the Random tiers' picks when reading a setup without a code (#270)", () => {

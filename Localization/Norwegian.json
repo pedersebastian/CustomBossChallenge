@@ -82,6 +82,8 @@
   "CustomBossChallenge-SetupsTooNew": "De lagrede oppsettene dine kommer fra en nyere versjon av Custom Boss Challenge. Oppdater modden for å bruke dem.",
   "CustomBossChallenge-SetupFileError": "De lagrede oppsettene kunne ikke endres. Sjekk at det går an å skrive til UserData/CustomBossChallenge.",
   "CustomBossChallenge-SetupUnreadable": "Dette lagrede oppsettet er skadet og kan ikke lastes. Du kan slette det.",
+  "CustomBossChallenge-RecentUnreadable": "Dette oppsettet er skadet og kan ikke lastes, så det ble tatt av lista.",
+  "CustomBossChallenge-SetupsKeptAside": "Noen av oppsettene dine kunne ikke lastes. Fila med dem ble tatt vare på i UserData/CustomBossChallenge som {0}.",
   "CustomBossChallenge-ShareCode": "Delingskode",
   "CustomBossChallenge-ShareCodeInfo": "Kopier legger hele dette oppsettet, boss-valg og Challenge Editor-regler, i utklippstavlen som en kode du kan lime inn på Discord, Reddit eller i en melding. Lim inn laster en kode noen har delt med deg.",
   "CustomBossChallenge-CopyCode": "Kopier",

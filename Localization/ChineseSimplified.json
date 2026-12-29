@@ -82,6 +82,8 @@
   "CustomBossChallenge-SetupsTooNew": "已保存的设置来自更新版本的 Custom Boss Challenge。请更新模组后再使用。",
   "CustomBossChallenge-SetupFileError": "无法更改已保存的设置。请检查 UserData/CustomBossChallenge 是否可写入。",
   "CustomBossChallenge-SetupUnreadable": "此已保存的设置已损坏，无法加载。你可以将其删除。",
+  "CustomBossChallenge-RecentUnreadable": "此设置已损坏，无法加载，因此已从列表中移除。",
+  "CustomBossChallenge-SetupsKeptAside": "你的部分设置无法加载。包含它们的文件已保存在 UserData/CustomBossChallenge 中，名为 {0}。",
   "CustomBossChallenge-ShareCode": "分享代码",
   "CustomBossChallenge-ShareCodeInfo": "复制会把整个配置（首领选项和挑战编辑器规则）作为代码放入剪贴板，你可以把它粘贴到 Discord、Reddit 或消息中。粘贴会加载别人分享给你的代码。",
   "CustomBossChallenge-CopyCode": "复制",
