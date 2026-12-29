@@ -880,7 +880,8 @@ public class BossCreatorTest : CustomBossTest
         foreach (var playable in new[] {"Deflation", BossOptions.ApopalypseMode})
         {
             editor.dcm.mode = playable;
-            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, $"Playing {playable}");
+            // With the first boss after the round Deflation starts on
+            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options with {SpawnRounds = "31, 51"}), null, $"Playing {playable}");
             AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options, [playable]), Texts.UnsupportedMode.T(playable),
                 $"Playing {playable} when it is unsupported");
         }
