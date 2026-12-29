@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "Dein eigenes Spiel {0} ({2} Stufen) wurde in Runde {1} verlassen, kann aber mit dieser BTD6-Version nicht fortgesetzt werden. Lade sein Setup, um es von vorne zu spielen, oder erstelle einen neuen Boss.",
   "CustomBossChallenge-UnfinishedGameBroken": "Dein unvollendetes eigenes Spiel konnte nicht gelesen werden und kann nicht fortgesetzt werden. Die Datei wurde als {0} aufbewahrt.",
   "CustomBossChallenge-UnfinishedGameUnreadable": "Dein unvollendetes eigenes Spiel kann gerade nicht gelesen werden, vielleicht weil ein anderes Programm die Datei geöffnet hat. Warte einen Moment und versuche es erneut.",
+  "CustomBossChallenge-NewerUnfinishedGame": "Dein unvollendetes eigenes Spiel stammt aus einer neueren Version von Custom Boss Challenge. Es bleibt, wie es ist; aktualisiere die Mod, um es fortzusetzen.",
+  "CustomBossChallenge-GameNotSaved": "Dieses Spiel kann nicht gespeichert werden. Prüfe, ob in UserData/CustomBossChallenge geschrieben werden kann.",
   "CustomBossChallenge-LoadGameSetup": "Setup laden",
   "CustomBossChallenge-ContinueGame": "Fortsetzen",
   "CustomBossChallenge-NewGame": "Neuer Boss",

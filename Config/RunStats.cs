@@ -29,7 +29,7 @@ public sealed record RunStats(IReadOnlyList<TierRun> Tiers, int Retries = 0, dou
     public RunStats Beaten(int tier, int round, int lives) =>
         this with {Tiers = Tiers.Select(run => run.Tier == tier && run.Beaten == null ? run with {Beaten = round, Lives = lives} : run).ToArray()};
 
-    /// <summary>A free retry goes back to what was saved with a round, null when that has none (a game saved by an older version)</summary>
+    /// <summary>A free retry goes back to what was saved with a round, null when that has none</summary>
     public RunStats RetriedFrom(RunStats? saved) =>
         (saved ?? Empty) with {Retries = Retries + 1, Seconds = Seconds};
 
@@ -46,6 +46,16 @@ public sealed record RunStats(IReadOnlyList<TierRun> Tiers, int Retries = 0, dou
             Seconds = all.Select(stats => stats.Seconds).DefaultIfEmpty().Max()
         };
     }
+
+    /// <summary>
+    /// What is known of a game saved by a version that kept no statistics: the tiers that had come by
+    /// <paramref name="round"/>, each on its spawn round, and which were beaten. When a tier was beaten isn't known; it
+    /// counts as beaten on the round it came, without its lives.
+    /// </summary>
+    /// <param name="round">The round the game was saved for: a tier that comes on it hadn't come yet</param>
+    public static RunStats FromSnapshot(IReadOnlyList<int> spawnRounds, int round, int defeatedTiers) => new(
+        spawnRounds.Select((spawn, index) => new TierRun(index + 1, spawn, index < defeatedTiers ? spawn : null))
+            .Where(run => run.Beaten != null || run.Arrived < round).ToArray());
 
     /// <summary>The same, safe to show: a file can have been changed by hand</summary>
     public RunStats Sanitized() => new(

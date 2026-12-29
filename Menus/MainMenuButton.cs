@@ -130,6 +130,12 @@ public static class MainMenuButton
         return button;
     }
 
+    /// <summary>
+    /// Whether the player was told this session that the unfinished game comes from a newer version of the mod: without it,
+    /// after going back to an older version, the game would just seem gone
+    /// </summary>
+    internal static bool ToldAboutNewerGame { get; set; }
+
     private static void OnClick()
     {
         MenuManager.instance.buttonClickSound?.Play("ClickSounds");
@@ -152,6 +158,13 @@ public static class MainMenuButton
         {
             // The Boss Creator stays closed: a new game played now would write over the unfinished one
             PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(Texts.UnfinishedGameUnreadable.T(), null));
+            return;
+        }
+        if (load.Problem == ContinueProblem.TooNew && !ToldAboutNewerGame)
+        {
+            ToldAboutNewerGame = true;
+            PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(Texts.NewerUnfinishedGame.T(),
+                new System.Action(BossMode.Enter)));
             return;
         }
         if (game == null)

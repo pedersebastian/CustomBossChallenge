@@ -17,7 +17,7 @@ public static class CustomBossRun
 
     public static RunStats Stats => stats with {Seconds = seconds};
 
-    /// <summary>A game starts over, or goes on from what was saved; null when a version that kept none saved it</summary>
+    /// <summary>A game starts over, or goes on from what was saved</summary>
     internal static void Set(RunStats? saved)
     {
         stats = saved ?? RunStats.Empty;

@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "توقفت لعبتك المخصصة {0} ({2} مستويات) عند الجولة {1}، لكن لا يمكن متابعتها في هذا الإصدار من BTD6. حمّل إعداداتها لتلعبها من جديد من البداية، أو أنشئ زعيمًا جديدًا.",
   "CustomBossChallenge-UnfinishedGameBroken": "تعذّرت قراءة لعبتك المخصصة غير المكتملة ولا يمكن متابعتها. تم الاحتفاظ بالملف باسم {0}.",
   "CustomBossChallenge-UnfinishedGameUnreadable": "لا يمكن قراءة لعبتك المخصصة غير المكتملة الآن، ربما لأن برنامجًا آخر يفتحها. انتظر لحظة ثم حاول مرة أخرى.",
+  "CustomBossChallenge-NewerUnfinishedGame": "لعبتك المخصصة غير المكتملة من إصدار أحدث من Custom Boss Challenge. تم الاحتفاظ بها كما هي؛ حدّث التعديل لمتابعتها.",
+  "CustomBossChallenge-GameNotSaved": "لا يمكن حفظ هذه اللعبة. تأكد من إمكانية الكتابة في UserData/CustomBossChallenge.",
   "CustomBossChallenge-LoadGameSetup": "تحميل الإعدادات",
   "CustomBossChallenge-ContinueGame": "متابعة",
   "CustomBossChallenge-NewGame": "زعيم جديد",

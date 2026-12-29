@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "Ваша своя игра {0} ({2} уровней) остановилась на раунде {1}, но её нельзя продолжить в этой версии BTD6. Загрузите её настройки, чтобы сыграть заново с начала, или создайте нового босса.",
   "CustomBossChallenge-UnfinishedGameBroken": "Не удалось прочитать вашу незаконченную свою игру, и её нельзя продолжить. Файл сохранён как {0}.",
   "CustomBossChallenge-UnfinishedGameUnreadable": "Сейчас не удаётся прочитать вашу незаконченную свою игру — возможно, файл открыт другой программой. Подождите немного и попробуйте снова.",
+  "CustomBossChallenge-NewerUnfinishedGame": "Ваша незаконченная своя игра создана в более новой версии Custom Boss Challenge. Она сохранена как есть; обновите мод, чтобы её продолжить.",
+  "CustomBossChallenge-GameNotSaved": "Не удаётся сохранить игру. Проверьте, что в UserData/CustomBossChallenge можно записывать.",
   "CustomBossChallenge-LoadGameSetup": "Загрузить настройки",
   "CustomBossChallenge-ContinueGame": "Продолжить",
   "CustomBossChallenge-NewGame": "Новый босс",

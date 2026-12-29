@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
+using CustomBossChallenge.Menus;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame.Races;
 using UnityEngine;
@@ -101,6 +103,25 @@ public class FailedSnapshotTest : ContinueTestBase
         yield return PlayRound();
         AssertEquals(AssertNotNull(Store.TryLoad(), "The game after round 23")!.Latest.Snapshot.Round, 23,
             "The rounds after a failed snapshot are still saved");
+
+        // A map save the game can't make must not stop its own end of the round, which this runs in
+        var round = InGame.instance.bridge.GetCurrentRound() - 1;
+        CustomBossRetries.FailNextMapSave = true;
+        CustomBossRetries.OnRoundEnd(InGame.instance, round);
+        Assert(!CustomBossRetries.FailNextMapSave, "The map save was tried");
+
+        // A file that can't be written: one time is nothing to worry about, twice in a row the player is told
+        using (new FileStream(Store.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            CustomBossRetries.OnRoundEnd(InGame.instance, round);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert(GameObject.Find(Visuals.Announcer.TextName) == null, "Nothing is said about one failed write");
+            CustomBossRetries.OnRoundEnd(InGame.instance, round);
+            yield return new WaitForSecondsRealtime(1);
+            var said = AssertNotNull(GameObject.Find(Visuals.Announcer.TextName), "The player is told the game isn't saved")!;
+            var text = said.GetComponentInChildren<Il2CppTMPro.TMP_Text>();
+            AssertEquals(text.Shown(), ScreenText.Plain(Texts.GameNotSaved.T()), "What the player is told");
+        }
         yield return ToMainMenu();
     }
 }

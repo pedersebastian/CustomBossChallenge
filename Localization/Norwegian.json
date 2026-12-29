@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "Det egendefinerte spillet ditt {0} ({2} nivåer) ble forlatt på runde {1}, men det kan ikke fortsettes med denne versjonen av BTD6. Last inn oppsettet for å spille det på nytt fra starten, eller lag en ny boss.",
   "CustomBossChallenge-UnfinishedGameBroken": "Det uferdige egendefinerte spillet ditt kunne ikke leses og kan ikke fortsettes. Fila ble tatt vare på som {0}.",
   "CustomBossChallenge-UnfinishedGameUnreadable": "Det uferdige egendefinerte spillet ditt kan ikke leses akkurat nå, kanskje fordi et annet program har fila åpen. Vent litt og prøv igjen.",
+  "CustomBossChallenge-NewerUnfinishedGame": "Det uferdige egendefinerte spillet ditt kommer fra en nyere versjon av Custom Boss Challenge. Det blir tatt vare på som det er; oppdater modden for å fortsette det.",
+  "CustomBossChallenge-GameNotSaved": "Dette spillet kan ikke lagres. Sjekk at det går an å skrive til UserData/CustomBossChallenge.",
   "CustomBossChallenge-LoadGameSetup": "Last inn oppsett",
   "CustomBossChallenge-ContinueGame": "Fortsett",
   "CustomBossChallenge-NewGame": "Ny boss",

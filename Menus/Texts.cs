@@ -185,6 +185,10 @@ public static class Texts
         "Your unfinished custom game couldn't be read and can't be continued. The file was kept as {0}.");
     public static readonly string UnfinishedGameUnreadable = Key(nameof(UnfinishedGameUnreadable),
         "Your unfinished custom game can't be read right now, maybe because another program has it open. Wait a moment and try again.");
+    public static readonly string NewerUnfinishedGame = Key(nameof(NewerUnfinishedGame),
+        "Your unfinished custom game comes from a newer version of Custom Boss Challenge. It is kept as it is; update the mod to continue it.");
+    public static readonly string GameNotSaved = Key(nameof(GameNotSaved),
+        "This game can't be saved. Check that UserData/CustomBossChallenge can be written to.");
     public static readonly string LoadGameSetup = Key(nameof(LoadGameSetup), "Load Setup");
     public static readonly string ContinueGame = Key(nameof(ContinueGame), "Continue");
     public static readonly string NewGame = Key(nameof(NewGame), "New Boss");

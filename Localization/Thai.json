@@ -43,6 +43,8 @@
   "CustomBossChallenge-UnfinishedGameLost": "เกมกำหนดเอง {0} ({2} ระดับ) ของคุณค้างอยู่ที่รอบ {1} แต่เล่นต่อใน BTD6 เวอร์ชันนี้ไม่ได้ โหลดการตั้งค่าเพื่อเล่นใหม่ตั้งแต่ต้น หรือสร้างบอสใหม่",
   "CustomBossChallenge-UnfinishedGameBroken": "อ่านเกมกำหนดเองที่ยังไม่จบของคุณไม่ได้และเล่นต่อไม่ได้ ไฟล์ถูกเก็บไว้เป็น {0}",
   "CustomBossChallenge-UnfinishedGameUnreadable": "ตอนนี้อ่านเกมกำหนดเองที่ยังไม่จบของคุณไม่ได้ อาจเป็นเพราะมีโปรแกรมอื่นเปิดไฟล์อยู่ รอสักครู่แล้วลองอีกครั้ง",
+  "CustomBossChallenge-NewerUnfinishedGame": "เกมกำหนดเองที่ยังไม่จบของคุณมาจาก Custom Boss Challenge เวอร์ชันที่ใหม่กว่า ซึ่งจะถูกเก็บไว้ตามเดิม อัปเดตม็อดเพื่อเล่นต่อ",
+  "CustomBossChallenge-GameNotSaved": "ไม่สามารถบันทึกเกมนี้ได้ ตรวจสอบว่าสามารถเขียนลงใน UserData/CustomBossChallenge ได้",
   "CustomBossChallenge-LoadGameSetup": "โหลดการตั้งค่า",
   "CustomBossChallenge-ContinueGame": "เล่นต่อ",
   "CustomBossChallenge-NewGame": "บอสใหม่",
