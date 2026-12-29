@@ -154,8 +154,13 @@ public class RetryTest : CustomBossTest
         for (var i = 0; i < 3; i++) Patches.BossDefeatScreen_Open.Postfix(screen);
         AssertEquals(Patches.BossDefeatScreen_Open.Wrapped, wrapped, "The retry buttons are wrapped once");
 
+        // A second click before the round has loaded isn't another retry
+        var retries = CustomBossRun.Stats.Retries;
         screen.retryButton.onClick.Invoke();
+        screen.retryButton.onClick.Invoke();
+        screen.continueButton.onClick.Invoke();
         yield return WaitForResume();
+        AssertEquals(CustomBossRun.Stats.Retries, retries + 1, "Retries after impatient clicks");
         AssertEquals(InGame.instance.bridge.GetCurrentRound() + 1, lostRound, "Round after Retry Last Round");
         AssertRetried(options, monkeyMoney, savedMaps);
 

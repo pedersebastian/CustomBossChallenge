@@ -43,6 +43,6 @@ public static class CustomBossRun
     internal static void Update()
     {
         if (Time.timeScale <= 0 || InGame.instance?.bridge?.Simulation is not { } sim || !CustomBossState.IsActive) return;
-        if (!sim.gameWon && !sim.GameOver) seconds += Time.unscaledDeltaTime;
+        if (!sim.gameWon && !sim.GameOver) seconds += FrameTime.Played(Time.unscaledDeltaTime);
     }
 }
