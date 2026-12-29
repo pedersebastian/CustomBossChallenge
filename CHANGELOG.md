@@ -72,6 +72,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A crash after a custom game with All Camo, All Regrow or All Fortified**: the names of the bloons that Lych's tombstones
+  become could disappear from the game's memory, until it was restarted. The game could crash when it loaded a match, and
+  a Lych's tombstones could have nothing to become, in the game's own boss events too.
 - **Losing to the last boss**: when the last boss got to the exit, the defeat screen offered no free retry and the game
   could not be continued later, as if it had been won. Both are there now.
 - **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
