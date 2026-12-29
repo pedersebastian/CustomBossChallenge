@@ -169,17 +169,18 @@ public static class Texts
     public static readonly string RoundsBetweenTiers = Key(nameof(RoundsBetweenTiers), "Rounds Between Tiers");
     public static readonly string RoundsBetweenTiersInfo = Key(nameof(RoundsBetweenTiersInfo),
         "How many rounds pass between one tier and the next. 20 is the normal game; 1 sends a new tier every round.");
-    public static readonly string OutOfTimeEachTier = Key(nameof(OutOfTimeEachTier), "You must beat each tier within {0} rounds");
-    public static readonly string OutOfTimeTier = Key(nameof(OutOfTimeTier), "You must beat tier {0} within {1} rounds");
+    // A number that can be 1 never stands right before a plural, which would say "1 rounds" (#551)
+    public static readonly string OutOfTimeEachTier = Key(nameof(OutOfTimeEachTier), "Rounds to beat each tier: {0}");
+    public static readonly string OutOfTimeTier = Key(nameof(OutOfTimeTier), "Rounds to beat tier {0}: {1}");
     public static readonly string Free = Key(nameof(Free), "Free");
     public static readonly string RetryFromRound = Key(nameof(RetryFromRound), "Retry From Round {0}");
 
     public static readonly string UnfinishedGame = Key(nameof(UnfinishedGame), "Unfinished Game");
     public static readonly string UnfinishedGameQuestion = Key(nameof(UnfinishedGameQuestion),
-        "Your custom game {0} ({2} tiers) was left on round {1}. Continue it, or make a new boss? The unfinished " +
+        "Your custom game {0} (tiers: {2}) was left on round {1}. Continue it, or make a new boss? The unfinished " +
         "game is replaced once you play a new one.");
     public static readonly string UnfinishedGameLost = Key(nameof(UnfinishedGameLost),
-        "Your custom game {0} ({2} tiers) was left on round {1}, but it can't be continued with this version of BTD6. " +
+        "Your custom game {0} (tiers: {2}) was left on round {1}, but it can't be continued with this version of BTD6. " +
         "Load its setup to play it again from the start, or make a new boss.");
     public static readonly string UnfinishedGameBroken = Key(nameof(UnfinishedGameBroken),
         "Your unfinished custom game couldn't be read and can't be continued. The file was kept as {0}.");
@@ -354,11 +355,11 @@ public static class Texts
     public static readonly string Reset = Key(nameof(Reset), "Reset");
     public static readonly string UndoButton = Key(nameof(UndoButton), "Undo (Ctrl+Z)");
     public static readonly string RedoButton = Key(nameof(RedoButton), "Redo (Ctrl+Y)");
-    public static readonly string TierCount = Key(nameof(TierCount), "{0} tiers");
+    public static readonly string TierCount = Key(nameof(TierCount), "Tiers: {0}");
     public static readonly string HealthCap = Key(nameof(HealthCap),
         "Health stops at {0} per tier, the game's limit: some tiers get less than the settings ask for.");
     public static readonly string StartRoundClose = Key(nameof(StartRoundClose),
-        "The game starts on round {0}, only {1} rounds before the first boss on round {2}.");
+        "The game starts on round {0}, with little time before the first boss on round {2}.");
     public static readonly string TiersClose = Key(nameof(TiersClose),
         "Tiers come only a few rounds apart on rounds {0}, which leaves little time to beat each one.");
     /// <summary>Added to <see cref="TiersClose"/> in Apopalypse (#481)</summary>
