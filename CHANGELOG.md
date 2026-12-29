@@ -75,6 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A crash after a custom game with All Camo, All Regrow or All Fortified**: the names of the bloons that Lych's tombstones
   become could disappear from the game's memory, until it was restarted. The game could crash when it loaded a match, and
   a Lych's tombstones could have nothing to become, in the game's own boss events too.
+- **No more "1 rounds" and "1 tiers"** (#551): the defeat screen, the Boss Creator, the unfinished game popup and the website now
+  say it so that it is right with any number, in every language.
 - **Losing to the last boss**: when the last boss got to the exit, the defeat screen offered no free retry and the game
   could not be continued later, as if it had been won. Both are there now.
 - **Your last setup is not lost** when its file is damaged or another program had it open while the Boss Creator opened: a copy

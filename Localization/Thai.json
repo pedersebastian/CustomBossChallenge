@@ -144,7 +144,7 @@
   "CustomBossChallenge-RedoButton": "ทำซ้ำ (Ctrl+Y)",
   "CustomBossChallenge-TierCount": "{0} ระดับ",
   "CustomBossChallenge-HealthCap": "พลังชีวิตบอสต่อระดับได้สูงสุด {0} ตามขีดจำกัดของเกม บางระดับจึงอาจมีพลังชีวิตน้อยกว่าที่ตั้งไว้",
-  "CustomBossChallenge-StartRoundClose": "เกมเริ่มที่รอบ {0} ก่อนบอสตัวแรกในรอบ {2} เพียง {1} รอบ",
+  "CustomBossChallenge-StartRoundClose": "เกมเริ่มที่รอบ {0} เหลือเวลาไม่มากก่อนบอสตัวแรกในรอบ {2}",
   "CustomBossChallenge-TiersClose": "บอสแต่ละระดับปรากฏห่างกันเพียงไม่กี่รอบในรอบ {0} จึงมีเวลาปราบบอสแต่ละระดับน้อย",
   "CustomBossChallenge-TiersCloseApopalypse": "ใน Apopalypse รอบต่าง ๆ เป็นแบบสุ่มและอาจสั้นมาก เกมจึงอาจจบเองก่อนที่คุณจะโจมตีบอสระดับนั้นได้",
   "CustomBossChallenge-SameTiers": "บอสระดับ {0} มีค่าเท่ากัน เพราะความเร็วและพลังชีวิตถึงขีดจำกัดของเกมแล้ว",
