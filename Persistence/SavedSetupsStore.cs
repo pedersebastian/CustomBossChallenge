@@ -27,6 +27,9 @@ public sealed class SavedSetupsStore
 
     public string FilePath => file.FilePath;
 
+    /// <summary>The copy of a damaged file, for telling the player</summary>
+    public BrokenCopy Copy => file.Copy;
+
     /// <summary>
     /// The file itself; a damaged one is copied before it is written over (#182, #230)
     /// </summary>
@@ -60,6 +63,14 @@ public sealed class SavedSetupsStore
     /// </summary>
     public static string NameOf(BossOptions options, DailyChallengeModel dcm) =>
         ChallengeLimits.CleanName(dcm.name, BossMode.DefaultName(options));
+
+    /// <summary>Whether this very setup is among the saved ones, not only another one with its name</summary>
+    public bool Has(BossOptions options, DailyChallengeModel dcm)
+    {
+        var name = NameOf(options, dcm);
+        var saved = Read().Setups.FirstOrDefault(setup => SavedSetupsFormat.Same(setup.Name, name));
+        return saved != null && saved.Code == SetupCode.Encode(options, dcm);
+    }
 
     public bool Contains(string name) => Read().Setups.Any(setup => SavedSetupsFormat.Same(setup.Name, name));
 

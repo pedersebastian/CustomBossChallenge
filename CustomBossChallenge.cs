@@ -35,6 +35,7 @@ public class CustomBossChallenge : BloonsTD6Mod
         // Back at the main menu no match is on: the bosses of the last one are told it is over
         Api.BossHooks.EndMatch();
         Api.BossLooks.LeaveMatch();
+        Guarded("unfinished game", CustomBossRetries.KeepTimePlayed);
         CustomBossRetries.UseOwnStore();
         Menus.LanguageText.ListenForLanguage();
         Patches.ConflictReport.LogOnce();
@@ -111,7 +112,8 @@ public class CustomBossChallenge : BloonsTD6Mod
     }
 
     /// <summary>
-    /// The parts of <see cref="OnUpdate"/> that threw this session, so each is logged once and not every frame
+    /// The parts of <see cref="OnUpdate"/>, and those that are <see cref="Contained"/>, that threw this session, so each
+    /// is logged once and not every frame
     /// </summary>
     internal static readonly System.Collections.Generic.HashSet<string> FailedUpdates = new();
 
@@ -119,6 +121,12 @@ public class CustomBossChallenge : BloonsTD6Mod
     /// Tests only: runs before the boss panel's update, to make it throw
     /// </summary>
     internal static Action? FailNextUpdate { get; set; }
+
+    /// <summary>Logs what a part of the mod failed at, once</summary>
+    internal static void TellFailed(string part, Exception e)
+    {
+        if (FailedUpdates.Add(part)) ModHelper.Warning<CustomBossChallenge>($"The {part} update failed: {e}");
+    }
 
     private static void Guarded(string part, Action update)
     {
@@ -129,7 +137,7 @@ public class CustomBossChallenge : BloonsTD6Mod
         }
         catch (Exception e)
         {
-            if (FailedUpdates.Add(part)) ModHelper.Warning<CustomBossChallenge>($"The {part} update failed: {e}");
+            TellFailed(part, e);
         }
         finally
         {
@@ -146,20 +154,48 @@ public class CustomBossChallenge : BloonsTD6Mod
 
     public override void OnBloonCreated(Il2CppAssets.Scripts.Simulation.Bloons.Bloon bloon)
     {
-        Api.OwnedBloons.Created(bloon);
-        Api.BloonSpeeds.Created(bloon);
+        Contained.Run("boss's own bloons", bloon, Api.OwnedBloons.Created);
+        Contained.Run("bloon speeds", bloon, Api.BloonSpeeds.Created);
+    }
+
+    /// <summary>
+    /// Whether some of the setup couldn't be applied to the match's model, as after a game update that changed what it is
+    /// made of: the rest of it still is, and every match played with the model says so when it starts
+    /// </summary>
+    internal static bool SetupFailed { get; private set; }
+
+    /// <summary>One part of the setup; without it the match has what the game made</summary>
+    private static T Applied<T>(string part, T without, Func<T> apply)
+    {
+        try
+        {
+            if (Contained.FailPart == part) throw new InvalidOperationException("test");
+            return apply();
+        }
+        catch (Exception e)
+        {
+            SetupFailed = true;
+            ModHelper.Warning<CustomBossChallenge>($"The {part} couldn't be applied, the match is played without: {e}");
+            return without;
+        }
     }
 
     public override void OnNewGameModel(GameModel result)
     {
+        SetupFailed = false;
         if (!CustomBossState.IsActive) return;
 
         CustomBossState.OnMatchStart();
         var options = CustomBossState.ActiveOptions!;
-        Api.BossApi.AddModels(result);
-        var tiers = ExtraTiers.Add(result, options);
+        Applied("mods' bosses", 0, () =>
+        {
+            Api.BossApi.AddModels(result);
+            return 0;
+        });
+        var tiers = Applied("extra tiers", 0, () => ExtraTiers.Add(result, options));
         // All Camo, All Regrow and All Fortified also for the bloons the bosses spawn, extra tiers included (#90)
-        var spawned = SpawnedBloonModifiers.Apply(result, InGameData.CurrentGame?.dcModel?.bloonModifiers);
+        var spawned = Applied("modifiers of spawned bloons", 0,
+            () => SpawnedBloonModifiers.Apply(result, InGameData.CurrentGame?.dcModel?.bloonModifiers));
 
         // If a game update removed boss models, play the tiers that exist instead of failing when one is missing
         var available = ExtraTiers.AvailableTiers(result, options);
@@ -180,11 +216,14 @@ public class CustomBossChallenge : BloonsTD6Mod
         // The game multiplies the tiers by Boss Health after this, so their health must leave room for it. Without the
         // challenge, assume the highest Boss Health.
         var bossHealth = InGameData.CurrentGame?.dcModel?.bloonModifiers?.healthMultipliers?.boss ?? ChallengeLimits.MaxBossHealth;
-        var scaled = TierScaling.Apply(result, options, bossHealth);
-        var skulls = options.Mixed ? SkullModifier.ApplyTiers(result, options) : SkullModifier.Apply(result, options.SkullPercents);
+        var scaled = Applied("speed and health per tier", 0, () => TierScaling.Apply(result, options, bossHealth));
+        var skulls = Applied("skulls", 0, () => options.Mixed
+            ? SkullModifier.ApplyTiers(result, options)
+            : SkullModifier.Apply(result, options.SkullPercents));
         result.bossSpawnRounds = new Il2CppStructArray<int>(options.GameSpawnRounds);
         var mode = InGameData.CurrentGame?.dcModel?.mode;
-        var eventRounds = options.UsesBossEventRoundsIn(mode) ? BossEventRounds.Apply(result, options, mode)
+        var eventRounds = options.UsesBossEventRoundsIn(mode)
+                ? Applied("boss event rounds", "failed", () => BossEventRounds.Apply(result, options, mode))
             : BossOptions.HasRandomRounds(mode) ? $"off, {mode} plays its own random rounds" : "off";
         Patches.MixedBosses.SetType(result, options, 1);
         var bossData = InGameData.CurrentGame?.bossData;

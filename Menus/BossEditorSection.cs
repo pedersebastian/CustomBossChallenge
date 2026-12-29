@@ -431,8 +431,9 @@ public sealed class BossEditorSection
             null, 70, TMP_InputField.CharacterValidation.None, TextAlignmentOptions.Center, "40, 60, 80, ...", 10);
         SpawnRounds.transform.SetParent(roundsRow.transform, false);
         FollowKeyboard(SpawnRounds);
-        SpawnRounds.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(text =>
+        SpawnRounds.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(typed =>
         {
+            var text = FieldText.Plain(typed);
             // Rounds that come out the same, however they are typed, keep the rounds as they are, following the
             // defaults if they did, so retyping them adds no step for Undo (#171)
             var shown = TierMath.FormatRounds(BossMode.Options.EffectiveSpawnRounds);
@@ -523,7 +524,7 @@ public sealed class BossEditorSection
         CustomSkulls.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(text =>
         {
             // Show what was understood; a list without any valid percentage keeps the previous skulls
-            var skulls = SkullMath.NormalizeCustom(text, ShownSkulls(BossMode.Options));
+            var skulls = SkullMath.NormalizeCustom(FieldText.Plain(text), ShownSkulls(BossMode.Options));
             UpdateOptions("CustomSkulls", o => o with {CustomSkulls = skulls});
             CustomSkulls.SetText(skulls, false);
         }));
@@ -873,11 +874,10 @@ public sealed class BossEditorSection
     }
 
     /// <summary>
-    /// Tab moves to the next field instead of typing a tab, and Enter applies the value and moves on as well
+    /// Enter applies the value and moves on, as Tab does
     /// </summary>
     private void FollowKeyboard(ModHelperInputField field)
     {
-        field.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => added == '\t' ? '\0' : added);
         field.InputField.onSubmit.AddListener(Listeners.Wrap<string>(_ => BossCreatorKeys.Submitted(this, field.InputField)));
         // onEndEdit applies the value; Esc restores the text from before the edit first, so it is applied unchanged
         field.InputField.restoreOriginalTextOnEscape = true;
@@ -961,6 +961,7 @@ public sealed class BossEditorSection
     public PastEventsBrowser OpenPastEvents()
     {
         BossCreatorKeys.ClearFocus();
+        PastEvents.TryAgain();
         return PastEventsBrowser.Open(this);
     }
 
@@ -984,6 +985,7 @@ public sealed class BossEditorSection
         var status = PastEvents.Loading ? Texts.PastEventsLoading.T()
             : file == null ? Texts.PastEventsNone.T()
             : PastEvents.Checking ? Texts.PastEventsChecking.T()
+            : PastEvents.Store.NewerFormat ? Texts.PastEventsNewer.T()
             : PastEvents.Store.Source == PastEventsSource.Download || PastEvents.Checked ? Texts.PastEventsUpToDate.T(date)
             : PastEvents.Store.Source == PastEventsSource.Cache ? Texts.PastEventsFromCache.T(date)
             : Texts.PastEventsFromMod.T(date);
@@ -1204,8 +1206,12 @@ public sealed class BossEditorSection
     /// An entry of the Recently Played list: when it was played, short, then the name. The time comes first so a long
     /// name is what gets cut with "…", not the time.
     /// </summary>
-    public static string RecentLine(RecentSetup recent) =>
-        $"{recent.Played.ToLocalTime():d MMM HH:mm} · {PlainText(recent.Name)}";
+    public static string RecentLine(RecentSetup recent)
+    {
+        // In the game's language like the other dates, not in Windows'
+        var played = recent.Played.ToLocalTime();
+        return $"{Texts.Date(played)} {played.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)} · {PlainText(recent.Name)}";
+    }
 
     /// <summary>
     /// Records the setup the player pressed Play on. A file that can't be written never stops the game.
@@ -1235,9 +1241,26 @@ public sealed class BossEditorSection
         if (RecentSetupsStore.TryLoad(recent, out options, out dcm, out var problem) && dcm != null) return true;
 
         ModHelper.Msg<CustomBossChallenge>($"Could not read the recent setup '{recent.Name}': {problem}");
-        var text = problem == CodeProblem.TooNew ? Texts.CodeTooNew : Texts.SetupUnreadable;
+        if (problem != CodeProblem.TooNew) RemoveRecent(recent);
+        var text = problem == CodeProblem.TooNew ? Texts.CodeTooNew : Texts.RecentUnreadable;
         PopupScreen.instance.SafelyQueue(screen => screen.ShowOkPopup(text.T(), null));
         return false;
+    }
+
+    /// <summary>
+    /// A setup that can't be read has no use in the list, and the list has no Delete
+    /// </summary>
+    private void RemoveRecent(RecentSetup recent)
+    {
+        try
+        {
+            BossMode.Recent.Remove(recent);
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<CustomBossChallenge>($"Could not take the setup '{recent.Name}' off the list: {e.Message}");
+        }
+        ShowRecentSetups();
     }
 
     private void OnLoadRecent()
@@ -2136,8 +2159,9 @@ public sealed class BossEditorSection
         var problem = PlayProblem(dcm, options);
         if (problem == null)
         {
-            RecordPlayed(setup ?? options, dcm);
             problem = BossGameLauncher.Launch(dcm, options, setup);
+            // Only a game that started was played
+            if (problem == null) RecordPlayed(setup ?? options, dcm);
         }
 
         if (problem != null)
@@ -2155,8 +2179,9 @@ public sealed class BossEditorSection
         if (ModBossProblem(options, dcm.mode) is { } off) return off;
         if ((unsupportedModes ?? UnsupportedModes).Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
 
-        // Starting after the first tier's round skips it; starting on it is fine (#232)
-        var start = dcm.startRules?.round ?? -1;
+        // Starting after the first tier's round skips it; starting on it is fine (#232). CHIMPS starts on round 6 when the
+        // challenge says nothing else, Deflation on 31.
+        var start = TierMath.StartRound(dcm.startRules?.round ?? -1, dcm.mode, dcm.difficulty);
         var spawnRounds = options.EffectiveSpawnRounds;
         if (TierMath.SkipsFirstTier(start, spawnRounds)) return Texts.StartRoundAfterBoss.T(start, spawnRounds[0]);
 

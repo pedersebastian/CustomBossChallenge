@@ -65,6 +65,17 @@ public class BossPaceTests
     }
 
     [Fact]
+    public void After_a_long_time_without_a_hit_the_pace_is_that_of_the_new_hits()
+    {
+        var pace = new BossPace();
+        var (frame, health) = Play(pace, 0, 100_000, 5, 1000);
+        (frame, health) = Play(pace, frame, health, BossPace.WindowSeconds + 5, 0);
+        (_, health) = Play(pace, frame, health, 2, 1000);
+        Assert.Equal(1000, pace.DamagePerSecond!.Value, 0);
+        Assert.Equal(health / 1000, pace.TimeLeft!.Value.TotalSeconds, 1);
+    }
+
+    [Fact]
     public void Healing_is_no_negative_pace_but_makes_it_take_longer()
     {
         var pace = new BossPace();
@@ -121,6 +132,7 @@ public class BossPaceTests
     [InlineData(999_600, "1.00M")]
     [InlineData(4_560_000, "4.56M")]
     [InlineData(2_147_000_000, "2.15B")]
-    [InlineData(1_500_000_000_000, "1500B")]
+    [InlineData(999_600_000_000, "1.00T")]
+    [InlineData(1_500_000_000_000, "1.50T")]
     public void Short_numbers_have_three_digits(double value, string shown) => Assert.Equal(shown, ShownNumber.Short(value));
 }

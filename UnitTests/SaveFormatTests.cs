@@ -260,8 +260,8 @@ public class SaveFormatTests
         Assert.Equal(version, file.Version);
         Assert.Equal(options, file.Options);
         Assert.Equal("{\"name\":\"Test\"}", file.Challenge);
-        // Written by round
-        Assert.Equal(snapshots.OrderBy(snapshot => snapshot.Round), file.Snapshots);
+        // Written by round; what is known of the run is filled in when it is read
+        Assert.Equal(snapshots.OrderBy(snapshot => snapshot.Round), file.Snapshots.Select(snapshot => snapshot with {Stats = null}));
     }
 
     [Fact]

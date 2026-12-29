@@ -758,8 +758,9 @@ public class BossCreatorTest : CustomBossTest
         section.ShowRecentSetups();
         section.LoadRecent.Button.onClick.Invoke();
         yield return WaitForPopup(p => popup = p);
-        Assert(popup.body.Shows(Texts.SetupUnreadable.T()), $"Damaged setup popup: {popup.body.Shown()}");
+        Assert(popup.body.Shows(Texts.RecentUnreadable.T()), $"Damaged setup popup: {popup.body.Shown()}");
         yield return ClosePopup(popup, true);
+        AssertEquals(section.RecentSetups.Count, 0, "A damaged setup is taken off the list");
         File.WriteAllText(recent.FilePath, file);
 
         // A file that can't be written never stops Play: the folder is a file here
@@ -880,7 +881,8 @@ public class BossCreatorTest : CustomBossTest
         foreach (var playable in new[] {"Deflation", BossOptions.ApopalypseMode})
         {
             editor.dcm.mode = playable;
-            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, $"Playing {playable}");
+            // With the first boss after the round Deflation starts on
+            AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options with {SpawnRounds = "31, 51"}), null, $"Playing {playable}");
             AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options, [playable]), Texts.UnsupportedMode.T(playable),
                 $"Playing {playable} when it is unsupported");
         }
@@ -895,6 +897,15 @@ public class BossCreatorTest : CustomBossTest
             "Starting after the first tier's round");
         editor.dcm.startRules.round = firstSpawn;
         AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options), null, "Starting on the first tier's round");
+
+        // Without a start round of its own the game starts on the mode's, which can be after the first tier's too
+        var (ownMode, ownDifficulty) = (editor.dcm.mode, editor.dcm.difficulty);
+        editor.dcm.startRules.round = -1;
+        (editor.dcm.mode, editor.dcm.difficulty) = (BossOptions.ChimpsMode, "Hard");
+        AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options with {SpawnRounds = "3, 23"}), Texts.StartRoundAfterBoss.T(6, 3),
+            "CHIMPS starting after the first tier's round");
+        AssertEquals(BossEditorSection.PlayProblem(editor.dcm, BossMode.Options with {SpawnRounds = "6, 26"}), null, "CHIMPS starting on the first tier's round");
+        (editor.dcm.mode, editor.dcm.difficulty) = (ownMode, ownDifficulty);
         editor.dcm.startRules.round = startRound;
 
         var options = BossMode.Options;
@@ -1142,6 +1153,13 @@ public class BossCreatorTest : CustomBossTest
         BossMode.Enter();
         ChallengeEditor? editor = null;
         yield return WaitForEditor(e => editor = e);
+
+        // The recent setups were damaged when the Boss Creator was last open, so it says where the copy of them is
+        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
+        yield return WaitForPopup(p => popup = p);
+        Assert(popup.body.Shown().Contains(Path.GetFileNameWithoutExtension(BossMode.Recent.FilePath) + "."), $"Popup about the damaged file: {popup.body.Shown()}");
+        yield return ClosePopup(popup, true);
+
         var section = BossEditorSection.Current!;
         AssertEquals(BossHistory.UndoCount, 0, "Opening the Boss Creator starts without history");
         var start = BossMode.Options;
@@ -1287,7 +1305,6 @@ public class BossCreatorTest : CustomBossTest
         var mine = BossMode.Options;
         var map = editor.dcm.map;
         section.ResetAllButton.Button.onClick.Invoke();
-        Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup popup = null!;
         yield return WaitForPopup(p => popup = p);
         Assert(popup.body.Shows(Texts.ResetBossOptionsQuestion.T()), $"Reset popup: {popup.body.Shown()}");
         yield return ClosePopup(popup, false);

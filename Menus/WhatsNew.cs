@@ -85,6 +85,8 @@ public static class WhatsNew
         if (Suppressed) return false;
 
         var recorded = Store.Load();
+        // Shown the next time instead of again each time
+        if (Store.Unreadable) return false;
         var decision = WhatsNewRule.Decide(recorded, UsedBefore, Current);
         if (decision.Record != recorded) Store.Save(decision.Record);
         if (!decision.Show || !Enabled) return false;

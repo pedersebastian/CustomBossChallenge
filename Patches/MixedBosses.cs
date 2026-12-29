@@ -116,7 +116,9 @@ public static class MixedBosses
     {
         if (MixedOptions is not { } options) return;
         Present(options, tier, false);
-        Spawned?.Invoke(tier);
+        if (Spawned is not { } spawned) return;
+        // Other mods listen too, and one that throws doesn't keep the others from hearing of it
+        foreach (var listener in spawned.GetInvocationList()) Contained.Run("listeners for a tier's boss", tier, (Action<int>) listener);
     }
 
     /// <summary>The tier whose boss's map effects are shown now, or 0 before a custom game with tier bosses</summary>

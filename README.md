@@ -229,8 +229,8 @@ starts, the mod also downloads the newest list from
 <https://pedersebastian.github.io/CustomBossChallenge/boss-events.json> in the background (under 100 KB, or
 nothing when it hasn't changed), so new events show up without an update of the mod. No personal data is sent, and
 the menus never wait for it. The list is kept in `BloonsTD6/UserData/CustomBossChallenge/boss-events.json`; offline,
-the mod uses that copy or its own. To never download it, turn off **Download New Boss Events** under Past Events in
-the mod's settings (Mod Helper's Mod Settings).
+the mod uses that copy or its own, and asks again when you open the list. To never download it, turn off **Download
+New Boss Events** under Past Events in the mod's settings (Mod Helper's Mod Settings).
 
 ## Sharing setups
 

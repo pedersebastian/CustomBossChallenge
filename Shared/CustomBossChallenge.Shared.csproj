@@ -43,6 +43,7 @@
         <Compile Include="..\Config\PastEventFilter.cs" Link="Mod\PastEventFilter.cs" />
         <Compile Include="..\Config\PastEventRules.cs" Link="Mod\PastEventRules.cs" />
         <Compile Include="..\Config\HealthSteps.cs" Link="Mod\HealthSteps.cs" />
+        <Compile Include="..\Config\FrameTime.cs" Link="Mod\FrameTime.cs" />
         <Compile Include="..\Config\HookFailures.cs" Link="Mod\HookFailures.cs" />
         <Compile Include="..\Config\FormatPlaceholders.cs" Link="Mod\FormatPlaceholders.cs" />
         <Compile Include="..\Config\KeyboardShortcuts.cs" Link="Mod\KeyboardShortcuts.cs" />
@@ -58,6 +59,7 @@
         <Compile Include="..\Config\ShownBrackets.cs" Link="Mod\ShownBrackets.cs" />
         <Compile Include="..\Config\ShownNumber.cs" Link="Mod\ShownNumber.cs" />
         <Compile Include="..\Api\TunableAttribute.cs" Link="Mod\TunableAttribute.cs" />
+        <Compile Include="..\Config\FieldText.cs" Link="Mod\FieldText.cs" />
         <Compile Include="..\Config\SkullMath.cs" Link="Mod\SkullMath.cs" />
         <Compile Include="..\Config\TierLook.cs" Link="Mod\TierLook.cs" />
         <Compile Include="..\Visuals\Models\GlbModel.cs" Link="Mod\GlbModel.cs" />
@@ -70,6 +72,7 @@
         <Compile Include="..\Config\StrictNumber.cs" Link="Mod\StrictNumber.cs" />
         <Compile Include="..\Config\TierBossMath.cs" Link="Mod\TierBossMath.cs" />
         <Compile Include="..\Config\UndoHistory.cs" Link="Mod\UndoHistory.cs" />
+        <Compile Include="..\Persistence\BrokenCopy.cs" Link="Mod\BrokenCopy.cs" />
         <Compile Include="..\Persistence\CodeFormat.cs" Link="Mod\CodeFormat.cs" />
         <Compile Include="..\Persistence\ContinueFormat.cs" Link="Mod\ContinueFormat.cs" />
         <Compile Include="..\Persistence\FileChange.cs" Link="Mod\FileChange.cs" />

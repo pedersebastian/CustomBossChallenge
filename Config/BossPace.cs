@@ -27,7 +27,11 @@ public sealed class BossPace
     private double health = -1;
     private long lastFrame;
 
-    /// <summary>The frame of the first hit: a boss can't be hit in its first seconds, which are no part of the pace</summary>
+    /// <summary>
+    /// The frame of the first hit: a boss can't be hit in its first seconds, which are no part of the pace. Nor is a time
+    /// of <see cref="WindowSeconds"/> or more without a hit, as when it is out of every tower's range: the next hit counts
+    /// as the first again
+    /// </summary>
     private long? firstHit;
 
     /// <summary>
@@ -47,7 +51,7 @@ public sealed class BossPace
         if (change != 0)
         {
             // Healing before the first hit says nothing of the pace
-            if (change > 0) firstHit ??= lastFrame;
+            if (change > 0 && (firstHit == null || changes.Count == 0)) firstHit = lastFrame;
             if (firstHit != null) changes.Enqueue((frame, Math.Max(change, 0), Math.Max(-change, 0)));
         }
         health = bossHealth;

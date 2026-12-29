@@ -170,6 +170,14 @@ public static class PastEventsFormat
             return null;
         }
 
+        // The list, its filters and its search use these of every event, so one of another kind would take the whole list
+        // with it, not only its own event
+        if (RulesOf(e).Any(rules => ShownRules.Any(field => rules[field] is {Type: not (JTokenType.String or JTokenType.Null)})))
+        {
+            why = $"skipped {id}: rules of a kind this version doesn't know";
+            return null;
+        }
+
         return new PastEvent(
             id, name, Text(e, "displayName") ?? name, boss.ToLowerInvariant(), startMs, endMs,
             Scoring(e, "normalScoringType"), Scoring(e, "eliteScoringType"),
@@ -177,6 +185,11 @@ public static class PastEventsFormat
             e["standard"] as JObject, e["elite"] as JObject,
             Ids(e["replaces"]), Ids(e["replacedBy"]));
     }
+
+    /// <summary>The names of what is played, which the list shows and searches</summary>
+    private static readonly string[] ShownRules = ["map", "mode", "difficulty"];
+
+    private static IEnumerable<JObject> RulesOf(JObject e) => new[] {e["standard"], e["elite"]}.OfType<JObject>();
 
     /// <summary>A Unix time in milliseconds that a DateTimeOffset can hold, or null</summary>
     private static long? Milliseconds(JToken token)

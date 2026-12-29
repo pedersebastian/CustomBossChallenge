@@ -112,6 +112,49 @@ public sealed class SafeFileTests : IDisposable
     }
 
     [Fact]
+    public void A_write_that_fails_half_way_leaves_the_old_file_and_no_temporary_one()
+    {
+        SafeFile.WriteAllText(FilePath, "old");
+
+        var error = Record.Exception(() => SafeFile.Write(FilePath, stream =>
+        {
+            stream.Write(new byte[10]);
+            throw new IOException("There is not enough space on the disk");
+        }));
+
+        Assert.IsType<IOException>(error);
+        Assert.Equal("old", File.ReadAllText(FilePath));
+        Assert.False(File.Exists(FilePath + ".tmp"), "The half written file takes the space the player needs");
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    public void What_another_program_is_in_the_way_of_for_a_moment_is_tried_again(int failures, bool works)
+    {
+        var waits = 0;
+        var calls = 0;
+        int Read() => ++calls <= failures ? throw new UnauthorizedAccessException() : calls;
+
+        if (works) Assert.Equal(failures + 1, SafeFile.Retry(Read, () => waits++));
+        else Assert.Throws<UnauthorizedAccessException>(() => SafeFile.Retry(Read, () => waits++));
+        Assert.Equal(Math.Min(failures, 2), waits);
+    }
+
+    [Fact]
+    public void Other_errors_are_not_tried_again()
+    {
+        var calls = 0;
+        Assert.Throws<InvalidOperationException>(() => SafeFile.Retry<int>(() =>
+        {
+            calls++;
+            throw new InvalidOperationException();
+        }, () => { }));
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
     public void A_file_where_the_folder_should_be_throws_without_writing_elsewhere()
     {
         Directory.CreateDirectory(directory);

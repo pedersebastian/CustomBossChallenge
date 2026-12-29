@@ -52,7 +52,8 @@ public sealed class SavedSetupsFile
         byte[] bytes;
         try
         {
-            bytes = File.ReadAllBytes(FilePath);
+            // Tried again only the first time: a file that stays locked would make every read of the list wait
+            bytes = toldUnreadable ? File.ReadAllBytes(FilePath) : SafeFile.Retry(() => File.ReadAllBytes(FilePath));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -114,18 +115,14 @@ public sealed class SavedSetupsFile
     {
         if (!broken.IsNew(FilePath)) return;
         warn(message);
-        try
-        {
-            File.Copy(FilePath, BrokenPath, true);
-        }
-        catch (Exception)
-        {
-            // Nothing more can be done about a file that can't be copied either
-        }
+        Copy.Make(FilePath);
     }
+
+    /// <summary>The copy of a damaged file, for telling the player</summary>
+    public BrokenCopy Copy { get; } = new();
 
     /// <summary>
     /// Where a damaged file is copied to: next to it, named by its last write time
     /// </summary>
-    public string BrokenPath => $"{FilePath}.{File.GetLastWriteTimeUtc(FilePath):yyyyMMdd-HHmmss}.broken";
+    public string BrokenPath => BrokenCopy.PathFor(FilePath);
 }

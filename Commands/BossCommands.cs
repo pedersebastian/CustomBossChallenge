@@ -132,6 +132,13 @@ public sealed class BossPlayCommand : ModCommand<BossCommand>
             yield break;
         }
 
+        // As the Boss Creator, which stays closed then
+        if (!Patches.PatchCheck.AllInPlace)
+        {
+            output.resultText = $"This version of BTD6 changed what keeps custom games apart from your records: {string.Join(", ", Patches.PatchCheck.Missing!)}";
+            yield break;
+        }
+
         if (InGame.instance != null)
         {
             output.resultText = "Leave the game first: a new one is started from the menus";

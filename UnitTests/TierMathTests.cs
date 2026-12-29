@@ -380,6 +380,20 @@ public class TierMathTests
         Assert.Equal(skips, TierMath.SkipsFirstTier(start, []));
     }
 
+    [Theory]
+    [InlineData(-1, "Standard", "Easy", 1)]
+    [InlineData(-1, "Standard", "Medium", 1)]
+    [InlineData(-1, "Standard", "Hard", 3)]
+    [InlineData(-1, "HalfCash", "Hard", 3)]
+    [InlineData(-1, "Clicks", "Hard", 6)]
+    [InlineData(-1, "Impoppable", "Hard", 6)]
+    [InlineData(-1, "Deflation", "Easy", 31)]
+    [InlineData(-1, null, null, 1)]
+    [InlineData(1, "Clicks", "Hard", 1)]
+    [InlineData(39, "Deflation", "Easy", 39)]
+    public void StartRound_is_the_modes_own_when_the_challenge_has_none(int round, string? mode, string? difficulty, int expected) =>
+        Assert.Equal(expected, TierMath.StartRound(round, mode, difficulty));
+
     [Fact]
     public void A_first_tier_before_round_40_is_skipped_by_a_start_after_it()
     {

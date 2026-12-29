@@ -118,9 +118,15 @@ public sealed class ContinueStore
     /// </summary>
     private bool ownFile;
 
+    /// <summary>
+    /// The game is over, but its file couldn't be deleted, e.g. because another program had it open. Until it can be, it
+    /// counts as gone: a game that was won isn't offered again.
+    /// </summary>
+    private bool deletePending;
+
     public ContinueStore(string filePath) => FilePath = filePath;
 
-    public bool Exists => File.Exists(FilePath);
+    public bool Exists => !deletePending && File.Exists(FilePath);
 
     /// <summary>
     /// Writes the game. A file from a newer version of the mod is moved to <see cref="NewerPath"/> first.
@@ -138,6 +144,7 @@ public sealed class ContinueStore
 
         SafeFile.WriteAllText(FilePath, ContinueFormat.Write(options, DcmJson.Serialize(dcm), snapshots));
         ownFile = true;
+        deletePending = false;
     }
 
     /// <summary>
@@ -192,6 +199,19 @@ public sealed class ContinueStore
     /// </summary>
     public ContinueLoad Load()
     {
+        if (deletePending)
+        {
+            try
+            {
+                Delete();
+            }
+            catch (Exception e)
+            {
+                ModHelper.Warning<CustomBossChallenge>($"Still can't delete the finished custom game {FilePath}: {e.Message}");
+                return new ContinueLoad(ContinueProblem.Missing);
+            }
+        }
+
         TakeBackNewer();
         ownFile = false;
         if (!File.Exists(FilePath)) return new ContinueLoad(ContinueProblem.Missing);
@@ -273,10 +293,13 @@ public sealed class ContinueStore
         if (!ownFile && IsTooNewOnDisk())
         {
             TellTooNew();
+            deletePending = false;
             return;
         }
 
+        deletePending = true;
         if (File.Exists(FilePath)) File.Delete(FilePath);
+        deletePending = false;
         ownFile = false;
     }
 }

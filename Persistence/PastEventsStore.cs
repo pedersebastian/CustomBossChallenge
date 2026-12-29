@@ -92,6 +92,9 @@ public sealed class PastEventsStore
         }
     }
 
+    /// <summary>The website's file is for a newer version of the mod, so there are events this one can't show</summary>
+    public bool NewerFormat { get; private set; }
+
     /// <summary>
     /// Takes a file downloaded from the website: caches it, with its ETag, and shows it if it knows newer events
     /// than what is shown. A file this version can't read is ignored. Returns false when it wasn't usable.
@@ -99,9 +102,10 @@ public sealed class PastEventsStore
     public bool Accept(string text, string? etag)
     {
         var read = PastEventsFormat.Read(text);
+        NewerFormat = read.Problem == FormatProblem.TooNew;
         if (read.Value == null)
         {
-            warn(read.Problem == FormatProblem.TooNew
+            warn(NewerFormat
                 ? $"Ignoring the downloaded boss events: {read.Error}"
                 : $"Ignoring the downloaded boss events, they can't be read: {read.Error}");
             return false;

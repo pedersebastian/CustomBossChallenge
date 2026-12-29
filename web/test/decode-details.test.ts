@@ -117,6 +117,9 @@ describe("names and setups", () => {
   it("cuts a name at 60 characters, then trims the end again", () => {
     expect(cleanName("a".repeat(59) + " b" + "c".repeat(9), "F")).toBe("a".repeat(59));
     expect(cleanName("\u0001 \u0085", "F")).toBe("F");
+    // Not in the middle of an emoji
+    expect(cleanName("a".repeat(59) + "😀", "F")).toBe("a".repeat(59));
+    expect(cleanName("a".repeat(58) + "😀b", "F")).toBe("a".repeat(58) + "😀");
   });
 
   it("keeps the Random tiers' picks when reading a setup without a code (#270)", () => {
@@ -252,5 +255,18 @@ describe("why Play would refuse a setup", () => {
     expect(playProblem({ ...(await challenge()), round: 41 }, [40, 60])).toBe(
       "The game starts on round 41, but the first boss tier comes on round 40 and would be skipped.",
     );
+  });
+
+  it.each([
+    ["Clicks", "Hard", 6],
+    ["Impoppable", "Hard", 6],
+    ["Deflation", "Easy", 31],
+    ["HalfCash", "Hard", 3],
+    ["Standard", "Hard", 3],
+    ["Standard", "Medium", 1],
+  ])("knows the round %s on %s starts on when the setup says nothing", async (mode, difficulty, first) => {
+    const own = { ...(await challenge()), mode, difficulty, round: -1 };
+    expect(playProblem(own, [first, first + 20])).toBeNull();
+    if (first > 1) expect(playProblem(own, [first - 1, first + 20])).toContain(`starts on round ${first},`);
   });
 });

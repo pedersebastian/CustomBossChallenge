@@ -51,7 +51,8 @@ public class PastEventsDownloadTest : CustomBossTest
 
             var builtIn = PastEventsFormat.Gunzip(
                 typeof(PastEvents).Assembly.GetManifestResourceStream(PastEventsFormat.ResourceName)!);
-            var website = new FakeWebsite(() => WithNewEvent(builtIn));
+            var bodies = WithNewEvent(builtIn);
+            var website = new FakeWebsite(() => bodies);
             PastEvents.Client = () => new HttpClient(website);
 
             // Not allowed: the built-in copy, and the website is never asked
@@ -60,6 +61,19 @@ public class PastEventsDownloadTest : CustomBossTest
             AssertEquals(PastEvents.LastResult, null, "Download result while it is off");
             AssertEquals(PastEvents.Store.Source, PastEventsSource.BuiltIn, "Where the events come from while it is off");
             var builtInCount = PastEvents.Current!.Events.Count;
+
+            // Turned on since the game started: opening the list asks the website, and only once
+            PastEvents.TryAgain();
+            Assert(PastEvents.Running is {IsCompleted: true}, "The website is asked although the download is off");
+            PastEvents.DownloadAllowed = () => true;
+            for (var i = 0; i < 2; i++)
+            {
+                PastEvents.TryAgain();
+                yield return WaitFor(() => PastEvents.Running is {IsCompleted: true}, "The download as the list opens", 30);
+            }
+            AssertEquals(website.Requests, 1, "Requests as the list opens");
+            AssertEquals(PastEvents.LastResult, PastEventsDownloadResult.Downloaded, "Download result as the list opens");
+            website.Requests = 0;
 
             // Allowed: the newer file is shown, and the menus hear of it on the main thread
             var mainThread = Thread.CurrentThread.ManagedThreadId;
@@ -100,6 +114,29 @@ public class PastEventsDownloadTest : CustomBossTest
             var upToDate = Texts.PastEventsUpToDate.T(Texts.Date(PastEvents.Current!.Generated.UtcDateTime));
             Assert(section.PastEventsStatus.Text.Shows(upToDate),
                 $"The row says the list is up to date: {section.PastEventsStatus.Text.Shown()}");
+
+            // Events that come while the player looks at the list leave it where it was, and the keyboard too
+            var browser = section.OpenPastEvents();
+            yield return null;
+            var looking = browser.Shown.Skip(20).First(e => e.Standard != null);
+            AssertNotNull(browser.ButtonFor(looking, false), "The event scrolls into view");
+            var before = browser.Rows.Where(row => row.Index >= 0).Select(row => browser.Shown[row.Index].Id).ToHashSet();
+            bodies = WithNewEvent(bodies);
+            yield return DownloadAgain();
+            yield return WaitFor(() => browser.Shown.Count == builtInCount + 2, "The new events reaching the open list");
+            var after = browser.Rows.Where(row => row.Index >= 0).Select(row => browser.Shown[row.Index].Id).ToList();
+            Assert(after.Contains(looking.Id) && after.Count(before.Contains) >= after.Count - 1,
+                $"The list stays where it was: {string.Join(", ", after)}, before {string.Join(", ", before)}");
+            browser.Hide();
+
+            // Events only a newer version of the mod can read: the row says so instead of being up to date
+            var newer = JObject.Parse(builtIn);
+            newer["formatVersion"] = PastEventsFormat.Version + 1;
+            bodies = newer.ToString(Formatting.None);
+            yield return Download(true);
+            AssertEquals(PastEvents.LastResult, PastEventsDownloadResult.Rejected, "Download result of a newer format");
+            Assert(section.PastEventsStatus.Text.Shows(Texts.PastEventsNewer.T()),
+                $"The row says the mod must be updated: {section.PastEventsStatus.Text.Shown()}");
             MenuManager.instance.Back();
             yield return ToMainMenu();
         }
@@ -121,6 +158,13 @@ public class PastEventsDownloadTest : CustomBossTest
             () => typeof(PastEvents).Assembly.GetManifestResourceStream(PastEventsFormat.ResourceName),
             message => Log(message));
         PastEvents.DownloadAllowed = () => allowed;
+        yield return DownloadAgain();
+    }
+
+    /// <summary>Asks the website with the events there are, which stay until the new ones are read</summary>
+    private IEnumerator DownloadAgain()
+    {
+        PastEvents.Restart();
         PastEvents.Start();
         yield return WaitFor(() => PastEvents.Running is {IsCompleted: true}, "The download", 30);
         PastEvents.Update();
@@ -133,7 +177,7 @@ public class PastEventsDownloadTest : CustomBossTest
         var events = (JArray) bundle["events"]!;
         var newest = (JObject) events.OrderBy(e => (long) e["start"]!).Last().DeepClone();
         var week = (long) TimeSpan.FromDays(7).TotalMilliseconds;
-        newest["id"] = "DownloadTest";
+        newest["id"] = $"DownloadTest{events.Count}";
         newest["name"] = newest["displayName"] = "Download Test";
         newest["start"] = (long) newest["start"]! + week;
         newest["end"] = (long) newest["end"]! + week;

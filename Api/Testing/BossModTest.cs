@@ -63,6 +63,7 @@ public abstract partial class BossModTest : ModTest
         Api.BossHooks.ForgetNextTicks();
         System.Environment.SetEnvironmentVariable(BossApiTest.SwitchVariable, null);
         CustomBossChallenge.FailNextUpdate = null;
+        Contained.FailPart = null;
         Visuals.RankedHud.ShowRankedStatsOverride = null;
         HookTrace.Reset();
 

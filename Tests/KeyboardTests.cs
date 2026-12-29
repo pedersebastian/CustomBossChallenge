@@ -146,8 +146,21 @@ public class KeyboardTest : CustomBossTest
         yield return WaitFor(() => rounds.isFocused, "Shift+Tab focusing the spawn rounds");
 
         // Tab never types a tab character
-        AssertEquals(rounds.onValidateInput.Invoke(rounds.text, 0, '\t'), '\0', "Tab character");
-        AssertEquals(rounds.onValidateInput.Invoke(rounds.text, 0, '7'), '7', "Other characters");
+        var shownRounds = rounds.text;
+        rounds.ProcessEvent(new Event {type = EventType.KeyDown, character = '\t'});
+        AssertEquals(rounds.text, shownRounds, "Tab character");
+
+        // Digits and commas of a Japanese or Chinese keyboard are read as the plain ones
+        rounds.SetTextWithoutNotify("");
+        rounds.caretPosition = 0;
+        rounds.Append("３０，６０");
+        AssertEquals(rounds.text, "３０，６０", "Full width characters reach the field");
+        AssertEquals(BossCreatorKeys.Handle(new KeyPress(ShortcutKey.Tab)), KeyAction.NextField, "Tab after full width characters");
+        yield return WaitFor(() => !rounds.isFocused, "Tab leaving the spawn rounds again");
+        AssertEquals(BossMode.Options.SpawnRounds, "30, 60", "Spawn rounds typed in full width");
+        AssertEquals(BossCreatorKeys.Handle(new KeyPress(ShortcutKey.Tab, Shift: true)), KeyAction.PreviousField, "Shift+Tab again");
+        yield return WaitFor(() => rounds.isFocused, "Shift+Tab focusing the spawn rounds again");
+        rounds.text = "30, 50";
 
         // Tab goes from the skull mode, past its reset button, on to the skull field, which takes the keyboard
         yield return TabTo("SkullMode");
@@ -363,11 +376,23 @@ public class KeyboardTest : CustomBossTest
             yield return Unfocus();
         }
 
-        // Back with a tier's picker open
+        // Ctrl+Z in a tier's picker takes back a change made there, and Ctrl+Y makes it again
         section.SetAdvanced(true);
         yield return null;
-        AssertNotNull(section.OpenPicker(1), "The tier picker didn't open");
+        var picker = AssertNotNull(section.OpenPicker(1), "The tier picker didn't open")!;
         yield return null;
+        picker.Speed.Slider.value = 150;
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 150, "The tier's speed");
+        picker.Reset();
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 100, "The tier's speed after Reset Tier");
+        BossCreatorKeys.HandleInPicker(picker, new KeyPress(ShortcutKey.Z, Ctrl: true));
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 150, "Ctrl+Z after Reset Tier");
+        AssertEquals(picker.Speed.Slider.value, 150f, "The picker shows it");
+        AssertEquals(TierBossPicker.Current, picker, "The picker stays open");
+        BossCreatorKeys.HandleInPicker(picker, new KeyPress(ShortcutKey.Y, Ctrl: true));
+        AssertEquals(BossMode.Options.EntryOf(1).Speed, 100, "Ctrl+Y after Ctrl+Z");
+
+        // Back with a tier's picker open
         Object.FindObjectOfType<CommonForegroundScreen>().backBtn.onClick.Invoke();
         yield return WaitFor(() => !BossMode.Active, "Leaving the Boss Creator with the picker open");
         yield return null;

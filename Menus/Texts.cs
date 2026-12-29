@@ -185,6 +185,10 @@ public static class Texts
         "Your unfinished custom game couldn't be read and can't be continued. The file was kept as {0}.");
     public static readonly string UnfinishedGameUnreadable = Key(nameof(UnfinishedGameUnreadable),
         "Your unfinished custom game can't be read right now, maybe because another program has it open. Wait a moment and try again.");
+    public static readonly string NewerUnfinishedGame = Key(nameof(NewerUnfinishedGame),
+        "Your unfinished custom game comes from a newer version of Custom Boss Challenge. It is kept as it is; update the mod to continue it.");
+    public static readonly string GameNotSaved = Key(nameof(GameNotSaved),
+        "This game can't be saved. Check that UserData/CustomBossChallenge can be written to.");
     public static readonly string LoadGameSetup = Key(nameof(LoadGameSetup), "Load Setup");
     public static readonly string ContinueGame = Key(nameof(ContinueGame), "Continue");
     public static readonly string NewGame = Key(nameof(NewGame), "New Boss");
@@ -253,6 +257,10 @@ public static class Texts
         "The saved setups couldn't be changed. Check that UserData/CustomBossChallenge can be written to.");
     public static readonly string SetupUnreadable = Key(nameof(SetupUnreadable),
         "This saved setup is damaged and can't be loaded. You can delete it.");
+    public static readonly string RecentUnreadable = Key(nameof(RecentUnreadable),
+        "This setup is damaged and can't be loaded, so it was taken off the list.");
+    public static readonly string SetupsKeptAside = Key(nameof(SetupsKeptAside),
+        "Some of your setups couldn't be loaded. The file with them was kept in UserData/CustomBossChallenge as {0}.");
 
     public static readonly string ShareCode = Key(nameof(ShareCode), "Share Code");
     public static readonly string ShareCodeInfo = Key(nameof(ShareCodeInfo),
@@ -295,12 +303,15 @@ public static class Texts
     public static readonly string PastEventsLoading = Key(nameof(PastEventsLoading), "Loading the events…");
     public static readonly string PastEventsChecking = Key(nameof(PastEventsChecking), "Looking for new events…");
     public static readonly string PastEventsUpToDate = Key(nameof(PastEventsUpToDate), "Up to date, list from {0}");
+    public static readonly string PastEventsNewer = Key(nameof(PastEventsNewer), "There are newer events. Update the mod to see them.");
     public static readonly string PastEventsFromCache = Key(nameof(PastEventsFromCache), "Downloaded list from {0}");
     public static readonly string PastEventsFromMod = Key(nameof(PastEventsFromMod),
         "List from {0}, came with the mod");
     public static readonly string PastEventsDownloadsOff = Key(nameof(PastEventsDownloadsOff),
         "Downloading new events is turned off");
     public static readonly string PastEventsNone = Key(nameof(PastEventsNone), "No events could be loaded.");
+    public static readonly string SetupNotApplied = Key(nameof(SetupNotApplied),
+        "Part of the setup couldn't be used, and the game is played without it. MelonLoader's log says which.");
     public static readonly string PastEventsTitle = Key(nameof(PastEventsTitle), "Past Boss Events");
     public static readonly string PastEventsSearch = Key(nameof(PastEventsSearch), "Search: name, map, mode…");
     public static readonly string AnyBoss = Key(nameof(AnyBoss), "Every Boss");

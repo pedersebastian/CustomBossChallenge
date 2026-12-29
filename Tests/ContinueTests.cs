@@ -301,6 +301,27 @@ public class ContinueStoreTest : ContinueTestBase
         store.Delete();
         Assert(!store.Exists, "The file was not deleted");
         store.Delete();
+
+        // A file that can't be deleted when its game is won: the game counts as gone anyway, and the file goes later
+        store.Save(options, dcm, new[] {new RoundSnapshot(35, 2, json)});
+        using (new FileStream(store.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            try
+            {
+                store.Delete();
+                Fail("The test needs a file that can't be deleted");
+            }
+            catch (IOException)
+            {
+            }
+            Assert(File.Exists(store.FilePath) && !store.Exists, "A finished game that can't be deleted counts as gone");
+            AssertEquals(store.Load().Problem, ContinueProblem.Missing, "A finished game must not be offered again");
+        }
+        AssertEquals(store.Load().Problem, ContinueProblem.Missing, "Nor once the file is free");
+        Assert(!File.Exists(store.FilePath), "The finished game's file is deleted once it can be");
+        store.Save(options, dcm, new[] {new RoundSnapshot(35, 2, json)});
+        Assert(store.Exists && store.Load().Game != null, "A new game is saved as before");
+        store.Delete();
     }
 }
 
@@ -363,6 +384,20 @@ public class UnusableContinueTest : ContinueTestBase
             Assert(popup!.body.Shows(Path.GetFileName(store.BrokenPath)), $"Popup for a broken file: {popup.body.Shown()}");
             yield return ClosePopup(popup, true);
             yield return WaitForBossCreator();
+            yield return ToMainMenu();
+
+            // A game from a newer version of the mod is kept, and the player is told once why it isn't offered
+            const string newer = "{\"Version\": 99}";
+            File.WriteAllText(store.FilePath, newer);
+            MainMenuButton.ToldAboutNewerGame = false;
+            ClickBossCreator();
+            yield return WaitForPopup(found => popup = found);
+            Assert(popup!.body.Shows(ScreenText.Plain(Texts.NewerUnfinishedGame.T())), $"Popup for a newer game: {popup.body.Shown()}");
+            yield return ClosePopup(popup, true);
+            yield return WaitForBossCreator();
+            Assert(MainMenuButton.ToldAboutNewerGame, "Told only once");
+            AssertEquals(File.ReadAllText(store.FilePath), newer, "The newer game is kept as it was");
+            File.Delete(store.FilePath);
             yield return ToMainMenu();
         }
         finally
@@ -504,6 +539,8 @@ public class ContinueRetryTest : ContinueTestBase
         AssertCustomGame(options);
 
         yield return ToMainMenu();
+        AssertEquals(AssertNotNull(Store.TryLoad(), "The retried game")!.Latest.Snapshot.Round, 40,
+            "A game closed right after Retry From Checkpoint goes on from the checkpoint, not from the lost round");
         AssertEquals(RetryTest.SavedMaps(), savedMaps, "The player's map saves");
         AssertEquals(MonkeyMoney, monkeyMoney, "Monkey Money");
     }

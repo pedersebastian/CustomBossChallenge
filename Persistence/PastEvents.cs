@@ -78,10 +78,30 @@ public static class PastEvents
     {
         if (task != null) return;
         var download = DownloadAllowed();
+        lastTry = DateTime.UtcNow;
         var store = Store;
         var client = download ? Client() : null;
         task = Task.Run(() => Run(store, client));
     }
+
+    /// <summary>
+    /// Asks the website once more when the list is opened, if it gave no answer at the game's start: the computer was
+    /// offline then, or the setting has been turned on since. Never blocks, and not more often than <see cref="RetryAfter"/>.
+    /// </summary>
+    public static void TryAgain()
+    {
+        if (task is not {IsCompleted: true} || LastResult is not (null or PastEventsDownloadResult.Failed)) return;
+        if (LastResult != null && DateTime.UtcNow - lastTry < RetryAfter || !DownloadAllowed()) return;
+        lastTry = DateTime.UtcNow;
+        var store = Store;
+        var client = Client();
+        task = Task.Run(() => Run(store, client));
+    }
+
+    /// <summary>How long after a failed download the website is asked again</summary>
+    internal static TimeSpan RetryAfter { get; set; } = TimeSpan.FromMinutes(1);
+
+    private static DateTime lastTry;
 
     /// <summary>The background task, for tests that wait for it</summary>
     internal static Task? Running => task;
@@ -126,7 +146,7 @@ public static class PastEvents
     {
         try
         {
-            store.Load();
+            if (!loaded) store.Load();
             loaded = true;
             if (client == null) return;
 
@@ -157,8 +177,9 @@ public static class PastEvents
         while (Warnings.TryDequeue(out var warning)) ModHelper.Warning<CustomBossChallenge>(warning);
 
         var checking = Checking || Loading;
+        var changed = Store.Version != shownVersion || checking != shownChecking || Checked != answered;
         Checked = answered;
-        if (Store.Version == shownVersion && checking == shownChecking) return;
+        if (!changed) return;
         shownVersion = Store.Version;
         shownChecking = checking;
         Changed?.Invoke();

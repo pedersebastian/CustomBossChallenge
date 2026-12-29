@@ -362,9 +362,11 @@ public static class RankedHud
     /// </summary>
     public static void ShowSummary(BossVictoryScreen screen)
     {
-        // Mod Helper leaves an empty text asset behind for every component (#235)
-        using var leftovers = new ModHelperLeftovers();
         if (!Visible || TotalTime is not { } total) return;
+
+        // Mod Helper leaves an empty text asset behind for every component (#235). Only when there is a summary, as looking
+        // for them goes through every text the game has loaded
+        using var leftovers = new ModHelperLeftovers();
 
         if (Summary != null) Object.Destroy(Summary.gameObject);
         var canvas = Canvas(screen);

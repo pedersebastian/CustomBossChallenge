@@ -76,7 +76,7 @@ public static class BossCreatorKeys
             var key = ReadKeys();
             var typing = Time.frameCount - fieldFocusedFrame <= 1;
             // An open skull list has the arrows to itself (#175)
-            if (key.Key != ShortcutKey.Other && !key.Ctrl && !typing && !picker.ListOpen && !PopupOpen()) picker.Handle(key.Key, key.Shift);
+            if (!typing && !picker.ListOpen && !PopupOpen()) HandleInPicker(picker, key);
             FocusFrame.Fit();
             return;
         }
@@ -116,6 +116,13 @@ public static class BossCreatorKeys
         if (fromField && press.Key is ShortcutKey.Enter or ShortcutKey.Space && !press.Ctrl) return;
 
         if (press.Key != ShortcutKey.Other) Handle(press);
+    }
+
+    /// <summary>A key press with the tier picker open: Undo and Redo work there too, the other Ctrl keys don't</summary>
+    public static void HandleInPicker(TierBossPicker picker, KeyPress press)
+    {
+        if (KeyboardShortcuts.HistoryStep(press) is { } step) picker.StepHistory(step == KeyAction.Undo);
+        else if (press.Key != ShortcutKey.Other && !press.Ctrl) picker.Handle(press.Key, press.Shift);
     }
 
     /// <summary>

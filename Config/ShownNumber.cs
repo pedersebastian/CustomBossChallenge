@@ -15,15 +15,15 @@ public static class ShownNumber
     /// <summary>With a comma between thousands, like the game's own cash: "12,345"</summary>
     public static string Grouped(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
-    /// <summary>Three digits and a letter for a number that changes all the time: "950", "12.3K", "4.56M", "1.20B"</summary>
+    /// <summary>Three digits and a letter for a number that changes all the time: "950", "12.3K", "4.56M", "1.20B", "7.89T"</summary>
     public static string Short(double value)
     {
         // Rounded before the unit is picked, so 999,600 is "1.00M" and not "1000K"
-        foreach (var (size, letter) in new[] {(1e3, "K"), (1e6, "M"), (1e9, "B")})
+        foreach (var (size, letter) in new[] {(1e3, "K"), (1e6, "M"), (1e9, "B"), (1e12, "T")})
         {
             if (value < 999.5 * size / 1e3) break;
             var scaled = value / size;
-            if (scaled >= 999.5 && letter != "B") continue;
+            if (scaled >= 999.5 && letter != "T") continue;
             return scaled.ToString(scaled < 9.995 ? "0.00" : scaled < 99.95 ? "0.0" : "0", CultureInfo.InvariantCulture) + letter;
         }
         return Whole(value);

@@ -72,19 +72,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A crash after a custom game with All Camo, All Regrow or All Fortified**: the names of the bloons that Lych's tombstones
+  become could disappear from the game's memory, until it was restarted. The game could crash when it loaded a match, and
+  a Lych's tombstones could have nothing to become, in the game's own boss events too.
 - **Losing to the last boss**: when the last boss got to the exit, the defeat screen offered no free retry and the game
   could not be continued later, as if it had been won. Both are there now.
+- **Your last setup is not lost** when its file is damaged or another program had it open while the Boss Creator opened: a copy
+  of the file is kept before the default setup takes its place. So is the setup of a boss whose mod is missing, also when your
+  saved setups are full, and the Boss Creator says which boss it was.
+- **Damaged setup files**: the Boss Creator tells you that some setups couldn't be loaded and what the copy of their file is
+  called. Before, only the log did.
+- **A file that another program has open for a moment**, such as a virus scanner, is tried again instead of the save failing.
+- **Recently Played**: a damaged setup is taken off the list when you try to load it, and a setup whose game never started is not
+  added to it.
 - **Retrying the first round of a game that starts on a boss round**: the round waits to be started, so there is time to place
   towers. It began in the middle of the round, with the boss on the map.
+- **After a game update** that breaks a part of the mod, the rest of a custom game goes on: a boss that can't get its skulls
+  still gets its health and its round, and the match says that something is missing. Before, everything after the part that
+  failed was left out, without a word.
+- **Past Events**: an event the mod can't read is left out of the list. It could keep the whole list from opening.
+- **Every victory in a normal boss challenge** is shown a little quicker, as the mod no longer looks for texts of its own there.
 - **The ranked times and a long line-up of bosses** no longer cover each other in a game with many different bosses.
 - **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.
 - **Translations**: the ranked times show the whole name of the upgrade tiers used in French and Russian, and the folded
   line-up of bosses shows no code in Arabic.
+- **A first boss before the game mode's own first round**: without a Start Round, CHIMPS and Impoppable start on round 6, Hard on
+  round 3 and Deflation on round 31, so a boss set to come before that never came. Play says so now, as it does for a Start Round
+  that is too late, and the website does too. The warning about few rounds before the first boss counts from the right round.
 - **Apopalypse**: the defeat screen always has Retry From Checkpoint when a tier was passed. Rounds overlap there, and when a tier's
   round ended before the one ahead of it, the button was gone. It goes back to the round before the tier's then.
+- **Ctrl+Z and Ctrl+Y in a tier's window**: they undo and redo what you change there, Reset Tier too. They did nothing until the
+  window was closed.
+- **Spawn Rounds and Skull Health typed with a Japanese, Chinese or Arabic keyboard**: its digits and commas are understood. The
+  list lost them without a word.
+- **Past Events' search** takes the letters of every language. Any letter but a to z became a question mark or something else, so
+  you couldn't search for a map or a mode by its name in most languages.
+- **Past Events** stays where you had scrolled to when new events come from the website while you look at the list. If the
+  computer was offline when the game started, opening the list looks for new events again, and the list says so when the
+  newest events need an update of the mod.
+- **Recently Played** shows the dates in the game's language, not in that of Windows.
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.
 - **Bosses from other mods** (#522): bloons the boss sent keep their boss skin when a round is retried or a saved game is
   continued. The game threw an error for each of them.
+- **Continue after Retry From Checkpoint**: a game closed right after the retry goes on from the checkpoint. It went on from the
+  round you had lost.
+- **A game you won is not offered again** when its file couldn't be deleted because another program had it open.
+- **When a game can't be saved for Continue** the game says so on the screen. Before, only the log did.
+- **An unfinished game from a newer version of the mod**: the Boss Creator button says that it is kept, and that you need to
+  update the mod to continue it. It just seemed gone.
 - **For mod makers** (#447): `SpawnOwned` puts the bloons where it is told from the boss. On most maps they were too far
   ahead, on Monkey Meadow by more than 180, so ones meant to be behind the boss were in front of it, and near the exit they
   leaked at once. On maps where bosses have a path of their own, such as Balance, they now go down that path too.

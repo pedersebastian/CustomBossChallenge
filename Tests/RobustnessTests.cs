@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
+using CustomBossChallenge.Menus;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame.Races;
 using UnityEngine;
@@ -17,8 +19,36 @@ public class UpdateGuardTest : CustomBossTest
 {
     protected override IEnumerator Run()
     {
-        var options = new BossOptions {Tiers = 2, TierBosses = "Lych,Vortex"};
+        // A part of the setup that can't be applied leaves the others in place, and the player is told
+        var options = new BossOptions {Tiers = 2, TierBosses = "Lych,Vortex", SpawnRounds = "7, 9", HealthPerTier = 50};
+        Contained.FailPart = "skulls";
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(CustomEditorDcm(), options));
+        Contained.FailPart = null;
+        Assert(CustomBossChallenge.SetupFailed, "The skulls failed");
+        AssertEquals(string.Join(",", InGame.instance.bridge.Model.bossSpawnRounds), string.Join(",", options.GameSpawnRounds),
+            "The spawn rounds are applied all the same");
+        yield return WaitFor(() => UnityEngine.Object.FindObjectsOfType<Il2CppTMPro.TextMeshProUGUI>().Any(text =>
+            text.name == Visuals.Announcer.TextName && text.Shows(Texts.SetupNotApplied.T())), "The player is told");
+
+        // The boss arrives with everything that belongs to it when a part before it fails, and that part is logged once
+        CustomBossChallenge.FailedUpdates.Clear();
+        var heard = 0;
+        void Listener(int tier) => heard++;
+        Patches.MixedBosses.Spawned += Throwing;
+        Patches.MixedBosses.Spawned += Listener;
+        static void Throwing(int tier) => throw new InvalidOperationException("test");
+        try
+        {
+            InGame.instance.bridge.Simulation.map.spawner.bossBloonManager.SpawnBoss(1, false);
+            AssertEquals(heard, 1, "The other listener hears of the boss");
+            AssertEquals(CustomBossRun.Stats.Tiers.Count, 1, "The boss is in the statistics");
+            AssertEquals(string.Join(", ", CustomBossChallenge.FailedUpdates), "listeners for a tier's boss", "What failed");
+        }
+        finally
+        {
+            Patches.MixedBosses.Spawned -= Throwing;
+            Patches.MixedBosses.Spawned -= Listener;
+        }
 
         CustomBossChallenge.FailedUpdates.Clear();
         var throws = 0;
@@ -101,6 +131,25 @@ public class FailedSnapshotTest : ContinueTestBase
         yield return PlayRound();
         AssertEquals(AssertNotNull(Store.TryLoad(), "The game after round 23")!.Latest.Snapshot.Round, 23,
             "The rounds after a failed snapshot are still saved");
+
+        // A map save the game can't make must not stop its own end of the round, which this runs in
+        var round = InGame.instance.bridge.GetCurrentRound() - 1;
+        CustomBossRetries.FailNextMapSave = true;
+        CustomBossRetries.OnRoundEnd(InGame.instance, round);
+        Assert(!CustomBossRetries.FailNextMapSave, "The map save was tried");
+
+        // A file that can't be written: one time is nothing to worry about, twice in a row the player is told
+        using (new FileStream(Store.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            CustomBossRetries.OnRoundEnd(InGame.instance, round);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert(GameObject.Find(Visuals.Announcer.TextName) == null, "Nothing is said about one failed write");
+            CustomBossRetries.OnRoundEnd(InGame.instance, round);
+            yield return new WaitForSecondsRealtime(1);
+            var said = AssertNotNull(GameObject.Find(Visuals.Announcer.TextName), "The player is told the game isn't saved")!;
+            var text = said.GetComponentInChildren<Il2CppTMPro.TMP_Text>();
+            AssertEquals(text.Shown(), ScreenText.Plain(Texts.GameNotSaved.T()), "What the player is told");
+        }
         yield return ToMainMenu();
     }
 }

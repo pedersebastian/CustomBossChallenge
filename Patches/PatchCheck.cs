@@ -60,7 +60,7 @@ internal static class PatchCheck
     /// </summary>
     internal static MethodBase? Target(Type type, string name)
     {
-        var method = AccessTools.Method(type, name);
+        var method = Lookup(type, name);
         if (method == null)
         {
             NotFound.Add($"{type.Name}.{name}");
@@ -68,6 +68,21 @@ internal static class PatchCheck
         }
 
         return method;
+    }
+
+    /// <summary>
+    /// The method, or null when it is gone, or a game update gave it an overload: which one to guard isn't known then
+    /// </summary>
+    internal static MethodBase? Lookup(Type type, string name, Type[]? arguments = null)
+    {
+        try
+        {
+            return AccessTools.Method(type, name, arguments);
+        }
+        catch (AmbiguousMatchException)
+        {
+            return null;
+        }
     }
 
     private static List<string> Find()
@@ -129,17 +144,7 @@ internal static class PatchCheck
 
         info ??= HarmonyMethod.Merge(HarmonyMethodExtensions.GetFromType(patch));
         var name = $"{info.declaringType?.Name}.{info.methodName}";
-        MethodBase? method;
-        try
-        {
-            method = info.declaringType == null ? null : AccessTools.Method(info.declaringType, info.methodName, info.argumentTypes);
-        }
-        catch (AmbiguousMatchException)
-        {
-            method = null;
-        }
-
-        return new[] {(method, name)};
+        return new[] {(info.declaringType == null ? null : Lookup(info.declaringType, info.methodName, info.argumentTypes), name)};
     }
 
     internal static bool IsPatchedBy(MethodBase target, Type patch)

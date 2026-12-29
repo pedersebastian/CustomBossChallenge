@@ -1,13 +1,18 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
+using BTD_Mod_Helper.Extensions;
 using CustomBossChallenge.Config;
 using CustomBossChallenge.Creator;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models;
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
 using Il2CppAssets.Scripts.Models.ServerEvents;
 using Il2CppAssets.Scripts.Unity;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 using static CustomBossChallenge.Tests.TestUtils;
 
@@ -65,6 +70,15 @@ public class SpawnedBloonModelTest : CustomBossTest
         AssertEquals(string.Join(", ", SpawnedBloonModifiers.SpawnedIds(game.GetBloon("Bloonarius1"))), string.Join(", ", originalIds),
             "The game's own model is untouched");
 
+        // The lists of what Lych's tombstones become are never written into: the game's garbage collector doesn't see a
+        // text put into a list, so it took the text while the list still had it, and reading it crashed the game
+        var lists = TombstoneLists(match);
+        Assert(lists.Count > 0, "Some boss has a list of what its tombstones become");
+        var texts = lists.Select(TextsIn).ToList();
+        SpawnedBloonModifiers.Apply(match, dcm.bloonModifiers);
+        for (var i = 0; i < lists.Count; i++)
+            Assert(texts[i].SequenceEqual(TextsIn(lists[i])), $"Something was written into the tombstones' list {i} of {lists.Count}");
+
         // Without the modifiers nothing changes
         yield return Play(BaseDcm(), new BossOptions {Boss = BossType.Bloonarius});
         AssertEquals(Ids("Bloonarius1"), string.Join(", ", originalIds), "No modifiers: Bloonarius spawns its own bloons");
@@ -83,6 +97,25 @@ public class SpawnedBloonModelTest : CustomBossTest
         AssertEquals(Ids("Bloonarius1"), string.Join(", ", originalIds), "The normal Boss Challenge's Bloonarius");
         yield return ToMainMenu();
     }
+
+    private static List<Il2CppStringArray> TombstoneLists(GameModel model)
+    {
+        var lists = new List<Il2CppStringArray>();
+        foreach (var bloon in model.bloons)
+        {
+            if (!bloon.isBoss) continue;
+            foreach (var behaviour in bloon.behaviors)
+                if (behaviour.Is<SpawnTombstoneBloonsActionModel>(out var undead)) lists.Add(undead.bloonTypePerTombstoneTier);
+        }
+        return lists;
+    }
+
+    /// <summary>Where the texts of a list are in memory: a text written again is another one, also when it reads the same</summary>
+    private static List<IntPtr> TextsIn(Il2CppStringArray list) =>
+        Enumerable.Range(0, list.Length).Select(i => Marshal.ReadIntPtr(list.Pointer, FirstElement + i * IntPtr.Size)).ToList();
+
+    /// <summary>An Il2Cpp array's first element comes after its class, monitor, bounds and length</summary>
+    private static readonly int FirstElement = 4 * IntPtr.Size;
 
     private static string Ids(string boss) =>
         string.Join(", ", SpawnedBloonModifiers.SpawnedIds(InGame.instance.GetGameModel().GetBloon(boss)));
