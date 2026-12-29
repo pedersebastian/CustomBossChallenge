@@ -205,7 +205,7 @@
   "CustomBossChallenge-ShowRankedStats Setting Description": "사용자 지정 보스 게임에서 랭크 보스 이벤트가 재는 기록을 보여 줍니다: 보스들이 살아 있던 시간의 합, 보스 없는 라운드가 길어질 때의 페널티, 사용한 업그레이드 티어와 돈입니다. 승리하면 각 단계의 시간도 보여 주므로 Least Tiers나 Least Cash 도전도 시간으로 비교할 수 있습니다. 사용자 지정 게임은 계속 랭크에 반영되지 않습니다.",
   "CustomBossChallenge-Past Events Category": "지난 이벤트",
   "CustomBossChallenge-DownloadPastEvents Setting Name": "새 보스 이벤트 다운로드",
-  "CustomBossChallenge-DownloadPastEvents Setting Description": "게임을 시작하면 보스 크리에이터의 지난 이벤트 목록이 모드 웹사이트(pedersebastian.github.io/CustomBossChallenge)에서 공식 보스 이벤트의 최신 목록을 다운로드하므로, 모드를 업데이트하지 않아도 새 이벤트가 나타납니다. 개인 데이터는 전송되지 않습니다. 끄면 목록에는 모드에 포함된 이벤트와 이전에 다운로드한 이벤트가 있습니다.",
+  "CustomBossChallenge-DownloadPastEvents Setting Description": "게임을 시작하면 보스 크리에이터의 지난 이벤트 목록이 모드 웹사이트(pedersebastian.github.io/CustomBossChallenge)에서 공식 보스 이벤트의 최신 목록을 다운로드하므로, 모드를 업데이트하지 않아도 새 이벤트가 나타납니다. 다운로드하지 못한 경우 목록을 열 때 다시 시도합니다. 개인 데이터는 전송되지 않습니다. 끄면 목록에는 모드에 포함된 이벤트와 이전에 다운로드한 이벤트가 있습니다.",
   "CustomBossChallenge-Updates Category": "업데이트",
   "CustomBossChallenge-ShowWhatsNew Setting Name": "새 기능 보기",
   "CustomBossChallenge-ShowWhatsNew Setting Description": "모드를 업데이트한 뒤 보스 크리에이터를 처음 열 때 새 버전의 새 기능을 한 번 보여 줍니다. 끄면 보여 주지 않습니다. 그 창의 다시 보지 않기를 눌러도 꺼집니다.",
