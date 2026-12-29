@@ -146,8 +146,9 @@ public class KeyboardTest : CustomBossTest
         yield return WaitFor(() => rounds.isFocused, "Shift+Tab focusing the spawn rounds");
 
         // Tab never types a tab character
+        var shownRounds = rounds.text;
         rounds.ProcessEvent(new Event {type = EventType.KeyDown, character = '\t'});
-        AssertEquals(rounds.text, "30, 50", "Tab character");
+        AssertEquals(rounds.text, shownRounds, "Tab character");
 
         // Digits and commas of a Japanese or Chinese keyboard are read as the plain ones
         rounds.SetTextWithoutNotify("");
