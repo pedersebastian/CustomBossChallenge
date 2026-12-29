@@ -109,6 +109,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Liste vom {0}, kam mit der Mod",
   "CustomBossChallenge-PastEventsDownloadsOff": "Das Herunterladen neuer Events ist ausgeschaltet",
   "CustomBossChallenge-PastEventsNone": "Es konnten keine Events geladen werden.",
+  "CustomBossChallenge-SetupNotApplied": "Ein Teil der Einstellungen konnte nicht genutzt werden und fehlt in diesem Spiel. Welcher, steht im MelonLoader-Log.",
   "CustomBossChallenge-PastEventsTitle": "Vergangene Boss-Events",
   "CustomBossChallenge-PastEventsSearch": "Suche: Name, Karte, Modus…",
   "CustomBossChallenge-AnyBoss": "Alle Bosse",

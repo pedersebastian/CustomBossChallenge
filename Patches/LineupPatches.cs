@@ -15,8 +15,8 @@ internal static class BossVictoryScreen_Open_Lineup
     [HarmonyPostfix]
     private static void Postfix(BossVictoryScreen __instance)
     {
-        LineupButton.Show(__instance);
-        RunStatsPanel.Show(__instance);
+        Contained.Run("button for the bosses", __instance, static screen => LineupButton.Show(screen));
+        Contained.Run("statistics panel", __instance, static screen => RunStatsPanel.Show(screen));
     }
 }
 
@@ -27,7 +27,7 @@ internal static class BossDefeatScreen_Open_Lineup
     [HarmonyPostfix]
     private static void Postfix(BossDefeatScreen __instance)
     {
-        LineupButton.Show(__instance);
-        RunStatsPanel.Show(__instance);
+        Contained.Run("button for the bosses", __instance, static screen => LineupButton.Show(screen));
+        Contained.Run("statistics panel", __instance, static screen => RunStatsPanel.Show(screen));
     }
 }

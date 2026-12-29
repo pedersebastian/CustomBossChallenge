@@ -109,6 +109,7 @@
   "CustomBossChallenge-PastEventsFromMod": "Lista från {0}, följde med modden",
   "CustomBossChallenge-PastEventsDownloadsOff": "Nedladdning av nya event är avstängd",
   "CustomBossChallenge-PastEventsNone": "Inga event kunde läsas in.",
+  "CustomBossChallenge-SetupNotApplied": "En del av uppsättningen kunde inte användas och spelet spelas utan den. MelonLoaders logg visar vilken.",
   "CustomBossChallenge-PastEventsTitle": "Tidigare boss-event",
   "CustomBossChallenge-PastEventsSearch": "Sök: namn, bana, läge…",
   "CustomBossChallenge-AnyBoss": "Alla bossar",

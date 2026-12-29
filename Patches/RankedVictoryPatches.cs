@@ -15,7 +15,7 @@ internal static class BossVictoryScreen_Open
     [HarmonyPostfix]
     private static void Postfix(BossVictoryScreen __instance)
     {
-        RankedHud.ShowSummary(__instance);
-        ModBossScreens.Victory(__instance);
+        Contained.Run("ranked summary", __instance, RankedHud.ShowSummary);
+        Contained.Run("boss on the end screen", __instance, ModBossScreens.Victory);
     }
 }

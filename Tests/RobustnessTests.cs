@@ -19,8 +19,36 @@ public class UpdateGuardTest : CustomBossTest
 {
     protected override IEnumerator Run()
     {
-        var options = new BossOptions {Tiers = 2, TierBosses = "Lych,Vortex"};
+        // A part of the setup that can't be applied leaves the others in place, and the player is told
+        var options = new BossOptions {Tiers = 2, TierBosses = "Lych,Vortex", SpawnRounds = "7, 9", HealthPerTier = 50};
+        Contained.FailPart = "skulls";
         yield return LoadIntoGame(BossGameLauncher.BuildInGameData(CustomEditorDcm(), options));
+        Contained.FailPart = null;
+        Assert(CustomBossChallenge.SetupFailed, "The skulls failed");
+        AssertEquals(string.Join(",", InGame.instance.bridge.Model.bossSpawnRounds), string.Join(",", options.GameSpawnRounds),
+            "The spawn rounds are applied all the same");
+        yield return WaitFor(() => UnityEngine.Object.FindObjectsOfType<Il2CppTMPro.TextMeshProUGUI>().Any(text =>
+            text.name == Visuals.Announcer.TextName && text.Shows(Texts.SetupNotApplied.T())), "The player is told");
+
+        // The boss arrives with everything that belongs to it when a part before it fails, and that part is logged once
+        CustomBossChallenge.FailedUpdates.Clear();
+        var heard = 0;
+        void Listener(int tier) => heard++;
+        Patches.MixedBosses.Spawned += Throwing;
+        Patches.MixedBosses.Spawned += Listener;
+        static void Throwing(int tier) => throw new InvalidOperationException("test");
+        try
+        {
+            InGame.instance.bridge.Simulation.map.spawner.bossBloonManager.SpawnBoss(1, false);
+            AssertEquals(heard, 1, "The other listener hears of the boss");
+            AssertEquals(CustomBossRun.Stats.Tiers.Count, 1, "The boss is in the statistics");
+            AssertEquals(string.Join(", ", CustomBossChallenge.FailedUpdates), "listeners for a tier's boss", "What failed");
+        }
+        finally
+        {
+            Patches.MixedBosses.Spawned -= Throwing;
+            Patches.MixedBosses.Spawned -= Listener;
+        }
 
         CustomBossChallenge.FailedUpdates.Clear();
         var throws = 0;

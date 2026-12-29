@@ -82,7 +82,7 @@ internal static class BossBloonManager_OnRoundStart
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance, int spawnedRound)
     {
-        MissedTiers.RoundStarted(__instance, spawnedRound);
-        Api.BossHooks.RoundStarted(__instance);
+        Contained.Run("missed tiers", (__instance, spawnedRound), static round => MissedTiers.RoundStarted(round.__instance, round.spawnedRound));
+        Contained.Run("boss's rounds", __instance, Api.BossHooks.RoundStarted);
     }
 }

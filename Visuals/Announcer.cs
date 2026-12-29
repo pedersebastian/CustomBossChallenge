@@ -26,6 +26,7 @@ public static class Announcer
     /// <summary>The game's top-level canvas of the match, found once</summary>
     private static RectTransform? canvas;
 
+    /// <summary>Shows a text as it is written: it is shaped for Arabic when it is shown, so not one that <c>T()</c> shaped</summary>
     internal static void Show(string? text, float seconds) => Queue.Add(text, seconds);
 
     /// <summary>Called every frame: shows, fades and removes the line</summary>

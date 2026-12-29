@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CustomBossChallenge.Menus;
 using HarmonyLib;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Track;
@@ -44,11 +45,12 @@ internal static class BossBloonManager_Init
         MissedTiers.Reset();
 
         // The last match ends before anything of the new one starts, so its bosses' OnMatchEnd sees nothing of it (#423)
-        Api.BossHooks.EndMatch(__instance);
+        Contained.Run("end of the match", __instance, static manager => Api.BossHooks.EndMatch(manager));
         // A restart makes a new simulation but reuses the game model, so this is where every match starts
         if (CustomBossState.IsActive) CustomBossState.OnMatchStart();
-        Api.BossHooks.BeginMatch(__instance);
-        MixedBosses.Sync(__instance);
+        Contained.Run("start of the match", __instance, Api.BossHooks.BeginMatch);
+        Contained.Run("tier's boss", __instance, static manager => MixedBosses.Sync(manager));
+        if (CustomBossState.IsActive && CustomBossChallenge.SetupFailed) Visuals.Announcer.Show(LanguageText.WrittenText(Texts.SetupNotApplied), 8);
     }
 }
 
@@ -77,15 +79,15 @@ internal static class BossBloonManager_SpawnBoss
     internal static void Prefix(BossBloonManager __instance, int tier)
     {
         BossTierPatches.EnsureBossTimes(__instance);
-        MixedBosses.BeforeSpawn(__instance, tier);
+        Contained.Run("tier's boss", (__instance, tier), static spawn => MixedBosses.BeforeSpawn(spawn.__instance, spawn.tier));
     }
 
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance, int tier)
     {
-        MixedBosses.AfterSpawn(__instance, tier);
-        CustomBossRun.Arrived(tier);
-        Api.BossHooks.Spawned(__instance, tier);
+        Contained.Run("tier's boss", (__instance, tier), static spawn => MixedBosses.AfterSpawn(spawn.__instance, spawn.tier));
+        Contained.Run("run statistics", tier, CustomBossRun.Arrived);
+        Contained.Run("boss's arrival", (__instance, tier), static spawn => Api.BossHooks.Spawned(spawn.__instance, spawn.tier));
     }
 }
 
@@ -112,15 +114,15 @@ internal static class BossVictoryPatches
             // (#25, #370).
             if (bloon!.health > 0)
             {
-                Api.BossHooks.Leaked(manager, bloon, tier);
+                Contained.Run("boss's leak", () => Api.BossHooks.Leaked(manager, bloon, tier));
                 return;
             }
 
-            Api.BossHooks.Defeated(manager, bloon, tier);
+            Contained.Run("boss's defeat", () => Api.BossHooks.Defeated(manager, bloon, tier));
         }
 
         // One that got through comes here too, with health left: for the statistics it wasn't beaten (#72)
-        if (bloon!.health <= 0) CustomBossRun.Beaten(tier);
+        if (bloon!.health <= 0) Contained.Run("run statistics", tier, CustomBossRun.Beaten);
         CustomBossState.OnBossDefeated(tier);
         GuardVictory(manager);
         MissedTiers.BossDestroyed();
@@ -143,7 +145,7 @@ internal static class BossBloonManager_BloonDestroyed
     {
         BossDeathPatches.Destroyed(obj);
         BossVictoryPatches.TrackDefeat(__instance, obj);
-        MixedBosses.Sync(__instance, loaded: false);
+        Contained.Run("tier's boss", __instance, static manager => MixedBosses.Sync(manager, loaded: false));
     }
 }
 
@@ -156,8 +158,8 @@ internal static class BossBloonManager_Process
     [HarmonyPostfix]
     internal static void Postfix(BossBloonManager __instance)
     {
-        MissedTiers.Step(__instance);
-        Api.BossHooks.Tick(__instance);
+        Contained.Run("missed tiers", __instance, MissedTiers.Step);
+        Contained.Run("boss hooks", __instance, Api.BossHooks.Tick);
     }
 }
 

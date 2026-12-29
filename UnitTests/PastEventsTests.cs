@@ -511,6 +511,39 @@ public class PastEventsTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("map", "[\"Logs\"]")]
+    [InlineData("mode", "{\"id\": \"Standard\"}")]
+    [InlineData("difficulty", "3")]
+    public void An_event_with_rules_of_another_kind_does_not_take_the_list_with_it(string field, string value)
+    {
+        var bundle = JObject.Parse(Bundle(only: e => (string?) e["id"] == "Lych47_m5zq59de"));
+        var broken = (JObject) bundle["events"]![0]!.DeepClone();
+        broken["elite"]![field] = JToken.Parse(value);
+        broken["id"] = "Broken";
+        ((JArray) bundle["events"]!).Add(broken);
+
+        var read = PastEventsFormat.Read(bundle.ToString());
+        Assert.Equal("Lych47_m5zq59de", Assert.Single(read.Value!.Events).Id);
+        Assert.Contains(read.Changes, change => change.Contains("Broken"));
+        // What the window does with every event as it opens
+        Assert.NotEmpty(PastEventFilter.AllModes(read.Value.Events));
+        Assert.All(read.Value.Events, e => PastEventFilter.SearchText(e, name => name));
+    }
+
+    [Fact]
+    public void Odd_values_among_the_rules_are_unsupported_and_not_an_error()
+    {
+        var lych = Event("Lych47_m5zq59de");
+        var rules = (JObject) lych.Standard!.DeepClone();
+        rules["roundSets"] = new JArray("default", new JObject {["id"] = "lych"}, null);
+        rules["maxTowers"] = JToken.Parse("99999999999999999999");
+        rules["_towers"] = new JArray(new JObject {["tower"] = "NewTower", ["max"] = "many"});
+        var setup = Map(lych with {Standard = rules}, false);
+        Assert.Contains("tower NewTower", setup.Unsupported);
+        Assert.Contains(setup.Unsupported, rule => rule.StartsWith("round set {"));
+    }
+
     [Fact]
     public void A_cache_with_a_date_out_of_range_still_loads_its_other_events()
     {

@@ -309,6 +309,8 @@ public static class Texts
     public static readonly string PastEventsDownloadsOff = Key(nameof(PastEventsDownloadsOff),
         "Downloading new events is turned off");
     public static readonly string PastEventsNone = Key(nameof(PastEventsNone), "No events could be loaded.");
+    public static readonly string SetupNotApplied = Key(nameof(SetupNotApplied),
+        "Part of the setup couldn't be used, and the game is played without it. MelonLoader's log says which.");
     public static readonly string PastEventsTitle = Key(nameof(PastEventsTitle), "Past Boss Events");
     public static readonly string PastEventsSearch = Key(nameof(PastEventsSearch), "Search: name, map, mode…");
     public static readonly string AnyBoss = Key(nameof(AnyBoss), "Every Boss");

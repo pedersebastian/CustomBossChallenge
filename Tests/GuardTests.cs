@@ -97,11 +97,19 @@ public class PatchCheckTest : CustomBossTest
                 new HarmonyMethod {declaringType = typeof(Btd6Player), methodName = nameof(Btd6Player.SetBossChallengeRecord)})),
             "Btd6Player.SetBossChallengeRecord (not patched)", "A method that isn't patched");
 
+        AssertEquals(PatchCheck.Lookup(typeof(string), nameof(string.Join)), null, "A method with overloads, as one a game update added");
+
         var mainMenu = AssertNotNull(Object.FindObjectOfType<MainMenu>(), "No main menu")!;
         var button = mainMenu.transform.Find(MainMenuButton.Name).GetComponentInChildren<Button>(true);
         try
         {
             PatchCheck.Missing = new[] {"Btd6Player.SetBossChallengeRecord (gone)"};
+            // The console starts no game past the closed Boss Creator either
+            var play = GetContent<Commands.BossPlayCommand>().Single();
+            play.Boss = "Lych";
+            var output = new BTD_Mod_Helper.Api.Commands.ModCommand.Output();
+            yield return play.Execute(output);
+            Assert(!output.success && output.resultText.Contains("Btd6Player.SetBossChallengeRecord"), $"boss play: {output.resultText}");
             button.onClick.Invoke();
             Il2CppAssets.Scripts.Unity.UI_New.Popups.Popup? popup = null;
             yield return WaitForPopup(p => popup = p);

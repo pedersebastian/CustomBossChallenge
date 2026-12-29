@@ -109,6 +109,7 @@
   "CustomBossChallenge-PastEventsFromMod": "{0} tarihli liste, modla geldi",
   "CustomBossChallenge-PastEventsDownloadsOff": "Yeni etkinlikleri indirme kapalı",
   "CustomBossChallenge-PastEventsNone": "Hiç etkinlik yüklenemedi.",
+  "CustomBossChallenge-SetupNotApplied": "Ayarların bir kısmı uygulanamadı ve oyun onsuz oynanıyor. Hangisi olduğu MelonLoader günlüğünde yazıyor.",
   "CustomBossChallenge-PastEventsTitle": "Geçmiş Boss Etkinlikleri",
   "CustomBossChallenge-PastEventsSearch": "Ara: ad, harita, mod…",
   "CustomBossChallenge-AnyBoss": "Tüm Bosslar",

@@ -250,7 +250,12 @@ public class BossHooksGameTest : BossHooksTest
         // can be seen is that the lives held up for the leak are put back, never left a billion too high
         AssertEquals(InGame.instance.GetHealth(), lives, "The lives are as they were after a leak the boss left alone");
 
+        // One of the mod's own parts that fails in every step is logged once, and takes no hook with it
+        CustomBossChallenge.FailedUpdates.Clear();
+        Contained.FailPart = "glow of the screen";
         yield return PlayToVictory(2);
+        Contained.FailPart = null;
+        AssertEquals(string.Join(", ", CustomBossChallenge.FailedUpdates), "glow of the screen", "What failed");
 
         AssertEquals(string.Join(",", Hooks.SpawnTiers), "1,2", "Each tier spawned once, in order");
         AssertEquals(string.Join(",", Hooks.DefeatedTiers), "1,2", "Each tier was beaten once, in order");

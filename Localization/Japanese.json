@@ -109,6 +109,7 @@
   "CustomBossChallenge-PastEventsFromMod": "{0}のリスト、MODに付属",
   "CustomBossChallenge-PastEventsDownloadsOff": "新しいイベントのダウンロードはオフです",
   "CustomBossChallenge-PastEventsNone": "イベントを読み込めませんでした。",
+  "CustomBossChallenge-SetupNotApplied": "設定の一部を適用できなかったため、それなしでプレイします。詳細は MelonLoader のログにあります。",
   "CustomBossChallenge-PastEventsTitle": "過去のボスイベント",
   "CustomBossChallenge-PastEventsSearch": "検索：名前、マップ、モード…",
   "CustomBossChallenge-AnyBoss": "すべてのボス",
