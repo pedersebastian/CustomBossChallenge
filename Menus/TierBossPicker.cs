@@ -223,12 +223,11 @@ public sealed class TierBossPicker
             VanillaSprites.BlueInsertPanelRound, null, 70, TMP_InputField.CharacterValidation.None,
             TextAlignmentOptions.Center, SkullMath.DefaultCustom, 10);
         CustomSkulls.transform.SetParent(customSkullsRow.transform, false);
-        CustomSkulls.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => FieldText.Plain(added));
         CustomSkulls.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(text =>
         {
             // Show what was understood; a list without any valid percentage keeps the previous skulls
             var shown = Shown();
-            SetValues(shown with {CustomSkulls = SkullMath.NormalizeCustom(text, shown.CustomSkulls)}, "CustomSkulls");
+            SetValues(shown with {CustomSkulls = SkullMath.NormalizeCustom(FieldText.Plain(text), shown.CustomSkulls)}, "CustomSkulls");
             Show();
             // However the edit ends, Enter and Space go to the picker, not to the list again (#233)
             BossCreatorKeys.Deselect(CustomSkulls.InputField);

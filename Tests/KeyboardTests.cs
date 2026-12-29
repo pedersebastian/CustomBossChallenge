@@ -146,10 +146,20 @@ public class KeyboardTest : CustomBossTest
         yield return WaitFor(() => rounds.isFocused, "Shift+Tab focusing the spawn rounds");
 
         // Tab never types a tab character
-        AssertEquals(rounds.onValidateInput.Invoke(rounds.text, 0, '\t'), '\0', "Tab character");
-        AssertEquals(rounds.onValidateInput.Invoke(rounds.text, 0, '7'), '7', "Other characters");
-        // Digits and commas of a Japanese or Chinese keyboard are typed as the plain ones
-        AssertEquals(string.Concat("４０，６０".Select(typed => rounds.onValidateInput.Invoke(rounds.text, 0, typed))), "40,60", "Full width characters");
+        rounds.ProcessEvent(new Event {type = EventType.KeyDown, character = '\t'});
+        AssertEquals(rounds.text, "30, 50", "Tab character");
+
+        // Digits and commas of a Japanese or Chinese keyboard are read as the plain ones
+        rounds.SetTextWithoutNotify("");
+        rounds.caretPosition = 0;
+        rounds.Append("３０，６０");
+        AssertEquals(rounds.text, "３０，６０", "Full width characters reach the field");
+        AssertEquals(BossCreatorKeys.Handle(new KeyPress(ShortcutKey.Tab)), KeyAction.NextField, "Tab after full width characters");
+        yield return WaitFor(() => !rounds.isFocused, "Tab leaving the spawn rounds again");
+        AssertEquals(BossMode.Options.SpawnRounds, "30, 60", "Spawn rounds typed in full width");
+        AssertEquals(BossCreatorKeys.Handle(new KeyPress(ShortcutKey.Tab, Shift: true)), KeyAction.PreviousField, "Shift+Tab again");
+        yield return WaitFor(() => rounds.isFocused, "Shift+Tab focusing the spawn rounds again");
+        rounds.text = "30, 50";
 
         // Tab goes from the skull mode, past its reset button, on to the skull field, which takes the keyboard
         yield return TabTo("SkullMode");

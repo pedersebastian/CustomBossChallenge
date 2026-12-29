@@ -172,7 +172,6 @@ public sealed class PastEventsBrowser
         Search.transform.SetParent(Panel.transform, false);
         // The hint stays on one line in every language, a little smaller where it's long or its font tall (#234)
         if (Search.InputField.placeholder?.TryCast<TMP_Text>() is { } hint) BossEditorSection.ShrinkToFit(hint, 60, 34);
-        Search.InputField.onValidateInput = new Func<string, int, char, char>((_, _, added) => added == '\t' ? '\0' : added);
         Search.InputField.onSubmit.AddListener(Listeners.Wrap<string>(_ => FocusFirstEvent()));
         // However the edit ends, Enter and Space go to the events, not to the search again (#233)
         Search.InputField.onEndEdit.AddListener(Listeners.Wrap<string>(_ => BossCreatorKeys.Deselect(Search.InputField)));

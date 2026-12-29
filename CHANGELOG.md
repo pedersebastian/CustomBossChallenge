@@ -86,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   window was closed.
 - **Spawn Rounds and Skull Health typed with a Japanese, Chinese or Arabic keyboard**: its digits and commas are understood. The
   list lost them without a word.
+- **Past Events' search** takes the letters of every language. Any letter but a to z became a question mark or something else, so
+  you couldn't search for a map or a mode by its name in most languages.
 - **Past Events** stays where you had scrolled to when new events come from the website while you look at the list. If the
   computer was offline when the game started, opening the list looks for new events again, and the list says so when the
   newest events need an update of the mod.
