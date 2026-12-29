@@ -1,9 +1,11 @@
+using System.Linq;
 using BTD_Mod_Helper.Extensions;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors.Actions;
 using Il2CppAssets.Scripts.Models.ServerEvents;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace CustomBossChallenge.Config;
 
@@ -55,8 +57,12 @@ public static class SpawnedBloonModifiers
                 else if (behaviour.Is<SpawnBloonsUntilArmourBreaksActionModel>(out var rocks)) rocks.bloonType = Change(rocks.bloonType);
                 else if (behaviour.Is<SpawnTombstoneBloonsActionModel>(out var undead))
                 {
-                    var ids = undead.bloonTypePerTombstoneTier;
-                    for (var i = 0; i < ids.Length; i++) ids[i] = Change(ids[i]);
+                    // A new list, never a text put into the one that is there: Il2CppInterop doesn't tell the game's
+                    // garbage collector about a value set in a list, only about one set in a field. The collector could
+                    // take the text while the list still had it, and the next match that read it crashed the game.
+                    var before = changed;
+                    var ids = undead.bloonTypePerTombstoneTier.ToArray().Select(Change).ToArray();
+                    if (changed > before) undead.bloonTypePerTombstoneTier = new Il2CppStringArray(ids);
                 }
             }
         }
