@@ -5,7 +5,7 @@ import { DATA, type Json, type JsonObject } from "./data";
 import { clamp, netTrim, netTrimEnd } from "./math/dotnet";
 import { UNSUPPORTED_REASON, canUseCodes } from "./support";
 import { clampMultiplier, orDefault } from "./math/limits";
-import { MAX_ROUND } from "./math/tiers";
+import { MAX_ROUND, firstRound } from "./math/tiers";
 import { OptionTypeError, defaultName, defaultOptions, optionsJson, readOptions, sanitize, typedOptions, type BossOptions } from "./options";
 
 export const PREFIX = "CBC1:";
@@ -495,8 +495,9 @@ export function playProblem(challenge: Challenge, rounds: number[]): string | nu
   if (DATA.unsupportedModes.includes(challenge.mode)) {
     return `The ${DATA.modes[challenge.mode] ?? challenge.mode} game mode can't be used for boss games.`;
   }
-  if (challenge.round > rounds[0]) {
-    return `The game starts on round ${challenge.round}, but the first boss tier comes on round ${rounds[0]} and would be skipped.`;
+  const start = firstRound(challenge.round, challenge.mode, challenge.difficulty);
+  if (start > rounds[0]) {
+    return `The game starts on round ${start}, but the first boss tier comes on round ${rounds[0]} and would be skipped.`;
   }
   return null;
 }

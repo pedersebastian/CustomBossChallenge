@@ -24,6 +24,17 @@ export const MAX_ROUNDS_BETWEEN_TIERS = 50;
 export const BOSS_SPEED_SLIDER = { min: 10, max: 2500, step: 10 } as const;
 
 export const clampTiers = (tiers: number): number => clamp(tiers, MIN_TIERS, MAX_TIERS);
+
+/**
+ * The round a game starts on: the challenge's own, or with the default (-1) that of the game mode or the difficulty
+ * (TierMath.StartRound, which the mod's tests compare with the game)
+ */
+export function firstRound(round: number, mode: string, difficulty: string): number {
+  if (round >= 1) return round;
+  if (mode === "Deflation") return 31;
+  if (mode === "Clicks" || mode === "Impoppable") return 6;
+  return difficulty === "Hard" ? 3 : 1;
+}
 export const clampSpeedPerTier = (percent: number): number => clamp(percent, MIN_SPEED_PER_TIER, MAX_SPEED_PER_TIER);
 export const clampHealthPerTier = (percent: number): number => clamp(percent, MIN_HEALTH_PER_TIER, MAX_HEALTH_PER_TIER);
 

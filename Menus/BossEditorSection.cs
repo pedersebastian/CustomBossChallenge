@@ -2173,8 +2173,9 @@ public sealed class BossEditorSection
         if (ModBossProblem(options, dcm.mode) is { } off) return off;
         if ((unsupportedModes ?? UnsupportedModes).Contains(dcm.mode)) return Texts.UnsupportedMode.T(dcm.mode);
 
-        // Starting after the first tier's round skips it; starting on it is fine (#232)
-        var start = dcm.startRules?.round ?? -1;
+        // Starting after the first tier's round skips it; starting on it is fine (#232). CHIMPS starts on round 6 when the
+        // challenge says nothing else, Deflation on 31.
+        var start = TierMath.StartRound(dcm.startRules?.round ?? -1, dcm.mode, dcm.difficulty);
         var spawnRounds = options.EffectiveSpawnRounds;
         if (TierMath.SkipsFirstTier(start, spawnRounds)) return Texts.StartRoundAfterBoss.T(start, spawnRounds[0]);
 

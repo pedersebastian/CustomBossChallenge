@@ -15,7 +15,7 @@ import {
 } from "../options";
 import { DATA, type JsonObject } from "../data";
 import { float } from "./dotnet";
-import { clampTiers, extraTierFactor, healthFactor, maxModelHealth, speedFactor } from "./tiers";
+import { clampTiers, extraTierFactor, firstRound, healthFactor, maxModelHealth, speedFactor } from "./tiers";
 
 /** Health and speed of a boss model as the game has it (TierBase) */
 export interface TierBase {
@@ -179,8 +179,8 @@ export function setupWarnings(facts: SetupFacts): Warning[] {
   const tiers = clampTiers(options.Tiers);
 
   const bossRound = effectiveSpawnRounds(options)[0];
-  // The Boss Creator's default start round is -1: the game starts on its first round (#480)
-  const startRound = Math.max(facts.startRound, 1);
+  // The Boss Creator's default start round is -1: the game starts on the first round of the mode (#480)
+  const startRound = firstRound(facts.startRound, facts.mode, facts.difficulty);
   const left = bossRound - startRound;
   if (left > 0 && left < CLOSE_ROUNDS) warnings.push({ kind: "StartRoundClose", args: [startRound, left, bossRound] });
 

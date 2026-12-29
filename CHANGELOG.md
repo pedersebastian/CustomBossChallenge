@@ -96,6 +96,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.
 - **Translations**: the ranked times show the whole name of the upgrade tiers used in French and Russian, and the folded
   line-up of bosses shows no code in Arabic.
+- **A first boss before the game mode's own first round**: without a Start Round, CHIMPS and Impoppable start on round 6, Hard on
+  round 3 and Deflation on round 31, so a boss set to come before that never came. Play says so now, as it does for a Start Round
+  that is too late, and the website does too. The warning about few rounds before the first boss counts from the right round.
 - **Apopalypse**: the defeat screen always has Retry From Checkpoint when a tier was passed. Rounds overlap there, and when a tier's
   round ended before the one ahead of it, the button was gone. It goes back to the round before the tier's then.
 - **A different boss per tier**: the banner that names the boss shows in the first round after a retry or Continue too.

@@ -192,7 +192,19 @@ public static class TierMath
     public static int EndRound(int[] rounds) => (rounds.Length > 0 ? rounds[^1] : FirstSpawnRound) + RoundsBetweenTiers;
 
     /// <summary>
-    /// Whether a game that starts on <paramref name="startRound"/> (as the player counts rounds, -1 for the default)
+    /// The round a game starts on, as the player counts rounds: the challenge's own, or with the default (-1) that of the
+    /// game mode or the difficulty, as DailyChallengeModel.GetDefaultStartRound gives it (DefaultStartRoundTest compares
+    /// them). The website has the same rounds.
+    /// </summary>
+    public static int StartRound(int round, string? mode, string? difficulty) => round >= 1 ? round : mode switch
+    {
+        "Deflation" => 31,
+        BossOptions.ChimpsMode or "Impoppable" => 6,
+        _ => difficulty == "Hard" ? 3 : 1
+    };
+
+    /// <summary>
+    /// Whether a game that starts on <paramref name="startRound"/> (from <see cref="StartRound"/>)
     /// would skip the first tier. Starting on the first tier's round itself is fine: the boss comes on the round the
     /// game starts on, as in the Diamondback 6 event (#232).
     /// </summary>

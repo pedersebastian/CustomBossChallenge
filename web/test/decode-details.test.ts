@@ -256,4 +256,17 @@ describe("why Play would refuse a setup", () => {
       "The game starts on round 41, but the first boss tier comes on round 40 and would be skipped.",
     );
   });
+
+  it.each([
+    ["Clicks", "Hard", 6],
+    ["Impoppable", "Hard", 6],
+    ["Deflation", "Easy", 31],
+    ["HalfCash", "Hard", 3],
+    ["Standard", "Hard", 3],
+    ["Standard", "Medium", 1],
+  ])("knows the round %s on %s starts on when the setup says nothing", async (mode, difficulty, first) => {
+    const own = { ...(await challenge()), mode, difficulty, round: -1 };
+    expect(playProblem(own, [first, first + 20])).toBeNull();
+    if (first > 1) expect(playProblem(own, [first - 1, first + 20])).toContain(`starts on round ${first},`);
+  });
 });

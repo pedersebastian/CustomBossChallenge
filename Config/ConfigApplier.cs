@@ -44,8 +44,11 @@ public static class ConfigApplier
         rules.endRound = TierMath.EndRound(options.EffectiveSpawnRounds);
 
         // Starting after the first tier's round skips it. Play refuses such a start round; this is the backstop for
-        // any other way in, with the same rule as Play (#232).
-        if (TierMath.SkipsFirstTier(rules.round, options.EffectiveSpawnRounds)) rules.round = -1;
+        // any other way in, with the same rule as Play (#232). The default start of a mode like CHIMPS can be after it too.
+        foreach (var earlier in new[] {-1, options.EffectiveSpawnRounds[0]})
+        {
+            if (TierMath.SkipsFirstTier(TierMath.StartRound(rules.round, dcm.mode, dcm.difficulty), options.EffectiveSpawnRounds)) rules.round = earlier;
+        }
 
         // Custom games never overwrite the player's Boss Challenge save and are never treated as a custom map
         dcm.disableSaves = true;
