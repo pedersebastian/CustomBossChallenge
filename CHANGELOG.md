@@ -96,6 +96,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The button that copies the bosses Random picked** no longer covers the defeat screen's Home on 16:10 screens and in Italian.
 - **Translations**: the ranked times show the whole name of the upgrade tiers used in French and Russian, and the folded
   line-up of bosses shows no code in Arabic.
+- **Better Thai texts** (#543): 76 texts are clearer and use the game's own words, and two explanations now have what was
+  missing in Thai: more keyboard shortcuts, and that every tier has its own speed, health and skulls in Advanced Mode. Thanks
+  to Thakonkert!
 - **A first boss before the game mode's own first round**: without a Start Round, CHIMPS and Impoppable start on round 6, Hard on
   round 3 and Deflation on round 31, so a boss set to come before that never came. Play says so now, as it does for a Start Round
   that is too late, and the website does too. The warning about few rounds before the first boss counts from the right round.
