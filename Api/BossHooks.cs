@@ -226,7 +226,7 @@ internal static class BossHooks
     {
         BossLooks.EndMatch();
         BossTowerEffects.ReleaseAll();
-        BossTowerSlows.ReleaseAll();
+        BossTowerSlows.Clear();
         BossBody.Clear();
         BloonSpeeds.Clear();
         OwnedBloons.Clear();

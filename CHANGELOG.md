@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The time next to **Boss DPS** now says **Dead in** instead of **Time Left**, in every language: it is how long it takes until
   the boss is dead at the pace of the last 10 seconds.
 
+### Fixed
+
+- **For mod makers**: a match that ends while a boss has towers slowed with `SlowTower` no longer logs a
+  `NullReferenceException` for each of them. The game played the same.
+
 ## [2.19.0] - 2026-12-29
 
 ### Added
