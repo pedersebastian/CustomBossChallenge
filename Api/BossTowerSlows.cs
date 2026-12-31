@@ -92,16 +92,11 @@ internal static class BossTowerSlows
         }
     }
 
-    internal static void ReleaseAll()
-    {
-        foreach (var slowed in Towers.Values.ToList())
-        {
-            slowed.By.Clear();
-            Update(slowed);
-        }
-
-        Towers.Clear();
-    }
+    /// <summary>
+    /// The match is over: the towers went with it, and the slow isn't in the save, so there is nothing to take off. Taking it
+    /// off makes the game work out the tower's model and upgrade prices again, which throws once the match is taken apart.
+    /// </summary>
+    internal static void Clear() => Towers.Clear();
 
     /// <summary>Gives the tower the slowest of what the bosses have on it</summary>
     private static void Update(Slowed slowed)
