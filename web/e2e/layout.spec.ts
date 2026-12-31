@@ -1,4 +1,4 @@
-import { EXAMPLE_CODES, expect, open, PAGES, test } from "./fixtures";
+import { bossModsFromGitHub, EXAMPLE_CODES, expect, open, PAGES, test } from "./fixtures";
 
 // Layout on small screens, which only a real browser can measure
 
@@ -6,9 +6,16 @@ test.describe("320 px wide (WCAG 1.4.10 reflow)", () => {
   test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
 
   const paths = [...PAGES, `index.html#code=${EXAMPLE_CODES[0]}`, `compare.html#a=${EXAMPLE_CODES[0]}&b=${EXAMPLE_CODES[1]}`];
-  for (const path of paths) {
-    test(`no sideways page scroll: ${path.split("#")[0]}${path.includes("#") ? " with codes" : ""}`, async ({ page }) => {
+  const states = [
+    ...paths.map((path) => ({ path, name: `${path.split("#")[0]}${path.includes("#") ? " with codes" : ""}`, mods: false })),
+    // Names and descriptions as long as they get, without a space to break at
+    { path: "boss-mods.html", name: "boss-mods.html with mods", mods: true },
+  ];
+  for (const { path, name, mods } of states) {
+    test(`no sideways page scroll: ${name}`, async ({ page }) => {
+      if (mods) await bossModsFromGitHub(page, "list");
       await open(page, path);
+      if (mods) await expect(page.locator(".boss-mod")).toHaveCount(3);
       const { scrollWidth, width, wide } = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         // What sticks out, to say what to fix: visible elements past the right edge that no scroll box clips
