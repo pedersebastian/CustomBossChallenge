@@ -5,7 +5,7 @@ import examples from "../src/data/examples.json" with { type: "json" };
 export const EXAMPLE_CODES: string[] = examples.map((e) => e.code);
 
 /** Every page of the site; 404.html is what GitHub Pages serves for an unknown path */
-export const PAGES = ["index.html", "compare.html", "studio.html", "past-events.html", "stats.html", "404.html"] as const;
+export const PAGES = ["index.html", "compare.html", "studio.html", "past-events.html", "stats.html", "boss-mods.html", "404.html"] as const;
 
 /**
  * The test with two additions for every test:
@@ -35,6 +35,38 @@ export const test = base.extend<{ pageErrors: string[] }>({
 });
 
 export { expect };
+
+const LONG = "Averyveryverylongnamewithoutanyspacesinit".repeat(2);
+
+/** Repositories for bossModsFromGitHub: an ordinary one, one with the longest texts and no icon, and one without stars */
+const REPOSITORIES = [
+  { owner: "someone", name: "FirstBoss", stars: 12, data: { Name: "First Boss", Description: "A boss for the tests.", Version: "1.2.0", WorksOnVersion: "58.2" } },
+  { owner: "a-maker-with-a-long-name-of-39-letters", name: LONG, stars: 1, data: { Name: LONG, Author: LONG, Description: `${LONG} `.repeat(6), Version: `1.0-${LONG}` } },
+  { owner: "third", name: "Third", stars: 0, data: { Version: "0.1.0" } },
+];
+
+/**
+ * Answers boss-mods.html's requests to GitHub in this page, which the test otherwise blocks: "list" gives three mods,
+ * "none" no repositories, and "limit" says the search limit is reached. Before open().
+ */
+export async function bossModsFromGitHub(page: Page, answer: "list" | "none" | "limit"): Promise<void> {
+  const headers = { "access-control-allow-origin": "*" };
+  await page.route("https://api.github.com/search/repositories?*", (route) => {
+    if (answer === "limit") return route.fulfill({ status: 403, headers, json: { message: "API rate limit exceeded" } });
+    const items = answer === "none" ? [] : REPOSITORIES.map(({ owner, name, stars }) => ({
+      name, owner: { login: owner }, default_branch: "main", fork: false, stargazers_count: stars, pushed_at: "2026-12-30T12:00:00Z",
+    }));
+    return route.fulfill({ headers, json: { total_count: items.length, incomplete_results: false, items } });
+  });
+  await page.route("https://raw.githubusercontent.com/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/modders.json")) return route.fulfill({ headers, json: { verified: ["someone"], banned: [], bannedMods: [] } });
+    const found = REPOSITORIES.find(({ owner, name }) => path === `/${owner}/${name}/main/ModHelperData.json`);
+    if (found) return route.fulfill({ headers, json: found.data });
+    if (path === "/someone/FirstBoss/main/Icon.png") return route.fulfill({ headers, path: "public/icon.png" });
+    return route.fulfill({ status: 404, headers, body: "404: Not Found" });
+  });
+}
 
 /** How long the page must stay unchanged to count as done */
 const QUIET_MS = 300;

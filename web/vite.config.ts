@@ -8,11 +8,11 @@ export default defineConfig({
   // rather than imported, so the dev server serves nothing outside web/.
   define: { __CHANGELOG__: JSON.stringify(readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8")) },
   server: { port: 5173, strictPort: true },
-  // Four pages: the main page, the one that compares two setups, the one that makes them (#12) and the past boss
-  // events (#213)
+  // The main page, the one that compares two setups, the one that makes them (#12), the past boss events (#213), their
+  // stats (#265) and the boss mods (#509)
   build: {
     rollupOptions: {
-      input: { main: "index.html", compare: "compare.html", studio: "studio.html", pastEvents: "past-events.html", stats: "stats.html" },
+      input: { main: "index.html", compare: "compare.html", studio: "studio.html", pastEvents: "past-events.html", stats: "stats.html", bossMods: "boss-mods.html" },
     },
   },
   // CSS on, so a test can read style.css as text. Not the copy of web/ that mutation testing (#268) runs in, nor the

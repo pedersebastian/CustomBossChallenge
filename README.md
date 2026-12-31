@@ -14,7 +14,8 @@ Event and your Boss Challenge records and saves are never affected.
 **Website:** [pedersebastian.github.io/CustomBossChallenge](https://pedersebastian.github.io/CustomBossChallenge/),
 where you can read a share code and see the whole setup without the game,
 [compare two setups](https://pedersebastian.github.io/CustomBossChallenge/compare.html) side by side, or
-[make and change a setup](https://pedersebastian.github.io/CustomBossChallenge/studio.html) and copy its code.
+[make and change a setup](https://pedersebastian.github.io/CustomBossChallenge/studio.html) and copy its code. It also
+lists the [boss mods](https://pedersebastian.github.io/CustomBossChallenge/boss-mods.html) others have made.
 To build your own tools for share codes, see the [share-code package](web/packages/share-code/README.md).
 
 ![Boss Creator](docs/boss-creator.jpg)
@@ -387,7 +388,8 @@ a check every three hours opens an issue for it the day the update comes out.
 ## For mod authors
 
 Another mod can add its own boss to the Boss Creator:
-[making a boss mod](https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-mods.md).
+[making a boss mod](https://github.com/pedersebastian/CustomBossChallenge/blob/master/docs/boss-mods.md). Mods with the
+GitHub topic `cbc-mod` are on the website's [list of boss mods](https://pedersebastian.github.io/CustomBossChallenge/boss-mods.html).
 
 ## AI disclaimer
 

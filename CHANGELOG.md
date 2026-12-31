@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Show Boss DPS** in Mod Settings: turn it off if you don't want the Boss DPS button and its numbers under the boss's health
   bar. It is on by default, and says what the numbers mean.
+- **The website lists boss mods** (#509): [Boss mods](https://pedersebastian.github.io/CustomBossChallenge/boss-mods.html)
+  shows the mods others have made for Custom Boss Challenge, with where to download them. A mod maker gets on the list by
+  giving the mod's GitHub repository the topic `cbc-mod`.
 
 ### Changed
 

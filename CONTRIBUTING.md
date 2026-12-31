@@ -556,8 +556,8 @@ The issue lists the steps below as tasks; the script reads them from this list, 
 ## Website
 
 `web/` is a small website (Vite + TypeScript, no framework) that reads share codes without the game, shows the setup
-like the Boss Creator does (Tier Preview, skulls, rules) and lists example codes. It has five pages: `index.html`,
-`compare.html` (two setups side by side), `past-events.html` (the past boss events, #213), `stats.html` (their stats, #265) and `studio.html`, the Studio (#12, #79), which makes and changes setups with
+like the Boss Creator does (Tier Preview, skulls, rules) and lists example codes. It has six pages: `index.html`,
+`compare.html` (two setups side by side), `past-events.html` (the past boss events, #213), `stats.html` (their stats, #265), `boss-mods.html` (the boss mods on GitHub, #509) and `studio.html`, the Studio (#12, #79), which makes and changes setups with
 the Boss Creator's controls (`web/src/studio/`), Advanced Mode's bosses per tier included (`tiers.ts`, #95), the
 Challenge Editor's rules (`rules.ts`, #97) and its tower restrictions (`towers.ts`, #128), held to `ChallengeLimits`
 with the same clamping the code reader uses. It is laid out like the Boss Creator (#133): rows with our own icons
@@ -588,7 +588,13 @@ before every deploy. The tests don't need it; they read the archive itself. The 
 (`web/packages/share-code/src/pastEvents.ts`) is a port of the mod's `Config/PastEventRules.cs`, and
 `web/test/past-event-cases.json` keeps the two the same: after changing the mod's mapping, run
 `CBC_PAST_EVENT_CASES=1 dotnet test --project UnitTests` to write it again, then `npm test`.
-`.github/workflows/pages.yml` does the same on GitHub and publishes the site to
+
+The Boss mods page (`boss-mods.html`, #509) asks GitHub in the visitor's browser: `web/src/bossMods/load.ts` searches for the
+topic `cbc-mod` and reads each repository's `ModHelperData`, and leaves out what Mod Helper's `modders.json` has banned.
+GitHub allows ten searches a minute without a login, so the page makes one and keeps the list for 15 minutes. The tests
+make up GitHub's answers.
+
+`.github/workflows/pages.yml` tests and builds the site on GitHub and publishes it to
 https://pedersebastian.github.io/CustomBossChallenge/ whenever `web/` changes on master (or when run by hand).
 Visits are counted with [GoatCounter](https://pedersebastian.goatcounter.com/) (the script at the end of
 `web/index.html`): no cookies, only the path is sent, never a `#code=…`, and localhost isn't counted.

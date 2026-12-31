@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { EXAMPLE_CODES, expect, open, PAGES, test } from "./fixtures";
+import { bossModsFromGitHub, EXAMPLE_CODES, expect, open, PAGES, test } from "./fixtures";
 
 // axe-core scans of every page and the states that show more of it, in both projects (desktop 1280x800 and mobile
 // 375x812). WCAG 2.2 AA, as far as axe can check it.
@@ -11,6 +11,8 @@ const [CODE_A, CODE_B] = EXAMPLE_CODES;
 interface State {
   name: string;
   path: string;
+  /** Before the page is opened */
+  prepare?: (page: Page) => Promise<void>;
   setup?: (page: Page) => Promise<void>;
 }
 
@@ -28,6 +30,9 @@ const STATES: State[] = [
       await expect(page.locator("dialog#whats-new-dialog")).toBeVisible();
     },
   },
+  // PAGES has it with GitHub blocked, which shows that it didn't answer
+  { name: "boss-mods.html with mods", path: "boss-mods.html", prepare: (page) => bossModsFromGitHub(page, "list") },
+  { name: "boss-mods.html without mods", path: "boss-mods.html", prepare: (page) => bossModsFromGitHub(page, "none") },
   {
     name: "studio.html after Start from a share code",
     path: "studio.html",
@@ -55,6 +60,7 @@ for (const state of STATES) {
   test(`axe: ${state.name}`, async ({ page }) => {
     // past-events.html lists every boss event, which takes axe a while
     test.setTimeout(120_000);
+    await state.prepare?.(page);
     await open(page, state.path);
     await state.setup?.(page);
     if (state.path.startsWith("past-events.html")) await page.addStyleTag({ content: DRAW_EVERYTHING });
