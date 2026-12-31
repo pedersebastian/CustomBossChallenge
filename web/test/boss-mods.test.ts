@@ -17,6 +17,7 @@ import {
   type BossMod,
   type BossModList,
 } from "../src/bossMods/load";
+import { BANNED } from "../src/bossMods/banned";
 import { cleanText, readModHelperData } from "../src/bossMods/modHelperData";
 import { TEXTS, errorText, matchesBossMod, setUpBossMods, sortBossMods } from "../src/bossMods/page";
 
@@ -195,6 +196,20 @@ describe("the mods on GitHub", () => {
     expect(asked.some((url) => /badm/i.test(url))).toBe(false);
   });
 
+  it("leaves out what our own list bans: a user, or one mod of a user, in any case", async () => {
+    const { fetch, asked } = github({
+      [SEARCH_URL]: found({ full: "Someone/One" }, { full: "Someone/Two" }, { full: "maker/Bad.Mod" }, { full: "maker/Good" }, { full: "someone2/Fine" }),
+      ...Object.fromEntries(["Someone/One", "Someone/Two", "maker/Bad.Mod", "maker/Good", "someone2/Fine"].map((full) => [raw(full), cs({ Version: '"1"' })])),
+    });
+    const list = await fetchBossMods(fetch, NOW, ["someone", "Maker/bad.mod"]);
+    expect(names(list).sort()).toEqual(["Fine", "Good"]);
+    expect(asked.some((url) => /Someone\/|Bad\.Mod/.test(url))).toBe(false);
+  });
+
+  it("has only GitHub users and user/repository in our own list", () => {
+    for (const entry of BANNED) expect(entry).toMatch(/^[\w-]+(\/[\w.-]+)?$/);
+  });
+
   it("takes a fork only when its file names the fork", async () => {
     const { fetch } = github({
       [SEARCH_URL]: found({ full: "copy/Gildebloon", fork: true }, { full: "PederSebastian/gildebloon", fork: true }),
@@ -332,6 +347,12 @@ describe("the kept list", () => {
     const now = Date.now();
     expect(cachedBossMods(now + CACHE_TIME + 1000)).toBeNull();
     expect(cachedBossMods(now - 60_000)).toBeNull();
+  });
+
+  it("leaves out what was banned after it was kept", () => {
+    const mods = [mod({ owner: "bad" }), mod({ repo: "BadMod" }), mod({ repo: "Good" })];
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: NOW, more: false, mods }));
+    expect(cachedBossMods(NOW, ["Bad", "maker/badmod"])?.mods.map((kept) => kept.repo)).toEqual(["Good"]);
   });
 
   it("isn't kept when it is empty or a mod is missing from it", async () => {

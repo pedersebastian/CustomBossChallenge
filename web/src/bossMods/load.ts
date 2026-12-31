@@ -3,6 +3,7 @@
 // without a login; the rest is read from raw.githubusercontent.com, which doesn't count. Nothing here touches the page
 // and fetch is given in, so a scheduled Action could make the list instead if the limits ever get in the way.
 
+import { BANNED } from "./banned";
 import { cleanText, readModHelperData } from "./modHelperData";
 
 export const TOPIC = "cbc-mod";
@@ -140,12 +141,16 @@ async function search(fetch: Fetch, now: number): Promise<{ repositories: Reposi
 
 interface Modders {
   verified: Set<string>;
+  /** Users, and user/repository for one mod */
   banned: Set<string>;
-  bannedMods: Set<string>;
 }
 
 const lowerCased = (list: unknown[]): Set<string> =>
   new Set(list.filter((name): name is string => typeof name === "string").map((name) => name.toLowerCase()));
+
+/** Whether the list has the repository's owner, or the repository itself as owner/repository */
+const isBanned = (banned: Set<string>, { owner, repo }: { owner: string; repo: string }): boolean =>
+  banned.has(owner.toLowerCase()) || banned.has(`${owner}/${repo}`.toLowerCase());
 
 /** Without the lists of the banned there is no list of mods: better none than one with mods Mod Helper has taken out */
 async function modders(fetch: Fetch): Promise<Modders> {
@@ -154,8 +159,7 @@ async function modders(fetch: Fetch): Promise<Modders> {
   if (!json || !Array.isArray(json.banned) || !Array.isArray(json.bannedMods)) throw new BossModsError("Unavailable");
   return {
     verified: lowerCased(Array.isArray(json.verified) ? json.verified : []),
-    banned: lowerCased(json.banned),
-    bannedMods: lowerCased(json.bannedMods),
+    banned: lowerCased([...json.banned, ...json.bannedMods]),
   };
 }
 
@@ -198,8 +202,11 @@ async function readMod(fetch: Fetch, found: Repository, verified: boolean): Prom
   return null;
 }
 
-/** Every boss mod on GitHub, the last updated first; throws a BossModsError when there is no list to show */
-export async function fetchBossMods(fetch: Fetch, now = Date.now()): Promise<BossModList> {
+/**
+ * Every boss mod on GitHub, the last updated first, without the ones Mod Helper or `banned` bans; throws a BossModsError
+ * when there is no list to show
+ */
+export async function fetchBossMods(fetch: Fetch, now = Date.now(), banned: readonly string[] = BANNED): Promise<BossModList> {
   let found: Awaited<ReturnType<typeof search>>;
   let lists: Modders;
   try {
@@ -208,9 +215,8 @@ export async function fetchBossMods(fetch: Fetch, now = Date.now()): Promise<Bos
     throw error instanceof BossModsError ? error : new BossModsError("Unavailable");
   }
 
-  const allowed = found.repositories.filter(
-    ({ owner, repo }) => !lists.banned.has(owner.toLowerCase()) && !lists.bannedMods.has(`${owner}/${repo}`.toLowerCase()),
-  );
+  const ours = lowerCased([...banned]);
+  const allowed = found.repositories.filter((repository) => !isBanned(lists.banned, repository) && !isBanned(ours, repository));
   const read: (BossMod | null | "unread")[] = [];
   let next = 0;
   const worker = async (): Promise<void> => {
@@ -248,7 +254,7 @@ function isBossMod(value: unknown): value is BossMod {
 }
 
 /** The kept list, or null when there is none, it is too old, or it isn't one this version wrote */
-export function cachedBossMods(now = Date.now()): BossModList | null {
+export function cachedBossMods(now = Date.now(), banned: readonly string[] = BANNED): BossModList | null {
   let json: Record<string, unknown> | null;
   try {
     json = parse(localStorage.getItem(CACHE_KEY) ?? "");
@@ -258,7 +264,9 @@ export function cachedBossMods(now = Date.now()): BossModList | null {
   }
   if (!json || typeof json.at !== "number" || json.at > now || now - json.at > CACHE_TIME) return null;
   if (!Array.isArray(json.mods) || !json.mods.every(isBossMod) || typeof json.more !== "boolean") return null;
-  return { mods: json.mods, unread: 0, more: json.more };
+  // Banned since the list was kept
+  const ours = lowerCased([...banned]);
+  return { mods: json.mods.filter((mod) => !isBanned(ours, mod)), unread: 0, more: json.more };
 }
 
 /** Only a list with everything in it is kept, and not an empty one: a mod maker who just added the topic looks again */

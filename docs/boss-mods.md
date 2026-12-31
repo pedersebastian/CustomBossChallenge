@@ -998,7 +998,7 @@ The template's `README.md` says how to install both. Before the first release:
 - Give it the topic `cbc-mod` too: the website's [list of boss mods](https://pedersebastian.github.io/CustomBossChallenge/boss-mods.html)
   finds mods by that one, verified or not. The card shows the name, description, version and icon (`Icon.png`, or `Icon` in
   `ModHelperData.cs`). A fork is only listed when its `RepoOwner` and `RepoName` are the fork's own, and a mod that Mod Helper
-  has banned isn't. A new mod can take a few minutes to show up.
+  or CBC has banned isn't. A new mod can take a few minutes to show up.
 - Choose a license and add it as `LICENSE`, if others may use your code: the template has none.
 - After a game update, set `WorksOnVersion` in `ModHelperData.cs` to the version you tested.
 

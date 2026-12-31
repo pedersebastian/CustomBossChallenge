@@ -591,6 +591,7 @@ before every deploy. The tests don't need it; they read the archive itself. The 
 
 The Boss mods page (`boss-mods.html`, #509) asks GitHub in the visitor's browser: `web/src/bossMods/load.ts` searches for the
 topic `cbc-mod` and reads each repository's `ModHelperData`, and leaves out what Mod Helper's `modders.json` has banned.
+To ban more, add a GitHub user (all their mods) or `user/repository` (one mod) to `web/src/bossMods/banned.ts`.
 GitHub allows ten searches a minute without a login, so the page makes one and keeps the list for 15 minutes. The tests
 make up GitHub's answers.
 
