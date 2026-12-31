@@ -10,4 +10,7 @@ public static class ModHelperData
 
     public const string RepoOwner = "your-github-name";
     public const string RepoName = "MyBossMod";
+
+    // The mods Mod Helper's mod browser offers together with this one. Older versions of it need the line without a comment
+    public const string Dependencies = "pedersebastian/CustomBossChallenge";
 }

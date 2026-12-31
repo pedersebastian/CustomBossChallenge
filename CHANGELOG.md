@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The website lists boss mods** (#509): [Boss mods](https://pedersebastian.github.io/CustomBossChallenge/boss-mods.html)
   shows the mods others have made for Custom Boss Challenge, with where to download them. A mod maker gets on the list by
   giving the mod's GitHub repository the topic `cbc-mod`.
+- **For mod makers** (#559): a boss mod made from the template says that it needs Custom Boss Challenge (`Dependencies` in
+  `ModHelperData.cs`), so Mod Helper's mod browser offers both. "Publishing" in `docs/boss-mods.md` says how to add it to a mod
+  you already have.
 
 ### Changed
 

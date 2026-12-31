@@ -72,6 +72,13 @@ try {
     $readme = Read-Text (Join-Path $mod "README.md")
     Assert-That ($readme -match 'made from Lych\.' -and $readme -match 'github\.com/some-owner/FrostbiteMod/releases') "its README has its host and where to download it"
 
+    # Mod Helper looks for CBC by exactly these names, and version 3.6.9, the oldest the template allows, reads the field with
+    # this pattern: a comment on the same line hides it
+    $data = Read-Text (Join-Path $mod "ModHelperData.cs")
+    $needs = [regex]::Match($data, '\bDependencies\s*=\s*"(.+)";?[\n\r]+').Groups[1].Value
+    $cbc = "$(Get-Pin $Root "ModHelperData.cs" 'RepoOwner = "([^"]+)"')/$(Get-Pin $Root "ModHelperData.cs" 'RepoName = "([^"]+)"')"
+    Assert-That ($needs -ceq $cbc) "Mod Helper reads that it needs $cbc ($needs)"
+
     Write-Host "Its release check"
     $hashScript = Join-Path $Root ".github/scripts/Get-SourceHash.ps1"
     $check = Join-Path $mod ".github/scripts/Check-Release.ps1"

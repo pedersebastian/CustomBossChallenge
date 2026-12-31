@@ -32,7 +32,9 @@ title screen.
   `ReflectionTypeLoadException: Could not load file or assembly 'ZzSpikeCore'` and none of its code runs. The game
   itself keeps working. So a boss mod without CBC is harmless to the game, and the player's hint is MelonLoader's
   missing-dependency warning; a boss mod must not rely on its own code to explain it. Put CBC in the Thunderstore
-  dependencies, so a mod manager installs it.
+  dependencies, so a mod manager installs it. Since #559 the template also sets `Dependencies` in `ModHelperData.cs`:
+  Mod Helper 3.6.15 can still read it when the mod's other types don't load, and gives the mod the load error
+  "Missing dependency pedersebastian/CustomBossChallenge".
 - **Not tested:** a boss mod built against another CBC version than the installed one. The assembly version of the mod is
   `1.0.0.0` (no `AssemblyVersion` is set), so the API's own version number is what to check, not the assembly's.
 
