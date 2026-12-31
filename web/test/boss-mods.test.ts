@@ -103,7 +103,7 @@ describe("ModHelperData", () => {
   it("keeps the icon inside the repository", () => {
     const icon = (path: string) => readModHelperData(cs({ Version: '"1"', Icon: `"${path}"` }))?.icon;
     expect(icon("Images/Boss.png")).toBe("Images/Boss.png");
-    for (const path of ["../../../other/repo/main/Icon.png", "/Icon.png", "https://example.com/Icon.png", "Icon.svg", "a\\\\b.png"]) {
+    for (const path of ["../../../other/repo/main/Icon.png", "/Icon.png", "https://example.com/Icon.png", "Icon.svg", "a\\\\b.png", "\\ud800.png"]) {
       expect(icon(path), path).toBe("Icon.png");
     }
   });
@@ -234,6 +234,19 @@ describe("the mods on GitHub", () => {
     const list = await fetchBossMods(fetch, NOW);
     expect(names(list)).toEqual(["Good"]);
     expect(list.unread).toBe(2);
+  });
+
+  it("shows the others when one repository can't be made into addresses", async () => {
+    const { fetch } = github({
+      [SEARCH_URL]: found({ full: "a/BadIcon" }, { full: "a/BadBranch", branch: "\ud800" }, { full: "a/Good" }),
+      [raw("a/BadIcon", "ModHelperData.json")]: '{"Version":"1","Icon":"\\ud800.png"}',
+      [raw("a/Good")]: cs({ Version: '"1"' }),
+    });
+    const { mods } = await fetchBossMods(fetch, NOW);
+    expect(mods.map((mod) => [mod.name, mod.icon])).toEqual([
+      ["BadIcon", raw("a/BadIcon", "Icon.png")],
+      ["Good", raw("a/Good", "Icon.png")],
+    ]);
   });
 
   it("reads many repositories, a few at a time, and says when there are more", async () => {
@@ -452,6 +465,8 @@ describe("the page", () => {
     expect(root.querySelector("a")!.href).toBe("https://github.com/topics/cbc-mod");
     retry().click();
     await vi.waitFor(() => expect(document.activeElement).toBe(retry()));
+    // Still a stop for Tab
+    expect(retry().hasAttribute("tabindex")).toBe(false);
     works = true;
     retry().click();
     await vi.waitFor(() => expect(shown(root)).toEqual(["Boss"]));

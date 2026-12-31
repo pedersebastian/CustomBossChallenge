@@ -216,7 +216,12 @@ export async function fetchBossMods(fetch: Fetch, now = Date.now()): Promise<Bos
   const worker = async (): Promise<void> => {
     while (next < allowed.length) {
       const at = next++;
-      read[at] = await readMod(fetch, allowed[at], lists.verified.has(allowed[at].owner.toLowerCase()));
+      try {
+        read[at] = await readMod(fetch, allowed[at], lists.verified.has(allowed[at].owner.toLowerCase()));
+      } catch {
+        // Whatever is wrong with one repository, the others are still shown
+        read[at] = null;
+      }
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));

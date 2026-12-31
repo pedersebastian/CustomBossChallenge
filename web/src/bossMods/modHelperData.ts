@@ -143,11 +143,21 @@ export function cleanText(text: string, max: number): string {
   return letters.length <= max ? line : `${letters.slice(0, max - 1).join("").trimEnd()}…`;
 }
 
+/** Whether the text can be part of an address: half of a surrogate pair can't, and encodeURIComponent throws on it */
+function canEncode(text: string): boolean {
+  try {
+    encodeURIComponent(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The icon's path when it is a .png inside the repository, else the default */
 function iconPath(path: string): string {
   const parts = path.split("/");
   const inside = parts.every((part) => part !== "" && part !== "." && part !== "..");
-  return inside && /\.png$/i.test(path) && !/[\\\u0000-\u001f]/.test(path) && path.length <= 200 ? path : DEFAULT_ICON;
+  return inside && /\.png$/i.test(path) && !/[\\\u0000-\u001f]/.test(path) && path.length <= 200 && canEncode(path) ? path : DEFAULT_ICON;
 }
 
 /** What the file says about the mod, or null when it isn't a ModHelperData with a version, which Mod Helper refuses too */

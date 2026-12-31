@@ -123,7 +123,7 @@ export async function setUpBossMods(root: HTMLElement, load: () => Promise<BossM
         h("div", { class: "actions" }, retry, h("a", { class: "button small blue", href: TOPIC_PAGE }, `See ${TOPIC} on GitHub`)),
       );
       announce(text);
-      if (again) focusWithoutScroll(retry);
+      if (again) retry.focus({ preventScroll: true });
     } finally {
       root.removeAttribute("aria-busy");
     }
