@@ -39,6 +39,8 @@ What matters in the project:
 
 - `<Dependencies>CustomBossChallenge</Dependencies>` in the `.csproj` references CBC's DLL from `Mods`.
 - `[assembly: MelonAdditionalDependencies("CustomBossChallenge")]` loads your mod after CBC.
+- `Dependencies = "pedersebastian/CustomBossChallenge"` in `ModHelperData.cs` is for your players: Mod Helper's mod browser
+  offers them CBC with your mod (see [Publishing](#publishing)). It has nothing to do with the one in the `.csproj`.
 - There is nothing to register: Mod Helper finds every class that extends `ModCustomBoss`.
 
 ## The smallest boss
@@ -987,11 +989,16 @@ before you tag.
 ## Publishing
 
 Custom Boss Challenge is released [on GitHub](https://github.com/pedersebastian/CustomBossChallenge/releases), not on
-Thunderstore, so nothing installs it for your players, and the template's workflow makes no Thunderstore package.
-The template's `README.md` says how to install both. Before the first release:
+Thunderstore, so the template's workflow makes no Thunderstore package. A player who downloads your mod in Mod Helper's mod
+browser is asked whether to download CBC too, because of `Dependencies` in `ModHelperData.cs`. Anyone who installs your mod
+by hand has to get CBC as well: the template's `README.md` says how to install both. Before the first release:
 
 - Write what the boss does in `README.md`, and in one line as `Description` in `ModHelperData.cs`, which Mod Helper shows.
   `README.md` counts as the mod's code for the release check, so write it before you run the tests.
+- Keep `Dependencies` in `ModHelperData.cs`. A mod made from an older template doesn't have the line: add
+  `public const string Dependencies = "pedersebastian/CustomBossChallenge";`. Write it exactly like that, on a line without a
+  comment. If your mod needs more mods, put a comma between them and no space: `"owner/Repository,owner/Other"`. It can't say
+  which version you need, and a player who has an older CBC isn't offered the new one, so `MinCbcVersion` still counts.
 - Give the repository the topic `btd6-mod` on GitHub (**About**, the cog): Mod Helper's mod browser, in the game and on the
   web, finds mods by it. It reads `ModHelperData.cs`, so `RepoOwner` and `RepoName` must be the repository's.
   Until Mod Helper has verified you as a mod maker, only players who turned on its setting for unverified mods see it.
