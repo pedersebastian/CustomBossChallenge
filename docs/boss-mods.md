@@ -999,6 +999,8 @@ by hand has to get CBC as well: the template's `README.md` says how to install b
   `public const string Dependencies = "pedersebastian/CustomBossChallenge";`. Write it exactly like that, on a line without a
   comment. If your mod needs more mods, put a comma between them and no space: `"owner/Repository,owner/Other"`. It can't say
   which version you need, and a player who has an older CBC isn't offered the new one, so `MinCbcVersion` still counts.
+  When CBC is missing as the game starts, the line also gives your mod the load error "Missing dependency
+  pedersebastian/CustomBossChallenge" in Mod Helper.
 - Give the repository the topic `btd6-mod` on GitHub (**About**, the cog): Mod Helper's mod browser, in the game and on the
   web, finds mods by it. It reads `ModHelperData.cs`, so `RepoOwner` and `RepoName` must be the repository's.
   Until Mod Helper has verified you as a mod maker, only players who turned on its setting for unverified mods see it.
