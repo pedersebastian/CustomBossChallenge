@@ -55,6 +55,8 @@ export async function copyText(text: string | Promise<string>): Promise<boolean>
 
   const box = h("textarea", { readonly: "", "aria-hidden": "true", class: "copy-box" });
   box.value = text;
+  // Selecting the text moves the keyboard to the box: it goes back to where it was, usually the Copy button
+  const focused = document.activeElement;
   document.body.append(box);
   box.select();
   box.setSelectionRange(0, text.length);
@@ -64,6 +66,7 @@ export async function copyText(text: string | Promise<string>): Promise<boolean>
     return false;
   } finally {
     box.remove();
+    if (focused instanceof HTMLElement && focused !== document.body && focused.isConnected) focused.focus({ preventScroll: true });
   }
 }
 

@@ -96,6 +96,41 @@ describe("the Studio page", () => {
     expect(preview.querySelector(".setup-sub")?.textContent).toContain("9 tiers");
   });
 
+  it("says when typed Spawn Rounds were replaced, until the next change", async () => {
+    await studio.load(newSetup(), null);
+    const row = rowOf("Spawn Rounds");
+    const input = row.querySelector("input")!;
+    const note = row.querySelector<HTMLElement>(".warning")!;
+    const type = (rounds: string): void => {
+      input.value = rounds;
+      input.dispatchEvent(new Event("change"));
+    };
+    expect(note.hidden).toBe(true);
+
+    type("abc, 9999, 3");
+    expect(input.value).toBe("996, 997, 998, 999, 1000");
+    expect(note.hidden).toBe(false);
+    expect(note.textContent).toContain("The rounds are now 996, 997, 998, 999, 1000.");
+    expect(input.getAttribute("aria-describedby")).toBe(note.id);
+    await vi.waitFor(() => expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe(note.textContent));
+
+    const tiers = rowOf("Boss Tiers").querySelector("input")!;
+    tiers.value = "4";
+    tiers.dispatchEvent(new Event("input"));
+    expect(note.hidden).toBe(true);
+    expect(input.hasAttribute("aria-describedby")).toBe(false);
+
+    // Used as typed: fewer or more rounds than tiers, other separators, none at all
+    for (const fine of ["30, 50", "30;50 70", "10, 20, 30, 40, 50, 60, 70", "", " 40,  60 "]) {
+      type(fine);
+      expect(note.hidden, JSON.stringify(fine)).toBe(true);
+    }
+    for (const wrong of ["40, 30", "40, 40", "0", "40.5", "-5", "1000"]) {
+      type(wrong);
+      expect(note.hidden, JSON.stringify(wrong)).toBe(false);
+    }
+  });
+
   it("shows only the skull rows the skull mode uses", async () => {
     await studio.load(newSetup(), null);
     const mode = rowOf("Skulls").querySelector("select")!;

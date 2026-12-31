@@ -255,9 +255,21 @@ function level(
   const name = `${event.displayName}${elite ? " Elite" : ""}`;
   const button = (text: string, cls: string) =>
     h("button", { class: `button small ${cls}`, type: "button", "aria-label": `${text}: ${name}`, disabled: codesWork ? undefined : "" }, text);
-  // Without CompressionStream there is no code to link to: the links are turned off like the buttons
+  // Without CompressionStream there is no code to link to: the links are turned off like the buttons. An <a> is no link
+  // to the keyboard and screen readers until it has its address, which comes with the code: role and tabindex make it
+  // one from the start, so Shift+Tab into an event doesn't jump over it.
   const link = (text: string, cls: string) =>
-    h("a", { class: `button small ${cls}`, "aria-label": `${text}: ${name}`, "aria-disabled": codesWork ? undefined : "true" }, text);
+    h(
+      "a",
+      {
+        class: `button small ${cls}`,
+        role: "link",
+        tabindex: codesWork ? "0" : undefined,
+        "aria-label": `${text}: ${name}`,
+        "aria-disabled": codesWork ? undefined : "true",
+      },
+      text,
+    );
   const studio = link("Open in Studio", "");
   const copyCode = button("Copy code", "blue");
   const copyLink = button("Copy link", "blue");
@@ -284,12 +296,17 @@ function level(
   const textOf = (to: (done: string) => string): string | Promise<string> => (code ? to(code) : prepare().then(to));
 
   // A click before the code was made waits for it, then goes there
-  const follow = (anchor: HTMLAnchorElement, to: (done: string) => string) =>
+  const follow = (anchor: HTMLAnchorElement, to: (done: string) => string) => {
     anchor.addEventListener("click", (e) => {
       if (anchor.hasAttribute("href")) return;
       e.preventDefault();
       if (codesWork) prepare().then((done) => (location.href = to(done)), () => {});
     });
+    // Enter only clicks an <a> that has its address
+    anchor.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !anchor.hasAttribute("href")) anchor.click();
+    });
+  };
   follow(studio, (done) => studioLinkTo(done));
   follow(view, detailsOf);
   copyCode.addEventListener("click", () => void copyWithFeedback(copyCode, textOf((done) => done)));

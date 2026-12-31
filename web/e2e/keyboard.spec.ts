@@ -46,6 +46,42 @@ for (const path of paths) {
   });
 }
 
+test("copying the old way keeps the keyboard on the button", async ({ page }) => {
+  // Plain http, or a browser that says no: the text goes through a hidden text box (copyText in dom.ts)
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  await open(page, `index.html#code=${EXAMPLE_CODES[0]}`);
+  const copy = page.locator("#code-result .actions button").first();
+  await copy.focus();
+  await page.keyboard.press("Enter");
+  await expect(copy).not.toHaveText("Copy code");
+  await expect(copy).toBeFocused();
+});
+
+test("Shift+Tab into an event nothing has touched stops on its last link, and Enter opens it", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit's Tab leaves links out, as Safari's does unless it is turned on");
+  await open(page, "past-events.html");
+  const events = page.locator(".past-event:not(.no-rules)");
+  const details = events.nth(1).locator(".past-event-level").last().getByRole("link", { name: /^Details: / });
+  await expect(details).not.toHaveAttribute("href");
+  await events.nth(2).getByRole("button", { name: /^Copy event link/ }).focus();
+  await page.keyboard.press("Shift+Tab");
+  // The event may end with a link to its source
+  if (await events.nth(1).locator(".past-event-source").count()) await page.keyboard.press("Shift+Tab");
+  await expect(details).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/#code=CBC/);
+});
+
+test("the Studio tells screen readers why a start code can't be read", async ({ page }) => {
+  await open(page, "studio.html");
+  await page.click("#start-from summary");
+  await page.fill("#start-code", "CBC4:garbage");
+  await page.click("#start-load");
+  await expect(page.locator("#start-problem")).toBeVisible();
+  const reason = (await page.locator("#start-problem").textContent())!;
+  await expect(page.locator('[aria-live="polite"]')).toHaveText(reason);
+});
+
 test("What's new opens on Close, and Esc closes it and gives focus back", async ({ page }) => {
   await open(page, "index.html");
   const button = page.locator("#whats-new");

@@ -57,6 +57,27 @@ describe("copy buttons", () => {
     expect(live()).toBe("Copy failed");
   });
 
+  it("keep the keyboard on the button when the text is copied the old way", async () => {
+    Object.defineProperty(window, "isSecureContext", { value: false, configurable: true });
+    let focusedWhileCopying: Element | null = null;
+    document.execCommand = () => {
+      focusedWhileCopying = document.activeElement;
+      return true;
+    };
+    // A real browser moves the focus to a text box when its text is selected; happy-dom doesn't
+    const select = vi.spyOn(HTMLTextAreaElement.prototype, "select").mockImplementation(function (this: HTMLTextAreaElement) {
+      this.focus();
+    });
+    const button = h("button", {}, "Copy code");
+    document.body.append(button);
+    button.focus();
+    await copyWithFeedback(button, "CBC2:abc");
+    expect((focusedWhileCopying as Element | null)?.className).toBe("copy-box");
+    expect(document.activeElement).toBe(button);
+    expect(document.querySelector(".copy-box")).toBeNull();
+    select.mockRestore();
+  });
+
   it("read the same message out again", () => {
     announce("Copied!");
     vi.advanceTimersByTime(100);

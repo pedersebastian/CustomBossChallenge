@@ -2,6 +2,7 @@
 import "./site";
 import { decode, extractCode } from "@cbc/share-code";
 import { codeFromHash } from "./code/link";
+import { announce } from "./dom";
 import { newSetup } from "./studio/state";
 import { setUpStudio } from "./studio/render";
 
@@ -23,6 +24,7 @@ async function open(code: string): Promise<boolean> {
   if (!read.ok) {
     problem.textContent = read.reason;
     problem.hidden = false;
+    announce(read.reason);
     startFrom.open = true;
     startCode.value = code;
     return false;

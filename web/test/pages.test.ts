@@ -165,6 +165,17 @@ describe("the examples", () => {
     expect(list.querySelectorAll("article.example")).toHaveLength(EXAMPLES.length);
   });
 
+  it("every button of an example says which one it belongs to", async () => {
+    const { list } = await examples();
+    const names = [...list.querySelectorAll("button")].filter((b) => b.classList.contains("button")).map((b) => {
+      const name = b.getAttribute("aria-label") ?? "";
+      expect(name.startsWith(`${b.textContent}: `), name).toBe(true);
+      return name;
+    });
+    expect(names).toHaveLength(EXAMPLES.length * 2);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it("See details opens the example and moves the keyboard to its name", async () => {
     const { list, result } = await examples();
     await seeDetails(list);

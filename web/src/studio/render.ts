@@ -5,7 +5,7 @@ import { decode, type DecodeResult } from "@cbc/share-code";
 import { encode, UnsupportedBrowserError } from "@cbc/share-code";
 import { compareLinkTo, hashFor, linkTo, replaceAddress } from "../code/link";
 import { CHIMPS_MODE, SKULL_MODES, SKULL_MODE_NAMES, effectiveSpawnRounds, hasRandomRounds, isMixed, type SkullMode } from "@cbc/share-code";
-import { copyWithFeedback, h } from "../dom";
+import { announce, copyWithFeedback, h } from "../dom";
 import { GAME } from "../data/types";
 import { paragonsText, fromSlider } from "../math/paragons";
 import { MAX_SKULLS } from "@cbc/share-code/skulls";
@@ -14,6 +14,7 @@ import {
   BOSS_SPEED_SLIDER,
   MAX_FIRST_SPAWN_ROUND,
   MAX_HEALTH_PER_TIER,
+  MAX_ROUND,
   MAX_ROUNDS_BETWEEN_TIERS,
   MAX_SPEED_PER_TIER,
   MAX_TIERS,
@@ -201,13 +202,34 @@ export function setUpStudio(form: HTMLFormElement, codeBox: HTMLTextAreaElement,
     String,
     (s, gap) => edit.spreadSpawnRounds(s, Number(firstRound.input.value), gap),
   );
+  let roundsCorrected = false;
   const spawnRounds = text(
     "Spawn Rounds",
     "40, 60, 80, ...",
     (s) => formatRounds(effectiveSpawnRounds(s.options)),
-    (s, typed) => (typed === formatRounds(effectiveSpawnRounds(s.options)) ? s : edit.setSpawnRounds(s, typed)),
+    (s, typed) => {
+      roundsCorrected = edit.spawnRoundsCorrected(s, typed);
+      return typed === formatRounds(effectiveSpawnRounds(s.options)) ? s : edit.setSpawnRounds(s, typed);
+    },
     reset("Spawn Rounds", () => change(edit.resetSpawnRounds)),
   );
+  // Rounds that can't be used as typed are replaced: the row says so until the next change (WCAG 3.3.1)
+  const roundsNote = h("p", { class: "warning studio-row-help", id: nextId("rounds-note"), hidden: "" });
+  const roundsInput = spawnRounds.row.querySelector("input")!;
+  spawnRounds.row.append(roundsNote);
+  const showRoundsNote = (note: string | null): void => {
+    roundsNote.hidden = note === null;
+    roundsNote.textContent = note;
+    if (note === null) roundsInput.removeAttribute("aria-describedby");
+    else roundsInput.setAttribute("aria-describedby", roundsNote.id);
+  };
+  // After the row's own listener, whose change hides the note
+  roundsInput.addEventListener("change", () => {
+    if (!roundsCorrected) return;
+    const note = `Some of the rounds couldn't be used. They must be whole numbers from 1 to ${MAX_ROUND}, each higher than the one before. The rounds are now ${formatRounds(effectiveSpawnRounds(setup.options))}.`;
+    showRoundsNote(note);
+    announce(note);
+  });
   const eventRounds = checkbox("Boss Event Rounds", (s) => s.options.BossEventRounds, edit.setBossEventRounds);
   // In CHIMPS the tick is a dropdown, like in the Boss Creator (#139)
   const chimpsEventRounds = select(
@@ -286,6 +308,7 @@ export function setUpStudio(form: HTMLFormElement, codeBox: HTMLTextAreaElement,
   function sync(): void {
     for (const control of controls) control.sync(setup);
     rulesSection.sync(setup);
+    showRoundsNote(null);
     const mixed = isMixed(setup.options);
     standardTab.setAttribute("aria-pressed", String(!mixed));
     advancedTab.setAttribute("aria-pressed", String(mixed));
