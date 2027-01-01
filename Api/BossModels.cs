@@ -162,7 +162,7 @@ public static class BossModels
 
     /// <summary>
     /// A copy of one of the game's bosses, or of a tier of yours, that is an ordinary bloon: the boss can send it in with
-    /// <see cref="BossContext.SpawnOwned"/>, and it isn't a tier, has no health bar and is not needed to win. It keeps what it does at
+    /// <see cref="BossContext.SpawnOwned"/>, and it isn't a tier and has no health bar. Like any bloon it keeps the round from ending, and the match from being won, until it is gone. It keeps what it does at
     /// its skulls and by its timers; <see cref="RemoveHostAbilities"/> takes that away. Give it to
     /// <see cref="ModCustomBoss.AddModel"/>, and list its id in <see cref="ModCustomBoss.OwnedBloonIds"/>. Since CBC 2.20.0.
     /// </summary>

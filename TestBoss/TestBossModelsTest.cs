@@ -6,6 +6,7 @@ using CustomBossChallenge.Api.Testing;
 using Il2CppAssets.Scripts.Data.Boss;
 using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
+using Il2CppAssets.Scripts.Models.Bloons.Behaviors.Actions;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors.Triggers;
 using Il2CppAssets.Scripts.Models.Effects;
 using Il2CppAssets.Scripts.Unity;
@@ -41,6 +42,36 @@ public class TestBossModelsTest : BossModTest
                 BossModels.SetSkulls(model, game, [], 2);
                 AssertEquals(model.behaviors.Length, before - removed, "None at all");
                 AssertEquals(own.behaviors.Length, before, $"The game's own {host} is as it was");
+            }
+        }
+
+        // The abilities a boss can lend (#576), as every tier of their owners has them
+        foreach (var (ability, names) in new[]
+                 {
+                     (HostAbility.VortexStun, "CreateStunEffect PlayStunSound StunTowers"),
+                     (HostAbility.PhayzeShield, "CamoShield ReArmourSound"),
+                     (HostAbility.DreadbloonArmour, "ApplyImmunity GenerateArmour PlayReArmourSound")
+                 })
+        {
+            foreach (var elite in new[] {false, true})
+            {
+                for (var tier = 1; tier <= 5; tier++)
+                {
+                    var what = $"{ability} of {(elite ? "Elite " : "")}tier {tier}";
+                    var model = BossModels.Copy(game, "Bloonarius1", "CopyOfBloonarius");
+                    BossModels.RemoveHostAbilities(model);
+                    BossModels.SetSkulls(model, game, [0.9f, 0.8f, 0.7f, 0.6f, 0.5f, 0.4f, 0.3f, 0.2f], 2);
+                    Assert(BossModels.LendAbility(model, game, ability, tier, elite), $"{what} is lent");
+                    var lent = model.GetBehaviors<BloonBehaviorActionModel>().Select(action => action.actionId).Where(id => id.StartsWith("CbcLent"))
+                        .Select(id => id["CbcLent".Length..]).OrderBy(id => id, System.StringComparer.Ordinal);
+                    AssertEquals(string.Join(" ", lent), names, $"The actions of {what}");
+                    var trigger = model.GetBehaviors<HealthPercentTriggerModel>().Single();
+                    Assert(names.Split(' ').All(name => trigger.actionIds.Contains("CbcLent" + name)), $"They are done at its skulls: {string.Join(" ", trigger.actionIds.ToArray())}");
+                    foreach (var immunity in model.GetBehaviors<ApplyTowerSetImmunityModel>())
+                    {
+                        Assert(immunity.immunities.Length >= 9, $"A class for its arrival and each of its eight skulls, {what}: {immunity.immunities.Length}");
+                    }
+                }
             }
         }
 

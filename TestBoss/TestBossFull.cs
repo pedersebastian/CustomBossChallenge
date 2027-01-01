@@ -30,8 +30,8 @@ public sealed class TestBossFull : ModCustomBoss
 
     public static bool CallsBoss { get; set; }
 
-    /// <summary>The bosses of the game a boss can have as its host, each of which it can send a copy of in</summary>
-    public static readonly string[] CalledOnes = ["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos"];
+    /// <summary>The bosses of the game a boss can have as its host, each of which it can send a copy of in, and the boss itself</summary>
+    public static readonly string[] CalledOnes = ["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos", "TestBossFull"];
 
     public static string CalledOf(string boss) => Called + boss;
 

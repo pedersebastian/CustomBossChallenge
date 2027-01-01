@@ -320,9 +320,9 @@ public override void OnSkull(BossSkullContext context) => context.SpawnOwned(Min
 ```
 
 **A boss that calls another** (CBC 2.20.0). `BossModels.CopyBoss` makes a minion of one of the game's bosses, all but Diamondback. It uses its own abilities, but
-it isn't a tier: it has no health bar, popping it beats nothing, and the match is won with it still there. It has the health and the
+it isn't a tier: it has no health bar, and popping it beats nothing. It has the health and the
 size you say, and costs 100 lives if it leaks, unless `OnOwnedBloonLeaked` deals with it. Like a boss of the game, it can't be hurt for
-the first seconds and for a moment at its skulls; like any other bloon, the round doesn't end while it is on the map. A whole recipe is
+the first seconds and for a moment at its skulls; like any other bloon, it keeps the round from ending while it is on the map, so after the last tier the match is won first when it is gone. A whole recipe is
 [Call another boss](boss-recipes.md#call-another-boss).
 
 ## Hooks

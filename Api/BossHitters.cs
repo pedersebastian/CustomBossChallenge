@@ -60,7 +60,8 @@ internal sealed class BossHitters
     {
         looked = frame;
         if (InGame.instance == null) return;
-        damage.Look(InGame.instance.GetTowers().ToArray().Where(tower => tower is {IsDestroyed: false} && tower.towerModel != null)
+        // What a sentry does is in its Engineer's number too
+        damage.Look(InGame.instance.GetTowers().ToArray().Where(tower => tower is {IsDestroyed: false} && tower.towerModel is {isSubTower: false})
             .Select(tower => ((long) tower.Id.Raw, (int) (tower.towerModel.towerSet & Classes), tower.damageDealt)));
     }
 

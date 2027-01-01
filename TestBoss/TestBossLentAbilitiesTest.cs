@@ -146,7 +146,7 @@ public class TestBossPropertiesTest : ToolkitTestBase
 
 /// <summary>
 /// A small copy of a boss that the boss sends in (#576): it uses its own ability, popping it is not beating a tier, the boss keeps the
-/// health bar, and the match is won while another one lives
+/// health bar, and the tier is beaten while another one lives, but the match is won first when that is gone
 /// </summary>
 public class TestBossCalledBossTest : ToolkitTestBase
 {
@@ -243,6 +243,16 @@ public class TestBossCalledBossTest : ToolkitTestBase
         yield return BeatBoss();
         yield return WaitFor(() => CustomBossState.HighestDefeatedTier == 1, "The tier beaten", 20);
         AssertEquals(BloonsOnMap(TestBossFull.Called).Count, 1, "It is there still");
+        // The round isn't over before it is gone, and so the match isn't either
+        for (var i = 0; i < 40; i++)
+        {
+            foreach (var other in BloonsOnMap().Where(other => other.bloonModel.id != TestBossFull.Called)) other.Destroy();
+            yield return WaitFrames(10);
+        }
+
+        AssertEquals((InGame.instance.bridge.Simulation.gameWon, BloonsOnMap(TestBossFull.Called).Count), (false, 1), "Not won while it lives");
+        BloonsOnMap(TestBossFull.Called)[0].Destroy();
+        yield return WaitFor(() => InGame.instance.bridge.Simulation.gameWon, "The match won when it is gone", 30);
         yield return ToMainMenu();
     }
 
@@ -343,7 +353,10 @@ public class TestBossLentSavedTest : ToolkitTestBase
         yield return WaitFrames(10);
         var (armour, immune) = ((float) There.CurrentArmourAmount, There.TowerSetImmunity);
         AssertEquals((armour, immune), (There.bloonModel.maxHealth * 0.1f - 500, TowerSet.Military), "A part of the armour is left, and the class of the first skull");
+        // The boss's own, for a time, isn't saved, and the one it took the place of is
+        yield return InHook(c => Assert(c.MakeImmune(TowerSet.Magic, 1000) && c.ImmuneTo == TowerSet.Magic, "Immune to magic for a time"));
         yield return SaveRound();
+        AssertEquals(There.TowerSetImmunity, TowerSet.Magic, "Still on in the match after the save");
 
         // Used up after the save: what comes back is what was saved
         Hurt(There, armour);

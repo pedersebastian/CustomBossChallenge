@@ -98,6 +98,29 @@ public class TestBossImmunityTest : ToolkitTestBase
         AssertEquals((atSkulls[0].Most, atSkulls[1].Most), (TowerSet.Primary, TowerSet.Magic), $"The class before each: {string.Join(" ", atSkulls)}");
         Assert(atSkulls[1].Seconds is > 3 and < 120, $"The seconds since the skull before: {atSkulls[1].Seconds}");
 
+        // An Engineer's sentries are towers of their own: what they do is counted once
+        yield return WaitFor(() => !There.IsInvulnerable, "The skull over", 20);
+        long support = 0;
+        yield return InHook(c => support = c.DamageFrom(TowerSet.Support));
+        ClearBloons();
+        var health = (long) There.health;
+        PlaceTower("EngineerMonkey-100", There.Position.X + 22, There.Position.Y + 24);
+        for (var i = 0; i < 90; i++)
+        {
+            yield return WaitFrames(10);
+            ClearBloons();
+        }
+
+        yield return InHook(c =>
+        {
+            foreach (var tower in c.AllTowers(true)) Log($"{tower.towerModel.name} ({tower.towerModel.towerSet}) did {tower.damageDealt}, a sub tower: {tower.towerModel.isSubTower}");
+            support = c.DamageFrom(TowerSet.Support) - support;
+            Log($"Support {support}, the boss lost {health - There.health}");
+            Assert(c.AllTowers(true).Any(tower => tower.towerModel.isSubTower), "It has made a sentry");
+            AssertEquals(support, c.AllTowers(false).Sum(tower => tower.damageDealt), "The Engineer's number, which has its sentries' in it");
+            AssertNear(support, health - There.health, 5, "And what the boss lost");
+        });
+
         // A match without its boss on the map
         There.Destroy();
         yield return WaitFor(() => BossOnMap == null, "The boss gone", 20);
