@@ -36,6 +36,23 @@ test.describe("320 px wide (WCAG 1.4.10 reflow)", () => {
   }
 });
 
+test.describe("320 px wide with the visitor's own text spacing (WCAG 1.4.12)", () => {
+  test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+
+  const SPACING =
+    "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }" +
+    // Every event is drawn, so all of them are measured
+    " .past-event { content-visibility: visible !important }";
+  for (const path of PAGES) {
+    test(`no sideways page scroll: ${path}`, async ({ page }) => {
+      await open(page, path);
+      await page.addStyleTag({ content: SPACING });
+      const { scrollWidth, width } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
+      expect(scrollWidth).toBeLessThanOrEqual(width);
+    });
+  }
+});
+
 test.describe("phone, in-page links", () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 

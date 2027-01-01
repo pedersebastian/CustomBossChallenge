@@ -133,12 +133,17 @@ describe("the What's new box", () => {
   it("marks the button until the newest release's news are opened", () => {
     const first = open();
     expect(first.button.classList.contains("has-news")).toBe(true);
+    // The dot is said in words too
+    expect(first.button.querySelector(".sr-only")?.textContent).toContain("not read yet");
     first.button.click();
     expect(first.button.classList.contains("has-news")).toBe(false);
+    expect(first.button.querySelector(".sr-only")).toBeNull();
     expect(localStorage.getItem(SEEN_KEY)).toBe("2.15.0");
 
     document.body.replaceChildren();
-    expect(open().button.classList.contains("has-news")).toBe(false);
+    const again = open().button;
+    expect(again.classList.contains("has-news")).toBe(false);
+    expect(again.querySelector(".sr-only")).toBeNull();
     // A newer release marks it again
     document.body.replaceChildren();
     const newer = parseChangelog("## [2.16.0] - 2026-12-10\n### Added\n- **Sixteen**: s.\n");

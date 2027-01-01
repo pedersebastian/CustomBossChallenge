@@ -100,7 +100,11 @@ export function setUpWhatsNew(button: HTMLButtonElement, entries: ChangelogEntry
   document.body.append(dialog);
 
   const newest = newestRelease(entries);
-  button.classList.toggle("has-news", newest !== undefined && seen() !== newest);
+  const unread = newest !== undefined && seen() !== newest;
+  button.classList.toggle("has-news", unread);
+  // The dot in words, for screen readers (WCAG 1.1.1)
+  const dot = h("span", { class: "sr-only" }, " (not read yet)");
+  if (unread) button.append(dot);
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-controls", dialog.id);
 
@@ -113,6 +117,7 @@ export function setUpWhatsNew(button: HTMLButtonElement, entries: ChangelogEntry
     else dialog.setAttribute("open", "");
     remember(newest);
     button.classList.remove("has-news");
+    dot.remove();
   });
   close.addEventListener("click", hide);
   // A click on the dark backdrop around the box closes it too

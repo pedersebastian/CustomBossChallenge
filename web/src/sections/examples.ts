@@ -3,7 +3,7 @@
 import { decode } from "@cbc/share-code";
 import { EXAMPLES } from "../data/types";
 import { copyWithFeedback, focusWithoutScroll, h, scrollToElement } from "../dom";
-import { renderSetup } from "../preview/render";
+import { bossTitle, renderSetup } from "../preview/render";
 
 /**
  * Fills the list. See details opens the example in the code viewer above (open, done once it shows), scrolls to it and
@@ -14,15 +14,17 @@ export async function setUpExamples(list: HTMLElement, open: (code: string) => P
     const decoded = await decode(example.code);
     if (!decoded.ok) continue;
 
-    const copy = h("button", { class: "button small", type: "button" }, "Copy code");
+    // Every example has the same two buttons: their names say which one they belong to (WCAG 2.4.6)
+    const name = decoded.challenge.name || bossTitle(decoded.options);
+    const copy = h("button", { class: "button small", type: "button", "aria-label": `Copy code: ${name}` }, "Copy code");
     copy.addEventListener("click", () => copyWithFeedback(copy, example.code));
-    const view = h("button", { class: "button small blue", type: "button" }, "See details");
+    const view = h("button", { class: "button small blue", type: "button", "aria-label": `See details: ${name}` }, "See details");
     view.addEventListener("click", async () => {
       const section = document.getElementById("codes");
       if (section) scrollToElement(section);
       await open(example.code);
-      const name = section?.querySelector<HTMLElement>(".result .setup-name");
-      if (name) focusWithoutScroll(name);
+      const heading = section?.querySelector<HTMLElement>(".result .setup-name");
+      if (heading) focusWithoutScroll(heading);
     });
 
     // The description goes right under the setup's name, inside the card

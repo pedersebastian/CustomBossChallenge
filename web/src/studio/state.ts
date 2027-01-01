@@ -40,6 +40,8 @@ import {
   clampTiers,
   evenRounds,
   firstAndGap,
+  parseRounds,
+  spawnRounds,
 } from "@cbc/share-code/tiers";
 
 export interface StudioSetup {
@@ -161,6 +163,18 @@ export const spreadSpawnRounds = (setup: StudioSetup, first: number, gap: number
 /** Spawn Rounds as typed; empty follows the defaults again */
 export const setSpawnRounds = (setup: StudioSetup, text: string): StudioSetup =>
   withOptions(setup, { SpawnRounds: text.trim() === "" ? null : text });
+
+/**
+ * Whether typed Spawn Rounds are something else than the rounds the game would use: a part that isn't a round, or a
+ * round that had to move, because it isn't after the one before or leaves no room for the later tiers. Fewer rounds
+ * than tiers is fine (they go on every 20 rounds), and so are more.
+ */
+export function spawnRoundsCorrected(setup: StudioSetup, typed: string): boolean {
+  const given = parseRounds(typed);
+  const parts = typed.split(/[,; ]/).filter((part) => part.trim() !== "");
+  const used = spawnRounds(setup.options.Tiers, typed);
+  return parts.length !== given.length || used.some((round, i) => i < given.length && round !== given[i]);
+}
 
 export const resetSpawnRounds = (setup: StudioSetup): StudioSetup => withOptions(setup, { SpawnRounds: null });
 

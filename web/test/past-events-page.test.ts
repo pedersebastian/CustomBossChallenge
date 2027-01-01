@@ -138,6 +138,9 @@ describe("the Past Events page", () => {
     const [normal] = lych.querySelectorAll(".past-event-level");
     const studio = button(normal, "Open in Studio") as HTMLAnchorElement;
     expect(studio.hasAttribute("href")).toBe(false);
+    // Until then it is still a link to the keyboard and screen readers
+    expect(studio.getAttribute("role")).toBe("link");
+    expect(studio.getAttribute("tabindex")).toBe("0");
 
     lych.dispatchEvent(new Event("pointerenter"));
     await vi.waitFor(() => expect(studio.getAttribute("href")).toContain("studio.html#code=CBC"));

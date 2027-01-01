@@ -1,5 +1,7 @@
 // Text colours against the backgrounds they are shown on: at least 4.5:1, WCAG AA (#113)
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import css from "../src/style.css?raw";
 import { TIER_LOOK } from "../src/data/types";
@@ -62,6 +64,10 @@ describe("contrast", () => {
     ["--green", "--card"],
     // The dot on What's new (#264) in its dark ring
     ["--orange", "--outline"],
+    // The edges of the Studio's fields and boxes, on a row, in a tower and in a tier's panel, and against their own fill
+    ["--field-edge", "--panel-inner"],
+    ["--field-edge", "--card"],
+    ["--field-edge", "--sea-end"],
   ])("%s against %s is at least 3:1", (part, background) => {
     expect(contrast(token(part), token(background))).toBeGreaterThanOrEqual(3);
   });
@@ -75,6 +81,22 @@ describe("contrast", () => {
     const match = /\.past-events-search::placeholder\s*\{\s*color:\s*(#[0-9a-fA-F]{6})/.exec(css);
     expect(match).not.toBeNull();
     expect(contrast(match![1], token("--card"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the hints in the code boxes and the Studio's fields are readable on the card", () => {
+    expect(css).toMatch(/\.code-input::placeholder,\s*\.studio-text::placeholder \{\s*color:\s*var\(--field-edge\);[^}]*opacity:\s*1/);
+    expect(contrast(token("--field-edge"), token("--card"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the Studio's fields and boxes have the lighter edge", () => {
+    expect(css).toMatch(/\.studio-control select,\s*\.studio-text \{[^}]*border:\s*3px solid var\(--field-edge\)/);
+    expect(css).toMatch(/\.studio-controls input\[type="checkbox"\] \{[^}]*border:\s*3px solid var\(--field-edge\)/);
+  });
+
+  it("404.html's button has the dark outline around its white text", () => {
+    const page = readFileSync(join(__dirname, "..", "public", "404.html"), "utf8");
+    const shadow = /\n {6}a \{[^}]*text-shadow:([^;]*);/.exec(page)?.[1] ?? "";
+    expect(shadow.match(/#0b1d38/g)?.length).toBeGreaterThanOrEqual(8);
   });
 
   it("the Past Events filters' lists use the Studio's colours (#97)", () => {

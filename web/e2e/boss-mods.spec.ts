@@ -25,13 +25,14 @@ test("Try again asks GitHub again after its limit, and the list is kept for the 
   await open(page, "boss-mods.html");
   await expect(page.locator("#boss-mods .error")).toContainText("Try again in a few minutes");
 
-  await page.unrouteAll();
+  // The newest route answers. Taking the old ones away (unrouteAll) while an icon is on its way fails the test now and
+  // then: "Route is already handled"
   await bossModsFromGitHub(page, "list");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator(".boss-mod")).toHaveCount(3);
 
   // GitHub is blocked again: the list comes from the browser
-  await page.unrouteAll();
+  await page.route(/^https:\/\/[^/]*github/, (route) => route.abort("blockedbyclient"));
   await open(page, "boss-mods.html");
   await expect(page.locator(".boss-mod")).toHaveCount(3);
 });

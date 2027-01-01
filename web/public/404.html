@@ -61,6 +61,17 @@
         box-shadow:
           inset 0 -5px 0 #3f8f17,
           0 3px 0 #0b1d38;
+        /* The site's .button: the white text is read against its dark outline, not the bright green (WCAG 1.4.3) */
+        text-shadow:
+          -2px -2px 0 #0b1d38,
+          0 -2px 0 #0b1d38,
+          2px -2px 0 #0b1d38,
+          -2px 0 0 #0b1d38,
+          2px 0 0 #0b1d38,
+          -2px 2px 0 #0b1d38,
+          0 2px 0 #0b1d38,
+          2px 2px 0 #0b1d38,
+          0 3px 0 #0b1d38;
       }
       a:focus-visible {
         outline: 3px solid #ffd84d;
