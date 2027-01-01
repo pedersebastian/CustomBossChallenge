@@ -28,7 +28,7 @@
   "dependencies": {
     "@cbc/share-code": "*",
     "@fontsource/luckiest-guy": "^6.0.0",
-    "@fontsource/nunito": "^5.3.1"
+    "@fontsource/nunito": "^6.0.1"
   },
   "workspaces": [
     "packages/*"
