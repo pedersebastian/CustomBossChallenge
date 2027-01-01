@@ -21,6 +21,7 @@ import { MAX_TIERS, MIN_TIERS, PER_TIER_STEP, VANILLA_TIERS } from "@cbc/share-c
 import { EXAMPLES, GAME, type Json, type JsonObject } from "../data/types";
 import { NO_LIMIT } from "../math/paragons";
 import { ALL_NAMES, randomName, type NameTraits } from "./randomNames";
+import { EMPTY_MAP } from "./rules";
 import type { StudioSetup } from "./state";
 
 export const ELITE_CHANCE = 0.3;
@@ -232,7 +233,7 @@ export const isGivenName = (name: string): boolean =>
   EXAMPLES.some((example) => example.name === name);
 
 /** The maps Random picks from: every map with a group in the game, not the editor's own base map */
-const randomMaps = (): string[] => Object.keys(GAME.mapDifficulties).filter((map) => map !== "BaseEditorMap" && map in GAME.maps);
+const randomMaps = (): string[] => Object.keys(GAME.mapDifficulties).filter((map) => map !== EMPTY_MAP && map in GAME.maps);
 
 /**
  * The setup after the Random button: a random map, difficulty and mode, random boss options (in Advanced Mode when the

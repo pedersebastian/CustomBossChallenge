@@ -28,8 +28,9 @@ export interface BossStats {
   normal: number;
   elite: number;
   first: PastEvent;
-  last: PastEvent;
-  /** Whole days since the last event ended; 0 the day it ends, null while it is on */
+  /** The newest event that has started: the archive also holds the next ones. Null before the boss's first. */
+  last: PastEvent | null;
+  /** Whole days since the last event ended; 0 the day it ends, null while it is on or before the boss's first */
   daysSince: number | null;
 }
 
@@ -38,7 +39,7 @@ const daysBetween = (from: number, to: number): number => Math.max(0, Math.floor
 
 /** The boss's events, oldest first, as countedEvents gives them */
 function bossStats(key: string, events: PastEvent[], now: number): BossStats {
-  const last = events[events.length - 1];
+  const last = events.filter((event) => event.start <= now).at(-1) ?? null;
   return {
     key,
     name: pastEventBoss(key) ?? key,
@@ -47,7 +48,7 @@ function bossStats(key: string, events: PastEvent[], now: number): BossStats {
     elite: events.filter((event) => event.elite !== null).length,
     first: events[0],
     last,
-    daysSince: now < last.end ? null : daysBetween(last.end, now),
+    daysSince: last === null || now < last.end ? null : daysBetween(last.end, now),
   };
 }
 

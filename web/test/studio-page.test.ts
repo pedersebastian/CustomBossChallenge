@@ -402,6 +402,17 @@ describe("the Studio page", () => {
     expect(read.json.map).toBe("BrandNewMap");
   });
 
+  it("doesn't offer the Map Editor's empty map, and says so in a code that has it", async () => {
+    const setup = newSetup();
+    await studio.load({ ...setup, challenge: { ...setup.challenge, map: "BaseEditorMap" } }, null);
+    const map = ruleControl("Map");
+    expect(map.value).toBe("BaseEditorMap");
+    expect(map.selectedOptions[0].textContent).toBe("Base Editor Map (empty: pick another map)");
+    map.value = "Tutorial";
+    map.dispatchEvent(new Event("change"));
+    expect([...map.options].map((o) => o.value)).not.toContain("BaseEditorMap");
+  });
+
   it("builds a tower class when it opens, and its controls change the code (#128)", async () => {
     await studio.load(newSetup(), null);
     const primary = form.querySelector<HTMLDetailsElement>('.studio-tower-class[data-set="Primary"]')!;
