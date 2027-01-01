@@ -20,7 +20,7 @@
         <ProjectReference Include="..\Shared\CustomBossChallenge.Shared.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="FsCheck" Version="3.6.0" />
+        <PackageReference Include="FsCheck" Version="3.6.1" />
         <PackageReference Include="xunit.v3" Version="4.0.4" />
     </ItemGroup>
 </Project>
