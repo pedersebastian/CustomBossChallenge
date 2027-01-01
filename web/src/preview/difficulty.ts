@@ -53,7 +53,12 @@ export function renderDifficulty(options: BossOptions, challenge: Challenge): HT
   return h(
     "div",
     { class: "difficulty", "data-stars": String(stars) },
-    h("div", { class: "difficulty-row" }, h("span", { class: "difficulty-label", "aria-hidden": "true" }, MOD_TEXTS.Difficulty), shown, button),
+    h(
+      "div",
+      { class: "difficulty-row" },
+      h("span", { class: "difficulty-label", "aria-hidden": "true" }, MOD_TEXTS.Difficulty),
+      h("span", { class: "difficulty-rating" }, shown, button),
+    ),
     panel,
   );
 }

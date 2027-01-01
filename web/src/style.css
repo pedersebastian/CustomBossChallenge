@@ -2432,6 +2432,8 @@ input:focus-visible {
 /* The difficulty rating under the Tier Preview (#263), like the Boss Creator's stars */
 .difficulty {
   margin-top: 10px;
+  /* The stars' size follows its width */
+  container-type: inline-size;
 }
 
 .difficulty-row {
@@ -2445,17 +2447,33 @@ input:focus-visible {
   font-weight: 700;
 }
 
+/* The stars and their i stay together; the label goes on the line above when there isn't room for all */
+.difficulty-rating {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .difficulty-stars {
   display: inline-flex;
-  flex-wrap: wrap;
   gap: 3px;
   font-size: 1.75rem;
   line-height: 1;
   color: var(--muted);
 }
 
+/* All ten on one line: smaller in a narrow card. Ten stars of 0.9em, their nine gaps, and the i with its gap */
+.difficulty-rating .difficulty-stars {
+  font-size: min(1.75rem, calc((100cqi - 9 * 3px - 34px) / 9.05));
+}
+
 /* The stars not earned are dimmed, the earned ones gold, like the Boss Creator's */
 .difficulty-stars .star {
+  /* The same width everywhere: how wide the sign itself is depends on the font, and a Mac's is wider than Windows' */
+  display: grid;
+  justify-content: center;
+  flex: none;
+  width: 0.9em;
   opacity: 0.35;
 }
 
