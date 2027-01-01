@@ -106,6 +106,20 @@ describe("the numbers", () => {
     expect(sinceText(statsPerBoss(EVENTS, at("2023-03-25") + 3600_000).find((b) => b.key === "vortex")!)).toBe("Ended today");
   });
 
+  it("doesn't call an event on, or the last one, before it starts", () => {
+    const coming = [...EVENTS, event("vortex", "2023-05-10"), event("phayze", "2023-05-20")];
+    const bosses = new Map(statsPerBoss(coming, NOW).map((b) => [b.key, b]));
+    // Vortex's next is a week away: its last is still the one in March
+    expect(bosses.get("vortex")!.events).toBe(2);
+    expect(bosses.get("vortex")!.last!.id).toBe("Again");
+    expect(sinceText(bosses.get("vortex")!)).toBe("39 days");
+    // Phayze's first hasn't been on at all
+    expect(bosses.get("phayze")!.last).toBeNull();
+    expect(sinceText(bosses.get("phayze")!)).toBe("Not yet");
+    // From its first moment the event is on
+    expect(sinceText(statsPerBoss(coming, at("2023-05-10")).find((b) => b.key === "vortex")!)).toBe("On now");
+  });
+
   it("counts an event's map once, or once for each of two maps", () => {
     expect(mapsOf(EVENTS[1])).toEqual(["Ravine"]);
     expect(mapsOf(EVENTS[2])).toEqual(["Cubism", "Ravine"]);

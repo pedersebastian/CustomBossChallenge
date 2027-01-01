@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The website is easier to use** with a keyboard, a screen reader or low vision: the Studio's fields have clearer edges and
   hints, and it says so when it changes the Spawn Rounds you typed.
 - **The website's difficulty stars** stay on one line: on a Mac or a phone the last one could end up alone on the next.
+- **The website's Stats page** no longer says **On now** for a boss whose next event hasn't started yet.
+- **The Studio on the website** no longer offers **Base Editor Map**: it is the Map Editor's empty map, and a game on it never
+  started a round.
 
 ## [2.19.0] - 2026-12-29
 

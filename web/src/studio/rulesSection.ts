@@ -2,10 +2,11 @@
 // Editor's. Text and number fields are read when they are left or Enter is pressed, and show the value as it is kept.
 
 import { effectiveSpawnRounds } from "@cbc/share-code";
+import { GAME } from "../data/types";
 import { NO_AUTOFILL, h } from "../dom";
 import { endRound } from "@cbc/share-code/tiers";
 import { makeRows, nextId } from "./rows";
-import { MAP_GROUPS, OTHER_MAPS, RULES, percentText, resetRule, ruleInput, ruleValue, setRule, type Choice, type Rule, type RuleGroup } from "./rules";
+import { EMPTY_MAP, MAP_GROUPS, OTHER_MAPS, RULES, percentText, resetRule, ruleInput, ruleValue, setRule, type Choice, type Rule, type RuleGroup } from "./rules";
 import type { StudioSetup } from "./state";
 import { setUpTowersSection } from "./towersSection";
 
@@ -67,7 +68,8 @@ export function setUpRulesSection(
             ? rule.choices.map(option)
             : groups.map((group) => h("optgroup", { label: group ?? OTHER_MAPS }, ...rule.choices.filter((c) => c.group === group).map(option)))),
         );
-        // A value the website's data doesn't know yet, e.g. a map from a newer game, is kept and shown as it is
+        // A value the website's data doesn't know yet, e.g. a map from a newer game, is kept and shown as it is. So is the
+        // empty map from an older code, which the list doesn't offer.
         const unknown = h("option", { hidden: "" });
         input.prepend(unknown);
         input.addEventListener("change", () => set(input.value));
@@ -76,7 +78,9 @@ export function setUpRulesSection(
           const known = rule.choices.some((choice) => choice.value === value);
           unknown.hidden = known;
           unknown.value = known ? "" : value;
-          unknown.textContent = known ? "" : `${value} (not known to the website yet)`;
+          unknown.textContent = known ? ""
+            : value === EMPTY_MAP ? `${GAME.maps[EMPTY_MAP]} (empty: pick another map)`
+              : `${value} (not known to the website yet)`;
           input.value = value;
         });
         return row(rule.label, input, id, resetButton());

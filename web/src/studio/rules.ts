@@ -42,15 +42,20 @@ const limits = GAME.limits;
 /** The game's map groups, easiest first */
 export const MAP_GROUPS = ["Beginner", "Intermediate", "Advanced", "Expert"];
 
+/** The Map Editor's empty map: it has no track, so a game on it never gets going */
+export const EMPTY_MAP = "BaseEditorMap";
+
 /** The group for a map the game data has no group for, e.g. one added after the website's data was made */
 export const OTHER_MAPS = "Other";
 
-/** The maps in the game's own order, each under its group like in the game's map lists (#97) */
+/** The maps in the game's own order, each under its group like in the game's map lists (#97), without the empty one */
 export const mapChoices = (): Choice[] =>
-  Object.entries(GAME.maps).map(([value, label]) => {
-    const group = GAME.mapDifficulties[value];
-    return { value, label, disabled: false, group: MAP_GROUPS.includes(group) ? group : OTHER_MAPS };
-  });
+  Object.entries(GAME.maps)
+    .filter(([value]) => value !== EMPTY_MAP)
+    .map(([value, label]) => {
+      const group = GAME.mapDifficulties[value];
+      return { value, label, disabled: false, group: MAP_GROUPS.includes(group) ? group : OTHER_MAPS };
+    });
 
 const named = (names: Record<string, string>, disabled: string[] = [], note = ""): Choice[] =>
   Object.entries(names).map(([value, label]) => ({

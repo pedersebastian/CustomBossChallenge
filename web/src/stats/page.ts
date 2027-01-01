@@ -37,8 +37,9 @@ export const scoringLabel = (scoring: ScoringOrUnknown): string =>
       : scoring === "LeastTiers" ? MOD_TEXTS.ScoringLeastTiers
         : "Unknown";
 
-/** "On now", "Ended today", "1 day" or "12 days" */
+/** "Not yet", "On now", "Ended today", "1 day" or "12 days" */
 export function sinceText(boss: BossStats): string {
+  if (boss.last === null) return "Not yet";
   if (boss.daysSince === null) return "On now";
   if (boss.daysSince === 0) return "Ended today";
   return days(boss.daysSince);
@@ -347,12 +348,13 @@ export function renderStats(events: readonly PastEvent[], generated: string, now
         boss.normal,
         boss.elite,
         englishDate(boss.first.start),
-        englishDate(boss.last.start),
+        boss.last === null ? "–" : englishDate(boss.last.start),
         sinceText(boss),
       ]),
       "Events per boss",
     ),
-    h("p", { class: "small muted" }, "An event pulled early and run again counts once. Since the last counts from the end of the boss's last event."),
+    h("p", { class: "small muted" }, "An event pulled early and run again counts once. Since the last counts from the end of the boss's last event. "
+      + "Events that haven't started yet are in the numbers, but not in Last."),
   );
 
   const timeline = h(

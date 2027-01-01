@@ -6,7 +6,7 @@ import { decode } from "@cbc/share-code";
 import { encode } from "@cbc/share-code";
 import { GAME, type Json, type JsonObject } from "../src/data/types";
 import { float } from "@cbc/share-code/dotnet";
-import { FIELD_NAME_LENGTH, MAP_GROUPS, OTHER_MAPS, RULES, cleanText, fieldName, mapChoices, percentText, resetRule, ruleInput, ruleValue, setRule, type Rule } from "../src/studio/rules";
+import { EMPTY_MAP, FIELD_NAME_LENGTH, MAP_GROUPS, OTHER_MAPS, RULES, cleanText, fieldName, mapChoices, percentText, resetRule, ruleInput, ruleValue, setRule, type Rule } from "../src/studio/rules";
 import { newSetup } from "../src/studio/state";
 
 const rule = (id: string): Rule => {
@@ -29,9 +29,9 @@ describe("the rule table", () => {
     expect(RULES.some((r) => r.path.includes("endRound"))).toBe(false);
   });
 
-  it("offers every map, difficulty and mode, and turns off the modes Play refuses", () => {
+  it("offers every map but the empty one, difficulty and mode, and turns off the modes Play refuses", () => {
     const choices = (id: string) => (rule(id) as Extract<Rule, { kind: "choice" }>).choices;
-    expect(choices("map").map((c) => c.value).sort()).toEqual(Object.keys(GAME.maps).sort());
+    expect(choices("map").map((c) => c.value).sort()).toEqual(Object.keys(GAME.maps).filter((map) => map !== EMPTY_MAP).sort());
     expect(choices("difficulty").map((c) => c.value)).toEqual(Object.keys(GAME.difficulties));
     expect(choices("mode").filter((c) => c.disabled).map((c) => c.value)).toEqual(GAME.unsupportedModes);
     // Deflation and Apopalypse can be played since #354
@@ -44,9 +44,15 @@ describe("the rule table", () => {
 describe("the map list (#97)", () => {
   it("puts every map under its group from the game, in the game's own order", () => {
     const choices = mapChoices();
-    expect(choices.map((c) => c.value)).toEqual(Object.keys(GAME.maps));
+    expect(choices.map((c) => c.value)).toEqual(Object.keys(GAME.maps).filter((map) => map !== EMPTY_MAP));
     expect(new Set(choices.map((c) => c.group))).toEqual(new Set(MAP_GROUPS));
     expect(choices.find((c) => c.value === "Tutorial")?.group).toBe("Beginner");
+  });
+
+  it("leaves out the Map Editor's empty map, which has no track to play on", () => {
+    expect(GAME.maps).toHaveProperty(EMPTY_MAP);
+    expect(mapChoices().map((c) => c.value)).not.toContain(EMPTY_MAP);
+    expect(set("map", EMPTY_MAP).challenge.map).toBe(GAME.defaultChallenge.map);
   });
 
   it("puts a map without a group in Other", () => {
