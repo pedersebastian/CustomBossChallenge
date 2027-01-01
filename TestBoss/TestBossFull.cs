@@ -24,6 +24,19 @@ public sealed class TestBossFull : ModCustomBoss
     public const string SwitchVariable = "CBC_TESTBOSS_FULL";
 
     public const string Minion = "TestBossFullMinion";
+
+    /// <summary>A copy of a boss it sends in, in the matches of a test that adds the model with <see cref="ChangeModel"/></summary>
+    public const string Called = "TestBossFullCalled";
+
+    public static bool CallsBoss { get; set; }
+
+    /// <summary>The bosses of the game a boss can have as its host, each of which it can send a copy of in</summary>
+    public static readonly string[] CalledOnes = ["Bloonarius", "Lych", "Vortex", "Dreadbloon", "Phayze", "Blastapopoulos"];
+
+    public static string CalledOf(string boss) => Called + boss;
+
+    /// <summary>It lets a leak of its own bloons cost what the game takes, and doesn't deal with it</summary>
+    public static bool LetsLeaksCost { get; set; }
     public const int LeakDamage = 777;
 
     /// <summary>What a match with this boss adds to the Dart Monkey's range</summary>
@@ -147,7 +160,7 @@ public sealed class TestBossFull : ModCustomBoss
         AtStart = null;
         Track = null;
         ChangeModel = null;
-        NeverSkips = NeverSlowed = false;
+        NeverSkips = NeverSlowed = CallsBoss = LetsLeaksCost = false;
         Leaks = ModelChanges = FramesInMatch = FramesAfterMatch = Spawned = PlacedAhead = 0;
         Ticks = TimerFires = FrozenAtSkull = LockedAtSkull = 0;
         ModifiedFirst = ModifiedSecond = -1;
@@ -310,12 +323,12 @@ public sealed class TestBossFull : ModCustomBoss
         ChangeModel?.Invoke(context);
     }
 
-    public override IReadOnlyCollection<string> OwnedBloonIds => [Minion];
+    public override IReadOnlyCollection<string> OwnedBloonIds => CallsBoss ? [Minion, Called, ..CalledOnes.Select(CalledOf)] : [Minion];
 
     public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
     {
         Leaks++;
-        return true;
+        return !LetsLeaksCost;
     }
 
     public override void OnOwnedBloonPopped(OwnedBloonContext context) => Popped++;

@@ -49,8 +49,8 @@ $Stubs = @'
 $Usings = New-Object System.Collections.Generic.SortedSet[string]
 foreach ($u in @(
         "System", "System.Collections", "System.Collections.Generic", "System.Linq", "BTD_Mod_Helper", "BTD_Mod_Helper.Api", "BTD_Mod_Helper.Api.Enums",
-        "BTD_Mod_Helper.Extensions", "CustomBossChallenge.Api", "CustomBossChallenge.Api.Testing", "Il2CppAssets.Scripts.Data.Boss",
-        "Il2CppAssets.Scripts.Models", "Il2CppAssets.Scripts.Models.Bloons", "Il2CppAssets.Scripts.Simulation.Towers", "Il2CppAssets.Scripts.Unity",
+        "BTD_Mod_Helper.Extensions", "CustomBossChallenge.Api", "CustomBossChallenge.Api.Testing", "Il2Cpp", "Il2CppAssets.Scripts.Data.Boss",
+        "Il2CppAssets.Scripts.Models", "Il2CppAssets.Scripts.Models.Bloons", "Il2CppAssets.Scripts.Models.TowerSets", "Il2CppAssets.Scripts.Simulation.Towers", "Il2CppAssets.Scripts.Unity",
         "Il2CppAssets.Scripts.Unity.UI_New.InGame")) { [void]$Usings.Add($u) }
 
 $classes = New-Object System.Collections.Generic.List[object]

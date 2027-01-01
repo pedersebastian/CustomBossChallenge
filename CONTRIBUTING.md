@@ -144,7 +144,7 @@ format, or look at the weekly report.
 - **Mod math and the boss API** (Stryker.NET): the pure math in `Config/` (`TierMath`, `TierBossMath`, `SkullMath`,
   `RankedTime`, `ParagonMath.Slider`, `HealthSteps`, `BossRoundsMath`, `BossRowMath`, `DifficultyRating`,
   `ShownNumber`), and the parts of the boss API that don't need the game: what a boss mod relies on and can't change
-  after a release (`CbcApi`, `BossTimer`, `TimedEffects`, `HitHistory`, `HookStats`, `AnnounceQueue`, `SpawnPlan`,
+  after a release (`CbcApi`, `BossTimer`, `TimedEffects`, `HitHistory`, `ClassDamage`, `HookStats`, `AnnounceQueue`, `SpawnPlan`,
   `BossState`, `BossRoundSet`, `DelayedActions`, `BodyColours`, `BossRegistry`, `HookFailures`, and `BossNameConverter`,
   which keeps a missing boss's name in a save). They are built
   from `Shared/` and checked by `UnitTests` and `PropertyTests`. No game needed. Settings and the file list in

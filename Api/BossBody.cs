@@ -1,12 +1,13 @@
 using System;
 using BTD_Mod_Helper.Extensions;
+using Il2CppAssets.Scripts.Models.TowerSets;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Bloons.Behaviors;
 
 namespace CustomBossChallenge.Api;
 
 /// <summary>
-/// What a boss does to itself for a time: a shield, another speed, not being hurt, and moving along its track. One boss is on
+/// What a boss does to itself for a time: a shield, another speed, not being hurt at all or by a class of towers, and moving along its track. One boss is on
 /// the map at a time, so there is one of each; CBC steps them every simulation frame and forgets them when the boss is gone
 /// or the match ends.
 /// </summary>
@@ -45,6 +46,14 @@ internal static class BossBody
     /// </summary>
     private static bool gameSafe;
 
+    private static readonly BossTimer ImmuneTime = new();
+
+    /// <summary>
+    /// The class of towers that doesn't hurt it: what the boss asked for, and the game's own under it (the armour of one with Dreadbloon
+    /// as its host)
+    /// </summary>
+    private static TowerSet immune, gameImmune;
+
     /// <summary>The boss is there to do something to</summary>
     private static bool IsThere(Bloon? boss) => boss is {IsDestroyed: false} && boss.health > 0 && boss.bloonModel != null;
 
@@ -67,6 +76,8 @@ internal static class BossBody
         ShieldTime.Stop();
         SpeedTime.Stop();
         SafeTime.Stop();
+        ImmuneTime.Stop();
+        immune = gameImmune = TowerSet.None;
         shieldEndless = ShieldBroken = false;
         hadShield = 0;
         owed = 0;
@@ -113,6 +124,9 @@ internal static class BossBody
 
         if (SpeedTime.Fire(frame)) Slacken(boss);
         else if (SpeedTime.IsRunning) Hasten(boss);
+
+        if (ImmuneTime.Fire(frame)) Bare(boss);
+        else if (ImmuneTime.IsRunning) Cover(boss);
     }
 
     /// <summary>
@@ -291,6 +305,53 @@ internal static class BossBody
         return true;
     }
 
+    // ---- Not being hurt by a class of towers ----
+
+    /// <summary>
+    /// Keeps the class on. The game has room for one only: with two, neither counts (measured on 58.2, where it still shows
+    /// IMMUNE). So the boss's takes the place of the game's own, and what the game sets meanwhile is kept for when it is over. That it sets
+    /// the very same class can't be seen, and is then not put back.
+    /// </summary>
+    private static void Cover(Bloon boss)
+    {
+        var now = boss.TowerSetImmunity;
+        if (now == immune) return;
+        gameImmune = now;
+        boss.ApplyTowerSetImmunity(immune);
+    }
+
+    /// <summary>The game's own is put back, which may be none</summary>
+    private static void Bare(Bloon boss)
+    {
+        // What the game has set since the last frame is newer than what is kept
+        if (boss.TowerSetImmunity == immune && immune != gameImmune) boss.ApplyTowerSetImmunity(gameImmune);
+    }
+
+    internal static bool MakeImmune(Bloon? boss, TowerSet towers, float seconds, long frame)
+    {
+        if (!IsThere(boss) || !BossHitters.IsOneClass(towers) || !(seconds > 0)) return false;
+        Take(boss!);
+        if (ImmuneTime.IsRunning) Bare(boss!);
+        gameImmune = boss!.TowerSetImmunity;
+        immune = towers;
+        ImmuneTime.Start(frame, seconds);
+        Cover(boss);
+        return true;
+    }
+
+    internal static bool EndImmune(Bloon? boss)
+    {
+        if (!IsOurs(boss) || !ImmuneTime.IsRunning) return false;
+        ImmuneTime.Stop();
+        Bare(boss!);
+        return true;
+    }
+
+    internal static TowerSet ImmuneTo(Bloon? boss) => boss is {IsDestroyed: false} ? boss.TowerSetImmunity : TowerSet.None;
+
+    internal static float ImmuneSecondsLeft(Bloon? boss, long frame) => !IsOurs(boss) || !ImmuneTime.IsRunning ? 0 :
+        ImmuneTime.DueFrame >= BossTimer.MaxFrames ? float.PositiveInfinity : ImmuneTime.SecondsLeft(frame);
+
     /// <summary>
     /// Runs <paramref name="make"/>, the round's save, without what lasts for a time: a reloaded round doesn't know when it is
     /// to end, so a boss saved with it would have it for good. The same rule as the towers' (#477).
@@ -301,11 +362,13 @@ internal static class BossBody
         var safe = SafeTime.IsRunning;
         var (amount, original) = ShieldTime.IsRunning && Layer(boss) is { } layer ? (layer.amount, layer.original) : (0, 0);
         var hastened = SpeedTime.IsRunning && boss.trackSpeedMultiplier == set;
-        if (!safe && amount <= 0 && !hastened) return make();
+        var covered = ImmuneTime.IsRunning;
+        if (!safe && amount <= 0 && !hastened && !covered) return make();
 
         if (safe) boss.isInvunerable = gameSafe;
         if (amount > 0) Drop(boss);
         if (hastened) boss.trackSpeedMultiplier = track;
+        if (covered) Bare(boss);
         try
         {
             return make();
@@ -315,6 +378,7 @@ internal static class BossBody
             if (safe && SafeTime.IsRunning) boss.isInvunerable = true;
             if (amount > 0 && ShieldTime.IsRunning) PutBack(boss, amount, original);
             if (hastened) boss.trackSpeedMultiplier = set;
+            if (covered && ImmuneTime.IsRunning) Cover(boss);
         }
     }
 

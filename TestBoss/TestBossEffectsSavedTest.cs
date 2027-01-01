@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using CustomBossChallenge.Api;
 using CustomBossChallenge.Api.Testing;
+using Il2CppAssets.Scripts.Models.TowerSets;
 using Il2CppAssets.Scripts.Unity.UI_New.InGame;
 
 namespace CustomBossChallenge.TestBoss;
@@ -22,11 +23,13 @@ public class TestBossEffectsSavedTest : ToolkitTestBase
             c.AddShield(500);
             c.MakeInvulnerable(1000);
             c.SetSpeed(0.25f, 1000);
+            c.MakeImmune(TowerSet.Magic, 1000);
             var tower = c.AllTowers(false)[0];
             Assert(c.SlowTower(tower, 0.5f, 1000) && c.LockUpgrades(tower, 1000) && c.LockAbilities(tower, 1000), "The tower is held");
         });
         yield return SaveRound();
         yield return InHook(c => AssertEquals((c.Shield, c.MaxShield, c.IsInvulnerable, There.trackSpeedMultiplier), (500f, 500f, true, 0.25f), "On still in the match after the save"));
+        yield return InHook(c => AssertEquals((c.ImmuneTo, c.ImmuneSecondsLeft > 500), (TowerSet.Magic, true), "Its immunity goes on after the save"));
         AssertTower(true, "after the save");
 
         yield return ContinueSavedGame();
@@ -55,6 +58,7 @@ public class TestBossEffectsSavedTest : ToolkitTestBase
     private void AssertBack(float shield, string when)
     {
         Assert(!There.IsInvulnerable, $"The boss can be hurt {when}");
+        AssertEquals(There.TowerSetImmunity, TowerSet.None, $"Every class hurts the boss {when}");
         AssertEquals(There.trackSpeedMultiplier, 1f, $"The boss has its own speed {when}");
         AssertEquals(There.HasArmour ? There.CurrentArmourAmount : 0, (int) shield, $"The boss's shield {when}");
         if (TowersOnMap.Count > 0) AssertTower(false, when);

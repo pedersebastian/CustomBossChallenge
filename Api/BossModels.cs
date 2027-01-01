@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BTD_Mod_Helper.Extensions;
+using CustomBossChallenge.Config;
+using Il2Cpp;
 using Il2CppAssets.Scripts.Models;
 using Il2CppAssets.Scripts.Models.Bloons;
 using Il2CppAssets.Scripts.Models.Bloons.Behaviors;
@@ -11,6 +13,25 @@ using Il2CppAssets.Scripts.Models.Effects;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace CustomBossChallenge.Api;
+
+/// <summary>An ability of one of the game's bosses that <see cref="BossModels.LendAbility"/> gives to yours. Since CBC 2.20.0.</summary>
+public enum HostAbility
+{
+    /// <summary>Vortex's: at a skull the towers near the boss are stunned and can't be sold. Since CBC 2.20.0.</summary>
+    VortexStun,
+
+    /// <summary>
+    /// Phayze's shield, up again at each skull. Any tower can break it: that Phayze is camo behind it doesn't come with it, see
+    /// <see cref="BossModels.SetProperties"/>. Since CBC 2.20.0.
+    /// </summary>
+    PhayzeShield,
+
+    /// <summary>
+    /// Dreadbloon's: armour, new at each skull, and a class of towers that does nothing to the boss until the next skull, also when
+    /// the armour is broken. Since CBC 2.20.0.
+    /// </summary>
+    DreadbloonArmour
+}
 
 /// <summary>
 /// Building a boss's models, in <see cref="ModCustomBoss.CreateModels"/>, <see cref="ModCustomBoss.AddToGameModel"/> and
@@ -117,6 +138,152 @@ public static class BossModels
         return before - (model.behaviors?.Length ?? 0);
     }
 
+    /// <summary>
+    /// What the bloon is immune to, as a Lead or a Purple Bloon is: <c>BloonProperties.Lead</c>, several with <c>|</c>, or
+    /// <c>BloonProperties.None</c> for nothing, also not what the host has (Dreadbloon is lead, Blastapopoulos purple). With
+    /// <paramref name="camo"/> only towers that see camo hit it. A setup may leave the player without a tower that can hurt it:
+    /// say so in <see cref="ModCustomBoss.SetupProblem"/>. Since CBC 2.20.0.
+    /// </summary>
+    public static void SetProperties(BloonModel model, BloonProperties properties, bool camo = false)
+    {
+        model.bloonProperties = properties;
+        model.isCamo = camo;
+        if (camo) AddTag(model, "Camo");
+        else RemoveTag(model, "Camo");
+    }
+
+    private static void RemoveTag(BloonModel model, string tag)
+    {
+        var tags = model.tags?.ToArray() ?? [];
+        if (!tags.Contains(tag)) return;
+        model.tags = new Il2CppStringArray(tags.Where(other => other != tag).ToArray());
+        model.typedTagsBitmaskInitialized = false;
+    }
+
+    /// <summary>
+    /// A copy of one of the game's bosses, or of a tier of yours, that is an ordinary bloon: the boss can send it in with
+    /// <see cref="BossContext.SpawnOwned"/>, and it isn't a tier, has no health bar and is not needed to win. It keeps what it does at
+    /// its skulls and by its timers; <see cref="RemoveHostAbilities"/> takes that away. Give it to
+    /// <see cref="ModCustomBoss.AddModel"/>, and list its id in <see cref="ModCustomBoss.OwnedBloonIds"/>. Since CBC 2.20.0.
+    /// </summary>
+    /// <param name="gameModel">The game model it is for</param>
+    /// <param name="from">The boss and its tier, such as <c>"Vortex1"</c> or <c>"LychElite2"</c></param>
+    /// <param name="id">Its own id, which starts with your <see cref="ModCustomBoss.BossName"/> and doesn't end with a digit, as a tier's does</param>
+    /// <param name="health">Its health; a boss's own is far too much for a helper. A shield and armour it has are made smaller with it. The player's Boss Health doesn't count for it.</param>
+    /// <param name="size">How big it is, 0.5 for half</param>
+    /// <exception cref="ArgumentException">The game has no such boss, it is Diamondback, whose body is bloons of their own, or the id could be a tier's</exception>
+    public static BloonModel CopyBoss(GameModel gameModel, string from, string id, int health, float size = 0.5f)
+    {
+        if (id.Length == 0 || id[^1] is >= '0' and <= '9') throw new ArgumentException($"{id} ends with a digit, as the id of a boss's tier does", nameof(id));
+        // Its body is bloons of the game's own, which would come in as they are
+        if (from.StartsWith("Diamondback", StringComparison.Ordinal)) throw new ArgumentException("Diamondback can't be copied: its body is bloons of their own", nameof(from));
+        var model = Copy(gameModel, from, id);
+        if (!model.isBoss) throw new ArgumentException($"{from} is not a boss: use {nameof(Copy)}", nameof(from));
+        model.isBoss = false;
+        RemoveTag(model, "Boss");
+        // Dreadbloon's: what has it gets the health of the player's Boss Health, as its rock bloons do
+        RemoveTag(model, "Rock");
+        // Its shield and armour are made for the health it had
+        ScaleShields(model, Math.Max(1, health) / (float) Math.Max(1, model.maxHealth));
+        model.maxHealth = Math.Max(1, health);
+        // A boss's own ends the game
+        model.leakDamage = CopiedBossLeakDamage;
+        model.ResetTotalLeakDamage();
+        model.radius *= size;
+        Sizes[id] = size;
+        return model;
+    }
+
+    /// <summary>
+    /// The sizes of the copies by id. A bloon's model has none that the game draws it by (DisplayModel.scale does nothing for a boss), so
+    /// each bloon is given it, see <see cref="OwnedBloons"/>. The models are made anew for every match, and with them this.
+    /// </summary>
+    private static readonly Dictionary<string, float> Sizes = [];
+
+    /// <summary>How big a bloon of this id is to be, or null for as the game has it</summary>
+    internal static float? SizeOf(string id) => Sizes.TryGetValue(id, out var size) ? size : null;
+
+    private const float CopiedBossLeakDamage = 100;
+
+    private static void ScaleShields(BloonModel model, float by)
+    {
+        foreach (var shield in model.GetBehaviors<GenerateShieldActionModel>()) shield.amount *= by;
+        foreach (var armour in model.GetBehaviors<GenerateArmourActionModel>()) armour.amount *= by;
+    }
+
+    /// <summary>What the names of lent actions begin with, so they are told from the host's own of the same name</summary>
+    private const string Lent = "CbcLent";
+
+    private static (string Boss, string[] Actions) ActionsOf(HostAbility ability) => ability switch
+    {
+        HostAbility.VortexStun => ("Vortex", ["StunTowers", "CreateStunEffect", "PlayStunSound"]),
+        HostAbility.PhayzeShield => ("Phayze", ["CamoShield", "ReArmourSound"]),
+        HostAbility.DreadbloonArmour => ("Dreadbloon", ["GenerateArmour", "ApplyImmunity", "PlayReArmourSound"]),
+        _ => throw new ArgumentOutOfRangeException(nameof(ability), ability, "No such ability")
+    };
+
+    /// <summary>
+    /// Gives the boss an ability of one of the game's bosses, which the game then does by itself at each of the boss's skulls;
+    /// a shield and armour are there from its arrival too. A boss without skulls gets the owner's, at 75, 50 and 25 % of its
+    /// health. After <see cref="RemoveHostAbilities"/>, which would take it away; <see cref="SetSkulls"/> can come before or after.
+    /// Since CBC 2.20.0.
+    /// </summary>
+    /// <param name="model">The boss tier</param>
+    /// <param name="gameModel">The game model the tier is made for</param>
+    /// <param name="ability">What it gets</param>
+    /// <param name="tier">As strong as the owner's in this tier, 1 to 5</param>
+    /// <param name="elite">Whether as the owner's Elite</param>
+    /// <param name="healthShare">How much shield or armour, as a share of this model's health: 0.1 for a tenth. 0 for as much
+    /// as the owner has, which can be more than all the health of a small boss. Nothing for a stun.</param>
+    /// <returns>Whether the game has it and the boss got it; false too when it has it already</returns>
+    public static bool LendAbility(BloonModel model, GameModel gameModel, HostAbility ability, int tier, bool elite = false, float healthShare = 0)
+    {
+        var (owner, names) = ActionsOf(ability);
+        var from = owner + (elite ? "Elite" : "") + Math.Clamp(tier, 1, 5);
+        if (!gameModel.DoesBloonExist(from)) return false;
+        var donor = gameModel.GetBloon(from);
+        var has = model.GetBehaviors<BloonBehaviorActionModel>().Select(action => action.actionId).ToHashSet();
+        if (has.Contains(Lent + names[0])) return false;
+        // Duplicates first: the two may be the same model
+        var actions = donor.GetBehaviors<BloonBehaviorActionModel>().ToList().Where(action => names.Contains(action.actionId))
+            .Select(action => action.Clone().Cast<BloonBehaviorActionModel>()).ToList();
+        if (actions.All(action => action.actionId != names[0])) return false;
+
+        foreach (var action in actions)
+        {
+            action.actionId = Lent + action.actionId;
+            if (healthShare > 0)
+            {
+                if (action.Is<GenerateShieldActionModel>(out var shield)) shield.amount = model.maxHealth * healthShare;
+                else if (action.Is<GenerateArmourActionModel>(out var armour)) armour.amount = model.maxHealth * healthShare;
+            }
+
+            model.AddBehavior(action);
+        }
+
+        var ids = actions.Select(action => action.actionId).ToArray();
+        if (SkullTrigger(model) is { } own) own.actionIds = new Il2CppStringArray((own.actionIds?.ToArray() ?? []).Concat(ids).ToArray());
+        else if (SkullTrigger(donor) is { } theirs)
+        {
+            var trigger = theirs.Clone().Cast<HealthPercentTriggerModel>();
+            trigger.actionIds = new Il2CppStringArray(ids);
+            model.AddBehavior(trigger);
+        }
+
+        FitSkulls(model);
+        return true;
+    }
+
+    /// <summary>The trigger of a model's skulls, not the one Bloonarius bleeds at every hundredth by</summary>
+    private static HealthPercentTriggerModel? SkullTrigger(BloonModel model) =>
+        model.GetBehaviors<HealthPercentTriggerModel>().FirstOrDefault(trigger => !trigger.repeatFirst);
+
+    /// <summary>Lent armour has a class of towers for each skull, and the owner may have had fewer skulls</summary>
+    private static void FitSkulls(BloonModel model)
+    {
+        if (SkullTrigger(model)?.percentageValues is { } skulls) SkullModifier.FitPerSkullValues(model, skulls.Length);
+    }
+
     private const string SkullOn = "CbcSkullInvulnerable", SkullOff = "CbcSkullVulnerable", SkullWait = "CbcSkullWait";
 
     /// <summary>
@@ -146,7 +313,9 @@ public static class BossModels
 
         if (skulls.Length == 0) return;
 
-        var actions = new List<string>();
+        // What LendAbility gave it goes on at the new skulls
+        var actions = model.GetBehaviors<BloonBehaviorActionModel>().Select(action => action.actionId)
+            .Where(id => id?.StartsWith(Lent, StringComparison.Ordinal) == true).Distinct().ToList();
         if (invulnerableSeconds > 0)
         {
             var (on, off) = Invulnerability(gameModel);
@@ -160,6 +329,7 @@ public static class BossModels
 
         model.AddBehavior(new HealthPercentTriggerModel("CbcSkulls", false, new Il2CppStructArray<float>(skulls),
             new Il2CppStringArray(actions.ToArray()), true));
+        FitSkulls(model);
     }
 
     /// <summary>
