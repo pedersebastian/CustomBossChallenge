@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **For mod makers** (#559): a boss mod made from the template says that it needs Custom Boss Challenge (`Dependencies` in
   `ModHelperData.cs`), so Mod Helper's mod browser offers both. "Publishing" in `docs/boss-mods.md` says how to add it to a mod
   you already have.
+- **For mod makers** (#576): a boss can be immune to a class of towers for a time (`MakeImmune`), and ask which class has hurt it most
+  since its last skull (`HardestHittingClass`), so it can learn. `BossModels` can make a boss lead, purple or camo
+  (`SetProperties`), give it Vortex's stun, Phayze's shield or Dreadbloon's armour (`LendAbility`), and make a small copy of a boss
+  for it to send in (`CopyBoss`). `docs/boss-recipes.md` has a boss that learns and one that calls another.
 
 ### Changed
 

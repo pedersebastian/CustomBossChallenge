@@ -72,7 +72,7 @@ public static class SkullModifier
     /// last step, as Elite Phayze's go on from the normal one's.</item>
     /// </list>
     /// </summary>
-    private static void FitPerSkullValues(BloonModel bloon, int skulls)
+    internal static void FitPerSkullValues(BloonModel bloon, int skulls)
     {
         foreach (var immunity in bloon.GetBehaviors<ApplyTowerSetImmunityModel>())
         {

@@ -47,6 +47,7 @@ internal static class BossHooks
         public readonly SkullsTold SkullsTold = new();
         public readonly OwnedBloonContext OwnedLeak = new() {Boss = id};
         public readonly DelayedActions<BossContext> Later = new();
+        public readonly BossHitters Hitters = new();
         public readonly Action<Exception> TellLater = e => Tell(name, "what it does After some seconds", e);
         public readonly BossAbilities.Tell TellAbility = (ability, e) => Tell(name, $"the ability {ability}", e);
     }
@@ -212,6 +213,7 @@ internal static class BossHooks
             entry.Match.Look = entry.Tick.Look = entry.Tier.Look = entry.Skull.Look = entry.OwnedLeak.Look = look;
             look.Context = entry.Tick;
             entry.Match.Later = entry.Tick.Later = entry.Tier.Later = entry.Skull.Later = entry.OwnedLeak.Later = entry.Later;
+            entry.Match.Hitters = entry.Tick.Hitters = entry.Tier.Hitters = entry.Skull.Hitters = entry.OwnedLeak.Hitters = entry.Hitters;
             entry.Match.Manager = manager;
             entry.Match.Setup = setup;
             entry.Tick.Setup = entry.Tier.Setup = entry.Skull.Setup = entry.OwnedLeak.Setup = setup;
@@ -334,6 +336,7 @@ internal static class BossHooks
             context.IsChimps = chimps;
 
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            Contained.Run("damage by class", (entry, own, frame), static step => step.entry.Hitters.Step(step.own, step.frame));
             if (own != null && entry.Hooks.IgnoresSkullSkips)
             {
                 Contained.Run("skipped skulls", (manager, own), static step => Patches.HealthPercentTrigger_Trigger.Step(step.manager, step.own));
@@ -393,6 +396,9 @@ internal static class BossHooks
             Call(entry, nameof(IBossHooks.OnSkull), () => entry.Hooks.OnSkull(context), context.Tier);
             entry.Match.Abilities.AtSkull(context, entry.TellAbility);
         }
+
+        // After all of them, so two skulls of one hit are told the same
+        entry.Hitters.PastSkull(context.Frame);
     }
 
     /// <summary>A boss tier has spawned: the boss it belongs to is told</summary>

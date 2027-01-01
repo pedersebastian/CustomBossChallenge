@@ -21,6 +21,7 @@
       "../Api/BossTimer.cs",
       "../Api/TimedEffects.cs",
       "../Api/HitHistory.cs",
+      "../Api/ClassDamage.cs",
       "../Api/HookStats.cs",
       "../Api/AnnounceQueue.cs",
       "../Api/SpawnPlan.cs",

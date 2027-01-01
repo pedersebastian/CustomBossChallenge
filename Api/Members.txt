@@ -3,6 +3,9 @@
 2.18.0 F:CustomBossChallenge.Api.BossTimer.MaxFrames
 2.18.0 F:CustomBossChallenge.Api.CbcApi.PretendVersionVariable
 2.18.0 F:CustomBossChallenge.Api.CbcApi.Version
+2.20.0 F:CustomBossChallenge.Api.HostAbility.DreadbloonArmour
+2.20.0 F:CustomBossChallenge.Api.HostAbility.PhayzeShield
+2.20.0 F:CustomBossChallenge.Api.HostAbility.VortexStun
 2.19.0 F:CustomBossChallenge.Api.MapTextLook.Gold
 2.19.0 F:CustomBossChallenge.Api.MapTextLook.Orange
 2.19.0 F:CustomBossChallenge.Api.ModCustomBoss.DefaultBodyModelSize
@@ -26,10 +29,12 @@
 2.19.0 M:CustomBossChallenge.Api.BossContext.BloonsNear(Il2CppAssets.Scripts.Simulation.Bloons.Bloon,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.BloonsNear(System.Single,System.Single,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.ChangeMusic(System.String)
+2.20.0 M:CustomBossChallenge.Api.BossContext.DamageFrom(Il2CppAssets.Scripts.Models.TowerSets.TowerSet)
 2.19.0 M:CustomBossChallenge.Api.BossContext.Dash(System.Single,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.DestroyTower(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.DrainShield(System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.EndGlow
+2.20.0 M:CustomBossChallenge.Api.BossContext.EndImmune
 2.19.0 M:CustomBossChallenge.Api.BossContext.EndInvulnerable
 2.19.0 M:CustomBossChallenge.Api.BossContext.Freeze(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.FreezeSecondsLeft(Il2CppAssets.Scripts.Simulation.Towers.Tower)
@@ -43,6 +48,7 @@
 2.19.0 M:CustomBossChallenge.Api.BossContext.LockSelling(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.LockUpgrades(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.LoopAnimation(System.String)
+2.20.0 M:CustomBossChallenge.Api.BossContext.MakeImmune(Il2CppAssets.Scripts.Models.TowerSets.TowerSet,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.MakeInvulnerable(System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossContext.MarkTower(Il2CppAssets.Scripts.Simulation.Towers.Tower,System.String,System.Single,UnityEngine.Color)
 2.19.0 M:CustomBossChallenge.Api.BossContext.OwnedBloons
@@ -89,7 +95,10 @@
 2.19.0 M:CustomBossChallenge.Api.BossModels.AddTag(Il2CppAssets.Scripts.Models.Bloons.BloonModel,System.String)
 2.19.0 M:CustomBossChallenge.Api.BossModels.Copy(Il2CppAssets.Scripts.Models.GameModel,System.String,System.String)
 2.19.0 M:CustomBossChallenge.Api.BossModels.CopyBehaviors``1(Il2CppAssets.Scripts.Models.Bloons.BloonModel,Il2CppAssets.Scripts.Models.Bloons.BloonModel)
+2.20.0 M:CustomBossChallenge.Api.BossModels.CopyBoss(Il2CppAssets.Scripts.Models.GameModel,System.String,System.String,System.Int32,System.Single)
+2.20.0 M:CustomBossChallenge.Api.BossModels.LendAbility(Il2CppAssets.Scripts.Models.Bloons.BloonModel,Il2CppAssets.Scripts.Models.GameModel,CustomBossChallenge.Api.HostAbility,System.Int32,System.Boolean,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossModels.RemoveHostAbilities(Il2CppAssets.Scripts.Models.Bloons.BloonModel)
+2.20.0 M:CustomBossChallenge.Api.BossModels.SetProperties(Il2CppAssets.Scripts.Models.Bloons.BloonModel,Il2Cpp.BloonProperties,System.Boolean)
 2.19.0 M:CustomBossChallenge.Api.BossModels.SetSkulls(Il2CppAssets.Scripts.Models.Bloons.BloonModel,Il2CppAssets.Scripts.Models.GameModel,System.Collections.Generic.IReadOnlyList{System.Single},System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossModels.SetSpeed(Il2CppAssets.Scripts.Models.Bloons.BloonModel,System.Single)
 2.19.0 M:CustomBossChallenge.Api.BossModels.SoundLike(Il2CppAssets.Scripts.Models.Bloons.BloonModel,Il2CppAssets.Scripts.Models.GameModel,System.String)
@@ -261,9 +270,12 @@
 2.19.0 P:CustomBossChallenge.Api.BossContext.DistanceToExit
 2.19.0 P:CustomBossChallenge.Api.BossContext.Elite
 2.19.0 P:CustomBossChallenge.Api.BossContext.Frame
+2.20.0 P:CustomBossChallenge.Api.BossContext.HardestHittingClass
 2.19.0 P:CustomBossChallenge.Api.BossContext.Health
 2.19.0 P:CustomBossChallenge.Api.BossContext.HealthShare
 2.19.0 P:CustomBossChallenge.Api.BossContext.HighestDefeatedTier
+2.20.0 P:CustomBossChallenge.Api.BossContext.ImmuneSecondsLeft
+2.20.0 P:CustomBossChallenge.Api.BossContext.ImmuneTo
 2.19.0 P:CustomBossChallenge.Api.BossContext.IsAlive
 2.19.0 P:CustomBossChallenge.Api.BossContext.IsChimps
 2.19.0 P:CustomBossChallenge.Api.BossContext.IsInvulnerable
@@ -274,6 +286,7 @@
 2.19.0 P:CustomBossChallenge.Api.BossContext.OwnBoss
 2.19.0 P:CustomBossChallenge.Api.BossContext.Panel
 2.19.0 P:CustomBossChallenge.Api.BossContext.Round
+2.20.0 P:CustomBossChallenge.Api.BossContext.SecondsSinceSkull
 2.19.0 P:CustomBossChallenge.Api.BossContext.Seed
 2.19.0 P:CustomBossChallenge.Api.BossContext.Setup
 2.19.0 P:CustomBossChallenge.Api.BossContext.Shield
@@ -491,6 +504,7 @@
 2.18.0 T:CustomBossChallenge.Api.BossTimer
 2.18.0 T:CustomBossChallenge.Api.CbcApi
 2.18.0 T:CustomBossChallenge.Api.CbcText
+2.20.0 T:CustomBossChallenge.Api.HostAbility
 2.19.0 T:CustomBossChallenge.Api.MapTextLook
 2.18.0 T:CustomBossChallenge.Api.ModCustomBoss
 2.18.0 T:CustomBossChallenge.Api.OwnedBloonContext

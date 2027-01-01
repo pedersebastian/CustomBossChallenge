@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CustomBossChallenge.Config;
 using Il2CppAssets.Scripts.Data.Boss;
+using Il2CppAssets.Scripts.Models.TowerSets;
 using Il2CppAssets.Scripts.Simulation;
 using Il2CppAssets.Scripts.Simulation.Bloons;
 using Il2CppAssets.Scripts.Simulation.Towers;
@@ -356,6 +357,59 @@ public abstract class BossContext
 
     /// <summary>Whether nothing hurts <see cref="OwnBoss"/> now, from <see cref="MakeInvulnerable"/> or the game itself</summary>
     public bool IsInvulnerable => OwnBoss is {IsDestroyed: false, IsInvulnerable: true};
+
+    /// <summary>
+    /// The towers of one class, such as <c>TowerSet.Magic</c>, don't hurt <see cref="OwnBoss"/> for <paramref name="seconds"/>, and the
+    /// game shows it. The game has one class at a time: a new call takes the place of the one before, and while it lasts, of what the
+    /// host has of its own, such as Dreadbloon's armour, which is put back after. A paragon still does a part of its damage, and heroes
+    /// and powers have no class. Like a <see cref="BossTickContext.Freeze"/>, it doesn't carry over Retry Last Round or Continue.
+    /// Since CBC 2.20.0.
+    /// <para>
+    /// A player may have towers of one class only, and some setups allow no other: give it an end, or there is no way to win.
+    /// </para>
+    /// </summary>
+    /// <param name="towers">Primary, Military, Magic or Support, and only one of them</param>
+    /// <param name="seconds">How long, in simulation time; <c>float.PositiveInfinity</c> for the rest of the tier</param>
+    /// <returns>Whether it is on: not without a boss, for no time, or for anything but one of the four</returns>
+    public bool MakeImmune(TowerSet towers, float seconds) => BossBody.MakeImmune(OwnBoss, towers, seconds, Frame);
+
+    /// <summary>Ends <see cref="MakeImmune"/> before its time; not what the host has of its own. Since CBC 2.20.0.</summary>
+    /// <returns>Whether it was on</returns>
+    public bool EndImmune() => BossBody.EndImmune(OwnBoss);
+
+    /// <summary>
+    /// The class of towers that doesn't hurt <see cref="OwnBoss"/> now, from <see cref="MakeImmune"/> or the host's own, or
+    /// <c>TowerSet.None</c>. Since CBC 2.20.0.
+    /// </summary>
+    public TowerSet ImmuneTo => BossBody.ImmuneTo(OwnBoss);
+
+    /// <summary>
+    /// How long <see cref="MakeImmune"/> lasts still: 0 when it isn't on, and <c>float.PositiveInfinity</c> for the rest of the tier.
+    /// Since CBC 2.20.0.
+    /// </summary>
+    public float ImmuneSecondsLeft => BossBody.ImmuneSecondsLeft(OwnBoss, Frame);
+
+    /// <summary>The damage by class, which all contexts of a boss have in common</summary>
+    internal BossHitters? Hitters { private get; set; }
+
+    /// <summary>
+    /// The class of towers that has done the most damage since the last skull of <see cref="OwnBoss"/>, or since it arrived:
+    /// Primary, Military, Magic or Support, and <c>TowerSet.None</c> when none has done any. At a skull it is still about the
+    /// time before it. It goes by the damage the game counts for each tower, which has the other bloons on the map in it too. Heroes
+    /// have no class. A retry and a continued game begin to count again. Since CBC 2.20.0.
+    /// </summary>
+    public TowerSet HardestHittingClass => Hitters?.Most(OwnBoss, Frame) ?? TowerSet.None;
+
+    /// <summary>
+    /// The damage the towers of a class, or of several together, have done in that time, see <see cref="HardestHittingClass"/>. Since CBC 2.20.0.
+    /// </summary>
+    public long DamageFrom(TowerSet classes) => Hitters?.DamageFrom(OwnBoss, classes, Frame) ?? 0;
+
+    /// <summary>
+    /// How many seconds it is since the last skull of <see cref="OwnBoss"/>, or since it arrived; at a skull, since the one before
+    /// it. Counted in simulation frames, and from 0 again after a retry. Since CBC 2.20.0.
+    /// </summary>
+    public float SecondsSinceSkull => Hitters?.SecondsSinceSkull(OwnBoss, Frame) ?? 0;
 
     // ---- Bloons ----
 

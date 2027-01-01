@@ -14,6 +14,8 @@ them: it says what every member does and what to look out for. These assume a bo
 - [Do something every few seconds](#do-something-every-few-seconds)
 - [Get angry when it is low on health](#get-angry-when-it-is-low-on-health)
 - [Put up a shield the towers have to break](#put-up-a-shield-the-towers-have-to-break)
+- [Learn from the towers that hurt it](#learn-from-the-towers-that-hurt-it)
+- [Call another boss](#call-another-boss)
 - [Slow the towers near the boss](#slow-the-towers-near-the-boss)
 - [Make the bloons near the boss faster](#make-the-bloons-near-the-boss-faster)
 - [Eat a tower](#eat-a-tower)
@@ -27,7 +29,7 @@ them: it says what every member does and what to look out for. These assume a bo
 
 Hooks that are new in CBC 2.18.0 (`OnSkull`, `BossTimer`, `TowersNear`, `Freeze`, `LockSelling`, `RandomAt` and the hit
 helpers) need `MinCbcVersion => "2.18.0"` in your boss, so that an older CBC says it is too old instead of failing. The recipes
-that say they are for CBC 2.19.0 need `"2.19.0"`.
+that say they are for CBC 2.19.0 need `"2.19.0"`, and those for 2.20.0 `"2.20.0"`.
 
 ## Send minions when the boss goes past a skull
 
@@ -250,6 +252,45 @@ public override void OnTick(BossTickContext context)
     context.DrainShield(context.MaxShield / 20 / BossTimer.FramesPerSecond * (hot ? 3 : 1));
 }
 ```
+
+## Learn from the towers that hurt it
+
+For CBC 2.20.0. At each skull the boss gets immune to the class of towers that hurt it most since the last one:
+
+```csharp
+public override void OnMatchStart(BossMatchContext context) => context.Abilities.AtEachSkull(Learn);
+
+private static void Learn(BossContext boss)
+{
+    var hardest = boss.HardestHittingClass;
+    if (hardest == TowerSet.None) return;
+    boss.MakeImmune(hardest, boss.SecondsSinceSkull * 0.75f);
+}
+```
+
+The time matters more than anything else. Three quarters of the time since the last skull follows how long the fight is, and it pays to
+have two classes: against a Bloonarius of tier 3 with this rule, one class of towers needed 2.3 times as long as without it, and two
+classes that did about the same damage 1.5 times. With an immunity until the next skull, one class never beat it, and with 15 seconds it was
+hardly felt in a long fight. Try your own boss with towers of one class only.
+
+## Call another boss
+
+For CBC 2.20.0. A small Vortex comes in behind the boss at its second skull, and stuns towers as Vortex does. The id starts with your
+boss's name and doesn't end with a digit, as a tier's does:
+
+```csharp
+private const string Helper = "MyBossVortex";
+
+public override int AddToGameModel(GameModel gameModel) =>
+    base.AddToGameModel(gameModel) + AddModel(gameModel, BossModels.CopyBoss(gameModel, "Vortex1", Helper, health: 2000, size: 0.5f));
+
+public override IReadOnlyCollection<string> OwnedBloonIds => [Helper];
+
+public override void OnMatchStart(BossMatchContext context) => context.Abilities
+    .AtSkull(2, boss => boss.SpawnOwned(Helper, 1, 0, -40));
+```
+
+`OnOwnedBloonPopped` tells when it is popped, and `OnOwnedBloonLeaked` when it leaks.
 
 ## Slow the towers near the boss
 

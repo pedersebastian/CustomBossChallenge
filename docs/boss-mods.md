@@ -116,9 +116,11 @@ using BTD_Mod_Helper.Api;                    // ModContent
 using BTD_Mod_Helper.Api.Enums;              // VanillaSprites
 using BTD_Mod_Helper.Extensions;             // DoesBloonExist, SpawnBloons, AddCash, Localize, GetBloons
 using CustomBossChallenge.Api;               // ModCustomBoss, CbcApi, CbcText and the hooks' contexts
+using Il2Cpp;                                // BloonProperties
 using Il2CppAssets.Scripts.Data.Boss;        // BossType
 using Il2CppAssets.Scripts.Models;           // GameModel
 using Il2CppAssets.Scripts.Models.Bloons;    // BloonModel
+using Il2CppAssets.Scripts.Models.TowerSets; // TowerSet
 using Il2CppAssets.Scripts.Simulation.Towers; // Tower
 using Il2CppAssets.Scripts.Unity.UI_New.InGame; // InGame
 using UnityEngine;                           // Color
@@ -209,6 +211,9 @@ public override void ChangeMatchModel(BossModelContext context) =>
 | `RemoveHostAbilities(model)` | Takes away what the host does by itself: its skulls, timers, zones and immunities. It walks, can be hurt, and looks and sounds as before. |
 | `SoundLike(model, gameModel, bloon)` | It pops, is hit and arrives with another bloon's effects and sounds, such as a `"Zomg"`'s |
 | `CopyBehaviors<T>(to, from)` | Another model's behaviours of one type |
+| `SetProperties(model, properties, camo)` | A boss that is lead, purple or camo (CBC 2.20.0) |
+| `LendAbility(model, gameModel, ability, tier, elite, healthShare)` | Vortex's stun, Phayze's shield or Dreadbloon's armour at each of its skulls (CBC 2.20.0) |
+| `CopyBoss(gameModel, from, id, health, size)` | A small copy of a boss to send in, that isn't a tier (CBC 2.20.0) |
 
 ```csharp
 // Nothing of the host's but its looks, and four skulls where it can't be hurt for 3 seconds
@@ -225,6 +230,41 @@ protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
 
 A boss whose skulls don't stop it, with `invulnerableSeconds` 0, goes past several of them with one big hit; `OnSkull` is called
 for each all the same.
+
+**Lead, purple and camo** (CBC 2.20.0). `BossModels.SetProperties(model, BloonProperties.Lead | BloonProperties.Purple)` makes the boss
+immune to what a Lead and a Purple Bloon are immune to, and nothing else: it takes the place of what the host has, and Dreadbloon is lead
+and Blastapopoulos purple. `camo: true` makes it camo. It is part of the model, so each tier can have its own, tiers 6 to 10 have
+tier 5's, and a retry or a continued game changes nothing. A setup can leave the player without any tower that hurts the boss, such as
+one with only Dart Monkeys: `SetupProblem` is where to refuse it.
+
+**An ability of another boss** (CBC 2.20.0). `BossModels.LendAbility` gives the boss one of three abilities, which the game then does by itself
+at each of the boss's own skulls:
+
+| `HostAbility` | |
+|---|---|
+| `VortexStun` | The towers near it are stunned and can't be sold |
+| `PhayzeShield` | A shield from its arrival, and a new one at each skull. Any tower can break it: that Phayze is camo behind it doesn't come with it, but `SetProperties` can make the boss camo all the time. |
+| `DreadbloonArmour` | Armour, and one class of towers that does nothing to the boss, from its arrival; new armour and the next class at each skull. The class lasts until then, also when the armour is broken, so a player with that class only can't get on: see `SetupProblem`. It comes without the rock bloons. |
+
+The owner's shield and armour are made for the owner's health, and can be more than all of yours. `healthShare: 0.1f` makes it a
+tenth of your model's. Call it after `RemoveHostAbilities`; `SetSkulls` can come before or after. A boss with no skulls gets the owner's, at
+75, 50 and 25 %. For a stun or a shield with a time and a look of your own, `Freeze` and `AddShield` in a hook give you more to say.
+
+```csharp
+// Nothing of the host's, camo from tier 3, and Vortex's stun at three skulls
+protected override IEnumerable<BloonModel> CreateModels(GameModel gameModel)
+{
+    foreach (var model in base.CreateModels(gameModel))
+    {
+        var tier = model.id[^1] - '0';
+        BossModels.RemoveHostAbilities(model);
+        BossModels.SetSkulls(model, gameModel, [0.75f, 0.5f, 0.25f], 2);
+        BossModels.LendAbility(model, gameModel, HostAbility.VortexStun, tier);
+        BossModels.SetProperties(model, BloonProperties.None, camo: tier >= 3);
+        yield return model;
+    }
+}
+```
 
 ## Minions
 
@@ -278,6 +318,12 @@ public override bool OnOwnedBloonLeaked(OwnedBloonContext context)
 // Five minions just behind the boss at each skull
 public override void OnSkull(BossSkullContext context) => context.SpawnOwned(Minion, 5, 10, -30);
 ```
+
+**A boss that calls another** (CBC 2.20.0). `BossModels.CopyBoss` makes a minion of one of the game's bosses, all but Diamondback. It uses its own abilities, but
+it isn't a tier: it has no health bar, and popping it beats nothing. It has the health and the
+size you say, and costs 100 lives if it leaks, unless `OnOwnedBloonLeaked` deals with it. Like a boss of the game, it can't be hurt for
+the first seconds and for a moment at its skulls; like any other bloon, it keeps the round from ending while it is on the map, so after the last tier the match is won first when it is gone. A whole recipe is
+[Call another boss](boss-recipes.md#call-another-boss).
 
 ## Hooks
 
@@ -489,7 +535,8 @@ time in microseconds, and the last state `SaveState` gave (cut at 80 characters)
 
 Every hook of a match hands you a context, and they all extend `BossContext`: what is below works the same in `OnTick`, `OnSkull`,
 `OnSpawn`, `OnOwnedBloonLeaked` and the rest, so a method of your own can take a `BossContext` and be called from any of
-them. All of it is new in CBC 2.19.0, except what the paragraphs above date to 2.18.0: set `MinCbcVersion => "2.19.0"`.
+them. All of it is new in CBC 2.19.0, except what the paragraphs above date to 2.18.0 and what says 2.20.0: set `MinCbcVersion` to the
+newest you use, such as `"2.19.0"`.
 
 | About | Members |
 |---|---|
@@ -498,6 +545,7 @@ them. All of it is new in CBC 2.19.0, except what the paragraphs above date to 2
 | Its shield | `AddShield(amount)`, `AddShield(amount, seconds)`, `DrainShield(amount)`, `RemoveShield()`, `Shield`, `MaxShield`, `ShieldSecondsLeft`; in `OnTick` also `ShieldBroken` |
 | Its movement | `SetSpeed(multiplier, seconds)`, `ResetSpeed()`, `SpeedMultiplier`, `Dash(distance, stopBefore)`, `DistanceToExit` |
 | Its safety | `MakeInvulnerable(seconds)`, `EndInvulnerable()`, `IsInvulnerable` |
+| A class of towers (CBC 2.20.0) | `MakeImmune(towers, seconds)`, `EndImmune()`, `ImmuneTo`, `ImmuneSecondsLeft`, `HardestHittingClass`, `DamageFrom(classes)`, `SecondsSinceSkull` |
 | Towers | `TowersNear(...)`, `AllTowers(includeSubTowers)`, `Freeze`, `LockSelling`, `LockUpgrades`, `LockAbilities`, `SlowTower(tower, speed, seconds)`, the `Un...` of each, `ReleaseTowers()`, `IsFrozen`, `FreezeSecondsLeft(tower)`, `IsSellingLocked`, `DestroyTower(tower, payBack)` |
 | Bloons | `SpawnOwned(...)`, `OwnedBloons()`, `OwnedBloons(id)`, `BloonsNear(boss, radius)`, `BloonsNear(x, y, radius)`, `SetBloonSpeed(bloon, multiplier, seconds)` |
 | The player | `Cash`, `TakeCash(amount)`, `GiveCash(amount)`, `Lives`, `TakeLives(amount)` |
@@ -522,6 +570,16 @@ by itself; `context.ShieldBar` has its `Color` and `Icon`, how long before the e
 // A tenth of its health on top at each skull, gone after 12 seconds if the towers don't break it first
 public override void OnSkull(BossSkullContext context) => context.AddShield(context.MaxHealth * 0.1f, 12);
 ```
+
+**Immune to a class of towers** (CBC 2.20.0). `MakeImmune(TowerSet.Magic, 20)`: Magic towers do nothing to the boss for 20 seconds, and the game
+itself shows it. It is one class at a time, as the game has no more: a new call takes the place of the one before, and while it lasts, of
+the one Dreadbloon's armour has, which comes back after. It has a time like all the rest, so it is gone after a retry and in a continued game. Always give it
+an end that a player with towers of that class only can wait for. Heroes and powers have no class, and a paragon still does a part of
+its damage.
+
+`HardestHittingClass` is the class that has done the most damage since the boss's last skull, or since it arrived, and
+`SecondsSinceSkull` how long that is. At a skull, both are about the time before it. The damage is what the game counts for each tower, with
+what it did to the other bloons in it. [Learn from the towers that hurt it](boss-recipes.md#learn-from-the-towers-that-hurt-it) puts them together.
 
 **A boss that is beaten is still there.** It lies dying on the map for some seconds, with 0 health, before `OnTierDefeated`.
 In `OnTick`, ask `context.IsAlive` rather than whether `OwnBoss` is null before it attacks, or it goes on after its death.

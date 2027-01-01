@@ -19,6 +19,7 @@ internal static class OwnedBloons
         public readonly string Id = id;
         public Vector2 At;
         public bool Leaked;
+        public readonly float? Size = BossModels.SizeOf(id);
     }
 
     private static readonly List<Followed> Here = [];
@@ -59,6 +60,8 @@ internal static class OwnedBloons
             if (!bloon.IsDestroyed && !became)
             {
                 followed.At = PlaceOf(bloon);
+                // Here and not when it is made, so it stays whatever the game does to it after
+                if (followed.Size is { } size && bloon.baseScale != size) bloon.baseScale = size;
                 continue;
             }
 
