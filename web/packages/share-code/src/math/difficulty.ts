@@ -168,8 +168,27 @@ export function gapPoints(rounds: number[]): number {
   return (GAP_WEIGHT * sum) / (rounds.length - 1);
 }
 
-/** What the map adds, by its group in the game's map list (DifficultyRating.MapWeight) */
-export const MAP_WEIGHTS: Record<string, number> = { Intermediate: 0.25, Advanced: 0.5, Expert: 1 };
+/** What a map's group in the game's map list says of how hard it is (DifficultyRating.GroupWeight) */
+export const GROUP_WEIGHTS: Record<string, number> = { Intermediate: 0.25, Advanced: 0.5, Expert: 1 };
+
+/** How far a boss walks on Monkey Meadow: a map where it walks at least as far adds nothing for its length */
+export const NORMAL_MAP_LENGTH = 893;
+
+/** How much of the group's weight counts on a map whose length is known; the length says the rest */
+export const KNOWN_LENGTH_GROUP_SHARE = 0.5;
+
+/** What halving the boss's walk adds: there is half the time to beat it in */
+export const LENGTH_WEIGHT = 0.5;
+
+/**
+ * What the map adds (#575, DifficultyRating.MapWeight): half by its group and half by how far a boss walks on it, or by
+ * its group alone when the length isn't known (0)
+ */
+export function mapWeight(mapDifficulty: string, mapLength: number): number {
+  const group = GROUP_WEIGHTS[mapDifficulty] ?? 0;
+  if (mapLength <= 0) return group;
+  return KNOWN_LENGTH_GROUP_SHARE * group + LENGTH_WEIGHT * Math.max(0, Math.log2(NORMAL_MAP_LENGTH / mapLength));
+}
 
 /**
  * The Challenge Editor's rules: the map, the bloons' health and speed, lives, cash, towers, paragons, the rules that take a tool
@@ -177,7 +196,7 @@ export const MAP_WEIGHTS: Record<string, number> = { Intermediate: 0.25, Advance
  */
 export function rulePoints(facts: SetupFacts): number {
   let points =
-    (MAP_WEIGHTS[facts.mapDifficulty] ?? 0) + log(facts.bloonHealth) + log(facts.moabHealth) + log(facts.bloonSpeed) + log(facts.moabSpeed);
+    mapWeight(facts.mapDifficulty, facts.mapLength) + log(facts.bloonHealth) + log(facts.moabHealth) + log(facts.bloonSpeed) + log(facts.moabSpeed);
   points += facts.lives < 0 ? 0 : facts.lives <= 1 ? 2 : facts.lives <= 10 ? 1 : facts.lives <= 50 ? 0.5 : 0;
   points += facts.cash >= 0 && facts.cash < 400 ? 1 : 0;
   points += facts.maxTowers >= 0 && facts.maxTowers <= 5 ? 1.5 : facts.maxTowers > 5 && facts.maxTowers <= 15 ? 0.5 : 0;

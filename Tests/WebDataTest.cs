@@ -180,11 +180,14 @@ public class WebDataTest : CustomBossTest
         var maps = new JObject();
         // The map lists' groups in the game, e.g. "Beginner", so the Studio can group its map list the same way (#97)
         var mapDifficulties = new JObject();
+        // How far a boss walks on each, for the difficulty rating (#575); a map without one counts by its group
+        var mapLengths = new JObject();
         foreach (var map in Il2CppAssets.Scripts.Data.GameData.Instance.mapSet.Maps.items)
         {
             if (map == null || string.IsNullOrEmpty(map.id)) continue;
             maps[map.id] = map.id.T();
             mapDifficulties[map.id] = map.difficulty.ToString();
+            if (MapLengths.Of(map.id) is > 0 and var length) mapLengths[map.id] = length;
         }
 
         // Each tower's class, so the Studio can group the 45 towers like the game (#128): heroes, and ChosenPrimaryHero
@@ -209,6 +212,7 @@ public class WebDataTest : CustomBossTest
             ["bosses"] = bosses,
             ["maps"] = maps,
             ["mapDifficulties"] = mapDifficulties,
+            ["mapLengths"] = mapLengths,
             ["towers"] = new JObject(defaults.towers.ToArray().Select(tower => new JProperty(tower.tower, tower.tower.T()))),
             ["towerSets"] = towerSets,
             ["paragonTowers"] = paragonTowers,

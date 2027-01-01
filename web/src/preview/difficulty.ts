@@ -10,8 +10,12 @@ import { tierBases } from "./warnings";
 
 /** The setup's score in points and its stars, 1 to 10 */
 export function difficultyOf(options: BossOptions, challenge: Challenge): { points: number; stars: number } {
-  // The map's group comes from the game's data (game.json), which the package doesn't carry
-  const facts = { ...factsOf(options, challenge, tierBases(options)), mapDifficulty: GAME.mapDifficulties[challenge.map] ?? "" };
+  // The map's group and length come from the game's data (game.json), which the package doesn't carry
+  const facts = {
+    ...factsOf(options, challenge, tierBases(options)),
+    mapDifficulty: GAME.mapDifficulties[challenge.map] ?? "",
+    mapLength: GAME.mapLengths[challenge.map] ?? 0,
+  };
   const points = difficultyPoints(facts);
   return { points, stars: starsOf(points) };
 }
