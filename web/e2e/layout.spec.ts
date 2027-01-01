@@ -53,6 +53,39 @@ test.describe("320 px wide with the visitor's own text spacing (WCAG 1.4.12)", (
   }
 });
 
+test.describe("the ten difficulty stars stay on one line", () => {
+  // How wide the sign ★ is depends on the system's font: a Mac's is wider than Windows'. The spacing stands in for it
+  const WIDE_SIGN = ".difficulty-stars .star { letter-spacing: 0.3em }";
+
+  for (const width of [320, 375, 768, 900, 1280]) {
+    for (const path of ["index.html", "studio.html", "past-events.html"]) {
+      test(`${path} at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page, path);
+        await page.addStyleTag({ content: WIDE_SIGN });
+        const ratings = page.locator(".difficulty-stars");
+        await expect(ratings.first()).toBeVisible();
+        const wrong = await ratings.evaluateAll((all) =>
+          all
+            .map((stars) => {
+              const box = stars.getBoundingClientRect();
+              if (box.width === 0) return null;
+              const lines = new Set([...stars.children].map((star) => Math.round(star.getBoundingClientRect().top))).size;
+              const rating = stars.closest(".difficulty-rating");
+              const info = rating?.querySelector("button")?.getBoundingClientRect();
+              const room = (stars.closest(".difficulty") ?? stars.parentElement!).getBoundingClientRect();
+              const below = info !== undefined && info.top >= box.bottom;
+              const outside = Math.max(box.right, info?.right ?? 0) > room.right + 1;
+              return lines === 1 && !below && !outside ? null : { lines, below, outside, room: Math.round(room.width) };
+            })
+            .filter((found) => found !== null),
+        );
+        expect(wrong).toEqual([]);
+      });
+    }
+  }
+});
+
 test.describe("phone, in-page links", () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
