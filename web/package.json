@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@cbc/share-code": "*",
-    "@fontsource/luckiest-guy": "^5.3.1",
+    "@fontsource/luckiest-guy": "^6.0.0",
     "@fontsource/nunito": "^5.3.1"
   },
   "workspaces": [
