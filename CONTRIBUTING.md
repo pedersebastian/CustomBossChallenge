@@ -541,17 +541,19 @@ The issue lists the steps below as tasks; the script reads them from this list, 
    `PatchCheck`: which patches are missing?
 2. If the Boss Creator button says a part is missing, find the renamed or moved method and fix the patch.
 3. Run the unit tests and the in-game tests (see [In-game tests](#in-game-tests)).
-4. Set `WorksOnVersion` in `ModHelperData.cs` and `templates/MyBossMod/ModHelperData.cs` to the new version
+4. If the game has a new map, `MapLengthsTest` names it: run that test with `CBC_MAP_LENGTHS=1`, which times a boss on every map
+   (about 15 minutes) and logs the lines for `Config/MapLengths.cs`. Until then the map's stars follow its group alone.
+5. Set `WorksOnVersion` in `ModHelperData.cs` and `templates/MyBossMod/ModHelperData.cs` to the new version
    (`VersionTest` checks that the mod's own matches the game).
-5. Write the website's game data again (see [Website](#website)), since `WebDataTest` fails on the old version and new
+6. Write the website's game data again (see [Website](#website)), since `WebDataTest` fails on the old version and new
    towers or maps change the codes' data: run the in-game tests with `CBC_WEB_DATA` set to `web\src\data` (game in
    English), then `npm run sync-data` in `web/`, then the fixtures that follow from it:
    `CBC_PAST_EVENT_CASES=1 dotnet test --project UnitTests`, `CBC_GENERATED_CODES=1 dotnet test --project PropertyTests`
    and `CBC_WEBSITE_CODES=1 npm test` in `web/`. Rebuild the mod (Debug carries the data) and run `npm test`.
-6. Check that an unfinished `Continue.json` from the old version still continues, or is put aside with a message (#13).
-7. When `doombubbles/btd6-ci-dependencies` has the new version, set `CI_DEPENDENCIES_REF` in `build.yml` and in
+7. Check that an unfinished `Continue.json` from the old version still continues, or is put aside with a message (#13).
+8. When `doombubbles/btd6-ci-dependencies` has the new version, set `CI_DEPENDENCIES_REF` in `build.yml` and in
    the boss mod template's (see [Releases](#releases)).
-8. Add a changelog entry under **Fixed**, then make a patch release (x.y.**z**).
+9. Add a changelog entry under **Fixed**, then make a patch release (x.y.**z**).
 
 ## Website
 
@@ -618,6 +620,7 @@ names) comes from the game, through the in-game test `WebDataTest`, into `web/sr
 - `game.json`: the game data. The player's name and the random seed of the default challenge are left out.
   `mapDifficulties` has each map's group in the game (Beginner to Expert), which the Studio's map list is grouped by;
   a map without one goes under Other, and a map the data doesn't have yet is kept as it is in the code.
+  `mapLengths` has how far a boss walks on each map, from `Config/MapLengths.cs`, for the difficulty rating (#575).
   `towerSets` has each tower's class (Hero, Primary, Military, Magic, Support) and `paragonTowers` the towers with a
   paragon, which the Studio's tower list uses.
 - `tierlook.json`: the colours of tiers 6-10 per boss and how strong and fast their glow pulses, from

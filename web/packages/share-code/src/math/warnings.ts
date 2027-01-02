@@ -31,6 +31,8 @@ export interface SetupFacts {
   difficulty: string;
   /** The group of the map in the game's map list, "Beginner" to "Expert"; "" when not known */
   mapDifficulty: string;
+  /** How far a boss walks on the map, for the difficulty rating (MapLengths); 0 when not known */
+  mapLength: number;
   mode: string;
   /** Below 0 for the difficulty's own, like the game */
   lives: number;
@@ -102,6 +104,7 @@ export const setupFacts = (facts: Partial<SetupFacts> = {}): SetupFacts => ({
   startRound: 1,
   difficulty: "Medium",
   mapDifficulty: "",
+  mapLength: 0,
   mode: "Standard",
   lives: -1,
   cash: -1,
@@ -135,6 +138,7 @@ export function factsOf(options: BossOptions, challenge: Challenge, tierBases: (
     startRound: challenge.round,
     difficulty: challenge.difficulty,
     mapDifficulty: "",
+    mapLength: 0,
     mode: challenge.mode,
     lives: challenge.lives,
     cash: challenge.cash,

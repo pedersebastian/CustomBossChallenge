@@ -193,8 +193,33 @@ public static class DifficultyRating
         return GapWeight * sum / (rounds.Length - 1);
     }
 
-    /// <summary>What the map adds, by its group in the game's map list: harder maps have shorter paths and less room</summary>
-    public static double MapWeight(string mapDifficulty) => mapDifficulty switch
+    /// <summary>
+    /// How far a boss walks on Monkey Meadow, the map the scale starts on: a map where it walks at least as far adds nothing
+    /// for its length
+    /// </summary>
+    public const int NormalMapLength = 893;
+
+    /// <summary>How much of <see cref="GroupWeight"/> counts on a map whose length is known; the length says the rest</summary>
+    public const double KnownLengthGroupShare = 0.5;
+
+    /// <summary>What halving the boss's walk adds: there is half the time to beat it in</summary>
+    public const double LengthWeight = 0.5;
+
+    /// <summary>
+    /// What the map adds (#575): half by its group in the game's map list, which says something of how much room there is,
+    /// and half by how far a boss walks on it (<see cref="MapLengths"/>), as the groups don't follow that: on Ship Capture, an
+    /// Advanced map, it walks a shorter way than on most Expert maps. A map whose length isn't known counts by its group alone.
+    /// </summary>
+    public static double MapWeight(string mapDifficulty, int mapLength)
+    {
+        var group = GroupWeight(mapDifficulty);
+        return mapLength <= 0
+            ? group
+            : KnownLengthGroupShare * group + LengthWeight * Math.Max(0, Math.Log2((double) NormalMapLength / mapLength));
+    }
+
+    /// <summary>What a map's group in the game's map list says of how hard it is</summary>
+    public static double GroupWeight(string mapDifficulty) => mapDifficulty switch
     {
         "Intermediate" => 0.25,
         "Advanced" => 0.5,
@@ -208,7 +233,7 @@ public static class DifficultyRating
     /// </summary>
     public static double RulePoints(SetupFacts facts)
     {
-        var points = MapWeight(facts.MapDifficulty) +
+        var points = MapWeight(facts.MapDifficulty, facts.MapLength) +
                      Log(facts.BloonHealth) + Log(facts.MoabHealth) + Log(facts.BloonSpeed) + Log(facts.MoabSpeed);
         points += facts.Lives switch
         {

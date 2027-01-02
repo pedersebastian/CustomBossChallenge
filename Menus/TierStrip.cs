@@ -531,6 +531,7 @@ public sealed class TierStrip
             StartRound = dcm.startRules?.round ?? facts.StartRound,
             Difficulty = dcm.difficulty ?? facts.Difficulty,
             MapDifficulty = MapDifficulty(dcm.map),
+            MapLength = MapLengths.Of(dcm.map),
             Mode = dcm.mode ?? facts.Mode,
             Lives = dcm.startRules?.lives ?? facts.Lives,
             Cash = dcm.startRules?.cash ?? facts.Cash,

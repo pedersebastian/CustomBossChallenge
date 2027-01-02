@@ -22,6 +22,12 @@ public sealed record SetupFacts
     /// when not known
     /// </summary>
     public string MapDifficulty { get; init; } = "";
+
+    /// <summary>
+    /// How far a boss walks on the map (<see cref="MapLengths"/>), for <see cref="DifficultyRating"/>; 0 when not known
+    /// </summary>
+    public int MapLength { get; init; }
+
     public string Mode { get; init; } = "Standard";
     /// <summary>Below 0 for the difficulty's own, like the game</summary>
     public int Lives { get; init; } = -1;

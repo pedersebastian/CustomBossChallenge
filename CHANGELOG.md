@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The time next to **Boss DPS** now says **Dead in** instead of **Time Left**, in every language: it is how long it takes until
   the boss is dead at the pace of the last 10 seconds.
+- **The difficulty stars count how far the boss walks on the map** (#575), in the game and on the website, and not only whether
+  the map is Beginner, Intermediate, Advanced or Expert. A short map like Ship Capture now counts as harder than a long Expert one,
+  and a long one like Ascent as easier. Most setups keep their stars, and the past boss events that changed did so by one.
 
 ### Fixed
 

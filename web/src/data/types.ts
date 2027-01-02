@@ -26,6 +26,8 @@ export interface GameData {
   maps: Record<string, string>;
   /** Each map's group in the game's map lists: Beginner, Intermediate, Advanced or Expert */
   mapDifficulties: Record<string, string>;
+  /** How far a boss walks on each map, for the difficulty rating (#575); a map may be missing */
+  mapLengths: Record<string, number>;
   towers: Record<string, string>;
   /** Each tower's class in the game: Primary, Military, Magic, Support, or Hero for the heroes */
   towerSets: Record<string, string>;

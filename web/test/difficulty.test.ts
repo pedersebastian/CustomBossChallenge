@@ -91,7 +91,7 @@ describe("the examples", () => {
     "Speed Demon Vortex": 2,
     "Glass Cannon": 1,
     "No Skulls, No Mercy": 8,
-    "Speedrun Dreadbloon": 5,
+    "Speedrun Dreadbloon": 6,
     "Paragon Ban": 7,
     "CHIMPS Throwback": 4,
     "Boss Gauntlet": 2,
@@ -102,6 +102,22 @@ describe("the examples", () => {
   it.each(examples.map((example) => [example.name, example.code]))("%s", async (name, code) => {
     const { options, challenge } = await decoded(code);
     expect(difficultyOf(options, challenge).stars).toBe(expected[name]);
+  });
+});
+
+describe("the map", () => {
+  it("has a length for every map of the game's, but the Map Editor's empty one", () =>
+    expect(Object.keys(GAME.maps).filter((map) => !(map in GAME.mapLengths))).toEqual(["BaseEditorMap"]));
+
+  it("counts by how far a boss walks on it, not only by its group", async () => {
+    const { options, challenge } = await decoded(examples[0].code);
+    const points = (map: string): number => difficultyOf(options, { ...challenge, map }).points;
+    // Advanced, but shorter than most Expert maps
+    expect(points("ShipCapture")).toBeGreaterThan(points("Ascent"));
+    expect(points("ShipCapture")).toBeGreaterThan(points("Infernal"));
+    expect(points("Workshop")).toBeGreaterThan(points("Infernal"));
+    // A map the data doesn't know
+    expect(points("NoSuchMap")).toBe(points("Tutorial"));
   });
 });
 

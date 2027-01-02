@@ -91,6 +91,48 @@ public class DifficultyRatingTests
         Assert.True(DifficultyRating.Points(plain with {Mode = BossOptions.ChimpsMode, Difficulty = "Hard"}) > points);
     }
 
+    private static double PointsOf(string group, string map) =>
+        DifficultyRating.Points(new SetupFacts {MapDifficulty = group, MapLength = MapLengths.Of(map)});
+
+    /// <summary>The groups don't follow how far a boss walks (#575)</summary>
+    [Fact]
+    public void A_short_Advanced_map_is_rated_above_a_long_one_and_above_a_long_Expert_one()
+    {
+        Assert.True(PointsOf("Advanced", "ShipCapture") > PointsOf("Advanced", "Ascent") + 0.5);
+        Assert.True(PointsOf("Advanced", "ShipCapture") > PointsOf("Expert", "Infernal"));
+    }
+
+    [Fact]
+    public void A_shorter_map_is_never_rated_lower_and_the_group_still_counts()
+    {
+        foreach (var group in new[] {"Beginner", "Intermediate", "Advanced", "Expert"})
+        {
+            var last = double.PositiveInfinity;
+            for (var length = 50; length <= 2000; length += 50)
+            {
+                var points = DifficultyRating.MapWeight(group, length);
+                Assert.InRange(points, 0, last);
+                last = points;
+            }
+        }
+
+        Assert.True(DifficultyRating.MapWeight("Expert", 500) > DifficultyRating.MapWeight("Advanced", 500));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("SomeonesOwnMap")]
+    public void A_map_whose_length_is_not_known_counts_by_its_group(string? map)
+    {
+        Assert.Equal(0, MapLengths.Of(map));
+        foreach (var group in new[] {"", "Beginner", "Intermediate", "Advanced", "Expert"})
+            Assert.Equal(DifficultyRating.GroupWeight(group), DifficultyRating.MapWeight(group, MapLengths.Of(map)));
+    }
+
+    [Fact]
+    public void The_scale_starts_on_Monkey_Meadow() => Assert.Equal(DifficultyRating.NormalMapLength, MapLengths.Of("Tutorial"));
+
     /// <summary>A boss a mod adds is rated by what its mod says (#363): its weight, its own skulls and what each more adds</summary>
     [Theory]
     [InlineData(false, 0.75 + 4 * 0.2)]
